@@ -4,7 +4,7 @@ Branch `phase/1-core`. Scope was M1 only: types, diagnostics, limits, JSON Point
 
 ## Result
 
-Every M1 acceptance criterion passes locally. Linux CI status is recorded at the end of this report.
+Every M1 acceptance criterion passes locally and on Linux CI (run 46037074382: policy, lint, typecheck, test, build and security all passed, including the performance budget tests on the CI runner).
 
 | #   | Criterion                                                                                                                                     | Result       | Evidence                                                                                                                                                                                                                                                                                                    |
 | --- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
