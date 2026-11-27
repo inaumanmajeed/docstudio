@@ -183,6 +183,7 @@ export const ids: readonly string[] = [
     readonly name: string;
     readonly source: string;
     readonly platform: 'browser' | 'node';
+    readonly external?: readonly string[];
     readonly mustContain: readonly string[];
     readonly mustNotContain: readonly string[];
   }
@@ -242,6 +243,7 @@ export const ids: readonly string[] = [
       name: 'server entry in a Node bundle resolves to the real module',
       source: `import { SERVER_MODULE_ID } from 'docstudio/server'; globalThis.x = SERVER_MODULE_ID;`,
       platform: 'node',
+      external: ['playwright'],
       mustContain: ['ds:server'],
       mustNotContain: [],
     },
@@ -282,6 +284,7 @@ export const ids: readonly string[] = [
       format: 'esm',
       platform: spec.platform,
       treeShaking: true,
+      external: [...(spec.external ?? [])],
       logLevel: 'silent',
       absWorkingDir: consumer,
     });
