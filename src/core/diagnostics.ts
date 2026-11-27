@@ -5,6 +5,8 @@ export const DIAGNOSTIC_CODES = [
   'INVALID_JSON_VALUE',
   'INVALID_LIMIT',
   'DIAGNOSTICS_TRUNCATED',
+  'SCHEMA_VIOLATION',
+  'VALIDATOR_FAILURE',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];

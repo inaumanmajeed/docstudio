@@ -23,3 +23,62 @@ export { Sha256, sha256Hex } from './sha256.js';
 
 export type { HashResult } from './hash.js';
 export { HASH_PREFIX, hashValue } from './hash.js';
+
+export type {
+  Alignment,
+  BarcodeNode,
+  Border,
+  BreakSettings,
+  CallExpr,
+  Color,
+  ColumnWidth,
+  ComponentNode,
+  DividerNode,
+  Expr,
+  FixedNode,
+  Frame,
+  GridNode,
+  ImageNode,
+  ImportRef,
+  NodeBase,
+  NodeType,
+  PageConfig,
+  PageFurniture,
+  PageNumberNode,
+  PageRegion,
+  PageSize,
+  PathExpr,
+  QrNode,
+  RepeaterNode,
+  RowNode,
+  SectionConfig,
+  SectionNode,
+  ShapeNode,
+  SizeSpec,
+  Spacing,
+  StackNode,
+  Style,
+  StyleWhen,
+  TableColumn,
+  TableEmptyState,
+  TableFooterCell,
+  TableFooterRow,
+  TableNode,
+  Template,
+  TemplateConfig,
+  TemplateNode,
+  TextNode,
+  TokenRef,
+  TrackSpec,
+} from './template/types.js';
+export { NODE_TYPES, TEMPLATE_SCHEMA, TEMPLATE_SCHEMA_VERSION } from './template/schema.js';
+
+export type {
+  SchemaCheck,
+  SchemaIssue,
+  SchemaValidator,
+  SchemaValidatorFactory,
+} from './validation/port.js';
+export { createCfworkerValidator } from './validation/cfworker.js';
+export type { StructureOptions, StructureResult } from './validation/structure.js';
+export { validateTemplateStructure } from './validation/structure.js';

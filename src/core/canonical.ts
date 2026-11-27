@@ -1,40 +1,12 @@
 import { createDiagnostic, type Diagnostic } from './diagnostics.js';
 import { isPlainObject } from './json.js';
 import { DEFAULT_LIMITS, type Limits } from './limits.js';
-import { appendPointer } from './pointer.js';
+import { pointerOf, type Frame } from './traversal.js';
 
 export type ChunkSink = (chunk: string) => void;
 
-interface ArrayFrame {
-  readonly kind: 'array';
-  readonly items: readonly unknown[];
-  index: number;
-}
-
-interface ObjectFrame {
-  readonly kind: 'object';
-  readonly source: Record<string, unknown>;
-  readonly keys: readonly string[];
-  index: number;
-}
-
-type Frame = ArrayFrame | ObjectFrame;
-
 const CACHEABLE_STRING_LENGTH = 32;
 const MAX_CACHED_STRINGS = 4096;
-
-function pointerOf(stack: readonly Frame[]): string {
-  let pointer = '';
-  for (const frame of stack) {
-    if (frame.kind === 'array') {
-      pointer = appendPointer(pointer, Math.max(0, frame.index - 1));
-    } else {
-      const key = frame.keys[Math.max(0, frame.index - 1)];
-      pointer = appendPointer(pointer, key ?? '');
-    }
-  }
-  return pointer;
-}
 
 export function canonicalizeTo(
   value: unknown,

@@ -10,12 +10,14 @@ describe('diagnostics', () => {
       path: '',
     });
   });
-  it('lists every M1 code exactly once', () => {
+  it('lists every code exactly once', () => {
     expect([...DIAGNOSTIC_CODES].sort()).toEqual([
       'DIAGNOSTICS_TRUNCATED',
       'INVALID_JSON_VALUE',
       'INVALID_LIMIT',
       'LIMIT_EXCEEDED',
+      'SCHEMA_VIOLATION',
+      'VALIDATOR_FAILURE',
     ]);
   });
   it('collects diagnostics and tracks errors', () => {

@@ -26,7 +26,7 @@ export const DEFAULT_LIMITS: Limits = Object.freeze({
   maxStringLength: 1_000_000,
   maxArrayLength: 1_000_000,
   maxObjectKeys: 10_000,
-  maxTemplateNodes: 20_000,
+  maxTemplateNodes: 5_000,
   maxExpressionDepth: 32,
   maxExpressionNodes: 2_000,
   maxEvaluationSteps: 1_000_000,
