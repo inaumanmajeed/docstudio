@@ -35,3 +35,7 @@ CI budgets: 200 ms and 3 s for inference, 150 ms for checking.
 - **Components skipped.** Their data scope depends on the call site, so checks cover only the host template, including the props passed to components.
 
 New diagnostic codes: `UNKNOWN_BINDING`, `BINDING_TYPE`. No dependency, schema or architecture change.
+
+## CI
+
+Linux CI run 46053571859 on `phase/1-core` (commit `05d690b`): all jobs succeeded.
