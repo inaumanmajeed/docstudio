@@ -47,3 +47,25 @@ A `table` node renders a real `<table>` with a `<colgroup>`, a `<thead>` header 
 - Alignment and padding use logical properties, so right-to-left pages mirror the column order and alignment automatically.
 
 The base stylesheet (box sizing, zero body margin, table defaults) is emitted first, then the deduplicated style classes.
+
+## Page, targets and fonts
+
+`render(rdt, { target, assets?, fonts?, title?, lang?, maxImageBytes? })` takes one of three targets. Page size, margins and background come from the RDT page; values are re-validated and fall back to A4 and 15 mm when out of range. Header and footer come from the RDT regions (`height` in millimetres, clamped to 0 to 500).
+
+| Target   | Output                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `screen` | A sheet (`.ds-sheet`) of the page size on a grey background, with margins as padding, header at the top and footer at the bottom, and page number formats shown for one page                                                                                                                                                                                                                                                      |
+| `print`  | `@page` size and margins, backgrounds forced to print, and header and footer repeated in flow with a wrapper table (`thead` and `tfoot` as header and footer groups). A page number in a header or footer is not rendered in flow; its format becomes an `@page` margin box (`@top-center` or `@bottom-center`) using `counter(page)` and `counter(pages)`, with literal text restricted to letters, digits, spaces and `.,:()/-` |
+| `pdf`    | `result.pdf`: `width`, `height` and `margins` in millimetres with the header and footer heights added to the top and bottom margins, plus `headerTemplate` and `footerTemplate` strings for Chromium. The main document carries only the body and an `@page` rule with the reserved margins; use it with `preferCSSPageSize`                                                                                                      |
+
+PDF templates are self-contained: a `<style>` element with their own classes and font faces, padding that places the content inside the reserved margin, and page numbers as `<span class="pageNumber">` and `<span class="totalPages">` (the classes Chromium fills in). Every family used in a template is also declared in the main document and preloaded by a hidden element, as Chromium otherwise falls back to a system font (ADR 0003). `result.pdf.fonts` lists the families used so the service can wait for them.
+
+### Fonts
+
+`createFontRegistry()` returns a registry; `registry.register({ family, format, data, weight?, style?, unicodeRange? })` validates and stores a face or returns a `FONT_REJECTED` diagnostic. Accepted: a family name of letters, digits, spaces, `_` and `-` up to 64 characters; format `woff2`, `woff`, `truetype` or `opentype` with matching content signature; weight 1 to 1000; style `normal` or `italic`; a well-formed `unicode-range`; data up to 8 MB. The package ships no fonts; hosts register the faces they have licensed (open-licence Noto fonts are used in tests). Only faces whose family the document uses are emitted, once per document, as `@font-face` rules with `data:` URIs and `font-display: block`.
+
+Nastaliq families (any family name containing "Nastaliq") get a line height of at least 2.0, as lines collide below that (ADR 0004). Naskh is the recommended Urdu default; the renderer does not choose fonts, the template or configuration does.
+
+### Right to left
+
+`html` carries `dir` from the page direction and templates carry `direction`. Padding, margin, alignment and table padding use logical properties; bound values are isolated with `<bdi>`; fixed-region frames use physical left and top (ADR 0004).

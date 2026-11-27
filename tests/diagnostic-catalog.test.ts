@@ -28,7 +28,7 @@ import {
   type DiagnosticCode,
   type Template,
 } from '../src/core/index.js';
-import { render } from '../src/render/index.js';
+import { createFontRegistry, render } from '../src/render/index.js';
 
 const text = (id: string, ...content: unknown[]): Record<string, unknown> => ({
   id,
@@ -251,6 +251,14 @@ const SCENARIOS: Record<DiagnosticCode, () => readonly Diagnostic[]> = {
       ),
       { target: 'screen', assets: { resolve: () => undefined } },
     ).diagnostics,
+  FONT_REJECTED: () => {
+    const diagnostic = createFontRegistry().register({
+      family: 'a;b',
+      format: 'woff2',
+      data: new Uint8Array([1]),
+    });
+    return diagnostic === undefined ? [] : [diagnostic];
+  },
   INVALID_RDT: () => render({}, { target: 'screen' }).diagnostics,
   UNKNOWN_BINDING: () =>
     checkBindings(typed(template([text('a', path('nme'))])), inferDataSchema({ name: 'x' })),
