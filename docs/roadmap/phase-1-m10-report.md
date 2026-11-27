@@ -40,3 +40,7 @@ CI budgets: 150 ms for the 500 row report and 1,500 ms for the 5,000 row table.
 - **Binder addition.** A `value` method was added to the binder for props, and collection items are now typed as mutable arrays to match the scope type.
 
 No dependency or schema change. Binding trace, metadata and hashes are M11.
+
+## CI
+
+Linux CI run 46051345051 on `phase/1-core` (commit `1191ce9`): all jobs succeeded.

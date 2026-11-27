@@ -216,6 +216,19 @@ M10 adds `compile`, which runs the whole pipeline (migrate, validate, resolve co
 | J9  | Performance: a 500 row report under 150 ms and a 5,000 row table under 1.5 s (CI budgets) with benchmark records                                                                                                                                                   |
 | J10 | Governance: RDT and compile reference, ADR 0016, report, green CI, no comments                                                                                                                                                                                     |
 
+## Milestone acceptance: M11 (metadata and trace)
+
+M11 makes compilation reproducible and explainable: `compile` returns metadata (versions, canonical hashes, component locks, statistics) and, on request, the binding trace. Metadata contains no timestamps, host names or data content, so it is deterministic. `hashTemplate` is added as a public helper.
+
+| #   | Criterion                                                                                                                                                                                                                                                         |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| K1  | Metadata: `schemaVersion`, applied migrations, template hash (of the migrated template), configuration hash, component lock records, RDT version, statistics (nodes, table rows, cells, text runs) and diagnostic counts by severity                              |
+| K2  | Hashes: the template hash is independent of key order and unchanged by data; the tree hash changes when data changes and is identical across 100 runs; the data hash is opt-in; the tree hash can be turned off; component hashes change when a component changes |
+| K3  | Reproducibility: identical inputs give identical metadata and identical canonical output; changing only the configuration changes the configuration hash and the tree hash but not the template hash                                                              |
+| K4  | Trace: opt-in; returns every binding with pointer, label, kind, value type, state, fallback use and outcome, capped by `maxTraceEntries` with a truncation flag; tracing never changes the tree or the diagnostics; off by default with no entries                |
+| K5  | `hashTemplate(value)` returns a prefixed hash or undefined for non-JSON, never throws                                                                                                                                                                             |
+| K6  | Governance: reference update, benchmark showing hashing overhead, report, green CI, no comments                                                                                                                                                                   |
+
 ## Acceptance criteria
 
 1. **Pure and deterministic.** Compiling the same input 100 times yields byte-identical canonical RDT JSON. Inputs are never mutated (verified with deep-frozen inputs).
