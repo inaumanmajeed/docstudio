@@ -4,7 +4,7 @@ Branch `phase/1-core`. Scope was M2 only: template schema v1, hand-written types
 
 ## Result
 
-Every M2 acceptance criterion passes locally. Linux CI status is recorded at the end of this report.
+Every M2 acceptance criterion passes locally and on Linux CI (run 46039706288: policy, lint, typecheck, test, build and security all passed, including the Chromium CSP test and the performance budgets on the runner).
 
 | #   | Criterion                                                                                                                                      | Result       | Evidence                                                                                                                                                                                                                                                                                               |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
