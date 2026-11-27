@@ -1,7 +1,7 @@
 import { checkJsonData } from '../binding/data.js';
 import { createBinder } from '../binding/binder.js';
 import { resolveConfig } from '../config/cascade.js';
-import { validateApplicationConfig } from '../config/application.js';
+import { isApplicationConfig, validateApplicationConfig } from '../config/application.js';
 import { resolvePageDimensions } from '../config/page.js';
 import type { ApplicationConfig } from '../config/types.js';
 import { expandComponents } from '../composite/expand.js';
@@ -27,7 +27,7 @@ import { countSeverities, statsOf, type CompileMeta, type CompileTrace } from '.
 export interface CompileOptions {
   readonly template: unknown;
   readonly data: unknown;
-  readonly config?: ApplicationConfig;
+  readonly config?: unknown;
   readonly components?: ComponentStore;
   readonly registry?: Registry;
   readonly formatters?: FormatterRegistry;
@@ -83,15 +83,17 @@ export function compile(options: CompileOptions): CompileResult {
   const data = options.data;
   if (dataProblems.length > 0 || !isJsonValue(data)) return stop();
 
+  let application: ApplicationConfig | undefined;
   if (options.config !== undefined) {
     const checked = validateApplicationConfig(options.config, { limits });
     addAll(checked.diagnostics);
-    if (!checked.valid) return stop();
+    if (!checked.valid || !isApplicationConfig(options.config, { limits })) return stop();
+    application = options.config;
   }
 
   const resolution = resolveConfig(
     {
-      application: options.config,
+      application,
       template: { config: template.config, styles: template.styles },
     },
     limits,
