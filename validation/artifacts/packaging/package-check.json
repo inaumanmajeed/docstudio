@@ -1,11 +1,25 @@
 {
-  "tarballBytes": 2979,
-  "unpackedBytes": 8170,
-  "fileCount": 14,
+  "tarballBytes": 9270,
+  "unpackedBytes": 32245,
+  "fileCount": 28,
   "files": [
     "README.md",
+    "dist/core/canonical.d.ts",
+    "dist/core/canonical.js",
+    "dist/core/diagnostics.d.ts",
+    "dist/core/diagnostics.js",
+    "dist/core/hash.d.ts",
+    "dist/core/hash.js",
     "dist/core/index.d.ts",
     "dist/core/index.js",
+    "dist/core/json.d.ts",
+    "dist/core/json.js",
+    "dist/core/limits.d.ts",
+    "dist/core/limits.js",
+    "dist/core/pointer.d.ts",
+    "dist/core/pointer.js",
+    "dist/core/sha256.d.ts",
+    "dist/core/sha256.js",
     "dist/designer/index.d.ts",
     "dist/designer/index.js",
     "dist/index.d.ts",
@@ -53,7 +67,12 @@
       "detail": ""
     },
     {
-      "name": "root entry exposes core and render only",
+      "name": "root entry exposes exactly the core and render exports",
+      "ok": true,
+      "detail": "21 names"
+    },
+    {
+      "name": "root entry exposes no designer, pdf or server exports",
       "ok": true,
       "detail": ""
     },

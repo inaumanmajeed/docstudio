@@ -54,19 +54,19 @@
     {
       "name": "5000 row stress document renders",
       "ok": true,
-      "detail": "365 pages in 3592 ms"
+      "detail": "365 pages in 3757 ms"
     }
   ],
   "metrics": {
     "pages": 48,
-    "renderMs500": 674,
+    "renderMs500": 555,
     "pdfBytes500": 167444,
     "pageWidthPt": 594.96,
     "pageHeightPt": 841.92,
     "splitRows": "R-0250",
     "keepBlockPagesUsed": 8,
     "fonts": "AAAAAA+NotoSans-Bold,BAAAAA+NotoSans-Regular",
-    "renderMs5000": 3592,
+    "renderMs5000": 3757,
     "pages5000": 365,
     "pdfBytes5000": 1265196
   }
