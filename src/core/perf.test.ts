@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createFormatterRegistry } from './registry/formatters.js';
+import { expandComponents } from './composite/expand.js';
 import { migrate } from './migration/migrate.js';
 import { TITLE_TO_NAME } from './migration/migrations.fixture.js';
 import { createMigrationRegistry } from './migration/registry.js';
@@ -344,5 +345,35 @@ describe('M8 migration budgets', () => {
       const legacy = { ...generateTemplate(depth).template, schemaVersion: '0.9.0', title: 'T' };
       expect(medianMs(() => void migrate(legacy, { registry, limits }), 3)).toBeLessThan(budgetMs);
     }
+  });
+});
+
+describe('M9 composite budgets', () => {
+  const limits = normalizeLimits({ maxTemplateNodes: 50_000 }).limits;
+  const component = {
+    schemaVersion: '1.0.0',
+    body: [
+      {
+        id: 'box',
+        type: 'stack',
+        children: [
+          { id: 'title', type: 'text', content: [{ path: '$props.title' }] },
+          { id: 'main', type: 'slot', slot: 'main' },
+        ],
+      },
+    ],
+  };
+  const body = Array.from({ length: 2000 }, (_, i) => ({
+    id: `n${String(i)}`,
+    type: 'component',
+    ref: 'card@1.0.0',
+    props: { title: 'T' },
+    slots: { main: [{ id: `s${String(i)}`, type: 'text', content: ['x'] }] },
+  }));
+  const host = { schemaVersion: '1.0.0', imports: [{ alias: 'card', ref: 'card@1.0.0' }], body };
+  it('expands 2,000 instances of one component within 400 ms', () => {
+    if (!isValidTemplate(host, { limits })) throw new Error('invalid host');
+    const store = { get: () => ({ template: component }) };
+    expect(medianMs(() => void expandComponents(host, { store, limits }), 3)).toBeLessThan(400);
   });
 });

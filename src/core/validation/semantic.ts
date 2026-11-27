@@ -16,6 +16,7 @@ export interface SemanticOptions {
   readonly registry?: Registry;
   readonly formatters?: ReadonlyMap<string, unknown>;
   readonly allowProps?: boolean;
+  readonly allowSlots?: boolean;
 }
 
 interface Pending {
@@ -208,6 +209,15 @@ export function validateTemplateSemantics(
       case 'divider':
       case 'shape':
       case 'pageNumber':
+        break;
+      case 'slot':
+        if (options.allowSlots !== true) {
+          addError(
+            'SCOPE_VIOLATION',
+            'a slot is only valid inside a component template',
+            appendPointer(pointer, 'slot'),
+          );
+        }
         break;
     }
   }

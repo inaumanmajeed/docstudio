@@ -18,6 +18,7 @@ const BUILTIN_SPECS: Readonly<Record<BuiltinType, BuiltinSpec>> = {
   divider: leaf,
   shape: leaf,
   pageNumber: leaf,
+  slot: leaf,
   qr: leaf,
   barcode: leaf,
   stack: container,

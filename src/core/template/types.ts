@@ -217,6 +217,11 @@ export interface BarcodeNode extends NodeBase {
   readonly format: 'code128' | 'code39' | 'ean13';
 }
 
+export interface SlotNode extends NodeBase {
+  readonly type: 'slot';
+  readonly slot: string;
+}
+
 export interface ComponentNode extends NodeBase {
   readonly type: 'component';
   readonly ref: string;
@@ -239,7 +244,8 @@ export type TemplateNode =
   | PageNumberNode
   | QrNode
   | BarcodeNode
-  | ComponentNode;
+  | ComponentNode
+  | SlotNode;
 
 export type NodeType = TemplateNode['type'];
 

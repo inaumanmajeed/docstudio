@@ -13,6 +13,9 @@ describe('diagnostics', () => {
   it('lists every code exactly once', () => {
     expect([...DIAGNOSTIC_CODES].sort()).toEqual([
       'ARITY',
+      'COMPONENT_INVALID',
+      'COMPONENT_NOT_FOUND',
+      'COMPOSITE_CYCLE',
       'DIAGNOSTICS_TRUNCATED',
       'DIVISION_BY_ZERO',
       'DUPLICATE_ID',
@@ -42,9 +45,11 @@ describe('diagnostics', () => {
       'UNKNOWN_COMPONENT',
       'UNKNOWN_FORMATTER',
       'UNKNOWN_FUNCTION',
+      'UNKNOWN_SLOT',
       'UNKNOWN_STYLE',
       'UNKNOWN_THEME',
       'UNKNOWN_TOKEN',
+      'UNPINNED_COMPONENT',
       'UNSAFE_PATH',
       'UNSUPPORTED_VERSION',
       'UNUSED_IMPORT',

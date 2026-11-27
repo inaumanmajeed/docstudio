@@ -18,6 +18,7 @@ export const NODE_TYPES = [
   'qr',
   'barcode',
   'component',
+  'slot',
 ] as const;
 
 const ref = (name: string): JsonObject => ({ $ref: `#/$defs/${name}` });
@@ -201,6 +202,7 @@ const NODE_DEFINITIONS: Record<string, JsonObject> = {
     },
     ['value', 'format'],
   ),
+  slot: nodeDef('slot', { slot: string({ pattern: IDENTIFIER }) }, ['slot']),
   component: nodeDef(
     'component',
     {
@@ -232,6 +234,7 @@ const DISCRIMINATION_ORDER: readonly (typeof NODE_TYPES)[number][] = [
   'qr',
   'barcode',
   'component',
+  'slot',
 ];
 
 const discriminate = (types: readonly string[]): JsonObject => {

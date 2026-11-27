@@ -39,6 +39,11 @@ export const DIAGNOSTIC_CODES = [
   'NEWER_VERSION',
   'MIGRATION_GAP',
   'MIGRATION_FAILED',
+  'COMPONENT_NOT_FOUND',
+  'COMPONENT_INVALID',
+  'UNPINNED_COMPONENT',
+  'COMPOSITE_CYCLE',
+  'UNKNOWN_SLOT',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];

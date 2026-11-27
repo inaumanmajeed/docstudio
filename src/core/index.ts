@@ -184,3 +184,23 @@ export type { Migration, MigrationRegistry } from './migration/registry.js';
 export { createMigrationRegistry } from './migration/registry.js';
 export type { AppliedMigration, MigrateOptions, MigrationResult } from './migration/migrate.js';
 export { migrate } from './migration/migrate.js';
+
+export type {
+  ComponentLock,
+  ComponentRecord,
+  ComponentRef,
+  ComponentStore,
+  ExpandedComponentScope,
+  ExpandedContainer,
+  ExpandedLeaf,
+  ExpandedNode,
+  ExpandedRegion,
+  ExpandedRepeater,
+  ExpandedSlotContent,
+  ExpandedTemplate,
+  ExpansionResult,
+} from './composite/types.js';
+export { parseComponentRef } from './composite/refs.js';
+export { extractDependencies } from './composite/dependencies.js';
+export type { ExpandOptions } from './composite/expand.js';
+export { expandComponents } from './composite/expand.js';
