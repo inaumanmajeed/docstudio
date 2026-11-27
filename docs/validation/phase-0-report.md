@@ -1,6 +1,6 @@
 # Phase 0 report
 
-Environment for all gate evidence: macOS 15 (x64), Node 24.20, Chromium 159.0.8154.6 through Playwright 1.65.1, fonts bundled from `@fontsource` (Noto). Gates were run on this machine; CI on Linux has not run yet (see Repository).
+Environment for all gate evidence: macOS 15 (x64), Node 24.20, Chromium 159.0.8154.6 through Playwright 1.65.1, fonts bundled from `@fontsource` (Noto). Gates were run on this machine and then re-run on Linux in CI (ubuntu 24.04, run 46031465361): all six `verify` jobs passed, including the five Chromium gate tests and the package check.
 
 ## Summary
 
@@ -81,7 +81,8 @@ See `docs/validation/g8-designer-build-vs-adopt.md`. Decision: build; adopt `@dn
 - `main`: contains only `README.md` and, by permanent rule, will contain only the published build (ADR 0007). `pnpm run policy:main` confirms.
 - Phase branches exist on the remote at the initial commit: `phase/0-validation` through `phase/6-integration-and-production`. The local `phase/0-validation` holds all Phase 0 work.
 - Branch protection on `main`: pull requests required, six required status checks, enforced for administrators, no force pushes, no deletion, conversation resolution.
-- CI: written and pinned (`verify` workflow) but **not yet executed**. The push of `phase/0-validation` was rejected by GitHub because the CLI token lacks the `workflow` scope. Resolve with `gh auth refresh -h github.com -s workflow`, then push.
+- CI: the `verify` workflow ran on `phase/0-validation` after the token gained the `workflow` scope. The first run found two defects in the policy tooling (a macOS-only license exception and a pnpm argument separator), fixed in `3d7ca57`. The run on that commit passed `policy`, `lint`, `typecheck`, `test`, `build` and `security`.
+- The remote `phase/0-validation` branch is pushed. No pull request into `main` is opened (ADR 0007).
 
 ## Infrastructure
 
@@ -108,7 +109,7 @@ ADRs 0001 workspace tooling, 0002 single npm package, 0003 pagination and page f
 
 **CONDITIONAL GO.** Every gate has evidence and none failed. The conditions are:
 
-1. Grant the `workflow` token scope, push `phase/0-validation`, and obtain a green CI run on Linux. Gate assertions are structural rather than pixel baselines, so they are expected to hold, but this has not been demonstrated.
+1. Done: the branch is pushed and Linux CI is green.
 2. Accept the documented limitations (lossy Arabic text layer, row taller than a page).
 3. Phase 1 starts only after the user accepts Phase 0; `phase/1-core` is then advanced by fast-forward from `phase/0-validation`.
 
