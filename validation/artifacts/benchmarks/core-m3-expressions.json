@@ -1,0 +1,84 @@
+{
+  "node": "v24.20.0",
+  "platform": "darwin x64",
+  "results": [
+    {
+      "label": "per-row line total",
+      "name": "compiled evaluator",
+      "rows": 10000,
+      "medianMs": 3.088520000000017
+    },
+    {
+      "label": "per-row line total",
+      "name": "G6 engine",
+      "rows": 10000,
+      "medianMs": 70.34092299999975
+    },
+    {
+      "label": "per-row line total",
+      "name": "native JavaScript",
+      "rows": 10000,
+      "medianMs": 0.7024499999997715
+    },
+    {
+      "label": "per-row conditional style",
+      "name": "compiled evaluator",
+      "rows": 10000,
+      "medianMs": 1.3151889999999185
+    },
+    {
+      "label": "footer sum over rows",
+      "name": "compiled evaluator",
+      "rows": 10000,
+      "medianMs": 2.99521999999979
+    },
+    {
+      "label": "footer sum over rows",
+      "name": "G6 engine",
+      "rows": 10000,
+      "medianMs": 33.271026999999776
+    },
+    {
+      "label": "per-row line total",
+      "name": "compiled evaluator",
+      "rows": 100000,
+      "medianMs": 34.03121800000008
+    },
+    {
+      "label": "per-row line total",
+      "name": "G6 engine",
+      "rows": 100000,
+      "medianMs": 686.634884000001
+    },
+    {
+      "label": "per-row line total",
+      "name": "native JavaScript",
+      "rows": 100000,
+      "medianMs": 7.765161999999691
+    },
+    {
+      "label": "per-row conditional style",
+      "name": "compiled evaluator",
+      "rows": 100000,
+      "medianMs": 13.92370099999971
+    },
+    {
+      "label": "footer sum over rows",
+      "name": "compiled evaluator",
+      "rows": 100000,
+      "medianMs": 28.97841999999946
+    },
+    {
+      "label": "footer sum over rows",
+      "name": "G6 engine",
+      "rows": 100000,
+      "medianMs": 314.4615109999977
+    },
+    {
+      "label": "parse",
+      "name": "invoice-sized expression, 10,000 parses",
+      "rows": 10000,
+      "medianMs": 53.84153300000253
+    }
+  ]
+}

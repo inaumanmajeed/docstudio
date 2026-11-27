@@ -1,5 +1,7 @@
 # G6: expression AST specification (proof of concept)
 
+Superseded by `docs/reference/expressions.md` since M3. This record is kept as the Phase 0 evidence; its `round` has a defect for numbers printed in exponent notation that the promoted engine fixes.
+
 Implementation: `validation/g6-expressions/engine.ts`. Tests: `validation/g6-expressions/engine.test.ts` (33 tests, including property-based tests). This is Phase 0 validation code. Phase 1 promotes the design into `src/core`.
 
 ## Shape

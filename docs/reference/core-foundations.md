@@ -10,14 +10,16 @@ Diagnostic { code, severity: 'error' | 'warning' | 'info', message, path }
 
 `path` is a JSON Pointer into the input (`''` is the root). Functions in the core return diagnostics instead of throwing for any JSON input.
 
-| Code                    | Severity         | Meaning                                                                                                                                     |
-| ----------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LIMIT_EXCEEDED`        | error            | An input exceeded a configured limit (depth, size, count)                                                                                   |
-| `INVALID_JSON_VALUE`    | error            | A value is not plain JSON data (undefined, NaN, Infinity, function, symbol, bigint, class instance, array hole, unreadable getter or proxy) |
-| `INVALID_LIMIT`         | error or warning | A limit override was invalid (error) or unknown (warning)                                                                                   |
-| `DIAGNOSTICS_TRUNCATED` | info             | The collector dropped further diagnostics after its cap                                                                                     |
-| `SCHEMA_VIOLATION`      | error            | A template does not match the template schema (one diagnostic per violation, at its JSON Pointer)                                           |
-| `VALIDATOR_FAILURE`     | error            | The schema validator threw unexpectedly; the failure is reported instead of propagated                                                      |
+| Code                                                                                     | Severity         | Meaning                                                                                                                                     |
+| ---------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LIMIT_EXCEEDED`                                                                         | error            | An input exceeded a configured limit (depth, size, count)                                                                                   |
+| `INVALID_JSON_VALUE`                                                                     | error            | A value is not plain JSON data (undefined, NaN, Infinity, function, symbol, bigint, class instance, array hole, unreadable getter or proxy) |
+| `INVALID_LIMIT`                                                                          | error or warning | A limit override was invalid (error) or unknown (warning)                                                                                   |
+| `DIAGNOSTICS_TRUNCATED`                                                                  | info             | The collector dropped further diagnostics after its cap                                                                                     |
+| `SCHEMA_VIOLATION`                                                                       | error            | A template does not match the template schema (one diagnostic per violation, at its JSON Pointer)                                           |
+| `VALIDATOR_FAILURE`                                                                      | error            | The schema validator threw unexpectedly; the failure is reported instead of propagated                                                      |
+| `INVALID_EXPRESSION`, `UNKNOWN_FUNCTION`, `ARITY`, `INVALID_PATH`, `UNSAFE_PATH`         | error            | Expression parse failures (see `expressions.md`)                                                                                            |
+| `TYPE_ERROR`, `DIVISION_BY_ZERO`, `NON_FINITE`, `UNKNOWN_FORMATTER`, `FORMATTER_FAILURE` | warning          | Expression evaluation problems; the result is `undefined`                                                                                   |
 
 `createCollector(max)` keeps at most `max` diagnostics plus one truncation marker and tracks whether any error was added. Later milestones add codes to this catalog; every code has a test.
 

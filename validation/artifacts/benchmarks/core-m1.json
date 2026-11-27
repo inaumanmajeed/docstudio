@@ -7,8 +7,8 @@
       "name": "canonicalize to string",
       "nodes": 259,
       "bytes": 41089,
-      "medianMs": 0.6443860000000541,
-      "p95Ms": 1.066878000000031,
+      "medianMs": 0.6927610000000186,
+      "p95Ms": 1.1601599999999905,
       "samples": 1000
     },
     {
@@ -16,17 +16,17 @@
       "name": "hashValue (streaming)",
       "nodes": 259,
       "bytes": 41089,
-      "medianMs": 1.1736439999999675,
-      "p95Ms": 1.4514259999998558,
-      "samples": 819
+      "medianMs": 1.2765449999999419,
+      "p95Ms": 1.683039000000008,
+      "samples": 751
     },
     {
       "label": "small template",
       "name": "baseline JSON.stringify",
       "nodes": 259,
       "bytes": 41089,
-      "medianMs": 0.13695899999993344,
-      "p95Ms": 0.1930409999999938,
+      "medianMs": 0.14450499999975364,
+      "p95Ms": 0.2458449999999175,
       "samples": 1000
     },
     {
@@ -34,8 +34,8 @@
       "name": "baseline stringify + node:crypto",
       "nodes": 259,
       "bytes": 41089,
-      "medianMs": 0.20735800000011295,
-      "p95Ms": 0.29653000000007523,
+      "medianMs": 0.22307499999988067,
+      "p95Ms": 0.34483499999987544,
       "samples": 1000
     },
     {
@@ -43,80 +43,80 @@
       "name": "canonicalize to string",
       "nodes": 1555,
       "bytes": 248611,
-      "medianMs": 4.067019999999957,
-      "p95Ms": 7.710732000000007,
-      "samples": 221
+      "medianMs": 4.205101000000013,
+      "p95Ms": 8.041781999999785,
+      "samples": 213
     },
     {
       "label": "realistic template",
       "name": "hashValue (streaming)",
       "nodes": 1555,
       "bytes": 248611,
-      "medianMs": 7.307845999999699,
-      "p95Ms": 8.410757000000103,
-      "samples": 135
+      "medianMs": 8.183716999999888,
+      "p95Ms": 10.575859000000492,
+      "samples": 119
     },
     {
       "label": "realistic template",
       "name": "baseline JSON.stringify",
       "nodes": 1555,
       "bytes": 248611,
-      "medianMs": 0.9261929999993299,
-      "p95Ms": 1.1662509999996473,
-      "samples": 1000
+      "medianMs": 0.9809040000000095,
+      "p95Ms": 1.5982920000005834,
+      "samples": 901
     },
     {
       "label": "realistic template",
       "name": "baseline stringify + node:crypto",
       "nodes": 1555,
       "bytes": 248611,
-      "medianMs": 1.4774530000004233,
-      "p95Ms": 1.7858710000000428,
-      "samples": 654
+      "medianMs": 1.6636539999999513,
+      "p95Ms": 2.4998450000002777,
+      "samples": 559
     },
     {
       "label": "large template",
       "name": "canonicalize to string",
       "nodes": 9331,
       "bytes": 1503083,
-      "medianMs": 31.207456000000093,
-      "p95Ms": 40.90383900000052,
-      "samples": 32
+      "medianMs": 37.50527500000044,
+      "p95Ms": 56.643200000000434,
+      "samples": 26
     },
     {
       "label": "large template",
       "name": "hashValue (streaming)",
       "nodes": 9331,
       "bytes": 1503083,
-      "medianMs": 44.280618000000686,
-      "p95Ms": 46.8487439999999,
-      "samples": 23
+      "medianMs": 49.46851699999934,
+      "p95Ms": 53.68863000000056,
+      "samples": 21
     },
     {
       "label": "large template",
       "name": "baseline JSON.stringify",
       "nodes": 9331,
       "bytes": 1503083,
-      "medianMs": 6.321599999999307,
-      "p95Ms": 7.1976080000004,
-      "samples": 154
+      "medianMs": 6.552664000000732,
+      "p95Ms": 6.997597000001406,
+      "samples": 151
     },
     {
       "label": "large template",
       "name": "baseline stringify + node:crypto",
       "nodes": 9331,
       "bytes": 1503083,
-      "medianMs": 9.779413000000204,
-      "p95Ms": 10.415710999999646,
-      "samples": 102
+      "medianMs": 9.854462999999669,
+      "p95Ms": 10.554417000001195,
+      "samples": 100
     },
     {
       "label": "stress template",
       "name": "canonicalize to string",
       "nodes": 55987,
       "bytes": 9126975,
-      "medianMs": 352.88640400000077,
-      "p95Ms": 393.44042400000035,
+      "medianMs": 360.3741740000005,
+      "p95Ms": 552.2186129999991,
       "samples": 10
     },
     {
@@ -124,8 +124,8 @@
       "name": "hashValue (streaming)",
       "nodes": 55987,
       "bytes": 9126975,
-      "medianMs": 270.0880240000006,
-      "p95Ms": 273.40720800000054,
+      "medianMs": 295.09082200000194,
+      "p95Ms": 302.447578000003,
       "samples": 10
     },
     {
@@ -133,8 +133,8 @@
       "name": "baseline JSON.stringify",
       "nodes": 55987,
       "bytes": 9126975,
-      "medianMs": 42.218386000000464,
-      "p95Ms": 46.50907999999981,
+      "medianMs": 42.48029399999723,
+      "p95Ms": 48.10066200000074,
       "samples": 24
     },
     {
@@ -142,8 +142,8 @@
       "name": "baseline stringify + node:crypto",
       "nodes": 55987,
       "bytes": 9126975,
-      "medianMs": 62.941453999999794,
-      "p95Ms": 65.57394600000043,
+      "medianMs": 64.40651699999944,
+      "p95Ms": 65.10462699999698,
       "samples": 16
     }
   ]

@@ -7,32 +7,32 @@
       "case": "valid",
       "nodes": 259,
       "kib": 40,
-      "medianMs": 9.075243,
-      "p95Ms": 9.88709700000004
+      "medianMs": 9.612476999999899,
+      "p95Ms": 11.282331
     },
     {
       "label": "realistic template",
       "case": "valid",
       "nodes": 1555,
       "kib": 243,
-      "medianMs": 53.50305900000012,
-      "p95Ms": 57.40960100000029
+      "medianMs": 56.933464999999615,
+      "p95Ms": 59.959354000000076
     },
     {
       "label": "realistic template",
       "case": "one error",
       "nodes": 1555,
       "kib": 243,
-      "medianMs": 44.90699300000006,
-      "p95Ms": 46.608698000000004
+      "medianMs": 46.41881000000012,
+      "p95Ms": 47.963652000000366
     },
     {
       "label": "large template",
       "case": "valid",
       "nodes": 9331,
       "kib": 1468,
-      "medianMs": 319.9080819999999,
-      "p95Ms": 355.82006699999965
+      "medianMs": 340.5369649999993,
+      "p95Ms": 377.64299499999925
     }
   ]
 }
