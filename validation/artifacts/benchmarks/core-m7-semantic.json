@@ -1,0 +1,24 @@
+{
+  "node": "v24.20.0",
+  "platform": "darwin x64",
+  "results": [
+    {
+      "label": "small template",
+      "nodeCount": 259,
+      "medianMs": 0.6639119999999821,
+      "p95Ms": 0.8979990000000271
+    },
+    {
+      "label": "realistic template",
+      "nodeCount": 1555,
+      "medianMs": 4.123043000000052,
+      "p95Ms": 4.671154999999999
+    },
+    {
+      "label": "large template",
+      "nodeCount": 9331,
+      "medianMs": 26.374771000000237,
+      "p95Ms": 35.77953200000002
+    }
+  ]
+}
