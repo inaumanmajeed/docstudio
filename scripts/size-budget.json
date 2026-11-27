@@ -1,0 +1,6 @@
+{
+  "coreEntry": {
+    "maxMinifiedBytes": 122880,
+    "maxGzipBytes": 40960
+  }
+}

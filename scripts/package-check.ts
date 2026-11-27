@@ -1,7 +1,16 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
 import { publint } from 'publint';
 import { formatMessage } from 'publint/utils';
@@ -286,6 +295,38 @@ export const ids: readonly string[] = [
       `${String(Buffer.byteLength(text))} bytes${missing.length > 0 ? `; missing ${missing.join(',')}` : ''}${leaked.length > 0 ? `; leaked ${leaked.join(',')}` : ''}`,
     );
   }
+
+  const budget: unknown = JSON.parse(
+    readFileSync(join(root, 'scripts', 'size-budget.json'), 'utf8'),
+  );
+  const coreBudget =
+    isRecord(budget) && isRecord(budget['coreEntry']) ? budget['coreEntry'] : undefined;
+  const maxMinified = coreBudget?.['maxMinifiedBytes'];
+  const maxGzip = coreBudget?.['maxGzipBytes'];
+  const sizeEntry = join(consumer, 'size-entry.mjs');
+  writeFileSync(sizeEntry, "export * from 'docstudio/core';\n");
+  const sized = await build({
+    entryPoints: [sizeEntry],
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'browser',
+    minify: true,
+    treeShaking: true,
+    logLevel: 'silent',
+    absWorkingDir: consumer,
+  });
+  const sizedText = sized.outputFiles.map((f) => f.text).join('\n');
+  const minifiedBytes = Buffer.byteLength(sizedText);
+  const gzipBytes = gzipSync(sizedText).length;
+  check(
+    'core entry stays within the recorded size budget',
+    typeof maxMinified === 'number' &&
+      typeof maxGzip === 'number' &&
+      minifiedBytes <= maxMinified &&
+      gzipBytes <= maxGzip,
+    `${String(minifiedBytes)} bytes minified of ${String(maxMinified)}, ${String(gzipBytes)} bytes gzip of ${String(maxGzip)}`,
+  );
 
   const reportDir = join(
     process.env['DOCSTUDIO_ARTIFACTS_DIR'] ?? join(tmpdir(), 'docstudio-validation-artifacts'),
