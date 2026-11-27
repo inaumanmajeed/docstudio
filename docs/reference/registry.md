@@ -18,14 +18,14 @@ Only the core facets exist here. The HTML renderer facet belongs to `docstudio/r
 
 `createRegistry()` returns an independent registry with `get`, `has`, `types` and `register`. `registerComponent(registry, definition)` returns `{ registered, diagnostics }`: `INVALID_REGISTRATION` for a bad name and `DUPLICATE_REGISTRATION` for a type already present (the first definition is kept). Registered definitions are frozen and their slot list is copied. Registries are values; there is no global registry. Lookups use a `Map`, so inherited names never resolve.
 
-`createDefaultRegistry()` holds the 14 built-ins. `component` (reference to a reusable component) is resolved by composite expansion in M9 rather than by a definition.
+`createDefaultRegistry()` holds the 15 built-ins, including `slot`. `component` (reference to a reusable component) is resolved by composite expansion (`composites.md`) rather than by a definition.
 
-| Type                                                 | Category  | Child slots         |
-| ---------------------------------------------------- | --------- | ------------------- |
-| text, image, divider, shape, pageNumber, qr, barcode | leaf      | none                |
-| stack, row, grid, fixed, section                     | container | `children`          |
-| table                                                | data      | none                |
-| repeater                                             | data      | `children`, `empty` |
+| Type                                                       | Category  | Child slots         |
+| ---------------------------------------------------------- | --------- | ------------------- |
+| text, image, divider, shape, pageNumber, qr, barcode, slot | leaf      | none                |
+| stack, row, grid, fixed, section                           | container | `children`          |
+| table                                                      | data      | none                |
+| repeater                                                   | data      | `children`, `empty` |
 
 A test fails if the schema gains a node type without a built-in definition, and a property test checks that walking `childSlots` reaches exactly the nodes a generic walk finds.
 

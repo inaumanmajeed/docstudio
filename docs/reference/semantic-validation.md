@@ -38,7 +38,7 @@ The check follows the nesting at the point where an expression appears. `depth` 
 | Table column `visible`, footer cell                 | no       | yes     | yes      | up to `depth`           |
 | The `of` part of an aggregate                       | yes      | yes     | yes      | one more than around it |
 
-`$root` is always valid. `$props` is valid only with `allowProps: true`, which component expansion sets when it validates a component template. A path that climbs more `$parent` steps than the depth reports `SCOPE_VIOLATION`.
+`$root` is always valid. `$props` is valid only with `allowProps: true`, and a `slot` node only with `allowSlots: true`; component expansion sets both when it validates a component template. A path that climbs more `$parent` steps than the depth reports `SCOPE_VIOLATION`.
 
 ## Performance
 

@@ -24,23 +24,24 @@ Every object is closed except open maps (`tokens`, `styles`, component `props` a
 
 All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `styleWhen` (array of `{ when, style }`), `when`, `frame`, `width`, `height` and `break`. `type` selects the node:
 
-| Type         | Required              | Own properties                                                                |
-| ------------ | --------------------- | ----------------------------------------------------------------------------- |
-| `text`       | `content`             | `content`: array of expressions (strings or expressions)                      |
-| `image`      | `src`                 | `alt`, `fit`                                                                  |
-| `divider`    |                       | `thickness`, `color`                                                          |
-| `shape`      | `shape`               | `fill`, `stroke`, `strokeWidth`, `radius`                                     |
-| `stack`      | `children`            | `gap`, `align`                                                                |
-| `row`        | `children`            | `gap`, `align`, `justify`                                                     |
-| `grid`       | `columns`, `children` | `gap`                                                                         |
-| `fixed`      | `size`, `children`    | `size`: `{ w, h }`                                                            |
-| `section`    | `children`            | `config`: `direction`, `tokens`, `style`                                      |
-| `table`      | `source`, `columns`   | `footer`, `repeatHeader`, `zebra`, `emptyState`, `rowBreak`                   |
-| `repeater`   | `source`, `children`  | `as`, `empty`                                                                 |
-| `pageNumber` |                       | `format`                                                                      |
-| `qr`         | `value`               | `size`                                                                        |
-| `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height` |
-| `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                           |
+| Type         | Required              | Own properties                                                                           |
+| ------------ | --------------------- | ---------------------------------------------------------------------------------------- |
+| `text`       | `content`             | `content`: array of expressions (strings or expressions)                                 |
+| `image`      | `src`                 | `alt`, `fit`                                                                             |
+| `divider`    |                       | `thickness`, `color`                                                                     |
+| `shape`      | `shape`               | `fill`, `stroke`, `strokeWidth`, `radius`                                                |
+| `stack`      | `children`            | `gap`, `align`                                                                           |
+| `row`        | `children`            | `gap`, `align`, `justify`                                                                |
+| `grid`       | `columns`, `children` | `gap`                                                                                    |
+| `fixed`      | `size`, `children`    | `size`: `{ w, h }`                                                                       |
+| `section`    | `children`            | `config`: `direction`, `tokens`, `style`                                                 |
+| `table`      | `source`, `columns`   | `footer`, `repeatHeader`, `zebra`, `emptyState`, `rowBreak`                              |
+| `repeater`   | `source`, `children`  | `as`, `empty`                                                                            |
+| `pageNumber` |                       | `format`                                                                                 |
+| `qr`         | `value`               | `size`                                                                                   |
+| `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height`            |
+| `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                                      |
+| `slot`       | `slot`                | Placeholder for caller content inside a component template; invalid elsewhere (ADR 0015) |
 
 `image.src` must be an asset reference (`asset:` followed by an identifier) or an `https` URL without whitespace, quotes or angle brackets. Other schemes (`javascript:`, `data:`, `file:`, `http:`) are rejected structurally. Resolving assets is a host concern.
 

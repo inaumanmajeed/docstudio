@@ -1,0 +1,18 @@
+{
+  "node": "v24.20.0",
+  "platform": "darwin x64",
+  "results": [
+    {
+      "distinct": 1,
+      "uses": 2000,
+      "instances": 2000,
+      "medianMs": 11.688634000000093
+    },
+    {
+      "distinct": 200,
+      "uses": 10,
+      "instances": 2000,
+      "medianMs": 40.37801300000001
+    }
+  ]
+}
