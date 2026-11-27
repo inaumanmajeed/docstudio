@@ -18,28 +18,32 @@ Users design templates visually, the templates are stored as JSON, and a renderi
 
 A template and a data object are compiled by a framework-independent core into a resolved document tree. A renderer turns that tree into HTML and CSS. The designer preview and the PDF output use the same renderer, so what is previewed is what is produced.
 
-| Package | Responsibility |
-| --- | --- |
-| `core` | Template schema, validation, migrations, configuration, binding, expressions, compilation |
-| `render` | Resolved tree to HTML and CSS |
-| `designer` | React visual editor |
-| `pdf-service` | Isolated server-side PDF generation |
+The product is published as a single npm package, `document-studio`, with internal modules exposed as subpath exports.
+
+| Entry point                | Responsibility                                                                            |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| `document-studio/core`     | Template schema, validation, migrations, configuration, binding, expressions, compilation |
+| `document-studio/render`   | Resolved tree to HTML and CSS                                                             |
+| `document-studio/designer` | React visual editor                                                                       |
+| `document-studio/pdf`      | Browser-safe PDF client surface                                                           |
+| `document-studio/server`   | Node-only PDF service built on Playwright and Chromium                                    |
+| `document-studio`          | Lightweight root entry: core and render                                                   |
 
 ## Current status
 
-The repository is in its initial state. No application code has been released. Work proceeds in phases on dedicated branches and is delivered to `main` through reviewed pull requests.
+The project is in Phase 0 (technical validation). Nothing has been released or published. Work proceeds in phases on dedicated branches and is delivered to `main` through reviewed pull requests.
 
 ## Roadmap
 
-| Phase | Scope |
-| --- | --- |
-| 0 | Technical validation of pagination, right-to-left text, headers and footers, preview parity, fixed layout, expressions, dependencies and designer build-versus-adopt |
-| 1 | Core engine |
-| 2 | HTML renderer and PDF output |
-| 3 | Visual designer |
-| 4 | Dynamic data and tables |
-| 5 | Reusable components and template lifecycle |
-| 6 | Integration and production readiness |
+| Phase | Scope                                                                                                                                                                |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | Technical validation of pagination, right-to-left text, headers and footers, preview parity, fixed layout, expressions, dependencies and designer build-versus-adopt |
+| 1     | Core engine                                                                                                                                                          |
+| 2     | HTML renderer and PDF output                                                                                                                                         |
+| 3     | Visual designer                                                                                                                                                      |
+| 4     | Dynamic data and tables                                                                                                                                              |
+| 5     | Reusable components and template lifecycle                                                                                                                           |
+| 6     | Integration and production readiness                                                                                                                                 |
 
 ## Development philosophy
 
