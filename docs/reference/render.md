@@ -32,3 +32,18 @@ Nodes that are not objects, have no kind or have an unknown kind are skipped wit
 ## Images and assets
 
 Images are referenced by `asset:<id>` or an `https://` address. An `AssetResolver` supplied in the options maps identifiers to bytes with a MIME type, or to an https address. `resolve` may return `undefined`; if it throws the image is skipped without echoing the message. Bytes must match the declared type by content signature (PNG, JPEG, GIF, WebP, or an SVG document) and must not exceed `maxImageBytes` (default 5 MB); SVG is only ever embedded through `<img>`, so scripts in it cannot run. A raw https address is used only when the resolver's `allowRemote` returns true for it; addresses with credentials, quotes or whitespace are refused. Without a resolver every image is reported as `ASSET_NOT_FOUND`. Server-side network access rules (private address blocking) are the PDF service's job (R6).
+
+## Tables
+
+A `table` node renders a real `<table>` with a `<colgroup>`, a `<thead>` header row, a `<tbody class="ds-body">` with one row per RDT row, and footer rows in a separate `<tbody class="ds-footer">` (not a `<tfoot>`, which Chromium repeats on every page; footer rows are totals and appear once, after the last body row).
+
+- Column `width` (`fixed` millimetres or `percent` up to 100) goes on the `<col>`; invalid widths are dropped. Column `align` (`start`, `center`, `end`) and the column style apply to the header and every cell.
+- Bound cells are wrapped in `<bdi>`; text is escaped and newlines become `<br>`.
+- Footer cell spans are clamped to the remaining columns; extra cells are dropped. Short rows are padded with empty cells.
+- `repeatHeader` (default true) keeps `thead` as a table header group so Chromium repeats it on every page; false renders it as an ordinary row group. `zebra` shades even body rows. `rowBreak` `avoid` (default) sets `break-inside: avoid` on rows; `auto` lets rows split.
+- With no rows and an `emptyText`, a single spanning message row is rendered; with neither, only the header.
+- A cell over 5,000 characters reports a `LIMIT_EXCEEDED` warning, because a row taller than a page is split by the browser regardless of `break-inside` (ADR 0003).
+- Rows and cells count toward the node limit.
+- Alignment and padding use logical properties, so right-to-left pages mirror the column order and alignment automatically.
+
+The base stylesheet (box sizing, zero body margin, table defaults) is emitted first, then the deduplicated style classes.
