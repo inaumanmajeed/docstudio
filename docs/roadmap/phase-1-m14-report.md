@@ -21,3 +21,7 @@ Branch `phase/1-core`. Scope was M14. The Phase 1 completion report is `phase-1-
 - **Size budget headroom.** The budget is about 15 percent above the measured sizes. It is a tripwire for accidental growth, not a target.
 
 No dependency, schema or architecture change.
+
+## CI
+
+Linux CI run 46054978328 on `phase/1-core` (commit `d0d49c4`): all jobs succeeded.

@@ -6,7 +6,7 @@ Branch `phase/1-core`. Scope: `src/core` and its entry points `docstudio/core` a
 
 The core engine turns a template, an optional configuration and arbitrary JSON data into a Resolved Document Tree with metadata, hashes, diagnostics and an optional binding trace. It is pure, deterministic, bounded and framework independent, and it runs unchanged in Node and Chromium. Fourteen milestones were delivered in order, each with acceptance criteria written first, tests, benchmarks with budget tests, reference documentation, a report and green Linux CI.
 
-Final local verification: `pnpm run verify` passes every step (policy, main contents, licenses, format, lint, both typechecks, tests, build, package check 19 of 19, dependency audit). Linux CI run for the last commit is recorded at the end of this report.
+Final local verification: `pnpm run verify` passes every step (policy, main contents, licenses, format, lint, both typechecks, tests, build, package check 19 of 19, dependency audit). The suite has 622 tests.
 
 ## Milestones
 
@@ -82,3 +82,7 @@ ADRs 0008 to 0017 in `docs/decisions/`: validator choice, confirmed decisions, c
 ## Readiness
 
 All fourteen milestones and all twelve acceptance criteria are met with evidence. Phase 1 awaits the project owner's acceptance. If accepted, `phase/2-renderer-pdf` advances by fast-forward from `phase/1-core`. Nothing is merged to `main`.
+
+## CI
+
+Linux CI run 46054978328 on `phase/1-core` (commit `d0d49c4`): policy, lint, typecheck, test, build and security all succeeded, including the Chromium browser tests, the golden snapshots and the size budget.
