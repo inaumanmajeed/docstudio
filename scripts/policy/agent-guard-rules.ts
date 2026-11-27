@@ -15,7 +15,9 @@ export interface GuardContext {
 
 const allow: GuardDecision = { kind: 'allow' };
 
-export function extractCommitMessage(command: string): string | undefined {
+export function extractCommitMessage(fullCommand: string): string | undefined {
+  const start = fullCommand.search(/\bgit\s+commit\b/);
+  const command = start === -1 ? fullCommand : fullCommand.slice(start);
   const heredoc = /<<-?\s*['"]?(\w+)['"]?\s*\n([\s\S]*?)\n\s*\1\b/.exec(command);
   if (heredoc?.[2] !== undefined) return heredoc[2].trim();
   const parts: string[] = [];

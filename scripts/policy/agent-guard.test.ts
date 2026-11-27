@@ -53,6 +53,11 @@ describe('bash guard', () => {
     expect(extractCommitMessage(heredoc)).toBe('fix(render): correct break\n\nbody text');
     expect(evaluateBash(heredoc, ctx).kind).toBe('allow');
   });
+  it('ignores earlier heredocs that are not the commit message', () => {
+    const command = 'python3 - <<\'EOF\'\nprint(1)\nEOF\ngit commit -m "docs: update report"';
+    expect(extractCommitMessage(command)).toBe('docs: update report');
+    expect(evaluateBash(command, ctx).kind).toBe('allow');
+  });
   it('adds a verification reminder on allowed commits', () => {
     const decision = evaluateBash('git commit -m "test: add cases"', ctx);
     expect(decision.kind === 'allow' && decision.note !== undefined).toBe(true);
