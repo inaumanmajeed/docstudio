@@ -40,3 +40,7 @@ About 2.8 microseconds per node. CI budgets: 100 ms and 300 ms for the 1,555 and
 - **Test authoring mistakes fixed:** my first frame test contained a tangled expectation and my pointer expectations ignored the parser's `/fn` suffix. Both were corrected; no production behaviour was changed to satisfy a test.
 
 No dependency, schema or architecture change.
+
+## CI
+
+Linux CI run 46047645741 on `phase/1-core` (commit `40a2f06`): security, typecheck, policy, test, lint and build all succeeded.
