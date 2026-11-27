@@ -89,22 +89,24 @@ for (const count of [500, 5000]) {
     rows: rowsOf(count),
     flags: Array.from({ length: 50 }, (_, i) => ({ label: `Flag ${String(i)}` })),
   };
-  const stats = measure(
-    'compile',
-    () => {
-      const result = compile({ template: report, data, limits });
-      sink += result.tree?.body.length ?? 0;
-      if (!result.ok) throw new Error(JSON.stringify(result.diagnostics.slice(0, 3)));
-    },
-    { minSamples: 5, timeBudgetMs: 2500 },
-  );
-  table.push([
-    `report with table and repeater`,
-    String(count),
-    stats.medianMs.toFixed(2),
-    stats.p95Ms.toFixed(2),
-  ]);
-  results.push({ rows: count, medianMs: stats.medianMs, p95Ms: stats.p95Ms });
+  for (const [label, extra] of [
+    ['default (tree hash on)', {}],
+    ['tree hash off', { hash: { tree: false } }],
+    ['tree and data hash on', { hash: { tree: true, data: true } }],
+    ['trace on', { trace: true }],
+  ] as const) {
+    const stats = measure(
+      'compile',
+      () => {
+        const result = compile({ template: report, data, limits, ...extra });
+        sink += result.tree?.body.length ?? 0;
+        if (!result.ok) throw new Error(JSON.stringify(result.diagnostics.slice(0, 3)));
+      },
+      { minSamples: 5, timeBudgetMs: 2500 },
+    );
+    table.push([label, String(count), stats.medianMs.toFixed(2), stats.p95Ms.toFixed(2)]);
+    results.push({ label, rows: count, medianMs: stats.medianMs, p95Ms: stats.p95Ms });
+  }
 }
 
 if (sink < 0) throw new Error('unreachable');
