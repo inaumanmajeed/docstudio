@@ -4,7 +4,7 @@ Branch `phase/1-core`. Scope was M3 only: the expression engine promoted from th
 
 ## Result
 
-Every M3 acceptance criterion passes locally. Linux CI status is recorded at the end of this report.
+Every M3 acceptance criterion passes locally and on Linux CI (run 46041969603: policy, lint, typecheck, test, build and security all passed, including the performance budgets and the differential test on the runner).
 
 | #   | Criterion                                                                                          | Result       | Evidence                                                                                                                                                                                                                                                                                                                                                             |
 | --- | -------------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
