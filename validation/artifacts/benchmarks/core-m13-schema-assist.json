@@ -1,0 +1,30 @@
+{
+  "node": "v24.20.0",
+  "platform": "darwin x64",
+  "results": [
+    {
+      "name": "infer, default sampling (1,000 items per array)",
+      "size": 100000,
+      "medianMs": 7.065335000000005,
+      "p95Ms": 7.656168999999977
+    },
+    {
+      "name": "infer, full scan (100,000 items)",
+      "size": 100000,
+      "medianMs": 708.3017530000006,
+      "p95Ms": 717.493915
+    },
+    {
+      "name": "list binding paths",
+      "size": 1000,
+      "medianMs": 0.0028670000001511653,
+      "p95Ms": 0.006104000000050291
+    },
+    {
+      "name": "check bindings on a generated template",
+      "size": 1555,
+      "medianMs": 6.764291999999841,
+      "p95Ms": 10.562208999999712
+    }
+  ]
+}
