@@ -1,0 +1,67 @@
+export type Severity = 'error' | 'warning' | 'info';
+
+export const DIAGNOSTIC_CODES = [
+  'LIMIT_EXCEEDED',
+  'INVALID_JSON_VALUE',
+  'INVALID_LIMIT',
+  'DIAGNOSTICS_TRUNCATED',
+] as const;
+
+export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];
+
+export interface Diagnostic {
+  readonly code: DiagnosticCode;
+  readonly severity: Severity;
+  readonly message: string;
+  readonly path: string;
+}
+
+export function createDiagnostic(
+  code: DiagnosticCode,
+  severity: Severity,
+  message: string,
+  path = '',
+): Diagnostic {
+  return { code, severity, message, path };
+}
+
+export interface DiagnosticCollector {
+  add(diagnostic: Diagnostic): void;
+  list(): readonly Diagnostic[];
+  hasErrors(): boolean;
+  isTruncated(): boolean;
+}
+
+export function createCollector(maxDiagnostics: number): DiagnosticCollector {
+  const items: Diagnostic[] = [];
+  let truncated = false;
+  let errors = false;
+  return {
+    add(diagnostic: Diagnostic): void {
+      if (diagnostic.severity === 'error') errors = true;
+      if (items.length >= maxDiagnostics) {
+        if (!truncated) {
+          truncated = true;
+          items.push(
+            createDiagnostic(
+              'DIAGNOSTICS_TRUNCATED',
+              'info',
+              `further diagnostics were dropped after ${String(maxDiagnostics)}`,
+            ),
+          );
+        }
+        return;
+      }
+      items.push(diagnostic);
+    },
+    list(): readonly Diagnostic[] {
+      return items;
+    },
+    hasErrors(): boolean {
+      return errors;
+    },
+    isTruncated(): boolean {
+      return truncated;
+    },
+  };
+}

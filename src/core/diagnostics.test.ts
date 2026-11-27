@@ -1,0 +1,40 @@
+import { describe, expect, it } from 'vitest';
+import { createCollector, createDiagnostic, DIAGNOSTIC_CODES } from './diagnostics.js';
+
+describe('diagnostics', () => {
+  it('creates diagnostics with a root path by default', () => {
+    expect(createDiagnostic('LIMIT_EXCEEDED', 'error', 'too big')).toEqual({
+      code: 'LIMIT_EXCEEDED',
+      severity: 'error',
+      message: 'too big',
+      path: '',
+    });
+  });
+  it('lists every M1 code exactly once', () => {
+    expect([...DIAGNOSTIC_CODES].sort()).toEqual([
+      'DIAGNOSTICS_TRUNCATED',
+      'INVALID_JSON_VALUE',
+      'INVALID_LIMIT',
+      'LIMIT_EXCEEDED',
+    ]);
+  });
+  it('collects diagnostics and tracks errors', () => {
+    const collector = createCollector(10);
+    collector.add(createDiagnostic('INVALID_LIMIT', 'warning', 'w'));
+    expect(collector.hasErrors()).toBe(false);
+    collector.add(createDiagnostic('INVALID_LIMIT', 'error', 'e'));
+    expect(collector.hasErrors()).toBe(true);
+    expect(collector.list()).toHaveLength(2);
+  });
+  it('caps the list and adds one truncation marker', () => {
+    const collector = createCollector(3);
+    for (let i = 0; i < 100; i += 1) {
+      collector.add(createDiagnostic('INVALID_LIMIT', 'error', String(i)));
+    }
+    const list = collector.list();
+    expect(list).toHaveLength(4);
+    expect(list[3]?.code).toBe('DIAGNOSTICS_TRUNCATED');
+    expect(collector.isTruncated()).toBe(true);
+    expect(collector.hasErrors()).toBe(true);
+  });
+});
