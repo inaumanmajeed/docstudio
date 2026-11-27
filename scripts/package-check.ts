@@ -302,34 +302,41 @@ export const ids: readonly string[] = [
   const budget: unknown = JSON.parse(
     readFileSync(join(root, 'scripts', 'size-budget.json'), 'utf8'),
   );
-  const coreBudget =
-    isRecord(budget) && isRecord(budget['coreEntry']) ? budget['coreEntry'] : undefined;
-  const maxMinified = coreBudget?.['maxMinifiedBytes'];
-  const maxGzip = coreBudget?.['maxGzipBytes'];
-  const sizeEntry = join(consumer, 'size-entry.mjs');
-  writeFileSync(sizeEntry, "export * from 'docstudio/core';\n");
-  const sized = await build({
-    entryPoints: [sizeEntry],
-    bundle: true,
-    write: false,
-    format: 'esm',
-    platform: 'browser',
-    minify: true,
-    treeShaking: true,
-    logLevel: 'silent',
-    absWorkingDir: consumer,
-  });
-  const sizedText = sized.outputFiles.map((f) => f.text).join('\n');
-  const minifiedBytes = Buffer.byteLength(sizedText);
-  const gzipBytes = gzipSync(sizedText).length;
-  check(
-    'core entry stays within the recorded size budget',
-    typeof maxMinified === 'number' &&
-      typeof maxGzip === 'number' &&
-      minifiedBytes <= maxMinified &&
-      gzipBytes <= maxGzip,
-    `${String(minifiedBytes)} bytes minified of ${String(maxMinified)}, ${String(gzipBytes)} bytes gzip of ${String(maxGzip)}`,
-  );
+  const budgetEntries: readonly (readonly [string, string])[] = [
+    ['coreEntry', 'docstudio/core'],
+    ['renderEntry', 'docstudio/render'],
+    ['pdfEntry', 'docstudio/pdf'],
+    ['rootEntry', 'docstudio'],
+  ];
+  for (const [key, specifier] of budgetEntries) {
+    const limits = isRecord(budget) && isRecord(budget[key]) ? budget[key] : undefined;
+    const maxMinified = limits?.['maxMinifiedBytes'];
+    const maxGzip = limits?.['maxGzipBytes'];
+    const sizeEntry = join(consumer, `size-${key}.mjs`);
+    writeFileSync(sizeEntry, `export * from '${specifier}';\n`);
+    const sized = await build({
+      entryPoints: [sizeEntry],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'browser',
+      minify: true,
+      treeShaking: true,
+      logLevel: 'silent',
+      absWorkingDir: consumer,
+    });
+    const sizedText = sized.outputFiles.map((f) => f.text).join('\n');
+    const minifiedBytes = Buffer.byteLength(sizedText);
+    const gzipBytes = gzipSync(sizedText).length;
+    check(
+      `${specifier} entry stays within the recorded size budget`,
+      typeof maxMinified === 'number' &&
+        typeof maxGzip === 'number' &&
+        minifiedBytes <= maxMinified &&
+        gzipBytes <= maxGzip,
+      `${String(minifiedBytes)} bytes minified of ${String(maxMinified)}, ${String(gzipBytes)} bytes gzip of ${String(maxGzip)}`,
+    );
+  }
 
   const reportDir = join(
     process.env['DOCSTUDIO_ARTIFACTS_DIR'] ?? join(tmpdir(), 'docstudio-validation-artifacts'),
