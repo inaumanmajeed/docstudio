@@ -75,7 +75,7 @@
     "audit:deps": "pnpm audit --audit-level high",
     "verify": "bash scripts/verify.sh",
     "policy:main": "tsx scripts/policy/check-main.ts",
-    "bench": "tsx scripts/bench/core.ts && tsx scripts/bench/validation.ts"
+    "bench": "tsx scripts/bench/core.ts && tsx scripts/bench/validation.ts && tsx scripts/bench/expressions.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

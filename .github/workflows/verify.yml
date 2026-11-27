@@ -58,12 +58,14 @@ jobs:
         with:
           browsers: 'true'
       - run: pnpm run test
+        env:
+          DOCSTUDIO_ARTIFACTS_DIR: ${{ github.workspace }}/validation/artifacts-ci
       - name: Upload validation artifacts
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: validation-artifacts
-          path: validation/artifacts/
+          path: validation/artifacts-ci/
           if-no-files-found: ignore
           retention-days: 14
 
@@ -75,12 +77,14 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm run build
       - run: pnpm run package:check
+        env:
+          DOCSTUDIO_ARTIFACTS_DIR: ${{ github.workspace }}/validation/artifacts-ci
       - name: Upload packaging report
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: packaging-report
-          path: validation/artifacts/packaging/
+          path: validation/artifacts-ci/packaging/
           if-no-files-found: ignore
           retention-days: 14
 

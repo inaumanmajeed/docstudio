@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 export interface Check {
   readonly name: string;
@@ -14,7 +14,8 @@ export interface GateResult {
   readonly metrics: Record<string, number | string | boolean>;
 }
 
-const ARTIFACTS = join(dirname(fileURLToPath(import.meta.url)), '..', 'artifacts');
+const ARTIFACTS =
+  process.env['DOCSTUDIO_ARTIFACTS_DIR'] ?? join(tmpdir(), 'docstudio-validation-artifacts');
 
 export function artifactPath(gate: string, name: string): string {
   const dir = join(ARTIFACTS, gate);

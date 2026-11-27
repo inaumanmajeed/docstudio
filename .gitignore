@@ -11,3 +11,4 @@ playwright-report/
 test-results/
 validation/artifacts/tmp/
 .claude/settings.local.json
+validation/artifacts-ci/

@@ -287,7 +287,10 @@ export const ids: readonly string[] = [
     );
   }
 
-  const reportDir = join(root, 'validation/artifacts/packaging');
+  const reportDir = join(
+    process.env['DOCSTUDIO_ARTIFACTS_DIR'] ?? join(tmpdir(), 'docstudio-validation-artifacts'),
+    'packaging',
+  );
   mkdirSync(reportDir, { recursive: true });
   writeFileSync(
     join(reportDir, 'package-check.json'),
