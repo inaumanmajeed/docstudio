@@ -4,6 +4,7 @@ export type ResolvedAsset =
 
 export interface AssetResolver {
   resolve(id: string): ResolvedAsset | undefined;
+  resolveUrl?(url: string): ResolvedAsset | undefined;
   allowRemote?(url: string): boolean;
 }
 
@@ -91,9 +92,19 @@ export function imageSource(
     if (asset === undefined)
       return { ok: false, code: 'ASSET_NOT_FOUND', message: `asset "${id}" was not found` };
   } else if (HTTPS_URL.test(reference)) {
-    if (resolver.allowRemote?.(reference) !== true)
+    let prefetched: ResolvedAsset | undefined;
+    try {
+      prefetched = resolver.resolveUrl?.(reference);
+    } catch {
+      return reject('the remote address could not be resolved');
+    }
+    if (prefetched !== undefined) {
+      asset = prefetched;
+    } else if (resolver.allowRemote?.(reference) === true) {
+      asset = { kind: 'url', url: reference };
+    } else {
       return reject('the remote address is not allowed');
-    asset = { kind: 'url', url: reference };
+    }
   } else {
     return reject('the image source is not an asset identifier or an https address');
   }

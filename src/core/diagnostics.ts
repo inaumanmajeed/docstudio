@@ -54,6 +54,11 @@ export const DIAGNOSTIC_CODES = [
   'INVALID_PDF_REQUEST',
   'PDF_TRANSPORT_FAILED',
   'PDF_SERVER_ERROR',
+  'PDF_QUEUE_FULL',
+  'PDF_TIMEOUT',
+  'PDF_RENDER_FAILED',
+  'PDF_TOO_LARGE',
+  'PDF_UNAVAILABLE',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];
