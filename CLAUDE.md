@@ -35,7 +35,7 @@ Approved architecture (settled, do not reopen without a concrete technical block
 
 ## Current phase
 
-Phase 0: technical validation. See `docs/validation/phase-0-plan.md`. Phase 0 spikes live in `validation/` and are temporary. Do not implement Phase 1 work.
+Phase 1: core engine in `src/core`. Plan, scope and acceptance criteria: `docs/roadmap/phase-1-plan.md`. Phase 0 (technical validation) is accepted; its spikes in `validation/` are temporary reference code, not part of the package. The validator decision is ADR 0008. Do not implement Phase 2 work (rendering, PDF service) or later.
 
 Roadmap: `docs/roadmap/phases.md`.
 
