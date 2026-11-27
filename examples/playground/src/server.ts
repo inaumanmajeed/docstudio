@@ -37,7 +37,7 @@ section { background: var(--panel); border: 1px solid var(--line); border-radius
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
 label { display: block; font-weight: 600; margin: 8px 0 4px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
-textarea, pre { width: 100%; margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+textarea, pre, select { width: 100%; margin: 0; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
 textarea { height: 220px; resize: vertical; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 120px; max-height: 520px; overflow: auto; }
 pre[data-state="ok"] { border-left: 4px solid var(--ok); }
@@ -67,6 +67,11 @@ a { color: var(--accent); }
 <h2>3. Configuration cascade, locks and tokens</h2>
 <p>Engine defaults, then application, theme, template, node style and conditional style. Locked paths cannot be overridden below the application. Try a token value such as <code>red; background:url(x)</code> to see injection rejected.</p>
 <div class="grid"><div><label for="application">Application configuration</label><textarea id="application" spellcheck="false"></textarea><label for="template-config">Template configuration and named styles</label><textarea id="template-config" spellcheck="false"></textarea><label for="node">Node (styleRef, style, styleWhen)</label><textarea id="node" spellcheck="false"></textarea></div><div><label>Result</label><pre id="config-out"></pre></div></div>
+</section>
+<section>
+<h2>4. Data binding and missing-data policies</h2>
+<p>Text made of literals and bindings, bound to your data under one of four policies. <code>blank</code> and <code>placeholder</code> are silent, <code>warn</code> and <code>error</code> report <code>MISSING_DATA</code>. A fallback replaces only a missing value, not <code>null</code> or an empty string. Objects and arrays are the wrong type for text.</p>
+<div class="grid"><div><label for="policy">Policy</label><select id="policy"><option>placeholder</option><option>blank</option><option>warn</option><option>error</option></select><label for="segments">Text segments (JSON array of expressions)</label><textarea id="segments" spellcheck="false"></textarea><label for="bind-data">Data JSON</label><textarea id="bind-data" spellcheck="false"></textarea></div><div><label>Result with trace</label><pre id="bind-out"></pre></div></div>
 </section>
 <p class="note">Read-only fixture. Source: <code>examples/playground</code>.</p>
 </main>

@@ -1,4 +1,5 @@
 import {
+  createBinder,
   createEvaluator,
   createStyleResolver,
   hashValue,
@@ -9,6 +10,7 @@ import {
   validateTemplateStructure,
   type Diagnostic,
   type JsonValue,
+  type MissingPolicy,
   isApplicationConfig,
   isJsonValue,
   isValidTemplate,
@@ -221,6 +223,62 @@ function runConfig(): boolean {
   );
 }
 
+const SAMPLE_SEGMENTS = [
+  'Dear ',
+  { path: 'customer.name', fallback: 'customer' },
+  ', your balance is ',
+  { path: 'account.balance' },
+  ' (note: ',
+  { path: 'account.note' },
+  ', phone: ',
+  { path: 'customer.phone' },
+  ', tags: ',
+  { path: 'customer.tags' },
+  ')',
+];
+const SAMPLE_BIND_DATA = {
+  customer: { phone: null, tags: ['a', 'b'] },
+  account: { balance: 120.5, note: '' },
+};
+
+function selectedPolicy(): MissingPolicy {
+  const element = document.getElementById('policy');
+  const value = element instanceof HTMLSelectElement ? element.value : 'placeholder';
+  return value === 'blank' || value === 'warn' || value === 'error' ? value : 'placeholder';
+}
+
+function runBinding(): boolean {
+  const segments = parseJson(field('segments').value);
+  const data = parseJson(field('bind-data').value);
+  if (!segments.ok) return show('bind-out', `Segments JSON error: ${segments.message}`, 'bad');
+  if (!data.ok) return show('bind-out', `Data JSON error: ${data.message}`, 'bad');
+  if (!Array.isArray(segments.value))
+    return show('bind-out', 'Segments must be a JSON array', 'bad');
+  if (!isJsonValue(data.value)) return show('bind-out', 'Data must be JSON', 'bad');
+  const compiled = [];
+  for (const [index, segment] of segments.value.entries()) {
+    const parsed = parseExpression(segment, { basePath: `/content/${String(index)}` });
+    if (parsed.expression === undefined)
+      return show('bind-out', `PARSE FAILED\n${describe(parsed.diagnostics)}`, 'bad');
+    compiled.push(parsed.expression);
+  }
+  const binder = createBinder({ policy: selectedPolicy(), trace: true });
+  const result = binder.bindSegments(compiled, rootScope(data.value));
+  const report = binder.report();
+  const trace = report.trace
+    .map(
+      (t) =>
+        `${t.pointer.padEnd(14)} ${t.label.padEnd(18)} ${t.state.padEnd(9)} ${t.outcome.padEnd(11)}${t.usedFallback ? ' (fallback used)' : ''}`,
+    )
+    .join('\n');
+  const failed = result.failed ? 'FAILED' : 'ok';
+  return show(
+    'bind-out',
+    `TEXT (${failed})\n${result.text}\n\nDIAGNOSTICS\n${describe(report.diagnostics)}\n\nTRACE\n${trace}`,
+    result.failed ? 'bad' : report.diagnostics.length > 0 ? 'warn' : 'ok',
+  );
+}
+
 function wire(inputs: readonly string[], run: () => boolean): void {
   for (const id of inputs) field(id).addEventListener('input', run);
   run();
@@ -232,6 +290,10 @@ field('data').value = pretty(SAMPLE_DATA);
 field('application').value = pretty(SAMPLE_APPLICATION);
 field('template-config').value = pretty(SAMPLE_TEMPLATE_CONFIG);
 field('node').value = pretty(SAMPLE_NODE);
+field('segments').value = pretty(SAMPLE_SEGMENTS);
+field('bind-data').value = pretty(SAMPLE_BIND_DATA);
+document.getElementById('policy')?.addEventListener('change', runBinding);
+wire(['segments', 'bind-data'], runBinding);
 wire(['template'], runTemplate);
 wire(['expression', 'data'], runExpression);
 wire(['application', 'template-config', 'node'], runConfig);
