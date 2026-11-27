@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createFormatterRegistry } from './registry/formatters.js';
 import { checkJsonData } from './binding/data.js';
 import { createBinder } from './binding/binder.js';
 import { createItemCursor } from './binding/scopes.js';
@@ -7,7 +8,7 @@ import { resolveConfig } from './config/cascade.js';
 import { createStyleResolver, type StyledNode } from './config/styles.js';
 import type { ApplicationConfig } from './config/types.js';
 import type { Style } from './template/types.js';
-import { createEvaluator } from './expr/evaluate.js';
+import { createEvaluator, rootScope } from './expr/evaluate.js';
 import { parseExpression } from './expr/parse.js';
 import type { JsonValue } from './json.js';
 import { hashValue } from './hash.js';
@@ -282,5 +283,32 @@ describe('M5 binding budgets', () => {
   it('bounds-checks a 600,000-node dataset within 1,000 ms', () => {
     expect(checkJsonData(root)).toEqual([]);
     expect(medianMs(() => void checkJsonData(root), 3)).toBeLessThan(1000);
+  });
+});
+
+describe('M6 formatter budgets', () => {
+  const registry = createFormatterRegistry({ locale: 'en' });
+  const evaluator = createEvaluator({ formatters: registry });
+  const scope = rootScope({ amount: 1234.5, when: '2024-03-05' });
+  const compile = (input: unknown) => {
+    const parsed = parseExpression(input);
+    if (parsed.expression === undefined) throw new Error('parse failed');
+    return parsed.expression;
+  };
+  it('formats 100,000 currency values within 600 ms', () => {
+    const expression = compile({ fn: 'format', args: ['currency', { path: 'amount' }, 'USD'] });
+    expect(
+      medianMs(() => {
+        for (let i = 0; i < 100_000; i += 1) evaluator.evaluate(expression, scope);
+      }, 3),
+    ).toBeLessThan(600);
+  });
+  it('formats 100,000 dates within 900 ms', () => {
+    const expression = compile({ fn: 'format', args: ['date', { path: 'when' }] });
+    expect(
+      medianMs(() => {
+        for (let i = 0; i < 100_000; i += 1) evaluator.evaluate(expression, scope);
+      }, 3),
+    ).toBeLessThan(900);
   });
 });

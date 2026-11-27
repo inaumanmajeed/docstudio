@@ -159,3 +159,15 @@ export type { ItemCursor } from './binding/scopes.js';
 export { createItemCursor, enterItem, enterProps } from './binding/scopes.js';
 export { checkJsonData } from './binding/data.js';
 export { isTruthy } from './expr/evaluate.js';
+
+export type {
+  ComponentCategory,
+  ComponentDefinition,
+  Registry,
+  ResolveFacet,
+} from './registry/types.js';
+export type { Registration } from './registry/registry.js';
+export { createRegistry, registerComponent } from './registry/registry.js';
+export { BUILTIN_TYPES, builtinDefinitions, createDefaultRegistry } from './registry/builtins.js';
+export type { FormatterMap, FormatterOptions } from './registry/formatters.js';
+export { createFormatterRegistry, registerFormatter } from './registry/formatters.js';

@@ -25,6 +25,8 @@ export const DIAGNOSTIC_CODES = [
   'INVALID_LOCK',
   'MISSING_DATA',
   'WRONG_TYPE',
+  'INVALID_REGISTRATION',
+  'DUPLICATE_REGISTRATION',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];
