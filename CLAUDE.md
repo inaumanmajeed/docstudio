@@ -35,7 +35,7 @@ Approved architecture (settled, do not reopen without a concrete technical block
 
 ## Current phase
 
-Phase 1: core engine in `src/core`. Plan, scope and acceptance criteria: `docs/roadmap/phase-1-plan.md`. Phase 0 (technical validation) is accepted; its spikes in `validation/` are temporary reference code, not part of the package. The validator decision is ADR 0008. Do not implement Phase 2 work (rendering, PDF service) or later.
+Phase 2: renderer and PDF in `src/render`, `src/pdf` and `src/server`. Plan, scope and acceptance criteria: `docs/roadmap/phase-2-plan.md`. Phase 1 (core engine) is accepted; its evidence is `docs/roadmap/phase-1-report.md`. Do not implement Phase 3 work (designer) or later.
 
 Roadmap: `docs/roadmap/phases.md`.
 
