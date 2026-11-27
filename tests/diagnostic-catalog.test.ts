@@ -28,6 +28,7 @@ import {
   type DiagnosticCode,
   type Template,
 } from '../src/core/index.js';
+import { render } from '../src/render/index.js';
 
 const text = (id: string, ...content: unknown[]): Record<string, unknown> => ({
   id,
@@ -229,6 +230,7 @@ const SCENARIOS: Record<DiagnosticCode, () => readonly Diagnostic[]> = {
       { store: store({ 'card@1.0.0': card }) },
     ).diagnostics;
   },
+  INVALID_RDT: () => render({}, { target: 'screen' }).diagnostics,
   UNKNOWN_BINDING: () =>
     checkBindings(typed(template([text('a', path('nme'))])), inferDataSchema({ name: 'x' })),
   BINDING_TYPE: () =>

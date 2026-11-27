@@ -93,3 +93,9 @@ Diagnostic output is capped by `maxDiagnostics`; when the cap is hit the last en
 | ----------------- | -------- | --------------- | ---------------------------------------------------------------------------------------------- |
 | `UNKNOWN_BINDING` | warning  | `checkBindings` | A path is absent from the supplied data schema                                                 |
 | `BINDING_TYPE`    | warning  | `checkBindings` | A path holds an object or array where text is expected, or a non-list where a list is expected |
+
+## Rendering
+
+| Code          | Severity | Raised by | Meaning                                             |
+| ------------- | -------- | --------- | --------------------------------------------------- |
+| `INVALID_RDT` | error    | Renderer  | The input is not a version 1 resolved document tree |
