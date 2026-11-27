@@ -17,6 +17,7 @@ import { RDT_VERSION, type Rdt, type RdtNode, type RdtPage, type RdtRegion } fro
 import { createDefaultRegistry } from '../registry/builtins.js';
 import { createFormatterRegistry } from '../registry/formatters.js';
 import type { Registry } from '../registry/types.js';
+import type { DataSchema } from '../schema-assist/schema.js';
 import { validateTemplate } from '../validation/template.js';
 import { renderNodes } from './build.js';
 import type { Ctx } from './context.js';
@@ -32,6 +33,7 @@ export interface CompileOptions {
   readonly formatters?: FormatterRegistry;
   readonly migrations?: MigrationRegistry;
   readonly limits?: Limits;
+  readonly dataSchema?: DataSchema;
   readonly trace?: boolean;
   readonly hash?: { readonly tree?: boolean; readonly data?: boolean };
 }
@@ -70,6 +72,7 @@ export function compile(options: CompileOptions): CompileResult {
     limits,
     registry,
     ...(options.formatters === undefined ? {} : { formatters: options.formatters }),
+    ...(options.dataSchema === undefined ? {} : { dataSchema: options.dataSchema }),
   });
   addAll(validation.diagnostics);
   const template = validation.template;

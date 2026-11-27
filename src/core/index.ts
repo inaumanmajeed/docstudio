@@ -237,3 +237,12 @@ export type { CompileOptions, CompileResult } from './compile/compile.js';
 export { compile } from './compile/compile.js';
 
 export type { CompileMeta, CompileStats, CompileTrace } from './compile/meta.js';
+
+export type { DataSchema } from './schema-assist/schema.js';
+export { resolveSegments, closestName } from './schema-assist/schema.js';
+export type { InferOptions } from './schema-assist/infer.js';
+export { inferDataSchema, mergeSchemas } from './schema-assist/infer.js';
+export type { BindingPath, ListPathsOptions } from './schema-assist/paths.js';
+export { listBindingPaths, resolveSchemaPath } from './schema-assist/paths.js';
+export type { CheckBindingsOptions } from './schema-assist/bindings.js';
+export { checkBindings } from './schema-assist/bindings.js';

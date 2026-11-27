@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createFormatterRegistry } from './registry/formatters.js';
+import { inferDataSchema } from './schema-assist/infer.js';
+import { checkBindings } from './schema-assist/bindings.js';
 import { compile } from './compile/compile.js';
 import { expandComponents } from './composite/expand.js';
 import { migrate } from './migration/migrate.js';
@@ -422,5 +424,26 @@ describe('M10 compile budgets', () => {
     const data = dataOf(5000);
     expect(compile({ template: report, data, limits }).ok).toBe(true);
     expect(medianMs(() => void compile({ template: report, data, limits }), 3)).toBeLessThan(1500);
+  });
+});
+
+describe('M13 schema-assist budgets', () => {
+  const limits = normalizeLimits({ maxTemplateNodes: 20_000 }).limits;
+  const rows = Array.from({ length: 100_000 }, (_, i) => ({
+    id: `R${String(i)}`,
+    quantity: i % 9,
+    tags: ['a'],
+  }));
+  it('infers a schema from 100,000 rows with default sampling within 200 ms and a full scan within 3 s', () => {
+    expect(medianMs(() => void inferDataSchema({ rows }), 3)).toBeLessThan(200);
+    expect(
+      medianMs(() => void inferDataSchema({ rows }, { sampleLimit: 100_000 }), 3),
+    ).toBeLessThan(3000);
+  });
+  it('checks the bindings of a 1,555-node template within 150 ms', () => {
+    const { template } = generateTemplate(4);
+    if (!isValidTemplate(template, { limits })) throw new Error('invalid generated template');
+    const schema = inferDataSchema({ rows });
+    expect(medianMs(() => void checkBindings(template, schema, { limits }), 3)).toBeLessThan(150);
   });
 });

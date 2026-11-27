@@ -44,6 +44,8 @@ export const DIAGNOSTIC_CODES = [
   'UNPINNED_COMPONENT',
   'COMPOSITE_CYCLE',
   'UNKNOWN_SLOT',
+  'UNKNOWN_BINDING',
+  'BINDING_TYPE',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];

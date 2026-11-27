@@ -13,6 +13,7 @@ describe('diagnostics', () => {
   it('lists every code exactly once', () => {
     expect([...DIAGNOSTIC_CODES].sort()).toEqual([
       'ARITY',
+      'BINDING_TYPE',
       'COMPONENT_INVALID',
       'COMPONENT_NOT_FOUND',
       'COMPOSITE_CYCLE',
@@ -42,6 +43,7 @@ describe('diagnostics', () => {
       'SCHEMA_VIOLATION',
       'SCOPE_VIOLATION',
       'TYPE_ERROR',
+      'UNKNOWN_BINDING',
       'UNKNOWN_COMPONENT',
       'UNKNOWN_FORMATTER',
       'UNKNOWN_FUNCTION',
