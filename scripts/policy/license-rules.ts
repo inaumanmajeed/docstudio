@@ -34,6 +34,12 @@ export interface InstalledPackage {
   readonly license: string;
 }
 
+function matchesException(exception: LicenseException, pkg: InstalledPackage): boolean {
+  if (exception.license !== pkg.license) return false;
+  if (exception.name.endsWith('*')) return pkg.name.startsWith(exception.name.slice(0, -1));
+  return exception.name === pkg.name;
+}
+
 export function evaluateLicenses(
   packages: readonly InstalledPackage[],
   exceptions: readonly LicenseException[],
@@ -41,7 +47,7 @@ export function evaluateLicenses(
   const problems: string[] = [];
   for (const pkg of packages) {
     if (isAllowedExpression(pkg.license, ALLOWED_LICENSES)) continue;
-    const exception = exceptions.find((e) => e.name === pkg.name && e.license === pkg.license);
+    const exception = exceptions.find((e) => matchesException(e, pkg));
     if (exception) continue;
     problems.push(`${pkg.name}@${pkg.version}: license "${pkg.license}" is not allowed`);
   }

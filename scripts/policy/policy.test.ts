@@ -317,6 +317,17 @@ describe('licenses', () => {
     expect(isAllowedExpression('MIT AND GPL-3.0', ALLOWED_LICENSES)).toBe(false);
     expect(isAllowedExpression('UNKNOWN', ALLOWED_LICENSES)).toBe(false);
   });
+  it('matches wildcard exceptions for per-platform packages', () => {
+    const exception = { name: 'lightningcss*', license: 'MPL-2.0', reason: 'dev only' };
+    for (const name of ['lightningcss', 'lightningcss-linux-x64-gnu', 'lightningcss-darwin-x64']) {
+      expect(evaluateLicenses([{ name, version: '1', license: 'MPL-2.0' }], [exception])).toEqual(
+        [],
+      );
+    }
+    expect(
+      evaluateLicenses([{ name: 'other', version: '1', license: 'MPL-2.0' }], [exception]),
+    ).toHaveLength(1);
+  });
   it('requires a matching exception for disallowed licenses', () => {
     const pkg = { name: 'x', version: '1.0.0', license: 'MPL-2.0' };
     expect(evaluateLicenses([pkg], [])).toHaveLength(1);

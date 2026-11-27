@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { validateCommitMessage } from './git-rules.js';
 
-const [mode, value] = process.argv.slice(2);
+const [mode, value] = process.argv.slice(2).filter((arg) => arg !== '--');
 let failed = false;
 
 if (mode === '--file' && value !== undefined) {
