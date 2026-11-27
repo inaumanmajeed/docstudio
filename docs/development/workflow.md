@@ -1,13 +1,17 @@
 # Development workflow
 
-1. Work on the phase branch for the current phase. Never commit to `main`.
+1. Work on the phase branch for the current phase. Never commit or push to `main`.
 2. Read the phase scope in `docs/roadmap/phases.md`.
 3. Make small changes with tests. Run `pnpm run verify` before committing.
 4. Commit with Conventional Commits (`feat(core): ...`). The commit-msg hook validates the format.
-5. Push the branch and open a pull request into `main` using the template. Required checks: `verify / policy`, `lint`, `typecheck`, `test`, `build`, `security`.
-6. Merge only after explicit approval and green checks.
+5. Push the branch. CI runs `verify / policy`, `lint`, `typecheck`, `test`, `build` and `security` on every push to phase and release branches and on every pull request.
+6. Present the completion report. The user accepts the phase; the next phase branch is advanced by fast-forward from it. Merge only after explicit approval and green checks, and only between development branches.
 
-Branches: `main`, `phase/0-validation` through `phase/6-integration-and-production`, and short-lived `<type>/<slug>` branches.
+Branches: `phase/0-validation` through `phase/6-integration-and-production`, short-lived `<type>/<slug>` work branches, `release/<version>` branches for authorized releases, and `main`.
+
+## The main branch
+
+`main` contains only the build that will be published (`dist/`, `package.json`, `README.md`, a license file). No source or other code is ever pushed to it. See ADR 0007. `pnpm run policy:main` validates `origin/main` and runs in `verify` and CI.
 
 ## Repository policy
 

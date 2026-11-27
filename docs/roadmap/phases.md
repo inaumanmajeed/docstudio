@@ -1,6 +1,6 @@
 # Roadmap
 
-Each phase is developed on its own branch and delivered to `main` by a pull request after the previous phase is merged. Durations are rough estimates for 2 to 3 engineers.
+Each phase is developed on its own branch. A phase is accepted by the user, and the next phase branch is then advanced by fast-forward from it. Phases are never merged into `main`, which receives only the published build at an authorized release. Durations are rough estimates for 2 to 3 engineers.
 
 | Phase | Branch                               | Scope                                                                                                                                            | Estimate |
 | ----- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
@@ -18,4 +18,4 @@ G1 pagination and flow layout, G2 right-to-left and fonts, G3 header and footer 
 
 ## Exit criteria
 
-A phase is complete when its deliverables exist, its tests pass in CI, its report contains evidence, and the pull request is approved and merged.
+A phase is complete when its deliverables exist, its tests pass in CI, its report contains evidence, and the user has accepted it.

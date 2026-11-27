@@ -1,13 +1,13 @@
 # Development setup
 
-The canonical project root is `/Users/nauman/Desktop/PDFBUILDER`. The GitHub repository is `document-studio`.
+The canonical project root is `/Users/nauman/Desktop/PDFBUILDER`. The GitHub repository is `docstudio`.
 
 Requirements: Node.js 24 (see `.nvmrc`), pnpm 12 (pinned through the `packageManager` field), Git.
 
 ```bash
 pnpm install --frozen-lockfile
 git config core.hooksPath .githooks
-pnpm --filter document-studio-validation exec playwright install chromium
+pnpm --filter docstudio-validation exec playwright install chromium
 pnpm run verify
 ```
 

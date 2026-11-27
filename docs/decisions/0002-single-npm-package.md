@@ -8,7 +8,7 @@ The product must be installed with one command and versioned once. Earlier plann
 
 ## Decision
 
-- Publish one package, `document-studio`. Internal modules are folders under `src/` exposed as subpath exports: `.`, `./core`, `./render`, `./designer`, `./pdf`, `./server`.
+- Publish one package, `docstudio`. Internal modules are folders under `src/` exposed as subpath exports: `.`, `./core`, `./render`, `./designer`, `./pdf`, `./server`.
 - `pdf-service` becomes `server`. A browser-safe `pdf` client surface is added so that browser code can request PDFs without touching Playwright.
 - ESM only, `sideEffects: false`, unbundled `tsc` output so consumers' bundlers tree-shake.
 - No runtime dependencies. React, React DOM and Playwright are optional peers.
@@ -18,4 +18,4 @@ The product must be installed with one command and versioned once. Earlier plann
 
 ## Consequences
 
-One install and one version for consumers. Boundary discipline replaces the isolation that separate packages would have provided, so it is checked automatically. The `null` default means test environments that resolve with the `browser` condition cannot import `document-studio/server`; this is intended.
+One install and one version for consumers. Boundary discipline replaces the isolation that separate packages would have provided, so it is checked automatically. The `null` default means test environments that resolve with the `browser` condition cannot import `docstudio/server`; this is intended.

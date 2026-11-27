@@ -1,22 +1,22 @@
 # Packaging and distribution
 
-Document Studio is published as ONE npm package, `document-studio`. Consumers install once and get one version number.
+DocStudio is published as ONE npm package, `docstudio`. Consumers install once and get one version number.
 
 ```
-npm install document-studio
+npm install docstudio
 ```
 
 ## Entry points
 
-| Specifier                      | Contents           | Environment    |
-| ------------------------------ | ------------------ | -------------- |
-| `document-studio`              | core and render    | any            |
-| `document-studio/core`         | core               | any            |
-| `document-studio/render`       | render             | any            |
-| `document-studio/designer`     | designer           | browser, React |
-| `document-studio/pdf`          | PDF client surface | any            |
-| `document-studio/server`       | PDF service        | Node only      |
-| `document-studio/package.json` | manifest           | any            |
+| Specifier                | Contents           | Environment    |
+| ------------------------ | ------------------ | -------------- |
+| `docstudio`              | core and render    | any            |
+| `docstudio/core`         | core               | any            |
+| `docstudio/render`       | render             | any            |
+| `docstudio/designer`     | designer           | browser, React |
+| `docstudio/pdf`          | PDF client surface | any            |
+| `docstudio/server`       | PDF service        | Node only      |
+| `docstudio/package.json` | manifest           | any            |
 
 All other paths are unreachable through the `exports` map.
 
@@ -28,7 +28,7 @@ A single TypeScript build (`tsconfig.build.json`) compiles `src/` to unbundled E
 
 - Runtime `dependencies` are empty. Adding one needs an ADR and an entry in `scripts/policy/packaging-rules.ts`.
 - `react`, `react-dom` and `playwright` are optional peers. Core-only consumers install none of them, and the workspace itself disables implicit peer installation.
-- `document-studio/server` has a `node` target and a `null` default. Any resolution without the `node` condition, including browser bundles, fails with a resolution error, so server code cannot enter a browser bundle by accident.
+- `docstudio/server` has a `node` target and a `null` default. Any resolution without the `node` condition, including browser bundles, fails with a resolution error, so server code cannot enter a browser bundle by accident.
 - Chromium is never part of the package. Playwright downloads it separately in the server environment.
 - No install scripts run on consumers.
 - Only `dist` and the README are packed.
@@ -40,3 +40,5 @@ A single TypeScript build (`tsconfig.build.json`) compiles `src/` to unbundled E
 ## Release
 
 Nothing is published. The manifest is `private` until the release phase. Publishing requires explicit authorization.
+
+`main` holds exactly the publishable build: `dist/`, `package.json`, `README.md` and a license file. A release branch assembles that content from a verified build, and only a release branch opens a pull request into `main`. `pnpm run policy:main` rejects any other file in `main`.

@@ -1,15 +1,15 @@
 # Module boundaries
 
-All modules live under `src/` and are published together as the single package `document-studio`. The separation is a development and build-time discipline that keeps each entry point light.
+All modules live under `src/` and are published together as the single package `docstudio`. The separation is a development and build-time discipline that keeps each entry point light.
 
-| Module     | Entry point                | Responsibility                                                                                                                | May import              |
-| ---------- | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| `core`     | `document-studio/core`     | Schema, validation, migration, configuration, binding, expressions, registry contracts, composite expansion, compilation, RDT | nothing                 |
-| `render`   | `document-studio/render`   | RDT to HTML and CSS, page CSS, header and footer markup, font-face emission                                                   | `core`                  |
-| `designer` | `document-studio/designer` | React editor: canvas, toolbox, inspector, layers, history, preview                                                            | `core`, `render`        |
-| `pdf`      | `document-studio/pdf`      | Browser-safe client surface for requesting PDFs                                                                               | `core`                  |
-| `server`   | `document-studio/server`   | Node-only PDF service with queue and limits                                                                                   | `core`, `render`, `pdf` |
-| root       | `document-studio`          | Lightweight root entry                                                                                                        | `core`, `render`        |
+| Module     | Entry point          | Responsibility                                                                                                                | May import              |
+| ---------- | -------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `core`     | `docstudio/core`     | Schema, validation, migration, configuration, binding, expressions, registry contracts, composite expansion, compilation, RDT | nothing                 |
+| `render`   | `docstudio/render`   | RDT to HTML and CSS, page CSS, header and footer markup, font-face emission                                                   | `core`                  |
+| `designer` | `docstudio/designer` | React editor: canvas, toolbox, inspector, layers, history, preview                                                            | `core`, `render`        |
+| `pdf`      | `docstudio/pdf`      | Browser-safe client surface for requesting PDFs                                                                               | `core`                  |
+| `server`   | `docstudio/server`   | Node-only PDF service with queue and limits                                                                                   | `core`, `render`, `pdf` |
+| root       | `docstudio`          | Lightweight root entry                                                                                                        | `core`, `render`        |
 
 ## Rules
 

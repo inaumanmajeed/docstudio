@@ -1,6 +1,6 @@
 # Architecture overview
 
-Document Studio turns a JSON template and arbitrary JSON data into a document. The system is domain-agnostic: it understands documents, pages, layout, sections, components, text, tables, images, data, bindings, conditions, styles, repeating data, formatting, pagination and output. It has no notion of invoices, patients or orders.
+DocStudio turns a JSON template and arbitrary JSON data into a document. The system is domain-agnostic: it understands documents, pages, layout, sections, components, text, tables, images, data, bindings, conditions, styles, repeating data, formatting, pagination and output. It has no notion of invoices, patients or orders.
 
 ## Pipeline
 
