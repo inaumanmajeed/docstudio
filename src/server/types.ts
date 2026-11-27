@@ -20,6 +20,7 @@ export interface PdfOptionsLike {
   preferCSSPageSize: boolean;
   printBackground: boolean;
   displayHeaderFooter: boolean;
+  tagged: boolean;
   headerTemplate: string;
   footerTemplate: string;
 }
@@ -60,6 +61,10 @@ export interface ServiceLimits {
   readonly maxRemoteImageBytes: number;
 }
 
+export interface PdfFeatures {
+  readonly tagged: boolean;
+}
+
 export interface JobLog {
   readonly id: number;
   readonly status: number;
@@ -73,6 +78,7 @@ export interface PdfServiceOptions {
   readonly assets?: AssetResolver;
   readonly fonts?: FontRegistry;
   readonly limits?: Partial<ServiceLimits>;
+  readonly features?: Partial<PdfFeatures>;
   readonly network?: NetworkAdapter;
   readonly log?: (entry: JobLog) => void;
 }

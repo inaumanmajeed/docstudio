@@ -20,6 +20,7 @@ export type {
   JobLog,
   NetworkAdapter,
   PageLike,
+  PdfFeatures,
   PdfOptionsLike,
   PdfService,
   PdfServiceOptions,

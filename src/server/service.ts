@@ -160,6 +160,7 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
           preferCSSPageSize: true,
           printBackground: true,
           displayHeaderFooter: hasTemplates,
+          tagged: options.features?.tagged ?? true,
           headerTemplate: layout.headerTemplate ?? EMPTY_TEMPLATE,
           footerTemplate: layout.footerTemplate ?? EMPTY_TEMPLATE,
         });
