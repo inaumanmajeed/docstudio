@@ -103,3 +103,11 @@ Diagnostic output is capped by `maxDiagnostics`; when the cap is hit the last en
 | `ASSET_NOT_FOUND`    | warning  | Renderer      | An image asset could not be resolved (no resolver, unknown id, resolver failure)                                 |
 | `ASSET_REJECTED`     | warning  | Renderer      | An image was refused (invalid reference, address not allowed, too large, content does not match its type)        |
 | `FONT_REJECTED`      | error    | Font registry | A font face was refused (invalid family, format, weight, range, size, or content that does not match its format) |
+
+## PDF client
+
+| Code                   | Severity | Raised by              | Meaning                                                                                                   |
+| ---------------------- | -------- | ---------------------- | --------------------------------------------------------------------------------------------------------- |
+| `INVALID_PDF_REQUEST`  | error    | PDF client and service | The request is malformed: not an object, unknown fields, an invalid tree or invalid options, or too large |
+| `PDF_TRANSPORT_FAILED` | error    | PDF client             | The request failed or timed out before an answer arrived                                                  |
+| `PDF_SERVER_ERROR`     | error    | PDF client             | The service answered with an error or something that is not a PDF                                         |

@@ -28,6 +28,7 @@ import {
   type DiagnosticCode,
   type Template,
 } from '../src/core/index.js';
+import { createPdfClient, validatePdfRequest } from '../src/pdf/index.js';
 import { createFontRegistry, render } from '../src/render/index.js';
 
 const text = (id: string, ...content: unknown[]): Record<string, unknown> => ({
@@ -94,7 +95,25 @@ const throwingValidator = {
   },
 };
 
-const SCENARIOS: Record<DiagnosticCode, () => readonly Diagnostic[]> = {
+function minimalRdt(): unknown {
+  const parsed: unknown = JSON.parse(
+    '{"rdtVersion":"1","page":{"width":210,"height":297,"margins":[1,1,1,1]},"body":[]}',
+  );
+  return parsed;
+}
+
+function clientDiagnostics(
+  fetch: Parameters<typeof createPdfClient>[0]['fetch'],
+): Promise<readonly Diagnostic[]> {
+  return createPdfClient({ endpoint: 'x', fetch })
+    .render({ rdt: minimalRdt() })
+    .then((result) => (result.ok ? [] : result.diagnostics));
+}
+
+const SCENARIOS: Record<
+  DiagnosticCode,
+  () => readonly Diagnostic[] | Promise<readonly Diagnostic[]>
+> = {
   LIMIT_EXCEEDED: () => checkJsonData('abcdef', limits({ maxStringLength: 5 })),
   INVALID_JSON_VALUE: () => checkJsonData({ f: () => 1 }),
   INVALID_LIMIT: () => normalizeLimits({ maxJsonDepth: 'x' }).diagnostics,
@@ -259,6 +278,18 @@ const SCENARIOS: Record<DiagnosticCode, () => readonly Diagnostic[]> = {
     });
     return diagnostic === undefined ? [] : [diagnostic];
   },
+  INVALID_PDF_REQUEST: () => validatePdfRequest({}).diagnostics,
+  PDF_TRANSPORT_FAILED: () => clientDiagnostics(() => Promise.reject(new Error('down'))),
+  PDF_SERVER_ERROR: () =>
+    clientDiagnostics(() =>
+      Promise.resolve({
+        ok: false,
+        status: 500,
+        headers: { get: () => null },
+        arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)),
+        text: () => Promise.resolve(''),
+      }),
+    ),
   INVALID_RDT: () => render({}, { target: 'screen' }).diagnostics,
   UNKNOWN_BINDING: () =>
     checkBindings(typed(template([text('a', path('nme'))])), inferDataSchema({ name: 'x' })),
@@ -271,8 +302,8 @@ describe('diagnostic catalog', () => {
     expect(Object.keys(SCENARIOS).sort()).toEqual([...DIAGNOSTIC_CODES].sort());
   });
   for (const code of DIAGNOSTIC_CODES) {
-    it(`produces ${code} from a real scenario with a well-formed pointer`, () => {
-      const diagnostics = SCENARIOS[code]();
+    it(`produces ${code} from a real scenario with a well-formed pointer`, async () => {
+      const diagnostics = await SCENARIOS[code]();
       const found = diagnostics.filter((d) => d.code === code);
       expect(found.length, `no ${code} in ${JSON.stringify(diagnostics)}`).toBeGreaterThan(0);
       for (const diagnostic of found) {
