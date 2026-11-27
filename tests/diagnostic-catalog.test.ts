@@ -29,6 +29,8 @@ import {
   type Template,
 } from '../src/core/index.js';
 import { createPdfClient, validatePdfRequest } from '../src/pdf/index.js';
+import { FakeBrowser } from '../src/server/fake-browser.fixture.js';
+import { createPdfService } from '../src/server/index.js';
 import { createFontRegistry, render } from '../src/render/index.js';
 
 const text = (id: string, ...content: unknown[]): Record<string, unknown> => ({
@@ -100,6 +102,19 @@ function minimalRdt(): unknown {
     '{"rdtVersion":"1","page":{"width":210,"height":297,"margins":[1,1,1,1]},"body":[]}',
   );
   return parsed;
+}
+
+async function serviceFailure(
+  browserOptions: ConstructorParameters<typeof FakeBrowser>[0],
+  limits: NonNullable<Parameters<typeof createPdfService>[0]['limits']>,
+): Promise<readonly Diagnostic[]> {
+  const service = createPdfService({
+    launchBrowser: () => Promise.resolve(new FakeBrowser(browserOptions)),
+    limits,
+  });
+  const result = await service.render({ rdt: minimalRdt() });
+  await service.close();
+  return result.ok ? [] : result.diagnostics;
 }
 
 function clientDiagnostics(
@@ -290,6 +305,29 @@ const SCENARIOS: Record<
         text: () => Promise.resolve(''),
       }),
     ),
+  PDF_QUEUE_FULL: async () => {
+    const browser = new FakeBrowser({ gate: true });
+    const service = createPdfService({
+      launchBrowser: () => Promise.resolve(browser),
+      limits: { concurrency: 1, queueSize: 0 },
+    });
+    const first = service.render({ rdt: minimalRdt() });
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    const second = await service.render({ rdt: minimalRdt() });
+    browser.release();
+    await first;
+    await service.close();
+    return second.ok ? [] : second.diagnostics;
+  },
+  PDF_TIMEOUT: () => serviceFailure({ hang: true }, { jobTimeoutMs: 30 }),
+  PDF_RENDER_FAILED: () => serviceFailure({ failPdf: true }, {}),
+  PDF_TOO_LARGE: () => serviceFailure({}, { maxPdfBytes: 5 }),
+  PDF_UNAVAILABLE: async () => {
+    const service = createPdfService({ launchBrowser: () => Promise.resolve(new FakeBrowser()) });
+    await service.close();
+    const result = await service.render({ rdt: minimalRdt() });
+    return result.ok ? [] : result.diagnostics;
+  },
   INVALID_RDT: () => render({}, { target: 'screen' }).diagnostics,
   UNKNOWN_BINDING: () =>
     checkBindings(typed(template([text('a', path('nme'))])), inferDataSchema({ name: 'x' })),

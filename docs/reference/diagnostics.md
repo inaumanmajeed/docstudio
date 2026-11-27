@@ -111,3 +111,13 @@ Diagnostic output is capped by `maxDiagnostics`; when the cap is hit the last en
 | `INVALID_PDF_REQUEST`  | error    | PDF client and service | The request is malformed: not an object, unknown fields, an invalid tree or invalid options, or too large |
 | `PDF_TRANSPORT_FAILED` | error    | PDF client             | The request failed or timed out before an answer arrived                                                  |
 | `PDF_SERVER_ERROR`     | error    | PDF client             | The service answered with an error or something that is not a PDF                                         |
+
+## PDF service
+
+| Code                | Severity | Raised by   | Meaning                                                                                   |
+| ------------------- | -------- | ----------- | ----------------------------------------------------------------------------------------- |
+| `PDF_QUEUE_FULL`    | error    | PDF service | All workers are busy and the queue is full (HTTP 429)                                     |
+| `PDF_TIMEOUT`       | error    | PDF service | The job exceeded its time limit (HTTP 504); the browser is recycled                       |
+| `PDF_RENDER_FAILED` | error    | PDF service | The browser failed, crashed or produced no PDF (HTTP 500); no internal detail is returned |
+| `PDF_TOO_LARGE`     | error    | PDF service | The request or the resulting PDF exceeds its size limit (HTTP 413)                        |
+| `PDF_UNAVAILABLE`   | error    | PDF service | The service is shutting down (HTTP 503)                                                   |
