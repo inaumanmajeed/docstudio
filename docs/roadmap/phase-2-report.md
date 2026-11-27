@@ -53,3 +53,7 @@ ADR 0018 (renderer conventions), ADR 0019 (PDF service design), and the earlier 
 ## Readiness
 
 All eight milestones and twelve acceptance criteria are met with evidence. Phase 2 awaits the project owner's acceptance. If accepted, `phase/3-designer` advances by fast-forward from `phase/2-renderer-pdf`. Nothing is merged to `main`.
+
+## CI
+
+Linux CI run 46063831385 on `phase/2-renderer-pdf` (commit `18ca3d3`): policy, lint, typecheck, test (including the Chromium PDF tests), build and security all succeeded.

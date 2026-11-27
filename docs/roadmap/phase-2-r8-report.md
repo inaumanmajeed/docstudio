@@ -49,3 +49,7 @@ Minified and gzip, browser bundle with tree shaking: core 107,049 and 34,728 byt
 
 - Declarations for `docstudio/server` use structural types so consumers need no Node type packages; the node bundle check treats `playwright` as external.
 - The service option `features.tagged` can turn tagging off.
+
+## CI
+
+Linux CI run 46063831385 on `phase/2-renderer-pdf` (commit `18ca3d3`): all jobs succeeded.
