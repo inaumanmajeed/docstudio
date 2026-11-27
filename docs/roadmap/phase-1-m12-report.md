@@ -22,3 +22,7 @@ All M12 criteria pass locally. Linux CI is recorded at the end.
 - **Pixel and PDF checks are not part of M12.** Rendering belongs to Phase 2.
 
 No dependency, schema or architecture change.
+
+## CI
+
+Linux CI run 46052725881 on `phase/1-core` (commit `c0f5fc9`): all jobs succeeded, including the golden snapshots with Arabic and Urdu output.
