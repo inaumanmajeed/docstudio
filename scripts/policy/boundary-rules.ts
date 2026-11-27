@@ -68,7 +68,7 @@ export function moduleOf(path: string): ModuleName | undefined {
 }
 
 function isTestFile(path: string): boolean {
-  return /\.test\.ts$/.test(path);
+  return /\.(test|bench|fixture)\.ts$/.test(path);
 }
 
 export function checkBoundaries(files: readonly SourceFile[]): string[] {

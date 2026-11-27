@@ -50,7 +50,7 @@ async function main(): Promise<void> {
   check('tarball contains only dist, package.json, README', stray.length === 0, stray.join(', '));
   check(
     'tarball has no tests or sources',
-    !filePaths.some((p) => p.includes('.test.') || p.startsWith('src/')),
+    !filePaths.some((p) => /\.(test|bench|fixture)\./.test(p) || p.startsWith('src/')),
   );
   const size = typeof info['size'] === 'number' ? info['size'] : 0;
   const unpacked = typeof info['unpackedSize'] === 'number' ? info['unpackedSize'] : 0;
@@ -98,10 +98,22 @@ process.stdout.write(JSON.stringify({ out, failures }));
     'every subpath resolves in Node',
     ['root', 'core', 'render', 'designer', 'pdf', 'server'].every((k) => Array.isArray(out[k])),
   );
+  const names = (key: string): string[] => {
+    const value = out[key];
+    return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+  };
+  const expectedRoot = [...new Set([...names('core'), ...names('render')])].sort();
   check(
-    'root entry exposes core and render only',
-    JSON.stringify(out['root']) ===
-      JSON.stringify(['CORE_MODULE_ID', 'RENDER_DEPENDS_ON', 'RENDER_MODULE_ID']),
+    'root entry exposes exactly the core and render exports',
+    JSON.stringify(names('root')) === JSON.stringify(expectedRoot),
+    `${String(names('root').length)} names`,
+  );
+  check(
+    'root entry exposes no designer, pdf or server exports',
+    !names('root').some(
+      (n) =>
+        names('designer').includes(n) || names('server').includes(n) || names('pdf').includes(n),
+    ),
   );
   check(
     'internal files and unknown subpaths are not importable',
