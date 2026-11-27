@@ -4,7 +4,7 @@ Branch `phase/1-core`. Scope was M4 only: the configuration cascade with locks, 
 
 ## Result
 
-Every M4 acceptance criterion passes locally. Linux CI status is recorded at the end of this report.
+Every M4 acceptance criterion passes locally and on Linux CI (run 46044158727: policy, lint, typecheck, test, build and security all passed, including the performance budgets on the runner).
 
 | #   | Criterion                                                                                                                          | Result       | Evidence                                                                                                                                                                                                                                                                                                                                              |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
