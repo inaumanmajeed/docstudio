@@ -1,0 +1,31 @@
+{
+  "node": "v24.20.0",
+  "platform": "darwin x64",
+  "results": [
+    {
+      "name": "format currency through the evaluator",
+      "count": 100000,
+      "medianMs": 107.43731100000002
+    },
+    {
+      "name": "format number through the evaluator",
+      "count": 100000,
+      "medianMs": 100.9098670000003
+    },
+    {
+      "name": "format percent through the evaluator",
+      "count": 100000,
+      "medianMs": 97.90711100000044
+    },
+    {
+      "name": "format date through the evaluator",
+      "count": 100000,
+      "medianMs": 158.68159100000048
+    },
+    {
+      "name": "format boolean through the evaluator",
+      "count": 100000,
+      "medianMs": 9.838379000000714
+    }
+  ]
+}
