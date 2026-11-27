@@ -1,6 +1,6 @@
 import { createDiagnostic, type DiagnosticCollector, type ResolvedStyle } from '../core/index.js';
 import type { AssetResolver } from './assets.js';
-import { finiteWithin, formatNumber, length, oneOf, sizeValue } from './css-values.js';
+import { familyNames, finiteWithin, formatNumber, length, oneOf, sizeValue } from './css-values.js';
 import { escapeHtml, escapeText } from './escape.js';
 import { styleCss } from './style-css.js';
 import type { StyleSheet } from './stylesheet.js';
@@ -13,6 +13,9 @@ export interface Env {
   readonly assets: AssetResolver | undefined;
   readonly maxImageBytes: number;
   readonly maxNodes: number;
+  readonly region: 'header' | 'footer' | undefined;
+  readonly families: Set<string>;
+  readonly pageNumbers: string[];
   nodes: number;
   exhausted: boolean;
 }
@@ -83,6 +86,10 @@ export function prepare(env: Env, node: Record2, pointer: string, parentKind: st
   if (isStyle(style)) {
     const result = styleCss(style);
     if (result.declarations !== '') css.push(result.declarations);
+    const names = familyNames(style.fontFamily);
+    for (const family of names) env.families.add(family);
+    const lineHeight = typeof style.lineHeight === 'number' ? style.lineHeight : 0;
+    if (names.some((name) => /nastaliq/i.test(name)) && lineHeight < 2) css.push('line-height:2');
     for (const property of result.rejected) {
       warn(
         env,

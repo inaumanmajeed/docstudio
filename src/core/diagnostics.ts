@@ -50,6 +50,7 @@ export const DIAGNOSTIC_CODES = [
   'UNSAFE_STYLE_VALUE',
   'ASSET_NOT_FOUND',
   'ASSET_REJECTED',
+  'FONT_REJECTED',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];

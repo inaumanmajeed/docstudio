@@ -59,3 +59,11 @@ export function trackValue(value: unknown): string | undefined {
 export function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | undefined {
   return allowed.find((candidate) => candidate === value);
 }
+
+export function familyNames(value: unknown): readonly string[] {
+  if (typeof value !== 'string' || !FONT_FAMILY.test(value)) return [];
+  return value
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name.length > 0 && !GENERIC_FAMILIES.has(name));
+}

@@ -16,3 +16,6 @@ export { barcodeBars, barcodeSvg } from './barcode.js';
 export type { BarcodeFormat, Bars } from './barcode.js';
 export { base64, imageSource, matchesMime, DEFAULT_MAX_IMAGE_BYTES } from './assets.js';
 export type { AssetResolver, ImageSource, ResolvedAsset } from './assets.js';
+export { createFontRegistry, fontFaceCss, MAX_FONT_BYTES } from './fonts.js';
+export type { FontFace, FontFormat, FontRegistry } from './fonts.js';
+export type { PdfLayout } from './types.js';

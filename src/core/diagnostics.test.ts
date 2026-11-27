@@ -23,6 +23,7 @@ describe('diagnostics', () => {
       'DIVISION_BY_ZERO',
       'DUPLICATE_ID',
       'DUPLICATE_REGISTRATION',
+      'FONT_REJECTED',
       'FORMATTER_FAILURE',
       'FRAME_MISSING',
       'FRAME_OUTSIDE_FIXED',

@@ -97,6 +97,23 @@ export function renderNode(
       return renderShape(env, input, css, id);
     case 'pageNumber': {
       const format = textOf(input['format']) === '' ? '{n}' : textOf(input['format']);
+      if (env.region !== undefined && env.target === 'pdf') {
+        const html = format
+          .split(/(\{n\}|\{total\})/)
+          .map((part) =>
+            part === '{n}'
+              ? '<span class="pageNumber"></span>'
+              : part === '{total}'
+                ? '<span class="totalPages"></span>'
+                : escapeText(part),
+          )
+          .join('');
+        return `<span ${classAttr(env, 'ds-pagenumber', css)}${id}>${html}</span>`;
+      }
+      if (env.region !== undefined && env.target === 'print') {
+        env.pageNumbers.push(format);
+        return '';
+      }
       return `<span ${classAttr(env, 'ds-pagenumber', css)}${id}>${escapeText(format.replaceAll('{n}', '1').replaceAll('{total}', '1'))}</span>`;
     }
     case 'qr': {
