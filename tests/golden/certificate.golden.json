@@ -1,0 +1,208 @@
+{
+  "tree": {
+    "rdtVersion": "1",
+    "page": {
+      "width": 297,
+      "height": 210,
+      "orientation": "landscape",
+      "margins": [0, 0, 0, 0],
+      "direction": "ltr",
+      "mode": "fixed",
+      "locale": "en"
+    },
+    "body": [
+      {
+        "kind": "fixed",
+        "id": "sheet",
+        "style": {
+          "direction": "ltr",
+          "fontSize": 10,
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "children": [
+          {
+            "kind": "shape",
+            "id": "border",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            },
+            "frame": {
+              "x": 8,
+              "y": 8,
+              "w": 281,
+              "h": 194
+            },
+            "shape": "rect",
+            "stroke": "#b8860b",
+            "strokeWidth": 2
+          },
+          {
+            "kind": "text",
+            "id": "title",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 32,
+              "fontWeight": "bold",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "center",
+              "lineHeight": 1.4
+            },
+            "frame": {
+              "x": 20,
+              "y": 40,
+              "w": 257
+            },
+            "runs": [
+              {
+                "text": "Certificate of Completion",
+                "bound": false
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "id": "who",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 26,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "center",
+              "lineHeight": 1.4
+            },
+            "frame": {
+              "x": 20,
+              "y": 80,
+              "w": 257
+            },
+            "runs": [
+              {
+                "text": "Ada Lovelace",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "id": "what",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "center",
+              "lineHeight": 1.4
+            },
+            "frame": {
+              "x": 20,
+              "y": 110,
+              "w": 257
+            },
+            "runs": [
+              {
+                "text": "has completed ",
+                "bound": false
+              },
+              {
+                "text": "Analytical Engines 101",
+                "bound": true
+              },
+              {
+                "text": " on ",
+                "bound": false
+              },
+              {
+                "text": "March 5, 2026",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "kind": "qr",
+            "id": "qr",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            },
+            "frame": {
+              "x": 20,
+              "y": 160,
+              "w": 30,
+              "h": 30
+            },
+            "value": "https://example.com/verify/CERT-0042",
+            "size": 30
+          },
+          {
+            "kind": "barcode",
+            "id": "code",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            },
+            "frame": {
+              "x": 200,
+              "y": 165,
+              "w": 77,
+              "h": 20
+            },
+            "value": "CERT-0042",
+            "format": "code128"
+          }
+        ],
+        "size": {
+          "w": 297,
+          "h": 210
+        }
+      }
+    ]
+  },
+  "meta": {
+    "rdtVersion": "1",
+    "schemaVersion": "1.0.0",
+    "migrations": [],
+    "templateHash": "sha256:9d34d00ec28986439e74596706d2d1711f008d4a2651c82d662e6f9a84e339a4",
+    "configHash": "sha256:c425496751b639763fd3a2f7fc89579c1d79be6cc9100496de6bddad3671fa93",
+    "treeHash": "sha256:4044b06ffe39fe02172c9966d085f19527221f3a67be1add5adeaf48b9bebcdf",
+    "components": [],
+    "stats": {
+      "nodes": 7,
+      "tableRows": 0,
+      "cells": 0,
+      "textRuns": 6
+    },
+    "errors": 0,
+    "warnings": 0
+  },
+  "diagnostics": []
+}

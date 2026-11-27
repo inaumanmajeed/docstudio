@@ -1,0 +1,516 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Invoice",
+  "styles": {
+    "title": {
+      "fontSize": 20,
+      "fontWeight": "bold"
+    },
+    "muted": {
+      "color": "#666666"
+    }
+  },
+  "page": {
+    "header": {
+      "height": 15,
+      "children": [
+        {
+          "id": "brand",
+          "type": "text",
+          "content": ["DocStudio Ltd"],
+          "styleRef": "muted"
+        }
+      ]
+    },
+    "footer": {
+      "height": 12,
+      "children": [
+        {
+          "id": "pg",
+          "type": "pageNumber",
+          "format": "Page {n} of {total}"
+        }
+      ]
+    }
+  },
+  "body": [
+    {
+      "id": "title",
+      "type": "text",
+      "content": [
+        "Invoice ",
+        {
+          "path": "invoice.number"
+        }
+      ],
+      "styleRef": "title"
+    },
+    {
+      "id": "parties",
+      "type": "row",
+      "gap": 8,
+      "children": [
+        {
+          "id": "cust",
+          "type": "text",
+          "content": [
+            {
+              "path": "customer.name"
+            },
+            "\n",
+            {
+              "path": "customer.address"
+            }
+          ]
+        },
+        {
+          "id": "date",
+          "type": "text",
+          "content": [
+            "Date: ",
+            {
+              "fn": "format",
+              "args": [
+                "date",
+                {
+                  "path": "invoice.date"
+                },
+                "long"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "type": "table",
+      "source": {
+        "path": "items"
+      },
+      "zebra": true,
+      "columns": [
+        {
+          "id": "name",
+          "header": "Item",
+          "cell": {
+            "path": "name"
+          }
+        },
+        {
+          "id": "qty",
+          "header": "Qty",
+          "cell": {
+            "path": "quantity"
+          },
+          "align": "end",
+          "width": {
+            "mode": "fixed",
+            "value": 15
+          }
+        },
+        {
+          "id": "price",
+          "header": "Price",
+          "cell": {
+            "fn": "format",
+            "args": [
+              "number",
+              {
+                "fn": "number",
+                "args": [
+                  {
+                    "path": "price",
+                    "fallback": 0
+                  }
+                ]
+              },
+              2
+            ]
+          },
+          "align": "end"
+        },
+        {
+          "id": "total",
+          "header": "Total",
+          "cell": {
+            "fn": "format",
+            "args": [
+              "number",
+              {
+                "fn": "round",
+                "args": [
+                  {
+                    "fn": "mul",
+                    "args": [
+                      {
+                        "path": "quantity"
+                      },
+                      {
+                        "fn": "number",
+                        "args": [
+                          {
+                            "path": "price",
+                            "fallback": 0
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  2
+                ]
+              },
+              2
+            ]
+          },
+          "align": "end"
+        }
+      ],
+      "footer": [
+        {
+          "cells": [
+            {
+              "text": "Subtotal",
+              "span": 3
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "currency",
+                  {
+                    "fn": "round",
+                    "args": [
+                      {
+                        "fn": "sum",
+                        "args": [
+                          {
+                            "path": "$rows"
+                          }
+                        ],
+                        "of": {
+                          "fn": "round",
+                          "args": [
+                            {
+                              "fn": "mul",
+                              "args": [
+                                {
+                                  "path": "quantity"
+                                },
+                                {
+                                  "fn": "number",
+                                  "args": [
+                                    {
+                                      "path": "price",
+                                      "fallback": 0
+                                    }
+                                  ]
+                                }
+                              ]
+                            },
+                            2
+                          ]
+                        }
+                      },
+                      2
+                    ]
+                  },
+                  "USD"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Tax",
+              "span": 3
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "currency",
+                  {
+                    "fn": "round",
+                    "args": [
+                      {
+                        "fn": "mul",
+                        "args": [
+                          {
+                            "fn": "round",
+                            "args": [
+                              {
+                                "fn": "sum",
+                                "args": [
+                                  {
+                                    "path": "$rows"
+                                  }
+                                ],
+                                "of": {
+                                  "fn": "round",
+                                  "args": [
+                                    {
+                                      "fn": "mul",
+                                      "args": [
+                                        {
+                                          "path": "quantity"
+                                        },
+                                        {
+                                          "fn": "number",
+                                          "args": [
+                                            {
+                                              "path": "price",
+                                              "fallback": 0
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    },
+                                    2
+                                  ]
+                                }
+                              },
+                              2
+                            ]
+                          },
+                          {
+                            "path": "invoice.taxRate"
+                          }
+                        ]
+                      },
+                      2
+                    ]
+                  },
+                  "USD"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Discount",
+              "span": 3
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "currency",
+                  {
+                    "path": "invoice.discount"
+                  },
+                  "USD"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Total",
+              "span": 3
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "currency",
+                  {
+                    "fn": "round",
+                    "args": [
+                      {
+                        "fn": "sub",
+                        "args": [
+                          {
+                            "fn": "add",
+                            "args": [
+                              {
+                                "fn": "round",
+                                "args": [
+                                  {
+                                    "fn": "sum",
+                                    "args": [
+                                      {
+                                        "path": "$rows"
+                                      }
+                                    ],
+                                    "of": {
+                                      "fn": "round",
+                                      "args": [
+                                        {
+                                          "fn": "mul",
+                                          "args": [
+                                            {
+                                              "path": "quantity"
+                                            },
+                                            {
+                                              "fn": "number",
+                                              "args": [
+                                                {
+                                                  "path": "price",
+                                                  "fallback": 0
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        },
+                                        2
+                                      ]
+                                    }
+                                  },
+                                  2
+                                ]
+                              },
+                              {
+                                "fn": "round",
+                                "args": [
+                                  {
+                                    "fn": "mul",
+                                    "args": [
+                                      {
+                                        "fn": "round",
+                                        "args": [
+                                          {
+                                            "fn": "sum",
+                                            "args": [
+                                              {
+                                                "path": "$rows"
+                                              }
+                                            ],
+                                            "of": {
+                                              "fn": "round",
+                                              "args": [
+                                                {
+                                                  "fn": "mul",
+                                                  "args": [
+                                                    {
+                                                      "path": "quantity"
+                                                    },
+                                                    {
+                                                      "fn": "number",
+                                                      "args": [
+                                                        {
+                                                          "path": "price",
+                                                          "fallback": 0
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                },
+                                                2
+                                              ]
+                                            }
+                                          },
+                                          2
+                                        ]
+                                      },
+                                      {
+                                        "path": "invoice.taxRate"
+                                      }
+                                    ]
+                                  },
+                                  2
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            "path": "invoice.discount"
+                          }
+                        ]
+                      },
+                      2
+                    ]
+                  },
+                  "USD"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "type": "section",
+      "when": {
+        "fn": "not",
+        "args": [
+          {
+            "fn": "isEmpty",
+            "args": [
+              {
+                "path": "invoice.notes"
+              }
+            ]
+          }
+        ]
+      },
+      "children": [
+        {
+          "id": "notes-text",
+          "type": "text",
+          "content": [
+            "Notes: ",
+            {
+              "path": "invoice.notes"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "allergies",
+      "type": "repeater",
+      "source": {
+        "path": "allergies"
+      },
+      "children": [
+        {
+          "id": "allergy",
+          "type": "text",
+          "content": [
+            {
+              "path": "$index"
+            },
+            ". ",
+            {
+              "path": "name"
+            }
+          ]
+        }
+      ],
+      "empty": [
+        {
+          "id": "none",
+          "type": "text",
+          "content": ["No allergies recorded"],
+          "styleRef": "muted"
+        }
+      ]
+    },
+    {
+      "id": "late",
+      "type": "text",
+      "content": ["Payment is overdue"],
+      "style": {
+        "color": "#aa0000"
+      },
+      "when": {
+        "fn": "gt",
+        "args": [
+          {
+            "path": "invoice.daysOverdue",
+            "fallback": 0
+          },
+          0
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,319 @@
+{
+  "tree": {
+    "rdtVersion": "1",
+    "page": {
+      "width": 210,
+      "height": 297,
+      "orientation": "portrait",
+      "margins": [15, 15, 15, 15],
+      "direction": "rtl",
+      "mode": "flow",
+      "locale": "ar"
+    },
+    "body": [
+      {
+        "kind": "text",
+        "id": "title",
+        "style": {
+          "direction": "rtl",
+          "fontSize": 18,
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "runs": [
+          {
+            "text": "كشف الحساب: ",
+            "bound": false
+          },
+          {
+            "text": "شركة النور",
+            "bound": true
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "id": "date",
+        "style": {
+          "direction": "rtl",
+          "fontSize": 10,
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "runs": [
+          {
+            "text": "التاريخ: ",
+            "bound": false
+          },
+          {
+            "text": "5 مارس 2026",
+            "bound": true
+          }
+        ]
+      },
+      {
+        "kind": "table",
+        "id": "tbl",
+        "style": {
+          "direction": "rtl",
+          "fontSize": 10,
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "columns": [
+          {
+            "id": "desc",
+            "header": "البيان",
+            "style": {
+              "direction": "rtl",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          },
+          {
+            "id": "amt",
+            "header": "المبلغ",
+            "align": "end",
+            "style": {
+              "direction": "rtl",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          }
+        ],
+        "rows": [
+          {
+            "cells": [
+              {
+                "text": "خدمات استشارية",
+                "bound": true
+              },
+              {
+                "text": "1,500.50",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "صيانة",
+                "bound": true
+              },
+              {
+                "text": "320.00",
+                "bound": true
+              }
+            ]
+          }
+        ],
+        "footer": [
+          {
+            "cells": [
+              {
+                "text": "المجموع",
+                "bound": false,
+                "span": 1
+              },
+              {
+                "text": "1,820.50",
+                "bound": true,
+                "span": 1
+              }
+            ]
+          }
+        ],
+        "repeatHeader": true,
+        "zebra": false,
+        "rowBreak": "avoid"
+      },
+      {
+        "kind": "section",
+        "id": "urdu",
+        "style": {
+          "direction": "rtl",
+          "fontSize": 10,
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Naskh Arabic",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "children": [
+          {
+            "kind": "text",
+            "id": "ur-title",
+            "style": {
+              "direction": "rtl",
+              "fontSize": 16,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Naskh Arabic",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            },
+            "runs": [
+              {
+                "text": "رسید: ",
+                "bound": false
+              },
+              {
+                "text": "نور کمپنی",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "kind": "table",
+            "id": "ur-tbl",
+            "style": {
+              "direction": "rtl",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Naskh Arabic",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            },
+            "columns": [
+              {
+                "id": "u1",
+                "header": "تفصیل",
+                "style": {
+                  "direction": "rtl",
+                  "fontSize": 10,
+                  "fontWeight": "normal",
+                  "fontStyle": "normal",
+                  "fontFamily": "Noto Naskh Arabic",
+                  "color": "#000000",
+                  "textAlign": "start",
+                  "lineHeight": 1.4
+                }
+              },
+              {
+                "id": "u2",
+                "header": "رقم",
+                "align": "end",
+                "style": {
+                  "direction": "rtl",
+                  "fontSize": 10,
+                  "fontWeight": "normal",
+                  "fontStyle": "normal",
+                  "fontFamily": "Noto Naskh Arabic",
+                  "color": "#000000",
+                  "textAlign": "start",
+                  "lineHeight": 1.4
+                }
+              }
+            ],
+            "rows": [
+              {
+                "cells": [
+                  {
+                    "text": "مشاورتی خدمات",
+                    "bound": true
+                  },
+                  {
+                    "text": "1500.5",
+                    "bound": true
+                  }
+                ]
+              },
+              {
+                "cells": [
+                  {
+                    "text": "دیکھ بھال",
+                    "bound": true
+                  },
+                  {
+                    "text": "320",
+                    "bound": true
+                  }
+                ]
+              }
+            ],
+            "footer": [],
+            "repeatHeader": true,
+            "zebra": false,
+            "rowBreak": "avoid"
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "id": "mixed",
+        "style": {
+          "direction": "rtl",
+          "fontSize": 10,
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "runs": [
+          {
+            "text": "Order ",
+            "bound": false
+          },
+          {
+            "text": "A-1042",
+            "bound": true
+          },
+          {
+            "text": " - طلب ",
+            "bound": false
+          },
+          {
+            "text": "A-1042",
+            "bound": true
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "rdtVersion": "1",
+    "schemaVersion": "1.0.0",
+    "migrations": [],
+    "templateHash": "sha256:0852ca7b9b51e5a7369c6a9a1e9dc8138a27773597eead37ed4812dd296626aa",
+    "configHash": "sha256:afe06d9d94dd12e3137065491563d1c69908e2efe640f5c24a0c443413e7a9eb",
+    "treeHash": "sha256:cdb4901d3b7ebd4e7a8eed8a0dfc0aa6a8b2653c135317ae856b2bfad5989f0d",
+    "components": [],
+    "stats": {
+      "nodes": 7,
+      "tableRows": 4,
+      "cells": 8,
+      "textRuns": 10
+    },
+    "errors": 0,
+    "warnings": 0
+  },
+  "diagnostics": []
+}

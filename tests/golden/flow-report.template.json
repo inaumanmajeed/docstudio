@@ -1,0 +1,296 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Flow report",
+  "styles": {
+    "h": {
+      "fontSize": 16,
+      "fontWeight": "bold"
+    },
+    "warn": {
+      "color": "#b00020"
+    }
+  },
+  "page": {
+    "header": {
+      "height": 14,
+      "children": [
+        {
+          "id": "rh",
+          "type": "text",
+          "content": [
+            "Quarterly report: ",
+            {
+              "path": "title"
+            }
+          ]
+        }
+      ]
+    },
+    "footer": {
+      "height": 10,
+      "children": [
+        {
+          "id": "rp",
+          "type": "pageNumber"
+        }
+      ]
+    }
+  },
+  "body": [
+    {
+      "id": "h1",
+      "type": "text",
+      "content": [
+        {
+          "path": "title"
+        }
+      ],
+      "styleRef": "h"
+    },
+    {
+      "id": "summary",
+      "type": "text",
+      "content": [
+        "Rows: ",
+        {
+          "fn": "count",
+          "args": [
+            {
+              "path": "rows"
+            }
+          ]
+        },
+        ". Total value: ",
+        {
+          "fn": "format",
+          "args": [
+            "number",
+            {
+              "fn": "sum",
+              "args": [
+                {
+                  "path": "rows"
+                }
+              ],
+              "of": {
+                "fn": "mul",
+                "args": [
+                  {
+                    "path": "quantity"
+                  },
+                  {
+                    "path": "price"
+                  }
+                ]
+              }
+            },
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "items",
+      "type": "table",
+      "source": {
+        "path": "rows"
+      },
+      "repeatHeader": true,
+      "rowBreak": "avoid",
+      "emptyState": {
+        "mode": "message",
+        "text": "No rows"
+      },
+      "columns": [
+        {
+          "id": "id",
+          "header": "Id",
+          "cell": {
+            "path": "id"
+          }
+        },
+        {
+          "id": "name",
+          "header": "Name",
+          "cell": {
+            "path": "name"
+          }
+        },
+        {
+          "id": "qty",
+          "header": "Qty",
+          "cell": {
+            "path": "quantity"
+          },
+          "align": "end"
+        },
+        {
+          "id": "price",
+          "header": "Price",
+          "cell": {
+            "fn": "format",
+            "args": [
+              "number",
+              {
+                "path": "price"
+              },
+              2
+            ]
+          },
+          "align": "end"
+        },
+        {
+          "id": "total",
+          "header": "Total",
+          "cell": {
+            "fn": "format",
+            "args": [
+              "number",
+              {
+                "fn": "mul",
+                "args": [
+                  {
+                    "path": "quantity"
+                  },
+                  {
+                    "path": "price"
+                  }
+                ]
+              },
+              2
+            ]
+          },
+          "align": "end"
+        },
+        {
+          "id": "note",
+          "header": "Note",
+          "cell": {
+            "path": "note",
+            "fallback": "-"
+          }
+        }
+      ],
+      "footer": [
+        {
+          "cells": [
+            {
+              "text": "Total",
+              "span": 4
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "fn": "sum",
+                    "args": [
+                      {
+                        "path": "$rows"
+                      }
+                    ],
+                    "of": {
+                      "fn": "mul",
+                      "args": [
+                        {
+                          "path": "quantity"
+                        },
+                        {
+                          "path": "price"
+                        }
+                      ]
+                    }
+                  },
+                  2
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flagged",
+      "type": "section",
+      "when": {
+        "fn": "gt",
+        "args": [
+          {
+            "fn": "count",
+            "args": [
+              {
+                "path": "flags"
+              }
+            ]
+          },
+          0
+        ]
+      },
+      "children": [
+        {
+          "id": "fh",
+          "type": "text",
+          "content": ["Flags"],
+          "styleRef": "h"
+        },
+        {
+          "id": "frep",
+          "type": "repeater",
+          "source": {
+            "path": "flags"
+          },
+          "children": [
+            {
+              "id": "flag",
+              "type": "text",
+              "content": [
+                {
+                  "path": "$index"
+                },
+                ": ",
+                {
+                  "path": "label"
+                },
+                " (",
+                {
+                  "fn": "if",
+                  "args": [
+                    {
+                      "fn": "gt",
+                      "args": [
+                        {
+                          "path": "severity"
+                        },
+                        2
+                      ]
+                    },
+                    "high",
+                    "low"
+                  ]
+                },
+                ")"
+              ],
+              "styleWhen": [
+                {
+                  "when": {
+                    "fn": "gt",
+                    "args": [
+                      {
+                        "path": "severity"
+                      },
+                      2
+                    ]
+                  },
+                  "style": {
+                    "color": "#b00020"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

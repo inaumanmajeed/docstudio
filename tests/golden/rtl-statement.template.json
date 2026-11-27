@@ -1,0 +1,169 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "RTL statement",
+  "config": {
+    "locale": "ar",
+    "page": {
+      "direction": "rtl",
+      "size": "A4"
+    }
+  },
+  "body": [
+    {
+      "id": "title",
+      "type": "text",
+      "content": [
+        "كشف الحساب: ",
+        {
+          "path": "customer.ar"
+        }
+      ],
+      "style": {
+        "fontSize": 18,
+        "fontWeight": "bold"
+      }
+    },
+    {
+      "id": "date",
+      "type": "text",
+      "content": [
+        "التاريخ: ",
+        {
+          "fn": "format",
+          "args": [
+            "date",
+            {
+              "path": "date"
+            },
+            "long"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tbl",
+      "type": "table",
+      "source": {
+        "path": "lines"
+      },
+      "columns": [
+        {
+          "id": "desc",
+          "header": "البيان",
+          "cell": {
+            "path": "ar"
+          }
+        },
+        {
+          "id": "amt",
+          "header": "المبلغ",
+          "cell": {
+            "fn": "format",
+            "args": [
+              "number",
+              {
+                "path": "amount"
+              },
+              2
+            ]
+          },
+          "align": "end"
+        }
+      ],
+      "footer": [
+        {
+          "cells": [
+            {
+              "text": "المجموع",
+              "span": 1
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "fn": "sum",
+                    "args": [
+                      {
+                        "path": "$rows"
+                      }
+                    ],
+                    "of": {
+                      "path": "amount"
+                    }
+                  },
+                  2
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "urdu",
+      "type": "section",
+      "config": {
+        "direction": "rtl",
+        "style": {
+          "fontFamily": "Noto Naskh Arabic"
+        }
+      },
+      "children": [
+        {
+          "id": "ur-title",
+          "type": "text",
+          "content": [
+            "رسید: ",
+            {
+              "path": "customer.ur"
+            }
+          ],
+          "style": {
+            "fontSize": 16
+          }
+        },
+        {
+          "id": "ur-tbl",
+          "type": "table",
+          "source": {
+            "path": "lines"
+          },
+          "columns": [
+            {
+              "id": "u1",
+              "header": "تفصیل",
+              "cell": {
+                "path": "ur"
+              }
+            },
+            {
+              "id": "u2",
+              "header": "رقم",
+              "cell": {
+                "path": "amount"
+              },
+              "align": "end"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mixed",
+      "type": "text",
+      "content": [
+        "Order ",
+        {
+          "path": "order"
+        },
+        " - ",
+        "طلب ",
+        {
+          "path": "order"
+        }
+      ]
+    }
+  ]
+}

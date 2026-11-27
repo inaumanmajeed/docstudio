@@ -1,0 +1,82 @@
+{
+  "stats": {
+    "nodes": 5,
+    "tableRows": 500,
+    "cells": 3000,
+    "textRuns": 7
+  },
+  "treeHash": "sha256:614b81420d6376fb1fab3893fb099d65e522ecf8f6b4652bc7f28447c90c29d3",
+  "templateHash": "sha256:51abdb441ca11078e9ad2f5d9ade0f0caf9bbde9201c88d4702f99aa016e2700",
+  "firstRow": {
+    "cells": [
+      {
+        "text": "R000",
+        "bound": true
+      },
+      {
+        "text": "Item 0",
+        "bound": true
+      },
+      {
+        "text": "1",
+        "bound": true
+      },
+      {
+        "text": "0.25",
+        "bound": true
+      },
+      {
+        "text": "0.25",
+        "bound": true
+      },
+      {
+        "text": "-",
+        "bound": true
+      }
+    ]
+  },
+  "lastRow": {
+    "cells": [
+      {
+        "text": "R499",
+        "bound": true
+      },
+      {
+        "text": "Item 499",
+        "bound": true
+      },
+      {
+        "text": "5",
+        "bound": true
+      },
+      {
+        "text": "463.25",
+        "bound": true
+      },
+      {
+        "text": "2,316.25",
+        "bound": true
+      },
+      {
+        "text": "ok",
+        "bound": true
+      }
+    ]
+  },
+  "footer": [
+    {
+      "cells": [
+        {
+          "text": "Total",
+          "bound": false,
+          "span": 4
+        },
+        {
+          "text": "616,952.50",
+          "bound": true,
+          "span": 1
+        }
+      ]
+    }
+  ]
+}

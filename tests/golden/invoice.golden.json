@@ -1,0 +1,414 @@
+{
+  "tree": {
+    "rdtVersion": "1",
+    "page": {
+      "width": 210,
+      "height": 297,
+      "orientation": "portrait",
+      "margins": [15, 15, 15, 15],
+      "direction": "ltr",
+      "mode": "flow",
+      "locale": "en"
+    },
+    "header": {
+      "height": 15,
+      "children": [
+        {
+          "kind": "text",
+          "id": "brand",
+          "style": {
+            "direction": "ltr",
+            "fontSize": 10,
+            "fontWeight": "normal",
+            "fontStyle": "normal",
+            "fontFamily": "Noto Sans",
+            "color": "#666666",
+            "textAlign": "start",
+            "lineHeight": 1.4
+          },
+          "runs": [
+            {
+              "text": "DocStudio Ltd",
+              "bound": false
+            }
+          ]
+        }
+      ]
+    },
+    "footer": {
+      "height": 12,
+      "children": [
+        {
+          "kind": "pageNumber",
+          "id": "pg",
+          "style": {
+            "direction": "ltr",
+            "fontSize": 10,
+            "fontWeight": "normal",
+            "fontStyle": "normal",
+            "fontFamily": "Noto Sans",
+            "color": "#000000",
+            "textAlign": "start",
+            "lineHeight": 1.4
+          },
+          "format": "Page {n} of {total}"
+        }
+      ]
+    },
+    "body": [
+      {
+        "kind": "text",
+        "id": "title",
+        "style": {
+          "direction": "ltr",
+          "fontSize": 20,
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "runs": [
+          {
+            "text": "Invoice ",
+            "bound": false
+          },
+          {
+            "text": "INV-1001",
+            "bound": true
+          }
+        ]
+      },
+      {
+        "kind": "row",
+        "id": "parties",
+        "style": {
+          "direction": "ltr",
+          "fontSize": 10,
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "children": [
+          {
+            "kind": "text",
+            "id": "cust",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            },
+            "runs": [
+              {
+                "text": "John Doe",
+                "bound": true
+              },
+              {
+                "text": "\n",
+                "bound": false
+              },
+              {
+                "text": "New York",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "id": "date",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            },
+            "runs": [
+              {
+                "text": "Date: ",
+                "bound": false
+              },
+              {
+                "text": "November 27, 2026",
+                "bound": true
+              }
+            ]
+          }
+        ],
+        "gap": 8
+      },
+      {
+        "kind": "table",
+        "id": "lines",
+        "style": {
+          "direction": "ltr",
+          "fontSize": 10,
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "columns": [
+          {
+            "id": "name",
+            "header": "Item",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          },
+          {
+            "id": "qty",
+            "header": "Qty",
+            "width": {
+              "mode": "fixed",
+              "value": 15
+            },
+            "align": "end",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          },
+          {
+            "id": "price",
+            "header": "Price",
+            "align": "end",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          },
+          {
+            "id": "total",
+            "header": "Total",
+            "align": "end",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          }
+        ],
+        "rows": [
+          {
+            "cells": [
+              {
+                "text": "Product A",
+                "bound": true
+              },
+              {
+                "text": "2",
+                "bound": true
+              },
+              {
+                "text": "100.00",
+                "bound": true
+              },
+              {
+                "text": "200.00",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "Product B",
+                "bound": true
+              },
+              {
+                "text": "3",
+                "bound": true
+              },
+              {
+                "text": "100.33",
+                "bound": true
+              },
+              {
+                "text": "301.00",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "Service C",
+                "bound": true
+              },
+              {
+                "text": "1",
+                "bound": true
+              },
+              {
+                "text": "49.99",
+                "bound": true
+              },
+              {
+                "text": "49.99",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "Missing price",
+                "bound": true
+              },
+              {
+                "text": "4",
+                "bound": true
+              },
+              {
+                "text": "0.00",
+                "bound": true
+              },
+              {
+                "text": "0.00",
+                "bound": true
+              }
+            ]
+          }
+        ],
+        "footer": [
+          {
+            "cells": [
+              {
+                "text": "Subtotal",
+                "bound": false,
+                "span": 3
+              },
+              {
+                "text": "$550.99",
+                "bound": true,
+                "span": 1
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "Tax",
+                "bound": false,
+                "span": 3
+              },
+              {
+                "text": "$55.10",
+                "bound": true,
+                "span": 1
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "Discount",
+                "bound": false,
+                "span": 3
+              },
+              {
+                "text": "$5.00",
+                "bound": true,
+                "span": 1
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "Total",
+                "bound": false,
+                "span": 3
+              },
+              {
+                "text": "$601.09",
+                "bound": true,
+                "span": 1
+              }
+            ]
+          }
+        ],
+        "repeatHeader": true,
+        "zebra": true,
+        "rowBreak": "avoid"
+      },
+      {
+        "kind": "text",
+        "id": "none",
+        "style": {
+          "direction": "ltr",
+          "fontSize": 10,
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#666666",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "runs": [
+          {
+            "text": "No allergies recorded",
+            "bound": false
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "rdtVersion": "1",
+    "schemaVersion": "1.0.0",
+    "migrations": [],
+    "templateHash": "sha256:3afd4d7fb0972e5b3303e5e3f221172d436b5ff9d7c809f9af4ac28431add40f",
+    "configHash": "sha256:ea229ee73992498c4ebd77658a59deb8b75b4a62f07374e1be31d86d2b93eaa3",
+    "treeHash": "sha256:dd76aa27a168a3c1608f28d87d9db16e4944b8040ecfae088bb98a3941b4fbf8",
+    "components": [],
+    "stats": {
+      "nodes": 8,
+      "tableRows": 4,
+      "cells": 16,
+      "textRuns": 9
+    },
+    "errors": 0,
+    "warnings": 0
+  },
+  "diagnostics": []
+}

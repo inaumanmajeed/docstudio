@@ -1,0 +1,133 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Certificate",
+  "config": {
+    "page": {
+      "size": "A4",
+      "orientation": "landscape",
+      "margins": 0,
+      "mode": "fixed"
+    }
+  },
+  "body": [
+    {
+      "id": "sheet",
+      "type": "fixed",
+      "size": {
+        "w": 297,
+        "h": 210
+      },
+      "children": [
+        {
+          "id": "border",
+          "type": "shape",
+          "shape": "rect",
+          "stroke": "#b8860b",
+          "strokeWidth": 2,
+          "frame": {
+            "x": 8,
+            "y": 8,
+            "w": 281,
+            "h": 194
+          }
+        },
+        {
+          "id": "title",
+          "type": "text",
+          "content": ["Certificate of Completion"],
+          "style": {
+            "fontSize": 32,
+            "textAlign": "center",
+            "fontWeight": "bold"
+          },
+          "frame": {
+            "x": 20,
+            "y": 40,
+            "w": 257
+          }
+        },
+        {
+          "id": "who",
+          "type": "text",
+          "content": [
+            {
+              "path": "recipient.name"
+            }
+          ],
+          "style": {
+            "fontSize": 26,
+            "textAlign": "center"
+          },
+          "frame": {
+            "x": 20,
+            "y": 80,
+            "w": 257
+          }
+        },
+        {
+          "id": "what",
+          "type": "text",
+          "content": [
+            "has completed ",
+            {
+              "path": "course"
+            },
+            " on ",
+            {
+              "fn": "format",
+              "args": [
+                "date",
+                {
+                  "path": "date"
+                },
+                "long"
+              ]
+            }
+          ],
+          "style": {
+            "textAlign": "center"
+          },
+          "frame": {
+            "x": 20,
+            "y": 110,
+            "w": 257
+          }
+        },
+        {
+          "id": "qr",
+          "type": "qr",
+          "value": {
+            "fn": "concat",
+            "args": [
+              "https://example.com/verify/",
+              {
+                "path": "id"
+              }
+            ]
+          },
+          "size": 30,
+          "frame": {
+            "x": 20,
+            "y": 160,
+            "w": 30,
+            "h": 30
+          }
+        },
+        {
+          "id": "code",
+          "type": "barcode",
+          "value": {
+            "path": "id"
+          },
+          "format": "code128",
+          "frame": {
+            "x": 200,
+            "y": 165,
+            "w": 77,
+            "h": 20
+          }
+        }
+      ]
+    }
+  ]
+}

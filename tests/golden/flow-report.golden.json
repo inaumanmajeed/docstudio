@@ -1,0 +1,1494 @@
+{
+  "tree": {
+    "rdtVersion": "1",
+    "page": {
+      "width": 210,
+      "height": 297,
+      "orientation": "portrait",
+      "margins": [15, 15, 15, 15],
+      "direction": "ltr",
+      "mode": "flow",
+      "locale": "en"
+    },
+    "header": {
+      "height": 14,
+      "children": [
+        {
+          "kind": "text",
+          "id": "rh",
+          "style": {
+            "direction": "ltr",
+            "fontSize": 10,
+            "fontWeight": "normal",
+            "fontStyle": "normal",
+            "fontFamily": "Noto Sans",
+            "color": "#000000",
+            "textAlign": "start",
+            "lineHeight": 1.4
+          },
+          "runs": [
+            {
+              "text": "Quarterly report: ",
+              "bound": false
+            },
+            {
+              "text": "Q4",
+              "bound": true
+            }
+          ]
+        }
+      ]
+    },
+    "footer": {
+      "height": 10,
+      "children": [
+        {
+          "kind": "pageNumber",
+          "id": "rp",
+          "style": {
+            "direction": "ltr",
+            "fontSize": 10,
+            "fontWeight": "normal",
+            "fontStyle": "normal",
+            "fontFamily": "Noto Sans",
+            "color": "#000000",
+            "textAlign": "start",
+            "lineHeight": 1.4
+          }
+        }
+      ]
+    },
+    "body": [
+      {
+        "kind": "text",
+        "id": "h1",
+        "style": {
+          "direction": "ltr",
+          "fontSize": 16,
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "runs": [
+          {
+            "text": "Q4",
+            "bound": true
+          }
+        ]
+      },
+      {
+        "kind": "text",
+        "id": "summary",
+        "style": {
+          "direction": "ltr",
+          "fontSize": 10,
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "runs": [
+          {
+            "text": "Rows: ",
+            "bound": false
+          },
+          {
+            "text": "40",
+            "bound": true
+          },
+          {
+            "text": ". Total value: ",
+            "bound": false
+          },
+          {
+            "text": "47,537.50",
+            "bound": true
+          }
+        ]
+      },
+      {
+        "kind": "table",
+        "id": "items",
+        "style": {
+          "direction": "ltr",
+          "fontSize": 10,
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "columns": [
+          {
+            "id": "id",
+            "header": "Id",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          },
+          {
+            "id": "name",
+            "header": "Name",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          },
+          {
+            "id": "qty",
+            "header": "Qty",
+            "align": "end",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          },
+          {
+            "id": "price",
+            "header": "Price",
+            "align": "end",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          },
+          {
+            "id": "total",
+            "header": "Total",
+            "align": "end",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          },
+          {
+            "id": "note",
+            "header": "Note",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            }
+          }
+        ],
+        "rows": [
+          {
+            "cells": [
+              {
+                "text": "R000",
+                "bound": true
+              },
+              {
+                "text": "Item 0",
+                "bound": true
+              },
+              {
+                "text": "1",
+                "bound": true
+              },
+              {
+                "text": "0.25",
+                "bound": true
+              },
+              {
+                "text": "0.25",
+                "bound": true
+              },
+              {
+                "text": "-",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R001",
+                "bound": true
+              },
+              {
+                "text": "Item 1",
+                "bound": true
+              },
+              {
+                "text": "2",
+                "bound": true
+              },
+              {
+                "text": "37.25",
+                "bound": true
+              },
+              {
+                "text": "74.50",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R002",
+                "bound": true
+              },
+              {
+                "text": "Item 2",
+                "bound": true
+              },
+              {
+                "text": "3",
+                "bound": true
+              },
+              {
+                "text": "74.25",
+                "bound": true
+              },
+              {
+                "text": "222.75",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R003",
+                "bound": true
+              },
+              {
+                "text": "Item 3",
+                "bound": true
+              },
+              {
+                "text": "4",
+                "bound": true
+              },
+              {
+                "text": "111.25",
+                "bound": true
+              },
+              {
+                "text": "445.00",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R004",
+                "bound": true
+              },
+              {
+                "text": "Item 4",
+                "bound": true
+              },
+              {
+                "text": "5",
+                "bound": true
+              },
+              {
+                "text": "148.25",
+                "bound": true
+              },
+              {
+                "text": "741.25",
+                "bound": true
+              },
+              {
+                "text": "-",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R005",
+                "bound": true
+              },
+              {
+                "text": "Item 5",
+                "bound": true
+              },
+              {
+                "text": "6",
+                "bound": true
+              },
+              {
+                "text": "185.25",
+                "bound": true
+              },
+              {
+                "text": "1,111.50",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R006",
+                "bound": true
+              },
+              {
+                "text": "Item 6",
+                "bound": true
+              },
+              {
+                "text": "7",
+                "bound": true
+              },
+              {
+                "text": "222.25",
+                "bound": true
+              },
+              {
+                "text": "1,555.75",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R007",
+                "bound": true
+              },
+              {
+                "text": "Item 7",
+                "bound": true
+              },
+              {
+                "text": "8",
+                "bound": true
+              },
+              {
+                "text": "259.25",
+                "bound": true
+              },
+              {
+                "text": "2,074.00",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R008",
+                "bound": true
+              },
+              {
+                "text": "Item 8",
+                "bound": true
+              },
+              {
+                "text": "9",
+                "bound": true
+              },
+              {
+                "text": "296.25",
+                "bound": true
+              },
+              {
+                "text": "2,666.25",
+                "bound": true
+              },
+              {
+                "text": "-",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R009",
+                "bound": true
+              },
+              {
+                "text": "Item 9",
+                "bound": true
+              },
+              {
+                "text": "1",
+                "bound": true
+              },
+              {
+                "text": "333.25",
+                "bound": true
+              },
+              {
+                "text": "333.25",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R010",
+                "bound": true
+              },
+              {
+                "text": "Item 10",
+                "bound": true
+              },
+              {
+                "text": "2",
+                "bound": true
+              },
+              {
+                "text": "370.25",
+                "bound": true
+              },
+              {
+                "text": "740.50",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R011",
+                "bound": true
+              },
+              {
+                "text": "Item 11",
+                "bound": true
+              },
+              {
+                "text": "3",
+                "bound": true
+              },
+              {
+                "text": "407.25",
+                "bound": true
+              },
+              {
+                "text": "1,221.75",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R012",
+                "bound": true
+              },
+              {
+                "text": "Item 12",
+                "bound": true
+              },
+              {
+                "text": "4",
+                "bound": true
+              },
+              {
+                "text": "444.25",
+                "bound": true
+              },
+              {
+                "text": "1,777.00",
+                "bound": true
+              },
+              {
+                "text": "-",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R013",
+                "bound": true
+              },
+              {
+                "text": "Item 13",
+                "bound": true
+              },
+              {
+                "text": "5",
+                "bound": true
+              },
+              {
+                "text": "481.25",
+                "bound": true
+              },
+              {
+                "text": "2,406.25",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R014",
+                "bound": true
+              },
+              {
+                "text": "Item 14",
+                "bound": true
+              },
+              {
+                "text": "6",
+                "bound": true
+              },
+              {
+                "text": "18.25",
+                "bound": true
+              },
+              {
+                "text": "109.50",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R015",
+                "bound": true
+              },
+              {
+                "text": "Item 15",
+                "bound": true
+              },
+              {
+                "text": "7",
+                "bound": true
+              },
+              {
+                "text": "55.25",
+                "bound": true
+              },
+              {
+                "text": "386.75",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R016",
+                "bound": true
+              },
+              {
+                "text": "Item 16",
+                "bound": true
+              },
+              {
+                "text": "8",
+                "bound": true
+              },
+              {
+                "text": "92.25",
+                "bound": true
+              },
+              {
+                "text": "738.00",
+                "bound": true
+              },
+              {
+                "text": "-",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R017",
+                "bound": true
+              },
+              {
+                "text": "Item 17",
+                "bound": true
+              },
+              {
+                "text": "9",
+                "bound": true
+              },
+              {
+                "text": "129.25",
+                "bound": true
+              },
+              {
+                "text": "1,163.25",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R018",
+                "bound": true
+              },
+              {
+                "text": "Item 18",
+                "bound": true
+              },
+              {
+                "text": "1",
+                "bound": true
+              },
+              {
+                "text": "166.25",
+                "bound": true
+              },
+              {
+                "text": "166.25",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R019",
+                "bound": true
+              },
+              {
+                "text": "Item 19",
+                "bound": true
+              },
+              {
+                "text": "2",
+                "bound": true
+              },
+              {
+                "text": "203.25",
+                "bound": true
+              },
+              {
+                "text": "406.50",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R020",
+                "bound": true
+              },
+              {
+                "text": "Item 20",
+                "bound": true
+              },
+              {
+                "text": "3",
+                "bound": true
+              },
+              {
+                "text": "240.25",
+                "bound": true
+              },
+              {
+                "text": "720.75",
+                "bound": true
+              },
+              {
+                "text": "-",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R021",
+                "bound": true
+              },
+              {
+                "text": "Item 21",
+                "bound": true
+              },
+              {
+                "text": "4",
+                "bound": true
+              },
+              {
+                "text": "277.25",
+                "bound": true
+              },
+              {
+                "text": "1,109.00",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R022",
+                "bound": true
+              },
+              {
+                "text": "Item 22",
+                "bound": true
+              },
+              {
+                "text": "5",
+                "bound": true
+              },
+              {
+                "text": "314.25",
+                "bound": true
+              },
+              {
+                "text": "1,571.25",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R023",
+                "bound": true
+              },
+              {
+                "text": "Item 23",
+                "bound": true
+              },
+              {
+                "text": "6",
+                "bound": true
+              },
+              {
+                "text": "351.25",
+                "bound": true
+              },
+              {
+                "text": "2,107.50",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R024",
+                "bound": true
+              },
+              {
+                "text": "Item 24",
+                "bound": true
+              },
+              {
+                "text": "7",
+                "bound": true
+              },
+              {
+                "text": "388.25",
+                "bound": true
+              },
+              {
+                "text": "2,717.75",
+                "bound": true
+              },
+              {
+                "text": "-",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R025",
+                "bound": true
+              },
+              {
+                "text": "Item 25",
+                "bound": true
+              },
+              {
+                "text": "8",
+                "bound": true
+              },
+              {
+                "text": "425.25",
+                "bound": true
+              },
+              {
+                "text": "3,402.00",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R026",
+                "bound": true
+              },
+              {
+                "text": "Item 26",
+                "bound": true
+              },
+              {
+                "text": "9",
+                "bound": true
+              },
+              {
+                "text": "462.25",
+                "bound": true
+              },
+              {
+                "text": "4,160.25",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R027",
+                "bound": true
+              },
+              {
+                "text": "Item 27",
+                "bound": true
+              },
+              {
+                "text": "1",
+                "bound": true
+              },
+              {
+                "text": "499.25",
+                "bound": true
+              },
+              {
+                "text": "499.25",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R028",
+                "bound": true
+              },
+              {
+                "text": "Item 28",
+                "bound": true
+              },
+              {
+                "text": "2",
+                "bound": true
+              },
+              {
+                "text": "36.25",
+                "bound": true
+              },
+              {
+                "text": "72.50",
+                "bound": true
+              },
+              {
+                "text": "-",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R029",
+                "bound": true
+              },
+              {
+                "text": "Item 29",
+                "bound": true
+              },
+              {
+                "text": "3",
+                "bound": true
+              },
+              {
+                "text": "73.25",
+                "bound": true
+              },
+              {
+                "text": "219.75",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R030",
+                "bound": true
+              },
+              {
+                "text": "Item 30",
+                "bound": true
+              },
+              {
+                "text": "4",
+                "bound": true
+              },
+              {
+                "text": "110.25",
+                "bound": true
+              },
+              {
+                "text": "441.00",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R031",
+                "bound": true
+              },
+              {
+                "text": "Item 31",
+                "bound": true
+              },
+              {
+                "text": "5",
+                "bound": true
+              },
+              {
+                "text": "147.25",
+                "bound": true
+              },
+              {
+                "text": "736.25",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R032",
+                "bound": true
+              },
+              {
+                "text": "Item 32",
+                "bound": true
+              },
+              {
+                "text": "6",
+                "bound": true
+              },
+              {
+                "text": "184.25",
+                "bound": true
+              },
+              {
+                "text": "1,105.50",
+                "bound": true
+              },
+              {
+                "text": "-",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R033",
+                "bound": true
+              },
+              {
+                "text": "Item 33",
+                "bound": true
+              },
+              {
+                "text": "7",
+                "bound": true
+              },
+              {
+                "text": "221.25",
+                "bound": true
+              },
+              {
+                "text": "1,548.75",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R034",
+                "bound": true
+              },
+              {
+                "text": "Item 34",
+                "bound": true
+              },
+              {
+                "text": "8",
+                "bound": true
+              },
+              {
+                "text": "258.25",
+                "bound": true
+              },
+              {
+                "text": "2,066.00",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R035",
+                "bound": true
+              },
+              {
+                "text": "Item 35",
+                "bound": true
+              },
+              {
+                "text": "9",
+                "bound": true
+              },
+              {
+                "text": "295.25",
+                "bound": true
+              },
+              {
+                "text": "2,657.25",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R036",
+                "bound": true
+              },
+              {
+                "text": "Item 36",
+                "bound": true
+              },
+              {
+                "text": "1",
+                "bound": true
+              },
+              {
+                "text": "332.25",
+                "bound": true
+              },
+              {
+                "text": "332.25",
+                "bound": true
+              },
+              {
+                "text": "-",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R037",
+                "bound": true
+              },
+              {
+                "text": "Item 37",
+                "bound": true
+              },
+              {
+                "text": "2",
+                "bound": true
+              },
+              {
+                "text": "369.25",
+                "bound": true
+              },
+              {
+                "text": "738.50",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R038",
+                "bound": true
+              },
+              {
+                "text": "Item 38",
+                "bound": true
+              },
+              {
+                "text": "3",
+                "bound": true
+              },
+              {
+                "text": "406.25",
+                "bound": true
+              },
+              {
+                "text": "1,218.75",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          },
+          {
+            "cells": [
+              {
+                "text": "R039",
+                "bound": true
+              },
+              {
+                "text": "Item 39",
+                "bound": true
+              },
+              {
+                "text": "4",
+                "bound": true
+              },
+              {
+                "text": "443.25",
+                "bound": true
+              },
+              {
+                "text": "1,773.00",
+                "bound": true
+              },
+              {
+                "text": "ok",
+                "bound": true
+              }
+            ]
+          }
+        ],
+        "footer": [
+          {
+            "cells": [
+              {
+                "text": "Total",
+                "bound": false,
+                "span": 4
+              },
+              {
+                "text": "47,537.50",
+                "bound": true,
+                "span": 1
+              }
+            ]
+          }
+        ],
+        "repeatHeader": true,
+        "zebra": false,
+        "rowBreak": "avoid"
+      },
+      {
+        "kind": "section",
+        "id": "flagged",
+        "style": {
+          "direction": "ltr",
+          "fontSize": 10,
+          "fontWeight": "normal",
+          "fontStyle": "normal",
+          "fontFamily": "Noto Sans",
+          "color": "#000000",
+          "textAlign": "start",
+          "lineHeight": 1.4
+        },
+        "children": [
+          {
+            "kind": "text",
+            "id": "fh",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 16,
+              "fontWeight": "bold",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            },
+            "runs": [
+              {
+                "text": "Flags",
+                "bound": false
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "id": "flag#0",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#b00020",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            },
+            "runs": [
+              {
+                "text": "0",
+                "bound": true
+              },
+              {
+                "text": ": ",
+                "bound": false
+              },
+              {
+                "text": "Late delivery",
+                "bound": true
+              },
+              {
+                "text": " (",
+                "bound": false
+              },
+              {
+                "text": "high",
+                "bound": true
+              },
+              {
+                "text": ")",
+                "bound": false
+              }
+            ]
+          },
+          {
+            "kind": "text",
+            "id": "flag#1",
+            "style": {
+              "direction": "ltr",
+              "fontSize": 10,
+              "fontWeight": "normal",
+              "fontStyle": "normal",
+              "fontFamily": "Noto Sans",
+              "color": "#000000",
+              "textAlign": "start",
+              "lineHeight": 1.4
+            },
+            "runs": [
+              {
+                "text": "1",
+                "bound": true
+              },
+              {
+                "text": ": ",
+                "bound": false
+              },
+              {
+                "text": "Minor defect",
+                "bound": true
+              },
+              {
+                "text": " (",
+                "bound": false
+              },
+              {
+                "text": "low",
+                "bound": true
+              },
+              {
+                "text": ")",
+                "bound": false
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "rdtVersion": "1",
+    "schemaVersion": "1.0.0",
+    "migrations": [],
+    "templateHash": "sha256:51abdb441ca11078e9ad2f5d9ade0f0caf9bbde9201c88d4702f99aa016e2700",
+    "configHash": "sha256:8eb1a5ce6079319ac6857756097ca9d4ff72486eccc83e0fb8fb86227ba64efe",
+    "treeHash": "sha256:63b7f7aa66ead5de5ff5e26730d84542c92473a34ef5a9d579b9ffeed7a2d75d",
+    "components": [],
+    "stats": {
+      "nodes": 9,
+      "tableRows": 40,
+      "cells": 240,
+      "textRuns": 20
+    },
+    "errors": 0,
+    "warnings": 0
+  },
+  "diagnostics": []
+}
