@@ -64,7 +64,7 @@
   ],
   "metrics": {
     "pages": 3,
-    "renderMs": 370,
+    "renderMs": 455,
     "fonts": "AAAAAA+NotoSans-Bold,BAAAAA+NotoSansArabic-Regular,CAAAAA+NotoSansArabic-Regular,DAAAAA+NotoNaskhArabic-Regular,EAAAAA+NotoNaskhArabic-Regular,FAAAAA+NotoNastaliqUrdu-Regular,GAAAAA+NotoNastaliqUrdu-Regular,HAAAAA+NotoSansArabic-Bold,IAAAAA+NotoNaskhArabic-Bold",
     "arabicExtractionLossy": true,
     "arabicLettersExpected": 422,

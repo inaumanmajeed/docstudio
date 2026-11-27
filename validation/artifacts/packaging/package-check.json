@@ -1,7 +1,7 @@
 {
-  "tarballBytes": 9270,
-  "unpackedBytes": 32245,
-  "fileCount": 28,
+  "tarballBytes": 16438,
+  "unpackedBytes": 62674,
+  "fileCount": 42,
   "files": [
     "README.md",
     "dist/core/canonical.d.ts",
@@ -20,6 +20,20 @@
     "dist/core/pointer.js",
     "dist/core/sha256.d.ts",
     "dist/core/sha256.js",
+    "dist/core/template/schema.d.ts",
+    "dist/core/template/schema.js",
+    "dist/core/template/types.d.ts",
+    "dist/core/template/types.js",
+    "dist/core/traversal.d.ts",
+    "dist/core/traversal.js",
+    "dist/core/validation/cfworker.d.ts",
+    "dist/core/validation/cfworker.js",
+    "dist/core/validation/port.d.ts",
+    "dist/core/validation/port.js",
+    "dist/core/validation/scan.d.ts",
+    "dist/core/validation/scan.js",
+    "dist/core/validation/structure.d.ts",
+    "dist/core/validation/structure.js",
     "dist/designer/index.d.ts",
     "dist/designer/index.js",
     "dist/index.d.ts",
@@ -34,6 +48,7 @@
   ],
   "bundleBytes": {
     "core only (browser)": 122,
+    "core with structural validation (browser, no code evaluation)": 65080,
     "root entry, one core symbol (browser, tree-shaken)": 122,
     "render (browser)": 269,
     "pdf client (browser)": 118,
@@ -57,9 +72,9 @@
       "detail": ""
     },
     {
-      "name": "install pulls no runtime or peer dependencies",
+      "name": "install pulls only the approved runtime dependency and no peers",
       "ok": true,
-      "detail": ""
+      "detail": "@cfworker"
     },
     {
       "name": "every subpath resolves in Node",
@@ -69,7 +84,7 @@
     {
       "name": "root entry exposes exactly the core and render exports",
       "ok": true,
-      "detail": "21 names"
+      "detail": "26 names"
     },
     {
       "name": "root entry exposes no designer, pdf or server exports",
@@ -100,6 +115,11 @@
       "name": "bundle: core only (browser)",
       "ok": true,
       "detail": "122 bytes"
+    },
+    {
+      "name": "bundle: core with structural validation (browser, no code evaluation)",
+      "ok": true,
+      "detail": "65080 bytes"
     },
     {
       "name": "bundle: root entry, one core symbol (browser, tree-shaken)",

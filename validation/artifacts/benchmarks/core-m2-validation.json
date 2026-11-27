@@ -1,0 +1,38 @@
+{
+  "node": "v24.20.0",
+  "platform": "darwin x64",
+  "results": [
+    {
+      "label": "small template",
+      "case": "valid",
+      "nodes": 259,
+      "kib": 40,
+      "medianMs": 9.075243,
+      "p95Ms": 9.88709700000004
+    },
+    {
+      "label": "realistic template",
+      "case": "valid",
+      "nodes": 1555,
+      "kib": 243,
+      "medianMs": 53.50305900000012,
+      "p95Ms": 57.40960100000029
+    },
+    {
+      "label": "realistic template",
+      "case": "one error",
+      "nodes": 1555,
+      "kib": 243,
+      "medianMs": 44.90699300000006,
+      "p95Ms": 46.608698000000004
+    },
+    {
+      "label": "large template",
+      "case": "valid",
+      "nodes": 9331,
+      "kib": 1468,
+      "medianMs": 319.9080819999999,
+      "p95Ms": 355.82006699999965
+    }
+  ]
+}

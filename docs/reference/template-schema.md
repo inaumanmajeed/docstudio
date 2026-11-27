@@ -1,0 +1,85 @@
+# Template schema v1 and structural validation (Phase 1, M2)
+
+Public from `docstudio/core`: `TEMPLATE_SCHEMA`, `TEMPLATE_SCHEMA_VERSION`, `NODE_TYPES`, the template types, `validateTemplateStructure`, `createCfworkerValidator` and the `SchemaValidator` port.
+
+The schema is plain JSON data (JSON Schema 2020-12) and the TypeScript types are written by hand. A conformance test keeps them in step: a typed random generator must always produce templates the schema accepts, and a mutation suite must be rejected at the expected JSON Pointer.
+
+## Template
+
+| Property                    | Type                     | Notes                                                    |
+| --------------------------- | ------------------------ | -------------------------------------------------------- |
+| `schemaVersion`             | string, required         | Semantic version such as `1.0.0`                         |
+| `body`                      | array of nodes, required | At most 10,000 entries (and `maxTemplateNodes` overall)  |
+| `id`, `name`, `description` | strings                  | `id` matches the node id pattern                         |
+| `config`                    | object                   | `page`, `locale`, `missingData`, `tokens`, `theme`       |
+| `styles`                    | map                      | Named styles, each a style object                        |
+| `imports`                   | array                    | `{ alias, ref }` where `ref` is `name@major.minor.patch` |
+| `page`                      | object                   | `header` and `footer` regions: `{ height, children }`    |
+
+Every object is closed except open maps (`tokens`, `styles`, component `props` and `slots`). Unknown properties are errors.
+
+`config.page`: `size` (`A3`, `A4`, `A5`, `A6`, `Letter`, `Legal`, or `{ w, h }` in millimetres), `orientation`, `margins`, `direction` (`ltr` or `rtl`), `mode` (`flow` or `fixed`), `background`. `config.missingData`: `blank`, `placeholder`, `warn` or `error`.
+
+## Nodes
+
+All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `styleWhen` (array of `{ when, style }`), `when`, `frame`, `width`, `height` and `break`. `type` selects the node:
+
+| Type         | Required              | Own properties                                                                |
+| ------------ | --------------------- | ----------------------------------------------------------------------------- |
+| `text`       | `content`             | `content`: array of expressions (strings or expressions)                      |
+| `image`      | `src`                 | `alt`, `fit`                                                                  |
+| `divider`    |                       | `thickness`, `color`                                                          |
+| `shape`      | `shape`               | `fill`, `stroke`, `strokeWidth`, `radius`                                     |
+| `stack`      | `children`            | `gap`, `align`                                                                |
+| `row`        | `children`            | `gap`, `align`, `justify`                                                     |
+| `grid`       | `columns`, `children` | `gap`                                                                         |
+| `fixed`      | `size`, `children`    | `size`: `{ w, h }`                                                            |
+| `section`    | `children`            | `config`: `direction`, `tokens`, `style`                                      |
+| `table`      | `source`, `columns`   | `footer`, `repeatHeader`, `zebra`, `emptyState`, `rowBreak`                   |
+| `repeater`   | `source`, `children`  | `as`, `empty`                                                                 |
+| `pageNumber` |                       | `format`                                                                      |
+| `qr`         | `value`               | `size`                                                                        |
+| `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height` |
+| `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                           |
+
+`image.src` must be an asset reference (`asset:` followed by an identifier) or an `https` URL without whitespace, quotes or angle brackets. Other schemes (`javascript:`, `data:`, `file:`, `http:`) are rejected structurally. Resolving assets is a host concern.
+
+Table columns have `id`, `header` and optional `cell`, `width` (`{ mode: auto | fixed | percent, value }`), `align`, `visible` and `style`. A footer row has `cells`, each with `text`, `expr`, `span` and `align`.
+
+`frame` (`x`, `y`, optional `w`, `h`, `rotate`, `z`) is accepted on any node by the schema. Placing frames only inside `fixed` regions is checked later, in semantic validation (M7).
+
+## Expressions
+
+Structurally an expression is a literal (`null`, boolean, number, string), a path `{ path, fallback? }` or a call `{ fn, args, of? }`, with at most 64 arguments. Whether a function exists, its arity, evaluation limits and scope rules are checked by the expression engine (M3) and semantic validation (M7), not by the schema.
+
+## Style
+
+A style object accepts only known properties: `fontSize`, `fontWeight`, `fontStyle`, `fontFamily`, `color`, `background`, `textAlign`, `lineHeight`, `letterSpacing`, `padding`, `margin`, `border`, `opacity`, `direction`, `whiteSpace`, `overflowWrap` and `textDecoration`. Values are constrained so that nothing can carry CSS injection: colours are hex values, plain colour names or token references; font families allow only letters, digits, space, comma, underscore and hyphen; numbers have ranges; enumerations are closed. `url()`, `expression()`, semicolons, braces and quotes are rejected. A token reference is `{ token: name }`.
+
+## Structural validation
+
+```
+validateTemplateStructure(input, { limits?, validator? }) -> { valid, diagnostics }
+```
+
+1. A single iterative scan checks that the input is plain JSON and enforces the JSON limits and `maxTemplateNodes`. A violation returns `LIMIT_EXCEEDED` or `INVALID_JSON_VALUE` immediately, so the schema validator never sees unbounded input.
+2. The validator checks the input against `TEMPLATE_SCHEMA`. The default adapter runs a fast pass that stops at the first problem; only when that fails does it run the detailed pass that collects violations. Wrapper errors are dropped, `anyOf` branch noise is reduced to one diagnostic, and results are capped at `maxDiagnostics`.
+3. Each violation becomes a `SCHEMA_VIOLATION` diagnostic whose `path` is the JSON Pointer of the offending value. A validator that throws yields `VALIDATOR_FAILURE`.
+
+The function never throws and never mutates its input. The compiled default validator is created once and reused; it holds no data about inputs.
+
+## Validator port
+
+```
+interface SchemaValidator { check(instance, maxIssues): { valid, issues: { pointer, keyword, message }[] } }
+```
+
+`createCfworkerValidator(schema)` is the default implementation (`@cfworker/json-schema`, ADR 0008). Any object with the same shape can be passed as `options.validator`, for example an Ajv-based validator in a host that permits code generation.
+
+## Schema authoring rules (ADR 0008)
+
+Only approved keywords are used (enforced by a test); node types are discriminated with an `if`/`then`/`else` chain, never `oneOf` over recursive references; `$dynamicRef`, `$anchor`, `unevaluated*`, `$id` and remote references are not used.
+
+## Performance
+
+Median validation time on macOS (Node 24) for generated templates: 259 nodes 9 ms, 1,555 nodes 54 ms, 9,331 nodes 320 ms. An invalid 1,555-node template with one error takes 45 ms. See `validation/artifacts/benchmarks/core-m2-validation.json` and `pnpm run bench`.

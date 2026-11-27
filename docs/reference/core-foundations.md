@@ -1,4 +1,4 @@
-# Core foundations reference (Phase 1, M1)
+# Core foundations reference (Phase 1, M1 and M2 additions)
 
 Public from `docstudio/core` and the root `docstudio` entry. Everything here is synchronous, pure and platform-neutral: no DOM, no Node built-ins, no runtime dependency. `tsconfig.core.json` typechecks `src/core` with no DOM and no Node type definitions to keep it that way.
 
@@ -16,6 +16,8 @@ Diagnostic { code, severity: 'error' | 'warning' | 'info', message, path }
 | `INVALID_JSON_VALUE`    | error            | A value is not plain JSON data (undefined, NaN, Infinity, function, symbol, bigint, class instance, array hole, unreadable getter or proxy) |
 | `INVALID_LIMIT`         | error or warning | A limit override was invalid (error) or unknown (warning)                                                                                   |
 | `DIAGNOSTICS_TRUNCATED` | info             | The collector dropped further diagnostics after its cap                                                                                     |
+| `SCHEMA_VIOLATION`      | error            | A template does not match the template schema (one diagnostic per violation, at its JSON Pointer)                                           |
+| `VALIDATOR_FAILURE`     | error            | The schema validator threw unexpectedly; the failure is reported instead of propagated                                                      |
 
 `createCollector(max)` keeps at most `max` diagnostics plus one truncation marker and tracks whether any error was added. Later milestones add codes to this catalog; every code has a test.
 
@@ -23,21 +25,21 @@ Diagnostic { code, severity: 'error' | 'warning' | 'info', message, path }
 
 One `Limits` object configures the whole phase. `DEFAULT_LIMITS` is frozen. `normalizeLimits(overrides)` accepts only own, known, positive safe integers up to the ceiling in `LIMIT_CEILINGS`, ignores the rest with `INVALID_LIMIT` diagnostics, and returns a frozen result.
 
-| Limit                | Default    | Ceiling       | Used by             |
-| -------------------- | ---------- | ------------- | ------------------- |
-| `maxJsonDepth`       | 128        | 1,024         | canonical JSON (M1) |
-| `maxJsonNodes`       | 1,000,000  | 50,000,000    | canonical JSON (M1) |
-| `maxJsonChars`       | 16,777,216 | 536,870,912   | canonical JSON (M1) |
-| `maxStringLength`    | 1,000,000  | 100,000,000   | canonical JSON (M1) |
-| `maxArrayLength`     | 1,000,000  | 50,000,000    | canonical JSON (M1) |
-| `maxObjectKeys`      | 10,000     | 1,000,000     | canonical JSON (M1) |
-| `maxTemplateNodes`   | 20,000     | 1,000,000     | validation (M2)     |
-| `maxExpressionDepth` | 32         | 256           | expressions (M3)    |
-| `maxExpressionNodes` | 2,000      | 100,000       | expressions (M3)    |
-| `maxEvaluationSteps` | 1,000,000  | 1,000,000,000 | expressions (M3)    |
-| `maxRepeaterRows`    | 100,000    | 10,000,000    | compile (M10)       |
-| `maxCompositeDepth`  | 8          | 64            | composites (M9)     |
-| `maxDiagnostics`     | 500        | 100,000       | collector           |
+| Limit                | Default    | Ceiling       | Used by                                                       |
+| -------------------- | ---------- | ------------- | ------------------------------------------------------------- |
+| `maxJsonDepth`       | 128        | 1,024         | canonical JSON (M1)                                           |
+| `maxJsonNodes`       | 1,000,000  | 50,000,000    | canonical JSON (M1)                                           |
+| `maxJsonChars`       | 16,777,216 | 536,870,912   | canonical JSON (M1)                                           |
+| `maxStringLength`    | 1,000,000  | 100,000,000   | canonical JSON (M1)                                           |
+| `maxArrayLength`     | 1,000,000  | 50,000,000    | canonical JSON (M1)                                           |
+| `maxObjectKeys`      | 10,000     | 1,000,000     | canonical JSON (M1)                                           |
+| `maxTemplateNodes`   | 5,000      | 1,000,000     | structural validation (M2), enforced before schema validation |
+| `maxExpressionDepth` | 32         | 256           | expressions (M3)                                              |
+| `maxExpressionNodes` | 2,000      | 100,000       | expressions (M3)                                              |
+| `maxEvaluationSteps` | 1,000,000  | 1,000,000,000 | expressions (M3)                                              |
+| `maxRepeaterRows`    | 100,000    | 10,000,000    | compile (M10)                                                 |
+| `maxCompositeDepth`  | 8          | 64            | composites (M9)                                               |
+| `maxDiagnostics`     | 500        | 100,000       | collector                                                     |
 
 Limits use counters, not timers, so results are deterministic.
 

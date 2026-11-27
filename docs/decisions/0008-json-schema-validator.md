@@ -23,7 +23,7 @@ The validator is used behind a small port, `SchemaValidator`, with one default i
 Performance of interpreting validators depends on schema shape (see the evaluation). The template schema therefore:
 
 - discriminates node types with `if`/`then` branches keyed on `type`, never with `oneOf` over recursive `$ref` branches, and closes unknown types with an explicit rejection;
-- uses only keywords from an approved list: `type`, `properties`, `required`, `additionalProperties`, `items`, `prefixItems`, `enum`, `const`, `pattern`, `minimum`, `maximum`, `minLength`, `maxLength`, `minItems`, `maxItems`, `allOf`, `anyOf`, `if`, `then`, `else`, `not`, `$ref` to local `$defs`, and `$defs`;
+- uses only keywords from an approved list: `type`, `properties`, `required`, `additionalProperties`, `items`, `prefixItems`, `enum`, `const`, `pattern`, `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `minLength`, `maxLength`, `minItems`, `maxItems`, `allOf`, `anyOf`, `if`, `then`, `else`, `not`, `$ref` to local `$defs`, and `$defs`, plus the annotation keywords `$schema` and `title` (`exclusiveMinimum`, `exclusiveMaximum`, `$schema` and `title` were added during M2);
 - avoids `$dynamicRef`, `$anchor`, `unevaluatedProperties`, `unevaluatedItems`, `$id`-based references and remote references.
 
 A test enforces the keyword list. Resource limits (template size, node count, depth) apply before validation.
@@ -35,3 +35,11 @@ A test enforces the keyword list. Resource limits (template size, node count, de
 - The library has a small maintainer team. Mitigations: exact version pin, the port, a conformance test suite for the keywords we use, and the option to vendor it (MIT, no dependencies).
 - Host-supplied schemas can contain slow regular expressions or deep structures. They are validated under the same input limits, and schema-assisted features degrade to structural path listing without running validation when a schema exceeds limits.
 - The packaging policy allowlist and the package check change in the same commit that adds the dependency.
+
+## Update from M2
+
+Measured on the real template schema:
+
+- Discriminating the 15 node types with a nested `if`/`then`/`else` chain, most frequent types first, halves validation time compared with an `allOf` of 15 independent `if`/`then` branches (1,555 nodes: 108 ms to 54 ms; 9,331 nodes: 615 ms to 316 ms). The schema uses the chain. Unknown types are still rejected by an `enum` on `type`.
+- The cost is about 35 microseconds per template node for a valid template and the same order again for the detailed pass of an invalid one. A hostile 10,001-node template took 1.37 s to reject, so structural validation enforces `maxTemplateNodes` (default lowered from 20,000 to 5,000) in the pre-scan, before the schema runs. Hosts can raise it up to the ceiling.
+- Per-branch errors from `anyOf` are noisy. The adapter reports the `anyOf` failure at its location and drops the branch details; every other leaf error is reported with its JSON Pointer.
