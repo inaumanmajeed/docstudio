@@ -171,3 +171,8 @@ export { createRegistry, registerComponent } from './registry/registry.js';
 export { BUILTIN_TYPES, builtinDefinitions, createDefaultRegistry } from './registry/builtins.js';
 export type { FormatterMap, FormatterOptions } from './registry/formatters.js';
 export { createFormatterRegistry, registerFormatter } from './registry/formatters.js';
+
+export type { SemanticOptions } from './validation/semantic.js';
+export { validateTemplateSemantics } from './validation/semantic.js';
+export type { TemplateValidation, ValidateTemplateOptions } from './validation/template.js';
+export { validateTemplate } from './validation/template.js';

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createFormatterRegistry } from './registry/formatters.js';
+import { validateTemplateSemantics } from './validation/semantic.js';
 import { checkJsonData } from './binding/data.js';
 import { createBinder } from './binding/binder.js';
 import { createItemCursor } from './binding/scopes.js';
@@ -13,7 +14,7 @@ import { parseExpression } from './expr/parse.js';
 import type { JsonValue } from './json.js';
 import { hashValue } from './hash.js';
 import { normalizeLimits } from './limits.js';
-import { validateTemplateStructure } from './validation/structure.js';
+import { isValidTemplate, validateTemplateStructure } from './validation/structure.js';
 
 const relaxed = normalizeLimits({ maxTemplateNodes: 20_000 }).limits;
 import { corruptFirstChild } from './json-test-helpers.fixture.js';
@@ -310,5 +311,21 @@ describe('M6 formatter budgets', () => {
         for (let i = 0; i < 100_000; i += 1) evaluator.evaluate(expression, scope);
       }, 3),
     ).toBeLessThan(900);
+  });
+});
+
+describe('M7 semantic validation budgets', () => {
+  const limits = normalizeLimits({ maxTemplateNodes: 20_000 }).limits;
+  it('checks a 1,555-node template within 100 ms and a 9,331-node template within 300 ms', () => {
+    for (const [depth, budgetMs] of [
+      [4, 100],
+      [5, 300],
+    ] as const) {
+      const { template } = generateTemplate(depth);
+      if (!isValidTemplate(template, { limits })) throw new Error('generated template is invalid');
+      expect(medianMs(() => void validateTemplateSemantics(template, { limits }), 3)).toBeLessThan(
+        budgetMs,
+      );
+    }
   });
 });
