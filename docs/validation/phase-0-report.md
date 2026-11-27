@@ -2,6 +2,13 @@
 
 Environment for all gate evidence: macOS 15 (x64), Node 24.20, Chromium 159.0.8154.6 through Playwright 1.65.1, fonts bundled from `@fontsource` (Noto). Gates were run on this machine and then re-run on Linux in CI (ubuntu 24.04, run 46031465361): all six `verify` jobs passed, including the five Chromium gate tests and the package check.
 
+## Acceptance
+
+The project owner accepted Phase 0 after Linux CI passed, with these qualifications on the two limitations:
+
+1. Table rows taller than a page may split across pages. The compiler keeps its diagnostic hint, and the behaviour is documented rather than treated as a defect.
+2. The Arabic and Urdu PDF text layer remains a known limitation. It is accepted for Phase 0 only. Arabic text search, copying and accessibility are not considered solved. The Phase 2 investigation (tagged PDF output and any text-layer mitigation) is preserved and must be completed before these capabilities are claimed.
+
 ## Summary
 
 | Gate                            | Result                | Decision                                                                                                 |
@@ -107,11 +114,11 @@ ADRs 0001 workspace tooling, 0002 single npm package, 0003 pagination and page f
 
 ## Phase 1 readiness
 
-**CONDITIONAL GO.** Every gate has evidence and none failed. The conditions are:
+**GO.** Every gate has evidence and none failed. The conditions were:
 
 1. Done: the branch is pushed and Linux CI is green.
-2. Accept the documented limitations (lossy Arabic text layer, row taller than a page).
-3. Phase 1 starts only after the user accepts Phase 0; `phase/1-core` is then advanced by fast-forward from `phase/0-validation`.
+2. Done: the limitations were accepted with the qualifications recorded above.
+3. Done: Phase 0 was accepted; `phase/1-core` is advanced by fast-forward from `phase/0-validation`.
 
 ### Phase 1 checklist (core, `src/core`)
 

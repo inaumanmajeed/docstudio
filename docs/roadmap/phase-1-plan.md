@@ -1,0 +1,104 @@
+# Phase 1 implementation plan: core engine
+
+Branch: `phase/1-core`, advanced by fast-forward from the accepted `phase/0-validation`. Scope: `src/core` and its public entry points `docstudio/core` and the root `docstudio`. Estimated 4 weeks for 2 to 3 engineers. Nothing from this phase goes to `main` (ADR 0007).
+
+## Objective
+
+A pure, framework-independent engine that turns a template, configuration and arbitrary JSON data into a Resolved Document Tree (RDT), with validation, migrations, safe expressions, bindings, reusable-component expansion and clear diagnostics. No rendering, no designer, no PDF.
+
+## In scope
+
+| Area                              | Deliverable                                                                                                                                                                                                                                                                                 |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schema v1                         | Hand-authored JSON Schema 2020-12 for templates, hand-written TypeScript types (discriminated unions), a conformance test between them, a keyword-list test (ADR 0008)                                                                                                                      |
+| Validation                        | Structural validation through the `SchemaValidator` port (default: `@cfworker/json-schema`), then semantic validation: unique ids, known component types, component references, expression parsing, scope use, table column consistency, `frame` only inside fixed regions, limits          |
+| Migrations                        | Version parsing, a migration chain registry, `migrate()` that never mutates its input and is idempotent; unsupported future majors rejected                                                                                                                                                 |
+| Configuration                     | Cascade (engine defaults, application, template, section, node style, conditional style), tokens and themes, locks with diagnostics, config hash                                                                                                                                            |
+| Expressions                       | The G6 design promoted into `src/core` with its tests, plus formatter registry integration                                                                                                                                                                                                  |
+| Binding                           | Root, item, parent, index, rows and props scopes; missing-data policies (`blank`, `placeholder`, `warn`, `error`); fallbacks; text segments; optional trace                                                                                                                                 |
+| Registry                          | Component definition contracts (schema and resolve facets), formatter registry, built-in definitions for text, image, divider, shape, stack, row, grid, fixed, section, table, repeater, pageNumber, qr, barcode                                                                            |
+| Composites                        | Imports pinned as `id@version`, props and named slots, expansion, depth limit 8, cycle detection, dependency extraction, version lock records                                                                                                                                               |
+| Compile                           | The pipeline `migrate, validate, resolve config, expand, bind and evaluate, RDT`; repeaters; tables with row expansion, column visibility and footer aggregates; conditional visibility and style; page configuration and header/footer subtrees; diagnostics; metadata with canonical hash |
+| Schema-assisted checks (optional) | `inferDataSchema(sample)`, `listBindingPaths(schemaOrSample)`, `checkBindings(template, schema)`; never required for compile                                                                                                                                                                |
+| Adapters (types only)             | `TemplateStore`, `ComponentStore`, `AssetResolver`, `SchemaValidator`, `Formatter`                                                                                                                                                                                                          |
+| Packaging                         | Core entry bundle budget, validator added as the only runtime dependency with the policy allowlist, `package:check` extended                                                                                                                                                                |
+| Documentation                     | Schema reference, expression reference, diagnostics catalog, migration guide, API reference in `docs/`                                                                                                                                                                                      |
+
+## Out of scope (later phases)
+
+HTML or PDF rendering (Phase 2), designer and inspector (Phase 3), binding and table editors (Phase 4), publish, rollback, dependents and change classification (Phase 5), text expression syntax, rich text, charts, merged cells, nested tables, image and font loading.
+
+## Public API (core)
+
+```
+compile({ template, data, config?, registry?, components?, options? }) -> { tree, diagnostics, meta, trace? }
+validate(template, { registry?, dataSchema? }) -> { diagnostics }
+migrate(template) -> { template, applied, diagnostics }
+resolveConfig(layers) -> { config, diagnostics }
+parseExpression(input) / evaluateExpression(expr, scope, options)
+createRegistry() / registerComponent(...) / registerFormatter(...)
+extractDependencies(template) -> ComponentRef[]
+inferDataSchema(sample) / listBindingPaths(source) / checkBindings(template, schema)
+hashTemplate(value) -> string
+```
+
+All are synchronous, pure and never throw for any JSON input; failures are diagnostics `{ code, severity, message, path }`.
+
+## Milestones and order
+
+| Week | Milestone                                                                                                                                | Depends on                 |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 1    | M1 types, diagnostics, limits, canonical JSON and SHA-256; M2 schema v1 and structural validation; M3 expression engine promoted from G6 | Phase 0 accepted, ADR 0008 |
+| 2    | M4 configuration cascade; M5 binding scopes and missing-data policies; M6 registry contracts and built-ins; M7 semantic validation       | M1 to M3                   |
+| 3    | M8 migrations; M9 composite expansion; M10 compile (flow, repeaters, tables, conditions); M11 metadata and trace                         | M4 to M7                   |
+| 4    | M12 reference documents and golden tests; M13 schema-assisted checks; M14 packaging, budgets, documentation, hardening                   | all                        |
+
+The two reference documents from the Phase 0 gates (a flow report with a long table, and a fixed-layout certificate) and an RTL variant are built as templates in week 3 and drive the golden tests.
+
+## Acceptance criteria
+
+1. **Pure and deterministic.** Compiling the same input 100 times yields byte-identical canonical RDT JSON. Inputs are never mutated (verified with deep-frozen inputs).
+2. **Arbitrary JSON.** Compile succeeds on at least five structurally different datasets with no schema. Supplying a schema only adds diagnostics; it never changes the RDT.
+3. **Never throws.** Property tests with arbitrary JSON as template and as data produce only diagnostics. Exceptions are reserved for programmer errors in API misuse and are listed.
+4. **Reference documents.** The flow report (500 row table, repeater, computed totals, conditional section), the fixed certificate and an RTL variant (Arabic and Urdu strings with direction carried on nodes) compile to RDTs matching reviewed golden snapshots. The G6 invoice fixture reproduces its expected totals.
+5. **Expressions.** Every function has tests; the 33 G6 tests are carried over; no `eval`, no `new Function`; limits enforced; a limit abort returns `undefined` for the whole result.
+6. **Validation.** Every diagnostic code has a test. A malicious corpus (prototype keys in paths and ids, nesting of 10,000 levels, oversized arrays and strings, duplicate ids, unknown functions, unknown component types, hostile style values) yields diagnostics within time and memory limits, never an exception or a hang.
+7. **Migrations.** A registered migration chain runs on read; the input is untouched; running twice changes nothing; a future major is rejected with a clear diagnostic. Each migration has a fixture.
+8. **Configuration.** Cascade order, locks (override ignored with a diagnostic), tokens, themes and unknown token references are tested.
+9. **Binding policies.** Each of the four missing-data policies is tested against missing, null, empty string, empty array and wrong-type values, with trace output.
+10. **Composites.** Pins resolve to exact versions; props and slots work; depth over 8 and cycles are reported; a missing version is reported; dependency extraction is complete.
+11. **Performance budgets (CI, with headroom for slower runners).** Structural validation of a 1,555 node template under 250 ms; compile of the 500 row report under 150 ms; a 5,000 row table under 1.5 s. A regression to the pathological `oneOf` pattern fails the budget test.
+12. **Packaging.** `pnpm run package:check` passes: the core entry has no React, DOM or Node built-ins, stays within the recorded gzip budget, and runs in both Node and Chromium (browser smoke test, no backend). The only runtime dependency is `@cfworker/json-schema`, pinned exactly, with the allowlist updated.
+13. **Governance.** `src/core` imports nothing outside itself; policy, lint, typecheck, tests, build, license and audit checks are green on Linux CI; no comments; ADRs written for any decision beyond ADR 0008 and 0009.
+
+## Test strategy
+
+| Kind                        | Content                                                                                                                    |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Unit                        | Every function and diagnostic code                                                                                         |
+| Conformance                 | JSON Schema versus TypeScript types: generated valid templates accepted, mutated templates rejected; approved keyword list |
+| Property-based (fast-check) | Never throws on arbitrary JSON; arithmetic finite; no prototype pollution; determinism; migration idempotence              |
+| Golden                      | Template and data to RDT snapshots for the reference documents; updates need an explanation                                |
+| Security corpus             | Hostile templates and data (see criterion 6)                                                                               |
+| Performance budgets         | Validation and compile timings with memory growth checks                                                                   |
+| Packaging                   | Consumer install, subpath resolution, types, bundle contents, browser smoke test                                           |
+
+## Dependencies
+
+- New runtime dependency: `@cfworker/json-schema`, exact pin, justified by ADR 0008. Added in the first commit that uses it, together with the policy allowlist change.
+- No other new dependency is planned. If a task seems to need one (for example schema-to-type generation), it requires its own written justification first.
+- Existing development tooling is unchanged.
+
+## Risks
+
+| Risk                                               | Mitigation                                                               |
+| -------------------------------------------------- | ------------------------------------------------------------------------ |
+| Interpreter validator is slow on recursive schemas | `if`/`then` authoring rule, keyword list, budget tests, swappable port   |
+| Hand-written types and schema drift                | Conformance tests in CI                                                  |
+| Table and repeater expansion cost on large data    | Limits on expansion; budget tests with 5,000 rows                        |
+| Scope creep into rendering                         | Phase 2 starts only after Phase 1 acceptance; no HTML in `src/core`      |
+| Float rounding in money                            | Decimal-safe `round`, documented; decimal type remains a later extension |
+
+## Exit criteria
+
+All acceptance criteria met with evidence in the Phase 1 report, CI green on `phase/1-core`, and explicit acceptance from the project owner. Phase 2 then advances from `phase/1-core` by fast-forward.

@@ -12,6 +12,8 @@ Each phase is developed on its own branch. A phase is accepted by the user, and 
 | 5     | `phase/5-components-and-lifecycle`   | Component library, composites, versioning, dependents, publish, rollback, migrations UX                                                          | 4 weeks  |
 | 6     | `phase/6-integration-and-production` | Host integration, storage adapters, assets, service deployment, security review, performance, documentation, first release preparation           | 4 weeks  |
 
+Phase 1 is planned in detail in `phase-1-plan.md`.
+
 ## Phase 0 gates
 
 G1 pagination and flow layout, G2 right-to-left and fonts, G3 header and footer strategy, G4 preview and PDF parity, G5 fixed layout precision, G6 expression engine, G7 dependency and license audit, G8 designer build-versus-adopt. Packaging of the single package is validated by `pnpm run package:check`. Details: `../validation/phase-0-plan.md`.
