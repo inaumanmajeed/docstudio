@@ -1,0 +1,296 @@
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { build } from 'esbuild';
+import { publint } from 'publint';
+import { formatMessage } from 'publint/utils';
+
+interface CheckResult {
+  readonly name: string;
+  readonly ok: boolean;
+  readonly detail: string;
+}
+
+const results: CheckResult[] = [];
+function check(name: string, ok: boolean, detail = ''): void {
+  results.push({ name, ok, detail });
+  console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail.length > 0 ? `: ${detail}` : ''}`);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function run(command: string, args: string[], cwd: string): string {
+  return execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+}
+
+const root = execFileSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).trim();
+const work = mkdtempSync(join(tmpdir(), 'ds-package-check-'));
+const MODULE_IDS = ['ds:core', 'ds:render', 'ds:designer', 'ds:pdf', 'ds:server'] as const;
+
+async function main(): Promise<void> {
+  console.log('package check: building');
+  run('pnpm', ['run', 'build'], root);
+
+  const packOut = run('npm', ['pack', '--json', '--pack-destination', work], root);
+  const packed: unknown = JSON.parse(packOut);
+  const info: unknown = Array.isArray(packed) ? packed[0] : undefined;
+  if (!isRecord(info) || typeof info['filename'] !== 'string' || !Array.isArray(info['files'])) {
+    throw new Error('unexpected npm pack output');
+  }
+  const filePaths = info['files'].flatMap((f: unknown) =>
+    isRecord(f) && typeof f['path'] === 'string' ? [f['path']] : [],
+  );
+  const tarball = join(work, info['filename']);
+  const stray = filePaths.filter(
+    (p) => !(p.startsWith('dist/') || p === 'package.json' || p === 'README.md'),
+  );
+  check('tarball contains only dist, package.json, README', stray.length === 0, stray.join(', '));
+  check(
+    'tarball has no tests or sources',
+    !filePaths.some((p) => p.includes('.test.') || p.startsWith('src/')),
+  );
+  const size = typeof info['size'] === 'number' ? info['size'] : 0;
+  const unpacked = typeof info['unpackedSize'] === 'number' ? info['unpackedSize'] : 0;
+
+  const lint = await publint({ pkgDir: root, level: 'suggestion', strict: true });
+  const lintMessages = lint.messages.map((m) => formatMessage(m, lint.pkg) ?? m.code);
+  check('publint reports no problems', lintMessages.length === 0, lintMessages.join(' | '));
+
+  const consumer = join(work, 'consumer');
+  mkdirSync(consumer);
+  writeFileSync(
+    join(consumer, 'package.json'),
+    JSON.stringify({ name: 'consumer', private: true, type: 'module' }),
+  );
+  run('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts', tarball], consumer);
+  const installed = join(consumer, 'node_modules');
+  check(
+    'install pulls no runtime or peer dependencies',
+    !['react', 'react-dom', 'playwright', 'playwright-core'].some((d) =>
+      existsSync(join(installed, d)),
+    ),
+  );
+
+  writeFileSync(
+    join(consumer, 'runtime.mjs'),
+    `const entries = ['', '/core', '/render', '/designer', '/pdf', '/server'];
+const out = {};
+for (const e of entries) {
+  const m = await import('document-studio' + e);
+  out[e === '' ? 'root' : e.slice(1)] = Object.keys(m).sort();
+}
+const failures = {};
+for (const bad of ['/dist/core/index.js', '/src/core/index.ts', '/nope']) {
+  try { await import('document-studio' + bad); failures[bad] = 'resolved'; }
+  catch (e) { failures[bad] = e.code ?? 'error'; }
+}
+process.stdout.write(JSON.stringify({ out, failures }));
+`,
+  );
+  const runtimeRaw: unknown = JSON.parse(run('node', ['runtime.mjs'], consumer));
+  const runtime = isRecord(runtimeRaw) ? runtimeRaw : {};
+  const out = isRecord(runtime['out']) ? runtime['out'] : {};
+  const failures = isRecord(runtime['failures']) ? runtime['failures'] : {};
+  check(
+    'every subpath resolves in Node',
+    ['root', 'core', 'render', 'designer', 'pdf', 'server'].every((k) => Array.isArray(out[k])),
+  );
+  check(
+    'root entry exposes core and render only',
+    JSON.stringify(out['root']) ===
+      JSON.stringify(['CORE_MODULE_ID', 'RENDER_DEPENDS_ON', 'RENDER_MODULE_ID']),
+  );
+  check(
+    'internal files and unknown subpaths are not importable',
+    Object.values(failures).every((v) => v !== 'resolved'),
+    JSON.stringify(failures),
+  );
+
+  writeFileSync(
+    join(consumer, 'types.ts'),
+    `import { CORE_MODULE_ID } from 'document-studio/core';
+import { RENDER_MODULE_ID } from 'document-studio/render';
+import { DESIGNER_MODULE_ID } from 'document-studio/designer';
+import { PDF_MODULE_ID } from 'document-studio/pdf';
+import { SERVER_MODULE_ID } from 'document-studio/server';
+import { CORE_MODULE_ID as ROOT_CORE } from 'document-studio';
+
+export const ids: readonly string[] = [
+  CORE_MODULE_ID, RENDER_MODULE_ID, DESIGNER_MODULE_ID, PDF_MODULE_ID, SERVER_MODULE_ID, ROOT_CORE,
+];
+`,
+  );
+  const tsc = join(root, 'node_modules/.bin/tsc');
+  for (const [label, moduleKind, resolution] of [
+    ['NodeNext', 'NodeNext', 'NodeNext'],
+    ['Bundler', 'ESNext', 'Bundler'],
+  ] as const) {
+    writeFileSync(
+      join(consumer, `tsconfig.${label}.json`),
+      JSON.stringify({
+        compilerOptions: {
+          strict: true,
+          noEmit: true,
+          skipLibCheck: false,
+          module: moduleKind,
+          moduleResolution: resolution,
+          target: 'ES2022',
+          types: [],
+        },
+        files: ['types.ts'],
+      }),
+    );
+    try {
+      run(tsc, ['-p', `tsconfig.${label}.json`], consumer);
+      check(`types resolve with moduleResolution ${label}`, true);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      check(`types resolve with moduleResolution ${label}`, false, message.slice(0, 400));
+    }
+  }
+
+  interface BundleSpec {
+    readonly name: string;
+    readonly source: string;
+    readonly platform: 'browser' | 'node';
+    readonly mustContain: readonly string[];
+    readonly mustNotContain: readonly string[];
+  }
+  const others = (keep: readonly string[]): string[] =>
+    MODULE_IDS.filter((id) => !keep.includes(id));
+  const specs: BundleSpec[] = [
+    {
+      name: 'core only (browser)',
+      source: `import { CORE_MODULE_ID } from 'document-studio/core'; globalThis.x = CORE_MODULE_ID;`,
+      platform: 'browser',
+      mustContain: ['ds:core'],
+      mustNotContain: [...others(['ds:core']), 'react', 'playwright', 'node:'],
+    },
+    {
+      name: 'root entry, one core symbol (browser, tree-shaken)',
+      source: `import { CORE_MODULE_ID } from 'document-studio'; globalThis.x = CORE_MODULE_ID;`,
+      platform: 'browser',
+      mustContain: ['ds:core'],
+      mustNotContain: [...others(['ds:core']), 'react', 'playwright', 'node:'],
+    },
+    {
+      name: 'render (browser)',
+      source: `import { RENDER_MODULE_ID, RENDER_DEPENDS_ON } from 'document-studio/render'; globalThis.x = [RENDER_MODULE_ID, RENDER_DEPENDS_ON];`,
+      platform: 'browser',
+      mustContain: ['ds:render', 'ds:core'],
+      mustNotContain: [...others(['ds:core', 'ds:render']), 'react', 'playwright', 'node:'],
+    },
+    {
+      name: 'pdf client (browser)',
+      source: `import { PDF_MODULE_ID } from 'document-studio/pdf'; globalThis.x = PDF_MODULE_ID;`,
+      platform: 'browser',
+      mustContain: ['ds:pdf'],
+      mustNotContain: [...others(['ds:pdf']), 'playwright', 'node:'],
+    },
+    {
+      name: 'designer (browser)',
+      source: `import { DESIGNER_MODULE_ID } from 'document-studio/designer'; globalThis.x = DESIGNER_MODULE_ID;`,
+      platform: 'browser',
+      mustContain: ['ds:designer'],
+      mustNotContain: [...others(['ds:designer']), 'playwright', 'node:'],
+    },
+    {
+      name: 'server entry in a Node bundle resolves to the real module',
+      source: `import { SERVER_MODULE_ID } from 'document-studio/server'; globalThis.x = SERVER_MODULE_ID;`,
+      platform: 'node',
+      mustContain: ['ds:server'],
+      mustNotContain: [],
+    },
+  ];
+  const browserServerEntry = join(consumer, 'browser-server.mjs');
+  writeFileSync(
+    browserServerEntry,
+    `import { SERVER_MODULE_ID } from 'document-studio/server'; globalThis.x = SERVER_MODULE_ID;`,
+  );
+  let browserServerMessage = '';
+  try {
+    await build({
+      entryPoints: [browserServerEntry],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: 'browser',
+      logLevel: 'silent',
+      absWorkingDir: consumer,
+    });
+  } catch (error) {
+    browserServerMessage = error instanceof Error ? error.message : String(error);
+  }
+  check(
+    'server entry cannot be resolved in a browser bundle',
+    /Could not resolve/.test(browserServerMessage),
+    browserServerMessage.split('\n')[0] ?? '',
+  );
+
+  const bundleSizes: Record<string, number> = {};
+  for (const spec of specs) {
+    const entry = join(consumer, 'entry.mjs');
+    writeFileSync(entry, spec.source);
+    const result = await build({
+      entryPoints: [entry],
+      bundle: true,
+      write: false,
+      format: 'esm',
+      platform: spec.platform,
+      treeShaking: true,
+      logLevel: 'silent',
+      absWorkingDir: consumer,
+    });
+    const text = result.outputFiles.map((f) => f.text).join('\n');
+    const missing = spec.mustContain.filter((s) => !text.includes(s));
+    const leaked = spec.mustNotContain.filter((s) => text.includes(s));
+    bundleSizes[spec.name] = Buffer.byteLength(text);
+    check(
+      `bundle: ${spec.name}`,
+      missing.length === 0 && leaked.length === 0,
+      `${String(Buffer.byteLength(text))} bytes${missing.length > 0 ? `; missing ${missing.join(',')}` : ''}${leaked.length > 0 ? `; leaked ${leaked.join(',')}` : ''}`,
+    );
+  }
+
+  const reportDir = join(root, 'validation/artifacts/packaging');
+  mkdirSync(reportDir, { recursive: true });
+  writeFileSync(
+    join(reportDir, 'package-check.json'),
+    JSON.stringify(
+      {
+        tarballBytes: size,
+        unpackedBytes: unpacked,
+        fileCount: filePaths.length,
+        files: filePaths,
+        bundleBytes: bundleSizes,
+        results,
+      },
+      null,
+      2,
+    ) + '\n',
+  );
+  console.log(
+    `\ntarball ${String(size)} bytes, unpacked ${String(unpacked)} bytes, ${String(filePaths.length)} files`,
+  );
+}
+
+try {
+  await main();
+} catch (error) {
+  check(
+    'package check ran to completion',
+    false,
+    error instanceof Error ? error.message : String(error),
+  );
+} finally {
+  rmSync(work, { recursive: true, force: true });
+}
+
+const failed = results.filter((r) => !r.ok);
+console.log(
+  `\npackage check: ${String(results.length - failed.length)}/${String(results.length)} passed`,
+);
+process.exit(failed.length > 0 ? 1 : 0);

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+branch="$(git symbolic-ref --short HEAD 2>/dev/null || true)"
+if [ "$branch" = "main" ] && [ -z "${ALLOW_MAIN_COMMIT:-}" ]; then
+  echo "Direct commits to main are not allowed. Use a phase branch and a pull request." >&2
+  exit 1
+fi
+exec pnpm exec tsx scripts/policy/run-all.ts

@@ -1,0 +1,2 @@
+#!/usr/bin/env bash
+exec pnpm exec tsx scripts/policy/check-commits.ts --file "$1"

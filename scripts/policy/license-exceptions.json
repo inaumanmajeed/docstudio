@@ -1,0 +1,12 @@
+[
+  {
+    "name": "lightningcss",
+    "license": "MPL-2.0",
+    "reason": "Transitive development dependency of the test runner's bundler. File-level copyleft, never modified or redistributed. Not part of any shipped artifact."
+  },
+  {
+    "name": "lightningcss-darwin-x64",
+    "license": "MPL-2.0",
+    "reason": "Platform binary of lightningcss. Same justification."
+  }
+]
