@@ -46,6 +46,7 @@ export const DIAGNOSTIC_CODES = [
   'UNKNOWN_SLOT',
   'UNKNOWN_BINDING',
   'BINDING_TYPE',
+  'INVALID_RDT',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];

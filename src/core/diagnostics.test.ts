@@ -29,6 +29,7 @@ describe('diagnostics', () => {
       'INVALID_LIMIT',
       'INVALID_LOCK',
       'INVALID_PATH',
+      'INVALID_RDT',
       'INVALID_REGISTRATION',
       'INVALID_STYLE_VALUE',
       'INVALID_TABLE',
