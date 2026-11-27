@@ -33,6 +33,7 @@ export interface Binder {
   bindSegments(segments: readonly Expression[], scope: Scope, policy?: MissingPolicy): TextResult;
   bindCollection(expression: Expression, scope: Scope, policy?: MissingPolicy): CollectionResult;
   condition(expression: Expression, scope: Scope): boolean;
+  value(expression: Expression, scope: Scope): Value;
   report(): BinderReport;
 }
 
@@ -249,6 +250,9 @@ export function createBinder(options: BinderOptions = {}): Binder {
           scope,
         );
       return { items: [], state, failed: handled.failed || evaluationFailed };
+    },
+    value(expression, scope): Value {
+      return evaluate(expression, scope).value;
     },
     condition(expression, scope): boolean {
       return isTruthy(evaluate(expression, scope).value);

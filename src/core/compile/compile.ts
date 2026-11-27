@@ -1,0 +1,153 @@
+import { checkJsonData } from '../binding/data.js';
+import { createBinder } from '../binding/binder.js';
+import { resolveConfig } from '../config/cascade.js';
+import { validateApplicationConfig } from '../config/application.js';
+import { resolvePageDimensions } from '../config/page.js';
+import type { ApplicationConfig } from '../config/types.js';
+import { expandComponents } from '../composite/expand.js';
+import type { ComponentStore } from '../composite/types.js';
+import { createCollector, type Diagnostic } from '../diagnostics.js';
+import { rootScope, type FormatterRegistry } from '../expr/evaluate.js';
+import { isJsonValue } from '../json.js';
+import { DEFAULT_LIMITS, type Limits } from '../limits.js';
+import { migrate } from '../migration/migrate.js';
+import type { MigrationRegistry } from '../migration/registry.js';
+import { RDT_VERSION, type Rdt, type RdtNode, type RdtPage, type RdtRegion } from '../rdt/types.js';
+import { createDefaultRegistry } from '../registry/builtins.js';
+import { createFormatterRegistry } from '../registry/formatters.js';
+import type { Registry } from '../registry/types.js';
+import { validateTemplate } from '../validation/template.js';
+import { renderNodes } from './build.js';
+import type { Ctx } from './context.js';
+import { createEnv } from './env.js';
+
+export interface CompileOptions {
+  readonly template: unknown;
+  readonly data: unknown;
+  readonly config?: ApplicationConfig;
+  readonly components?: ComponentStore;
+  readonly registry?: Registry;
+  readonly formatters?: FormatterRegistry;
+  readonly migrations?: MigrationRegistry;
+  readonly limits?: Limits;
+}
+
+export interface CompileResult {
+  readonly ok: boolean;
+  readonly tree: Rdt | undefined;
+  readonly diagnostics: readonly Diagnostic[];
+}
+
+const NO_COMPONENTS: ComponentStore = { get: () => undefined };
+
+function failure(diagnostics: readonly Diagnostic[]): CompileResult {
+  return { ok: false, tree: undefined, diagnostics };
+}
+
+export function compile(options: CompileOptions): CompileResult {
+  const limits = options.limits ?? DEFAULT_LIMITS;
+  const registry = options.registry ?? createDefaultRegistry();
+  const collector = createCollector(limits.maxDiagnostics);
+  const stop = (): CompileResult => failure(collector.list());
+  const addAll = (diagnostics: readonly Diagnostic[]): void => {
+    for (const diagnostic of diagnostics) collector.add(diagnostic);
+  };
+
+  const migrated = migrate(options.template, {
+    limits,
+    ...(options.migrations === undefined ? {} : { registry: options.migrations }),
+  });
+  addAll(migrated.diagnostics);
+  if (migrated.template === undefined) return stop();
+
+  const validation = validateTemplate(migrated.template, {
+    limits,
+    registry,
+    ...(options.formatters === undefined ? {} : { formatters: options.formatters }),
+  });
+  addAll(validation.diagnostics);
+  const template = validation.template;
+  if (template === undefined) return stop();
+
+  const dataProblems = checkJsonData(options.data, limits);
+  addAll(dataProblems);
+  const data = options.data;
+  if (dataProblems.length > 0 || !isJsonValue(data)) return stop();
+
+  if (options.config !== undefined) {
+    const checked = validateApplicationConfig(options.config, { limits });
+    addAll(checked.diagnostics);
+    if (!checked.valid) return stop();
+  }
+
+  const resolution = resolveConfig(
+    {
+      application: options.config,
+      template: { config: template.config, styles: template.styles },
+    },
+    limits,
+  );
+  addAll(resolution.diagnostics);
+
+  const expansion = expandComponents(template, {
+    store: options.components ?? NO_COMPONENTS,
+    limits,
+    registry,
+    ...(options.migrations === undefined ? {} : { migrations: options.migrations }),
+    ...(options.formatters === undefined ? {} : { formatters: options.formatters }),
+  });
+  addAll(expansion.diagnostics);
+
+  const formatters =
+    options.formatters ?? createFormatterRegistry({ locale: resolution.config.locale });
+  const binder = createBinder({
+    policy: resolution.config.missingData,
+    limits,
+    formatters,
+  });
+  const env = createEnv(binder, limits, collector);
+  const root: Ctx = {
+    scope: rootScope(data),
+    config: resolution.scope,
+    resolver: env.resolverFor(resolution.scope),
+    frame: undefined,
+    suffix: '',
+  };
+
+  const region = (
+    source:
+      { readonly height: number; readonly children: Parameters<typeof renderNodes>[1] } | undefined,
+  ): RdtRegion | undefined => {
+    if (source === undefined) return undefined;
+    const children: RdtNode[] = [];
+    renderNodes(env, source.children, root, children);
+    return { height: source.height, children };
+  };
+  const header = region(expansion.expanded.header);
+  const footer = region(expansion.expanded.footer);
+  const body: RdtNode[] = [];
+  renderNodes(env, expansion.expanded.body, root, body);
+  addAll(binder.report().diagnostics);
+
+  const config = resolution.config;
+  const dimensions = resolvePageDimensions(config.page);
+  const page: RdtPage = {
+    width: dimensions.width,
+    height: dimensions.height,
+    orientation: config.page.orientation,
+    margins: config.page.margins,
+    direction: config.page.direction,
+    mode: config.page.mode,
+    locale: config.locale,
+    ...(config.page.background === undefined ? {} : { background: config.page.background }),
+  };
+  const tree: Rdt = {
+    rdtVersion: RDT_VERSION,
+    page,
+    ...(header === undefined ? {} : { header }),
+    ...(footer === undefined ? {} : { footer }),
+    body,
+  };
+  const diagnostics = collector.list();
+  return { ok: !diagnostics.some((d) => d.severity === 'error'), tree, diagnostics };
+}

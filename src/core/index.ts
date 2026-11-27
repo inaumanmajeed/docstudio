@@ -204,3 +204,34 @@ export { parseComponentRef } from './composite/refs.js';
 export { extractDependencies } from './composite/dependencies.js';
 export type { ExpandOptions } from './composite/expand.js';
 export { expandComponents } from './composite/expand.js';
+
+export type {
+  Rdt,
+  RdtBarcode,
+  RdtBase,
+  RdtCell,
+  RdtColumn,
+  RdtContainerBase,
+  RdtDivider,
+  RdtFixed,
+  RdtFooterCell,
+  RdtFooterRow,
+  RdtGrid,
+  RdtImage,
+  RdtNode,
+  RdtPage,
+  RdtPageNumber,
+  RdtQr,
+  RdtRegion,
+  RdtRow,
+  RdtRun,
+  RdtSection,
+  RdtShape,
+  RdtStack,
+  RdtTable,
+  RdtTableRow,
+  RdtText,
+} from './rdt/types.js';
+export { RDT_VERSION } from './rdt/types.js';
+export type { CompileOptions, CompileResult } from './compile/compile.js';
+export { compile } from './compile/compile.js';

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createFormatterRegistry } from './registry/formatters.js';
+import { compile } from './compile/compile.js';
 import { expandComponents } from './composite/expand.js';
 import { migrate } from './migration/migrate.js';
 import { TITLE_TO_NAME } from './migration/migrations.fixture.js';
@@ -375,5 +376,51 @@ describe('M9 composite budgets', () => {
     if (!isValidTemplate(host, { limits })) throw new Error('invalid host');
     const store = { get: () => ({ template: component }) };
     expect(medianMs(() => void expandComponents(host, { store, limits }), 3)).toBeLessThan(400);
+  });
+});
+
+describe('M10 compile budgets', () => {
+  const limits = normalizeLimits({ maxTemplateNodes: 20_000 }).limits;
+  const lineTotal = { fn: 'mul', args: [{ path: 'quantity' }, { path: 'price' }] };
+  const report = {
+    schemaVersion: '1.0.0',
+    body: [
+      { id: 'head', type: 'text', content: ['Report: ', { path: 'title' }] },
+      {
+        id: 'items',
+        type: 'table',
+        source: { path: 'rows' },
+        columns: [
+          { id: 'id', header: 'Id', cell: { path: 'id' } },
+          { id: 'qty', header: 'Qty', cell: { path: 'quantity' } },
+          { id: 'total', header: 'Total', cell: { fn: 'format', args: ['number', lineTotal, 2] } },
+        ],
+        footer: [
+          {
+            cells: [
+              { text: 'Total', span: 2 },
+              { expr: { fn: 'sum', args: [{ path: '$rows' }], of: lineTotal } },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+  const dataOf = (count: number) => ({
+    title: 'Q',
+    rows: Array.from({ length: count }, (_, i) => ({
+      id: `R${String(i)}`,
+      quantity: (i % 9) + 1,
+      price: i + 0.25,
+    })),
+  });
+  it('compiles a 500 row report within 150 ms', () => {
+    const data = dataOf(500);
+    expect(medianMs(() => void compile({ template: report, data, limits }), 3)).toBeLessThan(150);
+  });
+  it('compiles a 5,000 row table within 1,500 ms', () => {
+    const data = dataOf(5000);
+    expect(compile({ template: report, data, limits }).ok).toBe(true);
+    expect(medianMs(() => void compile({ template: report, data, limits }), 3)).toBeLessThan(1500);
   });
 });

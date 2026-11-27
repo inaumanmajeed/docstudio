@@ -27,7 +27,7 @@ export interface TextResult {
 }
 
 export interface CollectionResult {
-  readonly items: readonly JsonValue[];
+  readonly items: JsonValue[];
   readonly state: BindingState;
   readonly failed: boolean;
 }
