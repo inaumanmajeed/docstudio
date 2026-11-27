@@ -34,6 +34,11 @@ export const DIAGNOSTIC_CODES = [
   'FRAME_OUTSIDE_FIXED',
   'FRAME_MISSING',
   'INVALID_TABLE',
+  'INVALID_VERSION',
+  'UNSUPPORTED_VERSION',
+  'NEWER_VERSION',
+  'MIGRATION_GAP',
+  'MIGRATION_FAILED',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];

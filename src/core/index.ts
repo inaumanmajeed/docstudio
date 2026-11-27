@@ -176,3 +176,11 @@ export type { SemanticOptions } from './validation/semantic.js';
 export { validateTemplateSemantics } from './validation/semantic.js';
 export type { TemplateValidation, ValidateTemplateOptions } from './validation/template.js';
 export { validateTemplate } from './validation/template.js';
+
+export { cloneJson } from './clone.js';
+export type { SchemaVersion } from './migration/version.js';
+export { compareVersions, formatVersion, parseVersion } from './migration/version.js';
+export type { Migration, MigrationRegistry } from './migration/registry.js';
+export { createMigrationRegistry } from './migration/registry.js';
+export type { AppliedMigration, MigrateOptions, MigrationResult } from './migration/migrate.js';
+export { migrate } from './migration/migrate.js';

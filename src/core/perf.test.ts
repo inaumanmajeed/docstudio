@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createFormatterRegistry } from './registry/formatters.js';
+import { migrate } from './migration/migrate.js';
+import { TITLE_TO_NAME } from './migration/migrations.fixture.js';
+import { createMigrationRegistry } from './migration/registry.js';
 import { validateTemplateSemantics } from './validation/semantic.js';
 import { checkJsonData } from './binding/data.js';
 import { createBinder } from './binding/binder.js';
@@ -326,6 +329,20 @@ describe('M7 semantic validation budgets', () => {
       expect(medianMs(() => void validateTemplateSemantics(template, { limits }), 3)).toBeLessThan(
         budgetMs,
       );
+    }
+  });
+});
+
+describe('M8 migration budgets', () => {
+  const limits = normalizeLimits({ maxTemplateNodes: 20_000 }).limits;
+  const registry = createMigrationRegistry([TITLE_TO_NAME]);
+  it('migrates a 1,555-node template within 250 ms and a 9,331-node template within 600 ms', () => {
+    for (const [depth, budgetMs] of [
+      [4, 250],
+      [5, 600],
+    ] as const) {
+      const legacy = { ...generateTemplate(depth).template, schemaVersion: '0.9.0', title: 'T' };
+      expect(medianMs(() => void migrate(legacy, { registry, limits }), 3)).toBeLessThan(budgetMs);
     }
   });
 });
