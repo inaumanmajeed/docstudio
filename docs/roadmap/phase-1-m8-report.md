@@ -38,3 +38,7 @@ About 9 microseconds per node. Budgets: 250 ms and 600 ms for the 1,555 and 9,33
 - **Criteria timing.** The M8 acceptance table was committed together with the implementation rather than before it, unlike earlier milestones; the content was decided before coding.
 
 New diagnostic codes: `INVALID_VERSION`, `UNSUPPORTED_VERSION`, `NEWER_VERSION`, `MIGRATION_GAP`, `MIGRATION_FAILED`. No dependency, schema or architecture change.
+
+## CI
+
+Linux CI run 46048727871 on `phase/1-core` (commit `2eef250`): security, build, typecheck, policy, test and lint all succeeded.
