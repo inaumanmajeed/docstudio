@@ -6,10 +6,11 @@ import { resolvePageDimensions } from '../config/page.js';
 import type { ApplicationConfig } from '../config/types.js';
 import { expandComponents } from '../composite/expand.js';
 import type { ComponentStore } from '../composite/types.js';
-import { createCollector, type Diagnostic } from '../diagnostics.js';
+import { createCollector, createDiagnostic, type Diagnostic } from '../diagnostics.js';
+import { hashValue } from '../hash.js';
 import { rootScope, type FormatterRegistry } from '../expr/evaluate.js';
 import { isJsonValue } from '../json.js';
-import { DEFAULT_LIMITS, type Limits } from '../limits.js';
+import { DEFAULT_LIMITS, LIMIT_CEILINGS, type Limits } from '../limits.js';
 import { migrate } from '../migration/migrate.js';
 import type { MigrationRegistry } from '../migration/registry.js';
 import { RDT_VERSION, type Rdt, type RdtNode, type RdtPage, type RdtRegion } from '../rdt/types.js';
@@ -20,6 +21,7 @@ import { validateTemplate } from '../validation/template.js';
 import { renderNodes } from './build.js';
 import type { Ctx } from './context.js';
 import { createEnv } from './env.js';
+import { countSeverities, statsOf, type CompileMeta, type CompileTrace } from './meta.js';
 
 export interface CompileOptions {
   readonly template: unknown;
@@ -30,18 +32,22 @@ export interface CompileOptions {
   readonly formatters?: FormatterRegistry;
   readonly migrations?: MigrationRegistry;
   readonly limits?: Limits;
+  readonly trace?: boolean;
+  readonly hash?: { readonly tree?: boolean; readonly data?: boolean };
 }
 
 export interface CompileResult {
   readonly ok: boolean;
   readonly tree: Rdt | undefined;
   readonly diagnostics: readonly Diagnostic[];
+  readonly meta: CompileMeta | undefined;
+  readonly trace: CompileTrace | undefined;
 }
 
 const NO_COMPONENTS: ComponentStore = { get: () => undefined };
 
 function failure(diagnostics: readonly Diagnostic[]): CompileResult {
-  return { ok: false, tree: undefined, diagnostics };
+  return { ok: false, tree: undefined, diagnostics, meta: undefined, trace: undefined };
 }
 
 export function compile(options: CompileOptions): CompileResult {
@@ -104,6 +110,7 @@ export function compile(options: CompileOptions): CompileResult {
     policy: resolution.config.missingData,
     limits,
     formatters,
+    trace: options.trace === true,
   });
   const env = createEnv(binder, limits, collector);
   const root: Ctx = {
@@ -148,6 +155,40 @@ export function compile(options: CompileOptions): CompileResult {
     ...(footer === undefined ? {} : { footer }),
     body,
   };
+  const hashOf = (value: unknown, bound: Limits, what: string): string | undefined => {
+    const hashed = hashValue(value, bound);
+    if (hashed.ok) return hashed.hash;
+    collector.add(
+      createDiagnostic('LIMIT_EXCEEDED', 'warning', `the ${what} hash could not be computed`, ''),
+    );
+    return undefined;
+  };
+  const templateHash = hashOf(migrated.template, limits, 'template');
+  const treeHash = options.hash?.tree === false ? undefined : hashOf(tree, LIMIT_CEILINGS, 'tree');
+  const dataHash = options.hash?.data === true ? hashOf(data, limits, 'data') : undefined;
   const diagnostics = collector.list();
-  return { ok: !diagnostics.some((d) => d.severity === 'error'), tree, diagnostics };
+  const meta: CompileMeta = {
+    rdtVersion: RDT_VERSION,
+    schemaVersion: template.schemaVersion,
+    migrations: migrated.applied,
+    templateHash,
+    configHash: resolution.hash,
+    dataHash,
+    treeHash,
+    components: expansion.locks,
+    stats: statsOf(tree),
+    ...countSeverities(diagnostics),
+  };
+  const report = binder.report();
+  const trace: CompileTrace | undefined =
+    options.trace === true
+      ? { entries: report.trace, truncated: report.traceTruncated }
+      : undefined;
+  return {
+    ok: meta.errors === 0,
+    tree,
+    diagnostics,
+    meta,
+    trace,
+  };
 }

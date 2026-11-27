@@ -22,7 +22,7 @@ export { canonicalize, canonicalizeTo } from './canonical.js';
 export { Sha256, sha256Hex } from './sha256.js';
 
 export type { HashResult } from './hash.js';
-export { HASH_PREFIX, hashValue } from './hash.js';
+export { HASH_PREFIX, hashTemplate, hashValue } from './hash.js';
 
 export type {
   Alignment,
@@ -235,3 +235,5 @@ export type {
 export { RDT_VERSION } from './rdt/types.js';
 export type { CompileOptions, CompileResult } from './compile/compile.js';
 export { compile } from './compile/compile.js';
+
+export type { CompileMeta, CompileStats, CompileTrace } from './compile/meta.js';

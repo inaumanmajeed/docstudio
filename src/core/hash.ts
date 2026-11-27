@@ -21,3 +21,8 @@ export function hashValue(value: unknown, limits: Limits = DEFAULT_LIMITS): Hash
   if (diagnostics.length > 0) return { ok: false, diagnostics };
   return { ok: true, hash: `${HASH_PREFIX}${hasher.digestHex()}` };
 }
+
+export function hashTemplate(value: unknown, limits: Limits = DEFAULT_LIMITS): string | undefined {
+  const result = hashValue(value, limits);
+  return result.ok ? result.hash : undefined;
+}
