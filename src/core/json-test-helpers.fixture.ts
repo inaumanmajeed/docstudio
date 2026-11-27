@@ -1,12 +1,6 @@
-import type { JsonObject, JsonValue } from './json.js';
+import { isJsonValue, type JsonObject, type JsonValue } from './json.js';
 
-export function isJsonValue(value: unknown): value is JsonValue {
-  if (value === null || typeof value === 'boolean' || typeof value === 'string') return true;
-  if (typeof value === 'number') return Number.isFinite(value);
-  if (Array.isArray(value)) return value.every(isJsonValue);
-  if (typeof value === 'object') return Object.values(value).every(isJsonValue);
-  return false;
-}
+export { isJsonValue } from './json.js';
 
 export function asObject(value: JsonValue | undefined): JsonObject | undefined {
   return typeof value === 'object' && value !== null && !Array.isArray(value) ? value : undefined;

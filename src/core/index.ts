@@ -1,7 +1,7 @@
 export const CORE_MODULE_ID = 'ds:core' as const;
 
 export type { JsonObject, JsonPrimitive, JsonValue } from './json.js';
-export { isPlainObject } from './json.js';
+export { isJsonValue, isPlainObject } from './json.js';
 
 export type { Diagnostic, DiagnosticCode, DiagnosticCollector, Severity } from './diagnostics.js';
 export { createCollector, createDiagnostic, DIAGNOSTIC_CODES } from './diagnostics.js';
@@ -82,3 +82,19 @@ export type {
 export { createCfworkerValidator } from './validation/cfworker.js';
 export type { StructureOptions, StructureResult } from './validation/structure.js';
 export { validateTemplateStructure } from './validation/structure.js';
+
+export type { CallNode, CompiledNode, Expression, LiteralNode, PathNode } from './expr/compiled.js';
+export type { FunctionName } from './expr/functions.js';
+export { EXPRESSION_FUNCTIONS, isFunctionName } from './expr/functions.js';
+export type { ParseOptions, ParseResult } from './expr/parse.js';
+export { parseExpression } from './expr/parse.js';
+export type {
+  EvaluationResult,
+  Evaluator,
+  EvaluatorOptions,
+  Formatter,
+  FormatterRegistry,
+  Scope,
+  Value,
+} from './expr/evaluate.js';
+export { createEvaluator, evaluateExpression, rootScope } from './expr/evaluate.js';

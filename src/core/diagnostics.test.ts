@@ -12,11 +12,21 @@ describe('diagnostics', () => {
   });
   it('lists every code exactly once', () => {
     expect([...DIAGNOSTIC_CODES].sort()).toEqual([
+      'ARITY',
       'DIAGNOSTICS_TRUNCATED',
+      'DIVISION_BY_ZERO',
+      'FORMATTER_FAILURE',
+      'INVALID_EXPRESSION',
       'INVALID_JSON_VALUE',
       'INVALID_LIMIT',
+      'INVALID_PATH',
       'LIMIT_EXCEEDED',
+      'NON_FINITE',
       'SCHEMA_VIOLATION',
+      'TYPE_ERROR',
+      'UNKNOWN_FORMATTER',
+      'UNKNOWN_FUNCTION',
+      'UNSAFE_PATH',
       'VALIDATOR_FAILURE',
     ]);
   });

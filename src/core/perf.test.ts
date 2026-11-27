@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalize } from './canonical.js';
+import { createEvaluator } from './expr/evaluate.js';
+import { parseExpression } from './expr/parse.js';
+import type { JsonValue } from './json.js';
 import { hashValue } from './hash.js';
 import { normalizeLimits } from './limits.js';
 import { validateTemplateStructure } from './validation/structure.js';
@@ -72,5 +75,74 @@ describe('M2 structural validation budgets', () => {
     const broken = corruptFirstChild(generateTemplate(4).template);
     expect(validateTemplateStructure(broken).valid).toBe(false);
     expect(medianMs(() => void validateTemplateStructure(broken), 3)).toBeLessThan(500);
+  });
+});
+
+describe('M3 expression budgets', () => {
+  const rows: JsonValue[] = [];
+  for (let i = 0; i < 100_000; i += 1) {
+    rows.push({
+      quantity: (i % 9) + 1,
+      price: `${String((i * 37) % 500)}.${String(10 + (i % 90))}`,
+    });
+  }
+  const lineTotal = {
+    fn: 'round',
+    args: [
+      { fn: 'mul', args: [{ path: 'quantity' }, { fn: 'number', args: [{ path: 'price' }] }] },
+      2,
+    ],
+  };
+
+  it('evaluates a per-row expression over 100,000 rows within 1,000 ms', () => {
+    const expression = parseExpression(lineTotal).expression;
+    if (expression === undefined) throw new Error('parse failed');
+    const evaluator = createEvaluator();
+    const root: JsonValue = { rows };
+    expect(
+      medianMs(() => {
+        for (const row of rows) evaluator.evaluate(expression, { root, current: row });
+      }, 3),
+    ).toBeLessThan(1000);
+  });
+  it('evaluates a footer aggregate over 100,000 rows within 1,000 ms', () => {
+    const expression = parseExpression({
+      fn: 'sum',
+      args: [{ path: '$rows' }],
+      of: lineTotal,
+    }).expression;
+    if (expression === undefined) throw new Error('parse failed');
+    const evaluator = createEvaluator();
+    const root: JsonValue = { rows };
+    const result = evaluator.evaluate(expression, { root, current: root, rows });
+    expect(result.diagnostics).toEqual([]);
+    expect(typeof result.value).toBe('number');
+    expect(
+      medianMs(() => void evaluator.evaluate(expression, { root, current: root, rows }), 3),
+    ).toBeLessThan(1000);
+  });
+  it('parses 10,000 invoice-sized expressions within 1,000 ms', () => {
+    expect(
+      medianMs(() => {
+        for (let i = 0; i < 10_000; i += 1)
+          parseExpression({ fn: 'sum', args: [{ path: '$rows' }], of: lineTotal });
+      }, 3),
+    ).toBeLessThan(1000);
+  });
+  it('keeps aggregate evaluation linear: 10x the rows costs no more than 20x the time', () => {
+    const expression = parseExpression({
+      fn: 'sum',
+      args: [{ path: '$rows' }],
+      of: lineTotal,
+    }).expression;
+    if (expression === undefined) throw new Error('parse failed');
+    const evaluator = createEvaluator();
+    const small = rows.slice(0, 10_000);
+    const run = (list: JsonValue[]) =>
+      medianMs(
+        () => void evaluator.evaluate(expression, { root: null, current: null, rows: list }),
+        5,
+      );
+    expect(run(rows) / Math.max(run(small), 0.01)).toBeLessThan(20);
   });
 });
