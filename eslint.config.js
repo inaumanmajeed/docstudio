@@ -26,6 +26,10 @@ export default tseslint.config(
     },
   },
   {
+    files: ['validation/lib/pdf-inspect.ts'],
+    rules: { '@typescript-eslint/consistent-type-assertions': 'off' },
+  },
+  {
     files: ['**/*.js', '**/*.mjs'],
     ...tseslint.configs.disableTypeChecked,
   },

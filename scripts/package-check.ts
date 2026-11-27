@@ -79,12 +79,12 @@ async function main(): Promise<void> {
     `const entries = ['', '/core', '/render', '/designer', '/pdf', '/server'];
 const out = {};
 for (const e of entries) {
-  const m = await import('document-studio' + e);
+  const m = await import('docstudio' + e);
   out[e === '' ? 'root' : e.slice(1)] = Object.keys(m).sort();
 }
 const failures = {};
 for (const bad of ['/dist/core/index.js', '/src/core/index.ts', '/nope']) {
-  try { await import('document-studio' + bad); failures[bad] = 'resolved'; }
+  try { await import('docstudio' + bad); failures[bad] = 'resolved'; }
   catch (e) { failures[bad] = e.code ?? 'error'; }
 }
 process.stdout.write(JSON.stringify({ out, failures }));
@@ -111,12 +111,12 @@ process.stdout.write(JSON.stringify({ out, failures }));
 
   writeFileSync(
     join(consumer, 'types.ts'),
-    `import { CORE_MODULE_ID } from 'document-studio/core';
-import { RENDER_MODULE_ID } from 'document-studio/render';
-import { DESIGNER_MODULE_ID } from 'document-studio/designer';
-import { PDF_MODULE_ID } from 'document-studio/pdf';
-import { SERVER_MODULE_ID } from 'document-studio/server';
-import { CORE_MODULE_ID as ROOT_CORE } from 'document-studio';
+    `import { CORE_MODULE_ID } from 'docstudio/core';
+import { RENDER_MODULE_ID } from 'docstudio/render';
+import { DESIGNER_MODULE_ID } from 'docstudio/designer';
+import { PDF_MODULE_ID } from 'docstudio/pdf';
+import { SERVER_MODULE_ID } from 'docstudio/server';
+import { CORE_MODULE_ID as ROOT_CORE } from 'docstudio';
 
 export const ids: readonly string[] = [
   CORE_MODULE_ID, RENDER_MODULE_ID, DESIGNER_MODULE_ID, PDF_MODULE_ID, SERVER_MODULE_ID, ROOT_CORE,
@@ -164,42 +164,42 @@ export const ids: readonly string[] = [
   const specs: BundleSpec[] = [
     {
       name: 'core only (browser)',
-      source: `import { CORE_MODULE_ID } from 'document-studio/core'; globalThis.x = CORE_MODULE_ID;`,
+      source: `import { CORE_MODULE_ID } from 'docstudio/core'; globalThis.x = CORE_MODULE_ID;`,
       platform: 'browser',
       mustContain: ['ds:core'],
       mustNotContain: [...others(['ds:core']), 'react', 'playwright', 'node:'],
     },
     {
       name: 'root entry, one core symbol (browser, tree-shaken)',
-      source: `import { CORE_MODULE_ID } from 'document-studio'; globalThis.x = CORE_MODULE_ID;`,
+      source: `import { CORE_MODULE_ID } from 'docstudio'; globalThis.x = CORE_MODULE_ID;`,
       platform: 'browser',
       mustContain: ['ds:core'],
       mustNotContain: [...others(['ds:core']), 'react', 'playwright', 'node:'],
     },
     {
       name: 'render (browser)',
-      source: `import { RENDER_MODULE_ID, RENDER_DEPENDS_ON } from 'document-studio/render'; globalThis.x = [RENDER_MODULE_ID, RENDER_DEPENDS_ON];`,
+      source: `import { RENDER_MODULE_ID, RENDER_DEPENDS_ON } from 'docstudio/render'; globalThis.x = [RENDER_MODULE_ID, RENDER_DEPENDS_ON];`,
       platform: 'browser',
       mustContain: ['ds:render', 'ds:core'],
       mustNotContain: [...others(['ds:core', 'ds:render']), 'react', 'playwright', 'node:'],
     },
     {
       name: 'pdf client (browser)',
-      source: `import { PDF_MODULE_ID } from 'document-studio/pdf'; globalThis.x = PDF_MODULE_ID;`,
+      source: `import { PDF_MODULE_ID } from 'docstudio/pdf'; globalThis.x = PDF_MODULE_ID;`,
       platform: 'browser',
       mustContain: ['ds:pdf'],
       mustNotContain: [...others(['ds:pdf']), 'playwright', 'node:'],
     },
     {
       name: 'designer (browser)',
-      source: `import { DESIGNER_MODULE_ID } from 'document-studio/designer'; globalThis.x = DESIGNER_MODULE_ID;`,
+      source: `import { DESIGNER_MODULE_ID } from 'docstudio/designer'; globalThis.x = DESIGNER_MODULE_ID;`,
       platform: 'browser',
       mustContain: ['ds:designer'],
       mustNotContain: [...others(['ds:designer']), 'playwright', 'node:'],
     },
     {
       name: 'server entry in a Node bundle resolves to the real module',
-      source: `import { SERVER_MODULE_ID } from 'document-studio/server'; globalThis.x = SERVER_MODULE_ID;`,
+      source: `import { SERVER_MODULE_ID } from 'docstudio/server'; globalThis.x = SERVER_MODULE_ID;`,
       platform: 'node',
       mustContain: ['ds:server'],
       mustNotContain: [],
@@ -208,7 +208,7 @@ export const ids: readonly string[] = [
   const browserServerEntry = join(consumer, 'browser-server.mjs');
   writeFileSync(
     browserServerEntry,
-    `import { SERVER_MODULE_ID } from 'document-studio/server'; globalThis.x = SERVER_MODULE_ID;`,
+    `import { SERVER_MODULE_ID } from 'docstudio/server'; globalThis.x = SERVER_MODULE_ID;`,
   );
   let browserServerMessage = '';
   try {

@@ -6,7 +6,7 @@ import { validateBranchName } from './git-rules.js';
 import { isTextFile, listRepoFiles, readTextFile, repoRoot, type Violation } from './lib.js';
 import { validateStructure } from './structure-rules.js';
 import { findComments } from './comment-rules.js';
-import { findAttribution, findEmDashes, findSecrets } from './text-rules.js';
+import { findAttribution, findEmDashes, findLegacyName, findSecrets } from './text-rules.js';
 
 const root = repoRoot();
 const violations: Violation[] = [];
@@ -30,6 +30,9 @@ for (const file of files) {
     violations.push({ rule: 'no-comments', file, line: f.line, message: f.detail });
   }
   if (!isPolicyCode) {
+    for (const f of findLegacyName(content)) {
+      violations.push({ rule: 'naming', file, line: f.line, message: f.detail });
+    }
     for (const f of findAttribution(content)) {
       violations.push({ rule: 'no-attribution', file, line: f.line, message: f.detail });
     }

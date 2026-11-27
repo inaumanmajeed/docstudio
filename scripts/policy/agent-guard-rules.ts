@@ -78,26 +78,40 @@ export function evaluateBash(command: string, ctx: GuardContext): GuardDecision 
     if (pattern.test(executable)) return { kind: 'deny', reason };
   }
 
-  if (/\bgit\s+push\b/.test(command)) {
+  if (/\bgit\s+push\b/.test(executable)) {
     const targetsMain =
-      /\bgit\s+push\b[^\n;&|]*(\bmain\b|:main\b|HEAD:main)/.test(command) ||
-      (ctx.branch === 'main' && !/\bgit\s+push\b[^\n;&|]*\S+\s+\S+/.test(command));
-    if (targetsMain && !ctx.allowMain) {
-      return { kind: 'deny', reason: 'direct pushes to main are not allowed; open a pull request' };
+      /\bgit\s+push\b[^\n;&|]*(\bmain\b|:main\b|HEAD:main)/.test(executable) ||
+      (ctx.branch === 'main' && !/\bgit\s+push\b[^\n;&|]*\S+\s+\S+/.test(executable));
+    if (targetsMain) {
+      return {
+        kind: 'deny',
+        reason:
+          'main receives only the published build through an authorized release; never push source to it',
+      };
     }
   }
 
-  if (/\bgh\s+pr\s+merge\b/.test(command)) {
+  if (/\bgh\s+pr\s+create\b/.test(executable) && !ctx.branch.startsWith('release/')) {
+    return {
+      kind: 'deny',
+      reason:
+        'main receives only the published build; pull requests into main are opened only from release branches',
+    };
+  }
+
+  if (/\bgh\s+pr\s+merge\b/.test(executable)) {
     return { kind: 'ask', reason: 'merging requires explicit user authorization' };
   }
 
   if (
-    /\bgh\s+(repo\s+edit|repo\s+delete|api\b[^\n]*(-X|--method)\s*(DELETE|PUT|PATCH))/.test(command)
+    /\bgh\s+(repo\s+edit|repo\s+delete|api\b[^\n]*(-X|--method)\s*(DELETE|PUT|PATCH))/.test(
+      executable,
+    )
   ) {
     return { kind: 'ask', reason: 'this changes repository settings or deletes data' };
   }
 
-  if (/\bgit\s+commit\b/.test(command)) {
+  if (/\bgit\s+commit\b/.test(executable)) {
     if (ctx.branch === 'main' && !ctx.allowMain) {
       return { kind: 'deny', reason: 'commits on main are not allowed; use a phase branch' };
     }
@@ -117,7 +131,7 @@ export function evaluateBash(command: string, ctx: GuardContext): GuardDecision 
     };
   }
 
-  if (/\bgh\s+(pr|issue|release)\s+(create|edit|comment|review)\b/.test(command)) {
+  if (/\bgh\s+(pr|issue|release)\s+(create|edit|comment|review)\b/.test(executable)) {
     const problems = textProblems(command);
     if (problems.length > 0) {
       return { kind: 'deny', reason: `invalid GitHub text: ${[...new Set(problems)].join('; ')}` };

@@ -1,8 +1,8 @@
 {
-  "name": "document-studio",
+  "name": "docstudio",
   "version": "0.0.0",
   "private": true,
-  "description": "Generic visual document template designer and rendering engine",
+  "description": "A declarative visual document composition and rendering engine",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": false,
@@ -73,7 +73,8 @@
     "licenses": "tsx scripts/policy/check-licenses.ts",
     "package:check": "tsx scripts/package-check.ts",
     "audit:deps": "pnpm audit --audit-level high",
-    "verify": "bash scripts/verify.sh"
+    "verify": "bash scripts/verify.sh",
+    "policy:main": "tsx scripts/policy/check-main.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

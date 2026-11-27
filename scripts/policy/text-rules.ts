@@ -7,6 +7,20 @@ export interface TextFinding {
   readonly detail: string;
 }
 
+const LEGACY_NAME_PARTS = ['docu', 'ment'] as const;
+const LEGACY_NAME = new RegExp(
+  `${LEGACY_NAME_PARTS.join('')}[\\s_-]?${['stu', 'dio'].join('')}`,
+  'i',
+);
+
+export function findLegacyName(text: string): TextFinding[] {
+  const findings: TextFinding[] = [];
+  text.split('\n').forEach((content, i) => {
+    if (LEGACY_NAME.test(content)) findings.push({ line: i + 1, detail: 'previous project name' });
+  });
+  return findings;
+}
+
 export function findEmDashes(text: string): TextFinding[] {
   const findings: TextFinding[] = [];
   let index = text.indexOf(EM_DASH);

@@ -1,4 +1,9 @@
-export const PACKAGE_NAME = 'document-studio';
+export const PACKAGE_NAME = 'docstudio';
+
+export const FORBIDDEN_SCOPES: readonly string[] = [
+  '@docstudio/',
+  ['@document', 'studio/'].join('-'),
+];
 
 export const REQUIRED_EXPORTS = [
   '.',
@@ -95,8 +100,8 @@ export function checkWorkspaceMember(path: string, manifest: unknown): string[] 
   const problems: string[] = [];
   if (manifest['private'] !== true) problems.push(`${path}: workspace member must be private`);
   const name = manifest['name'];
-  if (typeof name === 'string' && name.startsWith('@document-studio/')) {
-    problems.push(`${path}: scoped @document-studio/* package names are not allowed`);
+  if (typeof name === 'string' && FORBIDDEN_SCOPES.some((scope) => name.startsWith(scope))) {
+    problems.push(`${path}: scoped package names are not allowed (single package policy)`);
   }
   return problems;
 }

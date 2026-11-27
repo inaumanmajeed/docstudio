@@ -6,6 +6,8 @@ step() { printf '\n==> %s\n' "$1"; }
 
 step "policy"
 pnpm run policy
+step "main contents"
+pnpm run policy:main
 step "licenses"
 pnpm run licenses
 step "format"

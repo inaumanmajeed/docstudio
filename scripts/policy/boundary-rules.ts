@@ -78,7 +78,7 @@ export function checkBoundaries(files: readonly SourceFile[]): string[] {
     if (self === undefined) continue;
     const allowed = ALLOWED_MODULE_DEPS[self];
     for (const spec of extractImports(file.content)) {
-      if (spec === 'document-studio' || spec.startsWith('document-studio/')) {
+      if (spec === 'docstudio' || spec.startsWith('docstudio/')) {
         problems.push(`${file.path}: modules must import each other relatively, not "${spec}"`);
         continue;
       }

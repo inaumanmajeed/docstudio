@@ -2,9 +2,8 @@ name: verify
 
 on:
   pull_request:
-    branches: [main]
   push:
-    branches: [main, 'phase/**']
+    branches: ['phase/**', 'release/**']
 
 permissions:
   contents: read
@@ -24,6 +23,8 @@ jobs:
       - uses: ./.github/actions/setup
       - name: Repository policy (em dashes, attribution, secrets, structure, boundaries, branch name)
         run: pnpm run policy
+      - name: main contains only the published build
+        run: pnpm run policy:main
       - name: Commit messages in pull request
         if: github.event_name == 'pull_request'
         run: pnpm run policy:commits -- --range "origin/${{ github.base_ref }}..HEAD"

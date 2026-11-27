@@ -3,9 +3,10 @@ import { checkBoundaries, extractImports, findModuleCycles } from './boundary-ru
 import { checkRootManifest, checkWorkspaceMember } from './packaging-rules.js';
 import { validateBranchName, validateCommitMessage } from './git-rules.js';
 import { ALLOWED_LICENSES, evaluateLicenses, isAllowedExpression } from './license-rules.js';
+import { validateMainContents } from './main-rules.js';
 import { REQUIRED_PATHS, validateStructure } from './structure-rules.js';
 import { findComments } from './comment-rules.js';
-import { findAttribution, findEmDashes, findSecrets } from './text-rules.js';
+import { findAttribution, findEmDashes, findLegacyName, findSecrets } from './text-rules.js';
 
 const EM = String.fromCharCode(0x2014);
 const word = (...parts: string[]): string => parts.join('');
@@ -56,6 +57,21 @@ describe('comment rule', () => {
   });
 });
 
+describe('legacy name rule', () => {
+  const old = (...parts: string[]): string => parts.join('');
+  it('flags the previous name in every spelling', () => {
+    expect(findLegacyName(old('Docu', 'ment ', 'Stu', 'dio'))).toHaveLength(1);
+    expect(findLegacyName(old('docu', 'ment-', 'stu', 'dio'))).toHaveLength(1);
+    expect(findLegacyName(old('Docu', 'ment', 'Stu', 'dio'))).toHaveLength(1);
+  });
+  it('allows the current name and ordinary document terminology', () => {
+    expect(
+      findLegacyName('DocStudio and docstudio, a studio apartment and a document layout'),
+    ).toEqual([]);
+    expect(findLegacyName('document composition and parity document')).toEqual([]);
+  });
+});
+
 describe('attribution rule', () => {
   it('flags tool and vendor names', () => {
     expect(findAttribution(`Written by ${word('Cla', 'ude')}`)).toHaveLength(1);
@@ -86,7 +102,7 @@ describe('secret rule', () => {
 describe('commit messages', () => {
   it('accepts conventional commits', () => {
     expect(validateCommitMessage('feat(core): add template validation')).toEqual([]);
-    expect(validateCommitMessage('docs: initialize Document Studio repository')).toEqual([]);
+    expect(validateCommitMessage('docs: initialize DocStudio repository')).toEqual([]);
     expect(validateCommitMessage('ci!: change required checks')).toEqual([]);
   });
   it('rejects other formats', () => {
@@ -180,9 +196,7 @@ describe('module boundaries', () => {
   });
   it('rejects self-imports through the package name', () => {
     expect(
-      checkBoundaries([
-        { path: 'src/render/a.ts', content: `import x from 'document-studio/core'` },
-      ]),
+      checkBoundaries([{ path: 'src/render/a.ts', content: `import x from 'docstudio/core'` }]),
     ).toHaveLength(1);
   });
   it('rejects dynamic code evaluation constructs outside tests', () => {
@@ -209,9 +223,43 @@ describe('module boundaries', () => {
   });
 });
 
+describe('main contents', () => {
+  it('accepts the published build and nothing else', () => {
+    expect(
+      validateMainContents([
+        'README.md',
+        'package.json',
+        'dist/index.js',
+        'dist/index.d.ts',
+        'dist/core/index.js',
+      ]),
+    ).toEqual([]);
+    expect(validateMainContents(['README.md'])).toEqual([]);
+  });
+  it('rejects source, tests, tooling, workflows and documentation', () => {
+    for (const file of [
+      'src/core/index.ts',
+      'scripts/verify.sh',
+      '.github/workflows/verify.yml',
+      'docs/a.md',
+      'CLAUDE.md',
+      'pnpm-lock.yaml',
+      'dist/index.js.map',
+      'dist/a.test.js',
+      'dist/notes.txt',
+      'tsconfig.json',
+    ]) {
+      expect(validateMainContents(['README.md', file]).length).toBeGreaterThan(0);
+    }
+  });
+  it('requires a README', () => {
+    expect(validateMainContents(['package.json'])).not.toEqual([]);
+  });
+});
+
 describe('single package manifest', () => {
   const valid = {
-    name: 'document-studio',
+    name: 'docstudio',
     type: 'module',
     sideEffects: false,
     files: ['dist', 'README.md'],
@@ -241,7 +289,7 @@ describe('single package manifest', () => {
     expect(checkRootManifest({ ...valid, dependencies: { lodash: '1' } })).not.toEqual([]);
     expect(checkRootManifest({ ...valid, scripts: { postinstall: 'x' } })).not.toEqual([]);
     expect(checkRootManifest({ ...valid, exports: { '.': valid.exports['.'] } })).not.toEqual([]);
-    expect(checkRootManifest({ ...valid, name: '@document-studio/core' })).not.toEqual([]);
+    expect(checkRootManifest({ ...valid, name: '@docstudio/core' })).not.toEqual([]);
     expect(checkRootManifest({ ...valid, peerDependenciesMeta: {} })).not.toEqual([]);
   });
   it('rejects a server export that browsers can resolve', () => {
@@ -257,7 +305,7 @@ describe('single package manifest', () => {
     );
     expect(checkWorkspaceMember('a/package.json', { name: 'x' })).not.toEqual([]);
     expect(
-      checkWorkspaceMember('a/package.json', { name: '@document-studio/core', private: true }),
+      checkWorkspaceMember('a/package.json', { name: '@docstudio/core', private: true }),
     ).not.toEqual([]);
   });
 });

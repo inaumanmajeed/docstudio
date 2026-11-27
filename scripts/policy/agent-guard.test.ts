@@ -23,6 +23,19 @@ describe('bash guard', () => {
     expect(evaluateBash('git push', onMain).kind).toBe('deny');
     expect(evaluateBash('git commit -m "docs: x"', onMain).kind).toBe('deny');
   });
+  it('never allows pushing to main, even with the bootstrap override', () => {
+    expect(evaluateBash('git push origin main', { ...onMain, allowMain: true }).kind).toBe('deny');
+    expect(evaluateBash('git push origin HEAD:main', ctx).kind).toBe('deny');
+  });
+  it('allows pull requests into main only from release branches', () => {
+    const release: GuardContext = { ...ctx, branch: 'release/0-1-0' };
+    expect(
+      evaluateBash('gh pr create --base main --title "build: release" --body "ok"', ctx).kind,
+    ).toBe('deny');
+    expect(evaluateBash('gh pr create --title "build: release" --body "ok"', release).kind).toBe(
+      'allow',
+    );
+  });
   it('permits main work when bootstrap override is set', () => {
     expect(evaluateBash('git commit -m "docs: x"', { ...onMain, allowMain: true }).kind).toBe(
       'allow',
@@ -44,9 +57,10 @@ describe('bash guard', () => {
     const decision = evaluateBash('git commit -m "test: add cases"', ctx);
     expect(decision.kind === 'allow' && decision.note !== undefined).toBe(true);
   });
-  it('checks pull request text', () => {
-    expect(evaluateBash('gh pr create --title "feat: x" --body "ok"', ctx).kind).toBe('allow');
-    expect(evaluateBash(`gh pr create --title "feat: x" --body "a ${EM} b"`, ctx).kind).toBe(
+  it('checks pull request text on release branches', () => {
+    const release: GuardContext = { ...ctx, branch: 'release/0-1-0' };
+    expect(evaluateBash('gh pr create --title "build: x" --body "ok"', release).kind).toBe('allow');
+    expect(evaluateBash(`gh pr create --title "build: x" --body "a ${EM} b"`, release).kind).toBe(
       'deny',
     );
   });
