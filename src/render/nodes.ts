@@ -149,7 +149,7 @@ export function renderNode(
     case 'section':
       return `<section ${classAttr(env, 'ds-section', css)}${id}>${children(env, input, pointer, 'section', depth)}</section>`;
     case 'table':
-      return renderTable();
+      return renderTable(env, input, pointer, css, id);
     default:
       warn(env, 'INVALID_RDT', 'a node of an unknown kind was skipped', pointer);
       return '';

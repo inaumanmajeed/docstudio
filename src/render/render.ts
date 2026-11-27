@@ -1,5 +1,6 @@
 import { createCollector, createDiagnostic, DEFAULT_LIMITS } from '../core/index.js';
 import { DEFAULT_MAX_IMAGE_BYTES } from './assets.js';
+import { BASE_CSS } from './base-css.js';
 import { type Env, listOf } from './common.js';
 import { renderNode } from './nodes.js';
 import { escapeHtml } from './escape.js';
@@ -54,7 +55,7 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
   const wanted = options.lang ?? rdt.page.locale;
   const lang = LANG.test(wanted) ? wanted : 'en';
   return {
-    html: documentOf(lang, direction, options.title ?? '', sheet.css(), body),
+    html: documentOf(lang, direction, options.title ?? '', BASE_CSS + sheet.css(), body),
     diagnostics: collector.list(),
   };
 }

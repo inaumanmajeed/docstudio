@@ -127,3 +127,7 @@ export function renderRuns(runs: readonly unknown[]): string {
   }
   return html;
 }
+
+export function escapeCell(text: string, bound: boolean): string {
+  return bound ? `<bdi>${escapeText(text)}</bdi>` : escapeText(text);
+}
