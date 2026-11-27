@@ -3,7 +3,7 @@ import { isPlainObject } from '../json.js';
 import type { Limits } from '../limits.js';
 import { pointerOf, type Frame } from '../traversal.js';
 
-export function scanJson(value: unknown, limits: Limits): Diagnostic[] {
+export function scanJson(value: unknown, limits: Limits, countTemplateNodes = true): Diagnostic[] {
   const stack: Frame[] = [];
   let nodes = 0;
   let templateNodes = 0;
@@ -48,7 +48,11 @@ export function scanJson(value: unknown, limits: Limits): Diagnostic[] {
     const keys = Object.keys(current);
     if (keys.length > limits.maxObjectKeys)
       return fail('LIMIT_EXCEEDED', 'object has too many keys');
-    if (typeof current['type'] === 'string' && typeof current['id'] === 'string') {
+    if (
+      countTemplateNodes &&
+      typeof current['type'] === 'string' &&
+      typeof current['id'] === 'string'
+    ) {
       templateNodes += 1;
       if (templateNodes > limits.maxTemplateNodes) {
         return fail('LIMIT_EXCEEDED', 'too many template nodes');

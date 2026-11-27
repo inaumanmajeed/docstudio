@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { checkJsonData } from './binding/data.js';
+import { createBinder } from './binding/binder.js';
+import { createItemCursor } from './binding/scopes.js';
 import { canonicalize } from './canonical.js';
 import { resolveConfig } from './config/cascade.js';
 import { createStyleResolver, type StyledNode } from './config/styles.js';
@@ -215,5 +218,69 @@ describe('M4 configuration budgets', () => {
         for (const node of nodes) resolver.resolve(node, '/n', (condition) => condition === true);
       }, 5),
     ).toBeLessThan(800);
+  });
+});
+
+describe('M5 binding budgets', () => {
+  const rows: JsonValue[] = [];
+  for (let i = 0; i < 100_000; i += 1) {
+    rows.push({
+      id: `r${String(i)}`,
+      name: `Item ${String(i)}`,
+      quantity: (i % 9) + 1,
+      tags: ['a', 'b'],
+    });
+  }
+  const root: JsonValue = { rows };
+  const compile = (input: unknown) => {
+    const parsed = parseExpression(input);
+    if (parsed.expression === undefined) throw new Error('parse failed');
+    return parsed.expression;
+  };
+  const top = { root, current: root };
+
+  it('binds 100,000 text values within 300 ms', () => {
+    const expression = compile({ path: 'name' });
+    const binder = createBinder();
+    expect(
+      medianMs(() => {
+        const cursor = createItemCursor(top, rows);
+        for (let i = 0; i < rows.length; i += 1) binder.bindText(expression, cursor.at(i));
+      }, 3),
+    ).toBeLessThan(300);
+  });
+  it('binds 100,000 missing values under the warn policy within 500 ms', () => {
+    const expression = compile({ path: 'absent' });
+    const binder = createBinder({ policy: 'warn' });
+    expect(
+      medianMs(() => {
+        const cursor = createItemCursor(top, rows);
+        for (let i = 0; i < rows.length; i += 1) binder.bindText(expression, cursor.at(i));
+      }, 3),
+    ).toBeLessThan(500);
+  });
+  it('binds 100,000 four-segment texts within 800 ms', () => {
+    const segments = ['Item: ', { path: 'name' }, ' x', { path: 'quantity' }].map(compile);
+    const binder = createBinder();
+    expect(
+      medianMs(() => {
+        const cursor = createItemCursor(top, rows);
+        for (let i = 0; i < rows.length; i += 1) binder.bindSegments(segments, cursor.at(i));
+      }, 3),
+    ).toBeLessThan(800);
+  });
+  it('binds 100,000 collection sources within 300 ms', () => {
+    const expression = compile({ path: 'tags' });
+    const binder = createBinder();
+    expect(
+      medianMs(() => {
+        const cursor = createItemCursor(top, rows);
+        for (let i = 0; i < rows.length; i += 1) binder.bindCollection(expression, cursor.at(i));
+      }, 3),
+    ).toBeLessThan(300);
+  });
+  it('bounds-checks a 600,000-node dataset within 1,000 ms', () => {
+    expect(checkJsonData(root)).toEqual([]);
+    expect(medianMs(() => void checkJsonData(root), 3)).toBeLessThan(1000);
   });
 });

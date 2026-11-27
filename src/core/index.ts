@@ -142,3 +142,20 @@ export {
   isApplicationConfig,
   validateApplicationConfig,
 } from './config/application.js';
+
+export type {
+  BinderReport,
+  BindingOutcome,
+  BindingState,
+  CollectionResult,
+  MissingPolicy,
+  TextResult,
+  TraceEntry,
+  ValueType,
+} from './binding/types.js';
+export type { Binder, BinderOptions } from './binding/binder.js';
+export { createBinder, DEFAULT_PLACEHOLDER } from './binding/binder.js';
+export type { ItemCursor } from './binding/scopes.js';
+export { createItemCursor, enterItem, enterProps } from './binding/scopes.js';
+export { checkJsonData } from './binding/data.js';
+export { isTruthy } from './expr/evaluate.js';

@@ -83,6 +83,7 @@ export function parseExpression(input: unknown, options: ParseOptions = {}): Par
         segments: parsed.segments,
         fallback,
         pointer,
+        source: text,
       };
     }
     if (Object.hasOwn(node, 'fn')) {
@@ -128,7 +129,7 @@ export function parseExpression(input: unknown, options: ParseOptions = {}): Par
 
   try {
     const root = walk(input, 0, basePath);
-    return { expression: { root, nodeCount }, diagnostics: [] };
+    return { expression: { root, nodeCount, pointer: basePath }, diagnostics: [] };
   } catch (error) {
     if (error instanceof ParseFailure)
       return { expression: undefined, diagnostics: [error.diagnostic] };

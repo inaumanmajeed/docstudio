@@ -15,6 +15,7 @@ export interface Limits {
   readonly maxRepeaterRows: number;
   readonly maxCompositeDepth: number;
   readonly maxDiagnostics: number;
+  readonly maxTraceEntries: number;
 }
 
 export type LimitName = keyof Limits;
@@ -33,6 +34,7 @@ export const DEFAULT_LIMITS: Limits = Object.freeze({
   maxRepeaterRows: 100_000,
   maxCompositeDepth: 8,
   maxDiagnostics: 500,
+  maxTraceEntries: 10_000,
 });
 
 export const LIMIT_CEILINGS: Limits = Object.freeze({
@@ -49,6 +51,7 @@ export const LIMIT_CEILINGS: Limits = Object.freeze({
   maxRepeaterRows: 10_000_000,
   maxCompositeDepth: 64,
   maxDiagnostics: 100_000,
+  maxTraceEntries: 1_000_000,
 });
 
 export interface NormalizedLimits {
@@ -70,6 +73,7 @@ export const LIMIT_NAMES: readonly LimitName[] = [
   'maxRepeaterRows',
   'maxCompositeDepth',
   'maxDiagnostics',
+  'maxTraceEntries',
 ];
 
 function isLimitName(name: string): name is LimitName {
@@ -126,6 +130,7 @@ export function normalizeLimits(overrides?: unknown): NormalizedLimits {
     maxRepeaterRows: pick('maxRepeaterRows'),
     maxCompositeDepth: pick('maxCompositeDepth'),
     maxDiagnostics: pick('maxDiagnostics'),
+    maxTraceEntries: pick('maxTraceEntries'),
   });
   return { limits, diagnostics };
 }

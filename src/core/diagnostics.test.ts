@@ -24,6 +24,7 @@ describe('diagnostics', () => {
       'INVALID_STYLE_VALUE',
       'LIMIT_EXCEEDED',
       'LOCKED_PROPERTY',
+      'MISSING_DATA',
       'NON_FINITE',
       'SCHEMA_VIOLATION',
       'TYPE_ERROR',
@@ -34,6 +35,7 @@ describe('diagnostics', () => {
       'UNKNOWN_TOKEN',
       'UNSAFE_PATH',
       'VALIDATOR_FAILURE',
+      'WRONG_TYPE',
     ]);
   });
   it('collects diagnostics and tracks errors', () => {

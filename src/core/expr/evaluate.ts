@@ -79,7 +79,7 @@ export function rootScope(data: JsonValue, props?: JsonValue): Scope {
   return { root: data, current: data, props };
 }
 
-function isTruthy(value: Value): boolean {
+export function isTruthy(value: Value): boolean {
   if (value === undefined || value === null || value === false || value === 0 || value === '') {
     return false;
   }

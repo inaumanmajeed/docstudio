@@ -20,6 +20,7 @@ export interface PathNode {
   readonly segments: readonly PathSegment[];
   readonly fallback: CompiledNode | undefined;
   readonly pointer: string;
+  readonly source: string;
 }
 
 export interface CallNode {
@@ -35,4 +36,5 @@ export type CompiledNode = LiteralNode | PathNode | CallNode;
 export interface Expression {
   readonly root: CompiledNode;
   readonly nodeCount: number;
+  readonly pointer: string;
 }

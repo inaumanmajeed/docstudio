@@ -23,6 +23,8 @@ export const DIAGNOSTIC_CODES = [
   'INVALID_STYLE_VALUE',
   'UNKNOWN_STYLE',
   'INVALID_LOCK',
+  'MISSING_DATA',
+  'WRONG_TYPE',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];
