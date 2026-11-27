@@ -1,0 +1,75 @@
+{
+  "gate": "g2-rtl-fonts",
+  "checks": [
+    {
+      "name": "all fonts are embedded subsets",
+      "ok": true,
+      "detail": "AAAAAA+NotoSans-Bold, BAAAAA+NotoSansArabic-Regular, CAAAAA+NotoSansArabic-Regular, DAAAAA+NotoNaskhArabic-Regular, EAAAAA+NotoNaskhArabic-Regular, FAAAAA+NotoNastaliqUrdu-Regular, GAAAAA+NotoNastaliqUrdu-Regular, HAAAAA+NotoSansArabic-Bold, IAAAAA+NotoNaskhArabic-Bold"
+    },
+    {
+      "name": "font NotoSansArabic is embedded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "font NotoNaskhArabic is embedded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "font NotoNastaliqUrdu is embedded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "font NotoSans is embedded",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no replacement characters in extracted text",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Arabic-script text is present in the extracted text layer (visual order, presentation forms)",
+      "ok": true,
+      "detail": "767 letters extracted for 422 expected; exact logical match: false"
+    },
+    {
+      "name": "Latin and numeric tokens inside RTL text stay intact",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no line overflows the page margins",
+      "ok": true,
+      "detail": "0 overflowing"
+    },
+    {
+      "name": "RTL paragraphs are aligned to the right edge",
+      "ok": true,
+      "detail": "19/32 lines flush right"
+    },
+    {
+      "name": "bidi isolation keeps a hyphenated date intact; without it the date reverses visually",
+      "ok": true,
+      "detail": "isolated intact: true, plain reversed: true"
+    },
+    {
+      "name": "RTL table mirrors column order (name rightmost, then quantity, then price)",
+      "ok": true,
+      "detail": "price x=209 < quantity x=378 < name x=528"
+    }
+  ],
+  "metrics": {
+    "pages": 3,
+    "renderMs": 303,
+    "fonts": "AAAAAA+NotoSans-Bold,BAAAAA+NotoSansArabic-Regular,CAAAAA+NotoSansArabic-Regular,DAAAAA+NotoNaskhArabic-Regular,EAAAAA+NotoNaskhArabic-Regular,FAAAAA+NotoNastaliqUrdu-Regular,GAAAAA+NotoNastaliqUrdu-Regular,HAAAAA+NotoSansArabic-Bold,IAAAAA+NotoNaskhArabic-Bold",
+    "arabicExtractionLossy": true,
+    "arabicLettersExpected": 422,
+    "arabicLettersExtracted": 767,
+    "isolatedDateIntact": true,
+    "unisolatedDateVisuallyReversed": true
+  }
+}

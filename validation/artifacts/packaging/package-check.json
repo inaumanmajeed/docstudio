@@ -1,0 +1,111 @@
+{
+  "tarballBytes": 2979,
+  "unpackedBytes": 8170,
+  "fileCount": 14,
+  "files": [
+    "README.md",
+    "dist/core/index.d.ts",
+    "dist/core/index.js",
+    "dist/designer/index.d.ts",
+    "dist/designer/index.js",
+    "dist/index.d.ts",
+    "dist/index.js",
+    "dist/pdf/index.d.ts",
+    "dist/pdf/index.js",
+    "dist/render/index.d.ts",
+    "dist/render/index.js",
+    "dist/server/index.d.ts",
+    "dist/server/index.js",
+    "package.json"
+  ],
+  "bundleBytes": {
+    "core only (browser)": 122,
+    "root entry, one core symbol (browser, tree-shaken)": 122,
+    "render (browser)": 269,
+    "pdf client (browser)": 118,
+    "designer (browser)": 138,
+    "server entry in a Node bundle resolves to the real module": 130
+  },
+  "results": [
+    {
+      "name": "tarball contains only dist, package.json, README",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tarball has no tests or sources",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "publint reports no problems",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "install pulls no runtime or peer dependencies",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "every subpath resolves in Node",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "root entry exposes core and render only",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "internal files and unknown subpaths are not importable",
+      "ok": true,
+      "detail": "{\"/dist/core/index.js\":\"ERR_PACKAGE_PATH_NOT_EXPORTED\",\"/src/core/index.ts\":\"ERR_PACKAGE_PATH_NOT_EXPORTED\",\"/nope\":\"ERR_PACKAGE_PATH_NOT_EXPORTED\"}"
+    },
+    {
+      "name": "types resolve with moduleResolution NodeNext",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "types resolve with moduleResolution Bundler",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "server entry cannot be resolved in a browser bundle",
+      "ok": true,
+      "detail": "Build failed with 1 error:"
+    },
+    {
+      "name": "bundle: core only (browser)",
+      "ok": true,
+      "detail": "122 bytes"
+    },
+    {
+      "name": "bundle: root entry, one core symbol (browser, tree-shaken)",
+      "ok": true,
+      "detail": "122 bytes"
+    },
+    {
+      "name": "bundle: render (browser)",
+      "ok": true,
+      "detail": "269 bytes"
+    },
+    {
+      "name": "bundle: pdf client (browser)",
+      "ok": true,
+      "detail": "118 bytes"
+    },
+    {
+      "name": "bundle: designer (browser)",
+      "ok": true,
+      "detail": "138 bytes"
+    },
+    {
+      "name": "bundle: server entry in a Node bundle resolves to the real module",
+      "ok": true,
+      "detail": "130 bytes"
+    }
+  ]
+}

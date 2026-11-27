@@ -1,0 +1,41 @@
+{
+  "gate": "g4-parity",
+  "checks": [
+    {
+      "name": "paragraph line breaks are identical in preview and PDF",
+      "ok": true,
+      "detail": "8 paragraphs on page 1"
+    },
+    {
+      "name": "vertical position consistent within 0.75 pt",
+      "ok": true,
+      "detail": "spread 0.691 pt"
+    },
+    {
+      "name": "horizontal position within 0.75 pt",
+      "ok": true,
+      "detail": "max 0.316 pt"
+    },
+    {
+      "name": "anti-aliasing-neutral raster mismatch within 8% after sub-pixel alignment (192 dpi)",
+      "ok": true,
+      "detail": "best shift (1,1) px: 5.338% (unshifted 10.605%, raw pixel-exact 3.93% informational)"
+    },
+    {
+      "name": "PDF output is deterministic: same-rasterizer regression comparison has zero mismatch",
+      "ok": true,
+      "detail": "0 pixels"
+    }
+  ],
+  "metrics": {
+    "verticalOffsetSpreadPt": 0.691,
+    "maxHorizontalDeltaPt": 0.316,
+    "paragraphsCompared": 8,
+    "rasterMismatchRatio": 0.03926,
+    "rasterDpi": 192,
+    "blurredMismatchUnshifted": 0.10605,
+    "bestShiftPxAt192dpi": "1,1",
+    "blurredMismatchAfterShift": 0.05338,
+    "pdfToPdfMismatchPixels": 0
+  }
+}

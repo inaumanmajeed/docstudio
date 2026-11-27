@@ -1,5 +1,5 @@
 {
-  "name": "document-studio-validation",
+  "name": "docstudio-validation",
   "private": true,
   "version": "0.0.0",
   "description": "Temporary Phase 0 validation spikes. Not production code.",
@@ -16,10 +16,6 @@
     "@napi-rs/canvas": "1.2.1",
     "pdfjs-dist": "6.5.438",
     "pixelmatch": "8.0.0",
-    "playwright": "1.65.1",
-    "pngjs": "7.0.0"
-  },
-  "devDependencies": {
-    "@types/pngjs": "6.0.5"
+    "playwright": "1.65.1"
   }
 }

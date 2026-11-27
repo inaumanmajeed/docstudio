@@ -1,0 +1,58 @@
+[
+  {
+    "strategy": "template",
+    "pages": 4,
+    "headerOnAllPages": true,
+    "arabicHeaderOnAllPages": true,
+    "pageXofYCorrect": true,
+    "bundledFontsOnly": true,
+    "fonts": [
+      "AAAAAA+NotoSans-Regular",
+      "BAAAAA+NotoSansArabic-Regular",
+      "CAAAAA+NotoSansArabic-Regular"
+    ],
+    "firstBodyY": 760.9199833749999
+  },
+  {
+    "strategy": "fixed",
+    "pages": 4,
+    "headerOnAllPages": false,
+    "arabicHeaderOnAllPages": false,
+    "pageXofYCorrect": false,
+    "bundledFontsOnly": true,
+    "fonts": [
+      "AAAAAA+NotoSans-Regular",
+      "BAAAAA+NotoSansArabic-Regular",
+      "CAAAAA+NotoSansArabic-Regular"
+    ],
+    "firstBodyY": 760.9199833749999
+  },
+  {
+    "strategy": "margin-box",
+    "pages": 4,
+    "headerOnAllPages": true,
+    "arabicHeaderOnAllPages": true,
+    "pageXofYCorrect": true,
+    "bundledFontsOnly": true,
+    "fonts": [
+      "AAAAAA+NotoSans-Regular",
+      "BAAAAA+NotoSansArabic-Regular",
+      "CAAAAA+NotoSansArabic-Regular"
+    ],
+    "firstBodyY": 760.9199833749999
+  },
+  {
+    "strategy": "table-repeat",
+    "pages": 5,
+    "headerOnAllPages": true,
+    "arabicHeaderOnAllPages": true,
+    "pageXofYCorrect": false,
+    "bundledFontsOnly": true,
+    "fonts": [
+      "AAAAAA+NotoSans-Regular",
+      "BAAAAA+NotoSansArabic-Regular",
+      "CAAAAA+NotoSansArabic-Regular"
+    ],
+    "firstBodyY": 739.9199842499999
+  }
+]

@@ -1,0 +1,73 @@
+{
+  "gate": "g1-pagination",
+  "checks": [
+    {
+      "name": "document spans many pages",
+      "ok": true,
+      "detail": "48 pages"
+    },
+    {
+      "name": "page header present on every page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "footer \"Page X of Y\" correct on every page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "table header repeats on every page that carries rows",
+      "ok": true,
+      "detail": "37 table pages, missing on none"
+    },
+    {
+      "name": "all 500 rows present exactly once",
+      "ok": true,
+      "detail": "missing 0, duplicated 0"
+    },
+    {
+      "name": "rows are kept whole except a row taller than a page",
+      "ok": true,
+      "detail": "split: R-0250"
+    },
+    {
+      "name": "keep-together blocks are never split",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "forced page break starts the appendix on a new page",
+      "ok": true,
+      "detail": "page 48"
+    },
+    {
+      "name": "appendix is on the last page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "fonts are embedded subsets",
+      "ok": true,
+      "detail": "AAAAAA+NotoSans-Bold, BAAAAA+NotoSans-Regular"
+    },
+    {
+      "name": "5000 row stress document renders",
+      "ok": true,
+      "detail": "365 pages in 3592 ms"
+    }
+  ],
+  "metrics": {
+    "pages": 48,
+    "renderMs500": 674,
+    "pdfBytes500": 167444,
+    "pageWidthPt": 594.96,
+    "pageHeightPt": 841.92,
+    "splitRows": "R-0250",
+    "keepBlockPagesUsed": 8,
+    "fonts": "AAAAAA+NotoSans-Bold,BAAAAA+NotoSans-Regular",
+    "renderMs5000": 3592,
+    "pages5000": 365,
+    "pdfBytes5000": 1265196
+  }
+}

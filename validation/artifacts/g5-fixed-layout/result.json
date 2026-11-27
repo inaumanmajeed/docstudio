@@ -1,0 +1,66 @@
+{
+  "gate": "g5-fixed-layout",
+  "checks": [
+    {
+      "name": "fixed document is exactly two pages (one per fixed region)",
+      "ok": true,
+      "detail": "2 pages"
+    },
+    {
+      "name": "A4 landscape page size within 0.5 mm of nominal",
+      "ok": true,
+      "detail": "297.01 x 209.89 mm"
+    },
+    {
+      "name": "R1 position and size within 0.5 mm",
+      "ok": true,
+      "detail": "max edge delta 0.151 mm"
+    },
+    {
+      "name": "R2 position and size within 0.5 mm",
+      "ok": true,
+      "detail": "max edge delta 0.130 mm"
+    },
+    {
+      "name": "R3 position and size within 0.5 mm",
+      "ok": true,
+      "detail": "max edge delta 0.155 mm"
+    },
+    {
+      "name": "rotated (30 degrees) bounding box within 0.5 mm",
+      "ok": true,
+      "detail": "max edge delta 0.066 mm"
+    },
+    {
+      "name": "z-index wins over DOM order in the overlap region",
+      "ok": true,
+      "detail": "pixel 0,255,255"
+    },
+    {
+      "name": "text origin x within 0.5 mm",
+      "ok": true,
+      "detail": "x 19.997 mm, expected 20 mm"
+    },
+    {
+      "name": "text baseline lies inside its one-line box",
+      "ok": true,
+      "detail": "baseline 174.36 mm in [170, 174.94]"
+    },
+    {
+      "name": "mirrored element (inline-start offset in an RTL region) lands at the right edge",
+      "ok": true,
+      "detail": "max edge delta 0.151 mm"
+    },
+    {
+      "name": "physical left offset is unaffected by RTL direction",
+      "ok": true,
+      "detail": "max edge delta 0.159 mm"
+    }
+  ],
+  "metrics": {
+    "pageWidthMm": 297.011,
+    "pageHeightMm": 209.889,
+    "worstDeltaMm": 0.159,
+    "rasterDpi": 300
+  }
+}

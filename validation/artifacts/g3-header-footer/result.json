@@ -1,0 +1,89 @@
+{
+  "gate": "g3-header-footer",
+  "checks": [
+    {
+      "name": "template strategy: header on every page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "template strategy: RTL header on every page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "template strategy: \"Page X of Y\" correct",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "template strategy: only bundled fonts embedded",
+      "ok": true,
+      "detail": "AAAAAA+NotoSans-Regular, BAAAAA+NotoSansArabic-Regular, CAAAAA+NotoSansArabic-Regular"
+    },
+    {
+      "name": "fixed strategy paints nothing in the margin area (informational)",
+      "ok": true,
+      "detail": "negative offsets are clipped in print"
+    },
+    {
+      "name": "fixed strategy cannot produce a real \"Page X of Y\" (informational)",
+      "ok": true,
+      "detail": "counters unavailable outside margin boxes"
+    },
+    {
+      "name": "margin-box strategy: header on every page",
+      "ok": true,
+      "detail": "chromium 159.0.8154.6"
+    },
+    {
+      "name": "margin-box strategy: \"Page X of Y\" correct",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "margin-box strategy: RTL header on every page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "table-repeat strategy: header on every page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "table-repeat strategy: RTL header on every page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "table-repeat strategy: only bundled fonts embedded",
+      "ok": true,
+      "detail": "AAAAAA+NotoSans-Regular, BAAAAA+NotoSansArabic-Regular, CAAAAA+NotoSansArabic-Regular"
+    },
+    {
+      "name": "body layout is identical across strategies",
+      "ok": true,
+      "detail": "760.9 / 760.9 / 760.9"
+    }
+  ],
+  "metrics": {
+    "chromium": "159.0.8154.6",
+    "template.pageXofY": true,
+    "template.bundledFontsOnly": true,
+    "template.arabicHeader": true,
+    "template.firstBodyY": 760.9,
+    "fixed.pageXofY": false,
+    "fixed.bundledFontsOnly": true,
+    "fixed.arabicHeader": false,
+    "fixed.firstBodyY": 760.9,
+    "margin-box.pageXofY": true,
+    "margin-box.bundledFontsOnly": true,
+    "margin-box.arabicHeader": true,
+    "margin-box.firstBodyY": 760.9,
+    "table-repeat.pageXofY": false,
+    "table-repeat.bundledFontsOnly": true,
+    "table-repeat.arabicHeader": true,
+    "table-repeat.firstBodyY": 739.9
+  }
+}

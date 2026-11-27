@@ -1,0 +1,257 @@
+{
+  "generated": "2026-11-27",
+  "directDependencies": 21,
+  "installedPackages": 137,
+  "installedByLicense": {
+    "MIT": 96,
+    "Apache-2.0": 18,
+    "OFL-1.1": 4,
+    "BlueOak-1.0.0": 2,
+    "BSD-2-Clause": 6,
+    "BSD-3-Clause": 2,
+    "ISC": 7,
+    "MPL-2.0": 2
+  },
+  "flags": {
+    "disallowedLicense": [],
+    "deprecated": [],
+    "stale": [],
+    "large": [
+      "typescript@6.0.3 (23776 KB)",
+      "pdfjs-dist@6.5.438 (36735 KB)"
+    ]
+  },
+  "rows": [
+    {
+      "name": "@eslint/js",
+      "version": "10.0.1",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-02-06",
+      "monthsSincePublish": 9.7,
+      "unpackedKb": 15,
+      "deprecated": false
+    },
+    {
+      "name": "@types/node",
+      "version": "24.19.4",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-11-25",
+      "monthsSincePublish": 0.1,
+      "unpackedKb": 2554,
+      "deprecated": false
+    },
+    {
+      "name": "esbuild",
+      "version": "0.28.2",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-08-08",
+      "monthsSincePublish": 3.6,
+      "unpackedKb": 144,
+      "deprecated": false
+    },
+    {
+      "name": "eslint",
+      "version": "10.15.0",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-11-13",
+      "monthsSincePublish": 0.5,
+      "unpackedKb": 2889,
+      "deprecated": false
+    },
+    {
+      "name": "fast-check",
+      "version": "4.11.0",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-11-21",
+      "monthsSincePublish": 0.2,
+      "unpackedKb": 1505,
+      "deprecated": false
+    },
+    {
+      "name": "globals",
+      "version": "17.14.0",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-11-01",
+      "monthsSincePublish": 0.9,
+      "unpackedKb": 253,
+      "deprecated": false
+    },
+    {
+      "name": "prettier",
+      "version": "3.10.1",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-11-12",
+      "monthsSincePublish": 0.5,
+      "unpackedKb": 11174,
+      "deprecated": false
+    },
+    {
+      "name": "publint",
+      "version": "0.3.25",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-10-01",
+      "monthsSincePublish": 1.9,
+      "unpackedKb": 115,
+      "deprecated": false
+    },
+    {
+      "name": "tsx",
+      "version": "4.23.15",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-09-20",
+      "monthsSincePublish": 2.2,
+      "unpackedKb": 388,
+      "deprecated": false
+    },
+    {
+      "name": "typescript",
+      "version": "6.0.3",
+      "scope": "root-dev",
+      "license": "Apache-2.0",
+      "allowed": true,
+      "lastPublish": "2026-04-16",
+      "monthsSincePublish": 7.4,
+      "unpackedKb": 23776,
+      "deprecated": false
+    },
+    {
+      "name": "typescript-eslint",
+      "version": "8.74.0",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-11-23",
+      "monthsSincePublish": 0.1,
+      "unpackedKb": 42,
+      "deprecated": false
+    },
+    {
+      "name": "vite",
+      "version": "8.4.0",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-11-26",
+      "monthsSincePublish": 0,
+      "unpackedKb": 2439,
+      "deprecated": false
+    },
+    {
+      "name": "vitest",
+      "version": "5.1.2",
+      "scope": "root-dev",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-11-25",
+      "monthsSincePublish": 0.1,
+      "unpackedKb": 2835,
+      "deprecated": false
+    },
+    {
+      "name": "@fontsource/noto-naskh-arabic",
+      "version": "5.3.0",
+      "scope": "validation",
+      "license": "OFL-1.1",
+      "allowed": true,
+      "lastPublish": "2026-07-19",
+      "monthsSincePublish": 4.3,
+      "unpackedKb": 907,
+      "deprecated": false
+    },
+    {
+      "name": "@fontsource/noto-nastaliq-urdu",
+      "version": "5.3.0",
+      "scope": "validation",
+      "license": "OFL-1.1",
+      "allowed": true,
+      "lastPublish": "2026-07-19",
+      "monthsSincePublish": 4.3,
+      "unpackedKb": 1669,
+      "deprecated": false
+    },
+    {
+      "name": "@fontsource/noto-sans",
+      "version": "5.3.0",
+      "scope": "validation",
+      "license": "OFL-1.1",
+      "allowed": true,
+      "lastPublish": "2026-07-19",
+      "monthsSincePublish": 4.3,
+      "unpackedKb": 7048,
+      "deprecated": false
+    },
+    {
+      "name": "@fontsource/noto-sans-arabic",
+      "version": "5.3.0",
+      "scope": "validation",
+      "license": "OFL-1.1",
+      "allowed": true,
+      "lastPublish": "2026-07-19",
+      "monthsSincePublish": 4.3,
+      "unpackedKb": 1871,
+      "deprecated": false
+    },
+    {
+      "name": "@napi-rs/canvas",
+      "version": "1.2.1",
+      "scope": "validation",
+      "license": "MIT",
+      "allowed": true,
+      "lastPublish": "2026-11-25",
+      "monthsSincePublish": 0.1,
+      "unpackedKb": 182,
+      "deprecated": false
+    },
+    {
+      "name": "pdfjs-dist",
+      "version": "6.5.438",
+      "scope": "validation",
+      "license": "Apache-2.0",
+      "allowed": true,
+      "lastPublish": "2026-11-01",
+      "monthsSincePublish": 0.9,
+      "unpackedKb": 36735,
+      "deprecated": false
+    },
+    {
+      "name": "pixelmatch",
+      "version": "8.0.0",
+      "scope": "validation",
+      "license": "ISC",
+      "allowed": true,
+      "lastPublish": "2026-10-06",
+      "monthsSincePublish": 1.7,
+      "unpackedKb": 36,
+      "deprecated": false
+    },
+    {
+      "name": "playwright",
+      "version": "1.65.1",
+      "scope": "validation",
+      "license": "Apache-2.0",
+      "allowed": true,
+      "lastPublish": "2026-11-13",
+      "monthsSincePublish": 0.5,
+      "unpackedKb": 4945,
+      "deprecated": false
+    }
+  ]
+}
