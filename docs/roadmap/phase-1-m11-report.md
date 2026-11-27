@@ -36,3 +36,7 @@ Hashing the tree is the largest part of compile time (pure TypeScript SHA-256, n
 - **Traces contain data previews.** Documented as sensitive; nothing logs them.
 
 No dependency, schema or architecture change.
+
+## CI
+
+Linux CI run 46052081559 on `phase/1-core` (commit `985f2f1`): all jobs succeeded.
