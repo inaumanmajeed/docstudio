@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { JsonObject, JsonValue } from '../json.js';
+import { APPLICATION_CONFIG_SCHEMA } from '../config/application.js';
 import { NODE_TYPES, TEMPLATE_SCHEMA, TEMPLATE_SCHEMA_VERSION } from './schema.js';
 import type { NodeType } from './types.js';
 
@@ -96,6 +97,11 @@ describe('template schema rules (ADR 0008)', () => {
   it('uses only approved keywords', () => {
     const found = new Set<string>();
     collectKeywords(TEMPLATE_SCHEMA, found);
+    expect([...found].filter((k) => !APPROVED_KEYWORDS.has(k))).toEqual([]);
+  });
+  it('keeps the application configuration schema inside the approved keywords', () => {
+    const found = new Set<string>();
+    collectKeywords(APPLICATION_CONFIG_SCHEMA, found);
     expect([...found].filter((k) => !APPROVED_KEYWORDS.has(k))).toEqual([]);
   });
   it('avoids every forbidden keyword', () => {

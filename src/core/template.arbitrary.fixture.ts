@@ -98,6 +98,8 @@ const style: fc.Arbitrary<Style> = fc.record(
   { requiredKeys: [] },
 );
 
+export const styleArbitrary: fc.Arbitrary<Style> = style;
+
 const frame: fc.Arbitrary<Frame> = fc.record(
   {
     x: fc.double({ min: -500, max: 500, noNaN: true }),

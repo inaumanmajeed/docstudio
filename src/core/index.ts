@@ -81,7 +81,11 @@ export type {
 } from './validation/port.js';
 export { createCfworkerValidator } from './validation/cfworker.js';
 export type { StructureOptions, StructureResult } from './validation/structure.js';
-export { validateTemplateStructure } from './validation/structure.js';
+export {
+  isValidTemplate,
+  validateAgainst,
+  validateTemplateStructure,
+} from './validation/structure.js';
 
 export type { CallNode, CompiledNode, Expression, LiteralNode, PathNode } from './expr/compiled.js';
 export type { FunctionName } from './expr/functions.js';
@@ -98,3 +102,43 @@ export type {
   Value,
 } from './expr/evaluate.js';
 export { createEvaluator, evaluateExpression, rootScope } from './expr/evaluate.js';
+
+export type {
+  ApplicationConfig,
+  ApplicationTheme,
+  ConfigScope,
+  EffectiveConfig,
+  EffectivePage,
+  NamedStyle,
+  ResolvedBorder,
+  ResolvedStyle,
+  SpacingBox,
+  TokenMap,
+} from './config/types.js';
+export type { EngineDefaults } from './config/defaults.js';
+export { ENGINE_DEFAULTS } from './config/defaults.js';
+export type { CompiledLocks, LockSet } from './config/locks.js';
+export { compileLocks, EMPTY_LOCKS, LOCK_PATTERN } from './config/locks.js';
+export type { PageDimensions } from './config/page.js';
+export { resolvePageDimensions } from './config/page.js';
+export type { ConfigLayers, ConfigResolution, SectionEntry } from './config/cascade.js';
+export { enterSection, resolveConfig } from './config/cascade.js';
+export type {
+  ConditionEvaluator,
+  StyledNode,
+  StyleContext,
+  StyleResolution,
+  StyleResolver,
+} from './config/styles.js';
+export {
+  createStyleResolver,
+  mergeResolved,
+  normalizeSpacing,
+  resolveColorValue,
+  resolveStyleLayer,
+} from './config/styles.js';
+export {
+  APPLICATION_CONFIG_SCHEMA,
+  isApplicationConfig,
+  validateApplicationConfig,
+} from './config/application.js';

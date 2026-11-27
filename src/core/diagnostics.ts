@@ -17,6 +17,12 @@ export const DIAGNOSTIC_CODES = [
   'INVALID_PATH',
   'UNKNOWN_FORMATTER',
   'FORMATTER_FAILURE',
+  'LOCKED_PROPERTY',
+  'UNKNOWN_THEME',
+  'UNKNOWN_TOKEN',
+  'INVALID_STYLE_VALUE',
+  'UNKNOWN_STYLE',
+  'INVALID_LOCK',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];

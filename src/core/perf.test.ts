@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { canonicalize } from './canonical.js';
+import { resolveConfig } from './config/cascade.js';
+import { createStyleResolver, type StyledNode } from './config/styles.js';
+import type { ApplicationConfig } from './config/types.js';
+import type { Style } from './template/types.js';
 import { createEvaluator } from './expr/evaluate.js';
 import { parseExpression } from './expr/parse.js';
 import type { JsonValue } from './json.js';
@@ -144,5 +148,72 @@ describe('M3 expression budgets', () => {
         5,
       );
     expect(run(rows) / Math.max(run(small), 0.01)).toBeLessThan(20);
+  });
+});
+
+describe('M4 configuration budgets', () => {
+  const tokens: Record<string, string | number> = {};
+  for (let i = 0; i < 1000; i += 1) tokens[`t${String(i)}`] = i % 2 === 0 ? '#aabbcc' : i;
+  const styles: Record<string, Style> = {};
+  for (let i = 0; i < 500; i += 1) {
+    styles[`s${String(i)}`] = { fontSize: 8 + (i % 8), color: { token: 't0' }, padding: [1, 2] };
+  }
+  const application: ApplicationConfig = {
+    tokens,
+    styles,
+    style: { fontSize: 10 },
+    locks: ['page.size', 'tokens.t1'],
+  };
+
+  it('resolves 1,000 tokens and 500 styles within 200 ms', () => {
+    expect(
+      medianMs(
+        () => void resolveConfig({ application, template: { config: { tokens: { extra: 'x' } } } }),
+        5,
+      ),
+    ).toBeLessThan(200);
+  });
+  it('resolves 20,000 nodes that share a named style within 200 ms', () => {
+    const { scope } = resolveConfig({ application });
+    const nodes: StyledNode[] = Array.from({ length: 20_000 }, () => ({ styleRef: 's3' }));
+    expect(
+      medianMs(() => {
+        const resolver = createStyleResolver(scope);
+        for (const node of nodes) resolver.resolve(node, '/n', () => false);
+      }, 5),
+    ).toBeLessThan(200);
+  });
+  it('resolves 20,000 nodes with their own style within 500 ms', () => {
+    const { scope } = resolveConfig({ application });
+    const nodes: StyledNode[] = Array.from({ length: 20_000 }, (_, i) => ({
+      style: {
+        fontSize: 9 + (i % 5),
+        color: { token: 't0' },
+        border: { width: 1, color: '#000000' },
+      },
+    }));
+    expect(
+      medianMs(() => {
+        const resolver = createStyleResolver(scope);
+        for (const node of nodes) resolver.resolve(node, '/n', () => false);
+      }, 5),
+    ).toBeLessThan(500);
+  });
+  it('resolves 20,000 nodes with a named style and two conditions within 800 ms', () => {
+    const { scope } = resolveConfig({ application });
+    const nodes: StyledNode[] = Array.from({ length: 20_000 }, (_, i) => ({
+      styleRef: 's2',
+      style: { fontSize: 12 },
+      styleWhen: [
+        { when: i % 2 === 0, style: { color: '#ff0000' } },
+        { when: i % 3 === 0, style: { fontWeight: 'bold' } },
+      ],
+    }));
+    expect(
+      medianMs(() => {
+        const resolver = createStyleResolver(scope);
+        for (const node of nodes) resolver.resolve(node, '/n', (condition) => condition === true);
+      }, 5),
+    ).toBeLessThan(800);
   });
 });

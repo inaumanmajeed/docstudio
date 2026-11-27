@@ -364,6 +364,50 @@ const DEFINITIONS: Record<string, JsonObject> = {
   ]),
 };
 
+export const PAGE_CONFIG_SCHEMA: JsonObject = closed({
+  size: {
+    anyOf: [
+      choice('A3', 'A4', 'A5', 'A6', 'Letter', 'Legal'),
+      closed(
+        {
+          w: number({ exclusiveMinimum: 0, maximum: 10000 }),
+          h: number({ exclusiveMinimum: 0, maximum: 10000 }),
+        },
+        ['w', 'h'],
+      ),
+    ],
+  },
+  orientation: choice('portrait', 'landscape'),
+  margins: ref('spacing'),
+  direction: choice('ltr', 'rtl'),
+  mode: choice('flow', 'fixed'),
+  background: colorValue,
+});
+
+export const CONFIG_PROPERTIES: Record<string, JsonValue> = {
+  page: PAGE_CONFIG_SCHEMA,
+  locale: string({ pattern: LOCALE }),
+  missingData: choice('blank', 'placeholder', 'warn', 'error'),
+  tokens: ref('tokens'),
+  theme: string({ pattern: IDENTIFIER }),
+};
+
+export const SHARED_DEFINITIONS: Record<string, JsonObject> = {
+  style: STYLE,
+  tokenRef: DEFINITIONS['tokenRef'] ?? {},
+  color: DEFINITIONS['color'] ?? {},
+  spacing: DEFINITIONS['spacing'] ?? {},
+  tokens: DEFINITIONS['tokens'] ?? {},
+};
+
+export const PATTERNS = {
+  color: COLOR,
+  fontFamily: FONT_FAMILY,
+  identifier: IDENTIFIER,
+  locale: LOCALE,
+  tokenName: TOKEN_NAME,
+} as const;
+
 export const TEMPLATE_SCHEMA: JsonObject = {
   $schema: 'https://json-schema.org/draft/2020-12/schema',
   title: 'DocStudio template',
@@ -374,31 +418,7 @@ export const TEMPLATE_SCHEMA: JsonObject = {
     id: string({ pattern: NODE_ID }),
     name: string({ maxLength: 256 }),
     description: string({ maxLength: 4096 }),
-    config: closed({
-      page: closed({
-        size: {
-          anyOf: [
-            choice('A3', 'A4', 'A5', 'A6', 'Letter', 'Legal'),
-            closed(
-              {
-                w: number({ exclusiveMinimum: 0, maximum: 10000 }),
-                h: number({ exclusiveMinimum: 0, maximum: 10000 }),
-              },
-              ['w', 'h'],
-            ),
-          ],
-        },
-        orientation: choice('portrait', 'landscape'),
-        margins: ref('spacing'),
-        direction: choice('ltr', 'rtl'),
-        mode: choice('flow', 'fixed'),
-        background: colorValue,
-      }),
-      locale: string({ pattern: LOCALE }),
-      missingData: choice('blank', 'placeholder', 'warn', 'error'),
-      tokens: ref('tokens'),
-      theme: string({ pattern: IDENTIFIER }),
-    }),
+    config: closed(CONFIG_PROPERTIES),
     styles: { type: 'object', additionalProperties: ref('style') },
     imports: arrayOf(
       closed({ alias: string({ pattern: IDENTIFIER }), ref: string({ pattern: COMPONENT_REF }) }, [

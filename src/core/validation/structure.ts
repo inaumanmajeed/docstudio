@@ -1,6 +1,7 @@
 import { createCollector, createDiagnostic, type Diagnostic } from '../diagnostics.js';
 import { DEFAULT_LIMITS, type Limits } from '../limits.js';
 import { TEMPLATE_SCHEMA } from '../template/schema.js';
+import type { Template } from '../template/types.js';
 import { createCfworkerValidator } from './cfworker.js';
 import type { SchemaValidator } from './port.js';
 import { scanJson } from './scan.js';
@@ -22,16 +23,16 @@ function templateValidator(): SchemaValidator {
   return defaultValidator;
 }
 
-export function validateTemplateStructure(
+export function validateAgainst(
+  validator: SchemaValidator,
   input: unknown,
-  options: StructureOptions = {},
+  limits: Limits,
 ): StructureResult {
-  const limits = options.limits ?? DEFAULT_LIMITS;
   const problems = scanJson(input, limits);
   if (problems.length > 0) return { valid: false, diagnostics: problems };
   const collector = createCollector(limits.maxDiagnostics);
   try {
-    const check = (options.validator ?? templateValidator()).check(input, limits.maxDiagnostics);
+    const check = validator.check(input, limits.maxDiagnostics);
     if (check.valid) return { valid: true, diagnostics: [] };
     for (const issue of check.issues) {
       collector.add(createDiagnostic('SCHEMA_VIOLATION', 'error', issue.message, issue.pointer));
@@ -47,4 +48,19 @@ export function validateTemplateStructure(
     );
   }
   return { valid: false, diagnostics: collector.list() };
+}
+
+export function validateTemplateStructure(
+  input: unknown,
+  options: StructureOptions = {},
+): StructureResult {
+  return validateAgainst(
+    options.validator ?? templateValidator(),
+    input,
+    options.limits ?? DEFAULT_LIMITS,
+  );
+}
+
+export function isValidTemplate(input: unknown, options: StructureOptions = {}): input is Template {
+  return validateTemplateStructure(input, options).valid;
 }
