@@ -75,7 +75,7 @@
     "audit:deps": "pnpm audit --audit-level high",
     "verify": "bash scripts/verify.sh",
     "policy:main": "tsx scripts/policy/check-main.ts",
-    "bench": "tsx scripts/bench/core.ts && tsx scripts/bench/validation.ts && tsx scripts/bench/expressions.ts && tsx scripts/bench/config.ts && tsx scripts/bench/binding.ts && tsx scripts/bench/formatters.ts && tsx scripts/bench/semantic.ts && tsx scripts/bench/migration.ts && tsx scripts/bench/composite.ts && tsx scripts/bench/compile.ts",
+    "bench": "tsx scripts/bench/core.ts && tsx scripts/bench/validation.ts && tsx scripts/bench/expressions.ts && tsx scripts/bench/config.ts && tsx scripts/bench/binding.ts && tsx scripts/bench/formatters.ts && tsx scripts/bench/semantic.ts && tsx scripts/bench/migration.ts && tsx scripts/bench/composite.ts && tsx scripts/bench/compile.ts && tsx scripts/bench/schema-assist.ts",
     "playground": "tsx examples/playground/src/server.ts"
   },
   "devDependencies": {
