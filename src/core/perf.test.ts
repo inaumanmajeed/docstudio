@@ -39,6 +39,17 @@ function medianMs(run: () => void, samples = 7): number {
   return durations[Math.floor(durations.length / 2)] ?? Number.POSITIVE_INFINITY;
 }
 
+function bestMs(run: () => void, samples = 9): number {
+  run();
+  let best = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < samples; i += 1) {
+    const started = performance.now();
+    run();
+    best = Math.min(best, performance.now() - started);
+  }
+  return best;
+}
+
 const budgets: readonly [string, number, number][] = [
   ['small template (259 nodes)', 3, 50],
   ['realistic template (1,555 nodes)', 4, 100],
@@ -59,8 +70,8 @@ describe('M1 performance budgets (CI runners may be several times slower than a 
   it('keeps hashing linear: 6x the nodes costs no more than 12x the time', () => {
     const small = generateTemplate(4).template;
     const large = generateTemplate(5).template;
-    const smallMs = medianMs(() => void hashValue(small));
-    const largeMs = medianMs(() => void hashValue(large));
+    const smallMs = bestMs(() => void hashValue(small));
+    const largeMs = bestMs(() => void hashValue(large));
     expect(largeMs / Math.max(smallMs, 0.01)).toBeLessThan(12);
   });
 });
