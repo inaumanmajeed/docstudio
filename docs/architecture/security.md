@@ -16,3 +16,7 @@ Templates, data, assets and rich text are untrusted. The host application owns a
 | Repository        | CI scans for secrets, enforces dependency licenses and runs a vulnerability audit.                                                   |
 
 Resource limits are part of the contract: template size, node count, repeater expansion, image size, composite depth and compile time.
+
+## Rendering and PDF (Phase 2)
+
+The renderer escapes everything and serializes only whitelisted, validated styles. The PDF service gives the page no network or file access: one document request is fulfilled by the service under a restrictive content security policy, all others are aborted, and remote images are fetched by the service with address checks, pinning and size limits. See `docs/validation/phase-2-security-review.md` for the threat table, `docs/reference/server.md` for the limits and ADR 0019 for the design.

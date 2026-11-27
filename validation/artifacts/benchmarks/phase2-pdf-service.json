@@ -1,0 +1,55 @@
+{
+  "node": "v24.20.0",
+  "platform": "darwin x64",
+  "results": [
+    {
+      "name": "html only",
+      "perJobMs": 6.269646755
+    },
+    {
+      "name": "invoice, concurrency 1",
+      "concurrency": 1,
+      "jobs": 10,
+      "totalMs": 1773.4165740000003,
+      "perJobMs": 177.34165740000003,
+      "pages": 1,
+      "bytes": 23036
+    },
+    {
+      "name": "invoice, concurrency 2",
+      "concurrency": 2,
+      "jobs": 10,
+      "totalMs": 1194.8867,
+      "perJobMs": 119.48867,
+      "pages": 1,
+      "bytes": 23036
+    },
+    {
+      "name": "invoice, concurrency 4",
+      "concurrency": 4,
+      "jobs": 10,
+      "totalMs": 1287.4319290000003,
+      "perJobMs": 128.74319290000003,
+      "pages": 1,
+      "bytes": 23036
+    },
+    {
+      "name": "500 row report, concurrency 1",
+      "concurrency": 1,
+      "jobs": 3,
+      "totalMs": 1481.9235210000006,
+      "perJobMs": 493.9745070000002,
+      "pages": 16,
+      "bytes": 552895
+    },
+    {
+      "name": "5,000 row report, concurrency 1",
+      "concurrency": 1,
+      "jobs": 1,
+      "totalMs": 3979.345298000002,
+      "perJobMs": 3979.345298000002,
+      "pages": 152,
+      "bytes": 5598872
+    }
+  ]
+}
