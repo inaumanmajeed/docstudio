@@ -1,0 +1,5 @@
+pnpm-lock.yaml
+validation/artifacts/
+validation/fonts/
+dist/
+coverage/

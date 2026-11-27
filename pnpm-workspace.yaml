@@ -1,0 +1,10 @@
+packages:
+  - examples/*
+  - validation
+
+allowBuilds:
+  esbuild: true
+
+autoInstallPeers: false
+engineStrict: true
+savePrefix: ''

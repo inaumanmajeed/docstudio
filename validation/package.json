@@ -1,0 +1,25 @@
+{
+  "name": "document-studio-validation",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Temporary Phase 0 validation spikes. Not production code.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "g1": "tsx g1-pagination/run.ts"
+  },
+  "dependencies": {
+    "@fontsource/noto-naskh-arabic": "5.3.0",
+    "@fontsource/noto-nastaliq-urdu": "5.3.0",
+    "@fontsource/noto-sans": "5.3.0",
+    "@fontsource/noto-sans-arabic": "5.3.0",
+    "@napi-rs/canvas": "1.2.1",
+    "pdfjs-dist": "6.5.438",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.65.1",
+    "pngjs": "7.0.0"
+  },
+  "devDependencies": {
+    "@types/pngjs": "6.0.5"
+  }
+}
