@@ -41,3 +41,7 @@ Budgets: 600 ms for 100,000 currency calls and 900 ms for 100,000 date calls. Co
 ## Changes to earlier milestones
 
 Two new diagnostic codes, `INVALID_REGISTRATION` and `DUPLICATE_REGISTRATION`. No dependency was added, no architecture change, no schema change.
+
+## CI
+
+Linux CI run 46046581818 on `phase/1-core` (commit `b4f094b`): build, policy, test, lint, typecheck and security all succeeded.
