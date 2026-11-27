@@ -22,6 +22,8 @@ Diagnostic { code, severity: 'error' | 'warning' | 'info', message, path }
 | `TYPE_ERROR`, `DIVISION_BY_ZERO`, `NON_FINITE`, `UNKNOWN_FORMATTER`, `FORMATTER_FAILURE`    | warning          | Expression evaluation problems; the result is `undefined`                                                                                   |
 | `LOCKED_PROPERTY`, `UNKNOWN_THEME`, `UNKNOWN_TOKEN`, `UNKNOWN_STYLE`, `INVALID_STYLE_VALUE` | warning          | Configuration and style resolution problems (see `configuration.md`)                                                                        |
 | `INVALID_LOCK`                                                                              | error or warning | A lock pattern is malformed or has an unknown root                                                                                          |
+| `MISSING_DATA`                                                                              | warning or error | A binding found no value and the policy is `warn` or `error`                                                                                |
+| `WRONG_TYPE`                                                                                | warning or error | A binding found a value of the wrong type for text or a collection                                                                          |
 
 `createCollector(max)` keeps at most `max` diagnostics plus one truncation marker and tracks whether any error was added. Later milestones add codes to this catalog; every code has a test.
 
@@ -44,6 +46,7 @@ One `Limits` object configures the whole phase. `DEFAULT_LIMITS` is frozen. `nor
 | `maxRepeaterRows`    | 100,000    | 10,000,000    | compile (M10)                                                 |
 | `maxCompositeDepth`  | 8          | 64            | composites (M9)                                               |
 | `maxDiagnostics`     | 500        | 100,000       | collector                                                     |
+| `maxTraceEntries`    | 10,000     | 1,000,000     | binding trace (M5)                                            |
 
 Limits use counters, not timers, so results are deterministic.
 
