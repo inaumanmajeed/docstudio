@@ -230,6 +230,27 @@ const SCENARIOS: Record<DiagnosticCode, () => readonly Diagnostic[]> = {
       { store: store({ 'card@1.0.0': card }) },
     ).diagnostics;
   },
+  UNSAFE_STYLE_VALUE: () =>
+    render(
+      JSON.parse(
+        '{"rdtVersion":"1","page":{"width":210,"height":297,"margins":[1,1,1,1]},"body":[{"kind":"text","id":"a","style":{"color":"red;x"},"runs":[]}]}',
+      ),
+      { target: 'screen' },
+    ).diagnostics,
+  ASSET_NOT_FOUND: () =>
+    render(
+      JSON.parse(
+        '{"rdtVersion":"1","page":{"width":210,"height":297,"margins":[1,1,1,1]},"body":[{"kind":"image","id":"i","style":{},"src":"asset:x"}]}',
+      ),
+      { target: 'screen' },
+    ).diagnostics,
+  ASSET_REJECTED: () =>
+    render(
+      JSON.parse(
+        '{"rdtVersion":"1","page":{"width":210,"height":297,"margins":[1,1,1,1]},"body":[{"kind":"image","id":"i","style":{},"src":"javascript:x"}]}',
+      ),
+      { target: 'screen', assets: { resolve: () => undefined } },
+    ).diagnostics,
   INVALID_RDT: () => render({}, { target: 'screen' }).diagnostics,
   UNKNOWN_BINDING: () =>
     checkBindings(typed(template([text('a', path('nme'))])), inferDataSchema({ name: 'x' })),

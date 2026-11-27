@@ -96,6 +96,9 @@ Diagnostic output is capped by `maxDiagnostics`; when the cap is hit the last en
 
 ## Rendering
 
-| Code          | Severity | Raised by | Meaning                                             |
-| ------------- | -------- | --------- | --------------------------------------------------- |
-| `INVALID_RDT` | error    | Renderer  | The input is not a version 1 resolved document tree |
+| Code                 | Severity | Raised by | Meaning                                                                                                   |
+| -------------------- | -------- | --------- | --------------------------------------------------------------------------------------------------------- |
+| `INVALID_RDT`        | error    | Renderer  | The input is not a version 1 resolved document tree                                                       |
+| `UNSAFE_STYLE_VALUE` | warning  | Renderer  | A style property failed validation and was dropped                                                        |
+| `ASSET_NOT_FOUND`    | warning  | Renderer  | An image asset could not be resolved (no resolver, unknown id, resolver failure)                          |
+| `ASSET_REJECTED`     | warning  | Renderer  | An image was refused (invalid reference, address not allowed, too large, content does not match its type) |

@@ -11,3 +11,24 @@ All text and attribute values are escaped and stripped of control characters; ne
 ## Units
 
 Font size and letter spacing are points. All other lengths are millimetres. Sizes and grid tracks may also be `auto`, percent or `fr` strings. Padding and margin are logical: block start, inline end, block end, inline start. Page margins are physical.
+
+## Node rendering
+
+Every RDT node kind except tables (R3) renders to one element with a hook class (`ds-text`, `ds-stack`, ...), a deduplicated style class and a `data-ds-id` attribute carrying the escaped node id.
+
+| Kind                              | Output                                                                                                                                                                                 |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `text`                            | `<p>`; literal runs as escaped text, bound runs wrapped in `<bdi>`; newlines become `<br>`                                                                                             |
+| `image`                           | `<img>` with a `data:` URI built from resolver bytes, or an allowed https address; `alt` escaped                                                                                       |
+| `divider`, `shape`                | `<hr>` and `<div>` using borders and background colors                                                                                                                                 |
+| `stack`, `row`, `grid`, `section` | flex column, flex row, CSS grid (tracks in millimetres, `auto`, percent or `fr`) and `<section>`                                                                                       |
+| `fixed`                           | A relatively positioned box; direct children with a frame are placed absolutely in millimetres from the physical left and top, with rotation and z-index. Frames elsewhere are ignored |
+| `pageNumber`                      | A span with the format filled in for one page; target-specific handling follows in R4                                                                                                  |
+| `qr`                              | Inline SVG generated without dependencies: byte mode, error correction level M, versions 1 to 10, up to 213 UTF-8 bytes                                                                |
+| `barcode`                         | Inline SVG: Code 128 (set B, checksum), Code 39 and EAN-13 (12 or 13 digits with check digit validation), up to 80 characters                                                          |
+
+Nodes that are not objects, have no kind or have an unknown kind are skipped with an `INVALID_RDT` warning. Nesting is limited to 64 levels and the node count to `maxJsonNodes`.
+
+## Images and assets
+
+Images are referenced by `asset:<id>` or an `https://` address. An `AssetResolver` supplied in the options maps identifiers to bytes with a MIME type, or to an https address. `resolve` may return `undefined`; if it throws the image is skipped without echoing the message. Bytes must match the declared type by content signature (PNG, JPEG, GIF, WebP, or an SVG document) and must not exceed `maxImageBytes` (default 5 MB); SVG is only ever embedded through `<img>`, so scripts in it cannot run. A raw https address is used only when the resolver's `allowRemote` returns true for it; addresses with credentials, quotes or whitespace are refused. Without a resolver every image is reported as `ASSET_NOT_FOUND`. Server-side network access rules (private address blocking) are the PDF service's job (R6).
