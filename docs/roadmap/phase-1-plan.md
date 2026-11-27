@@ -254,6 +254,18 @@ M13 adds optional help for authors who do have a data shape: inferring a schema 
 | M5  | `validateTemplate` and `compile` accept `dataSchema` and add the warnings only; the tree, metadata and `ok` for a schema-free compile are identical with and without it                                                                                                                                               |
 | M6  | Benchmark of inference over 100,000 rows, report, green CI, no comments                                                                                                                                                                                                                                               |
 
+## Milestone acceptance: M14 (packaging, budgets, documentation and hardening)
+
+M14 closes Phase 1: it verifies the packaging and size contract, proves the core runs unchanged in Node and Chromium, hardens against hostile input end to end, documents every diagnostic and the public API, and produces the Phase 1 completion report with evidence for every acceptance criterion.
+
+| #   | Criterion                                                                                                                                                                                                                                                                                                     |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| N1  | Size budget: a recorded budget for the core entry (minified and gzip) is enforced by `pnpm run package:check`; the current sizes are recorded                                                                                                                                                                 |
+| N2  | Browser parity: the four reference documents compile in Chromium, under a strict CSP with the network blocked, to the same trees, metadata and hashes as Node                                                                                                                                                 |
+| N3  | Diagnostics catalog: `docs/reference/diagnostics.md` lists every code; a test produces every code from a real scenario and checks the document                                                                                                                                                                |
+| N4  | Hostile corpus through compile: prototype keys, 10,000-level nesting, oversized input, multiplying repeaters, expression bombs, step exhaustion, hostile styles and markup yield diagnostics within time limits; arbitrary JSON as template, data and configuration, and mutated valid templates, never throw |
+| N5  | Public API reference, testing guide updated, the Phase 1 completion report with evidence for acceptance criteria 1 to 12, green CI                                                                                                                                                                            |
+
 ## Acceptance criteria
 
 1. **Pure and deterministic.** Compiling the same input 100 times yields byte-identical canonical RDT JSON. Inputs are never mutated (verified with deep-frozen inputs).

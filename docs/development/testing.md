@@ -28,3 +28,10 @@ UPDATE_GOLDEN=1 pnpm exec vitest run tests/golden.test.ts
 Review every changed golden file in the diff before committing, and state in the commit message why the output changed. Never update a golden to make a failing run green without understanding the difference. A change in a hash alone means some part of the output changed.
 
 Expected values that do not come from the snapshot (invoice totals, the 500 row footer total, ids, directions) are asserted in code from an independent calculation, so a wrong snapshot cannot pass silently.
+
+## Hardening tests
+
+- `tests/diagnostic-catalog.test.ts` produces every diagnostic code from a real scenario through the public API and checks that `docs/reference/diagnostics.md` lists each one. Adding a code without a scenario or a documentation row fails the test.
+- `tests/hostile-compile.test.ts` runs a hostile corpus through `compile` (prototype keys, 10,000-level nesting, oversized strings and arrays, multiplying repeaters, expression bombs, step exhaustion, hostile styles, markup in data) with time limits, and property tests with arbitrary JSON as template, data and configuration and with mutated valid templates.
+- `validation/core-browser.test.ts` and `validation/core-browser-compile.test.ts` run the core bundle in Chromium under a strict content security policy with the network blocked and require results identical to Node (these live in the validation workspace because Playwright is installed there).
+- `scripts/package-check.ts` enforces the core entry size budget from `scripts/size-budget.json`. Raise the budget only with a written reason in the commit that grows the bundle.
