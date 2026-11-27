@@ -17,4 +17,4 @@ For each gate G1 pagination, G2 right-to-left and fonts, G3 header and footer, G
 6. Write an ADR in `docs/decisions/` for decisions that affect architecture.
 7. The final report ends with GO, CONDITIONAL GO or NO GO for Phase 1, based only on evidence, plus a Phase 1 checklist if GO.
 
-Do not start Phase 1. Do not merge the Phase 0 branch. Stop for approval after the report.
+Do not start Phase 1. Nothing from Phase 0 goes to `main`. Push the phase branch, present the report and stop for acceptance.

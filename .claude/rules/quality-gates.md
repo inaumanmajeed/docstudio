@@ -4,7 +4,7 @@
 
 `pnpm run verify` runs, in order: policy, licenses, format check, lint, typecheck, tests, build, package check, dependency audit. Run the applicable subset while iterating and the full suite before committing.
 
-## CI (required checks on `main`)
+## CI (runs on every push to phase and release branches and on every pull request)
 
 `verify / policy`, `verify / lint`, `verify / typecheck`, `verify / test`, `verify / build`, `verify / security`. A check that did not execute does not count as passing.
 
@@ -16,4 +16,4 @@
 
 ## Release requirements
 
-A phase is complete when its exit criteria are met, CI is green on the pull request, the completion report is written with real evidence, and the user has approved the merge.
+A phase is complete when its exit criteria are met, CI is green on the phase branch, the completion report is written with real evidence, and the user has accepted it. Release to `main` is a separate, explicitly authorized act that publishes only the build output.

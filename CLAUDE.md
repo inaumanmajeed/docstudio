@@ -1,4 +1,6 @@
-# Document Studio: project contract
+# DocStudio: project contract
+
+Design. Compose. Render.
 
 This file is the entry point for everyone working in this repository. Focused rules live in `.claude/rules/`. Read the relevant rule file before changing the area it covers.
 
@@ -9,13 +11,14 @@ These are never to be violated or relaxed.
 1. No comments anywhere in the code base. No line comments, block comments, doc comments, shell or YAML comments, HTML comments, or suppression directives. Code must be self-explanatory through names and structure; rationale belongs in `docs/` and ADRs. Enforced by `pnpm run policy`, the editor guard and CI.
 2. No em dash characters in any repository text, commit message or pull request.
 3. No references to authorship tooling, assistants or generated content in any repository text, commit message or pull request.
-4. The canonical project root is `/Users/nauman/Desktop/PDFBUILDER`. Never create or use a nested project directory. The GitHub repository is named `document-studio`; the local folder name does not need to match.
-5. The product is published as ONE npm package named `document-studio`. Internal modules (`core`, `render`, `designer`, `pdf`, `server`) are folders under `src/` exposed as subpath exports. Never publish scoped or additional packages. Never introduce a second publishable `package.json`.
-6. Nothing is published, and nothing is merged into `main` without explicit authorization.
+4. The canonical project root is `/Users/nauman/Desktop/PDFBUILDER`. Never create or use a nested project directory. The GitHub repository is named `docstudio`; the local folder name does not need to match. The product name is DocStudio and the npm package and repository identifier is `docstudio`. Never mix in previous names.
+5. The product is published as ONE npm package named `docstudio`. Internal modules (`core`, `render`, `designer`, `pdf`, `server`) are folders under `src/` exposed as subpath exports. Never publish scoped or additional packages. Never introduce a second publishable `package.json`.
+6. Nothing is published without explicit authorization.
+7. `main` contains ONLY the build that will be published: the contents `npm pack` would ship (`dist/`, `package.json`, `README.md`, a license file). No source code, tests, scripts, documentation, workflows, configuration, validation work or any other code is ever pushed to `main`. All of that lives on phase and development branches. `main` changes only through an explicitly authorized release. Enforced by the editor guard, `pnpm run policy:main` and CI.
 
 ## Identity
 
-Document Studio is a generic visual document template designer and rendering engine. Users design templates visually, templates are stored as JSON, and arbitrary JSON data is merged into them to produce HTML, print output and PDF.
+DocStudio is a declarative visual document composition and rendering engine: visual template design, structured document schemas, dynamic data binding, expressions, reusable components, document compilation, layout processing and multi-format rendering. Templates are stored as JSON, and arbitrary JSON data is merged into them to produce HTML, print output and PDF. It is not exclusively a PDF generator, a hospital reporting tool, a form builder or a React component library.
 
 Hospital reports are the first validation use case, not the architecture. Invoices, receipts, certificates, forms, labels, statements and business documents must work through templates and extensions. Nothing in `core`, `render` or `designer` may assume a domain.
 
@@ -26,7 +29,7 @@ Approved architecture (settled, do not reopen without a concrete technical block
 - Expressions: one declarative AST. No textual language in the MVP. Never evaluate JavaScript.
 - Output: HTML/CSS is canonical. Server-side Chromium through Playwright is the primary PDF path. Browser print is the fallback. We do not build our own pagination or layout engine.
 - Right-to-left (Arabic, Urdu) is supported architecturally from the start. Launch languages: English, Arabic, Urdu.
-- Designer: React, custom canvas, built on the shared renderer. The build-versus-adopt decision is made in Phase 0.
+- Designer: React, custom canvas, built on the shared renderer, with `@dnd-kit/core` for insert and reorder (ADR 0005).
 - Templates are versioned. Published versions are immutable. Reusable components are pinned by version.
 - Distribution: one npm package, subpath exports, ESM only, no runtime dependencies in the base package, optional peers for React and Playwright.
 
@@ -53,7 +56,7 @@ docs/              architecture, development, roadmap, validation, decisions
 tests/             cross-module tests
 ```
 
-Published entry points: `document-studio`, `document-studio/core`, `document-studio/render`, `document-studio/designer`, `document-studio/pdf`, `document-studio/server`.
+Published entry points: `docstudio`, `docstudio/core`, `docstudio/render`, `docstudio/designer`, `docstudio/pdf`, `docstudio/server`.
 
 ## Module dependency direction
 
@@ -85,7 +88,7 @@ pnpm run audit:deps              dependency vulnerability audit
 - Strict TypeScript, no `any`, no unsafe assertions, discriminated unions with exhaustive handling. See `.claude/rules/typescript.md`.
 - Treat templates and data as untrusted. No `eval`, no `new Function`, no raw HTML, whitelisted CSS only, no uncontrolled network access, bounded recursion and size. See `.claude/rules/security.md`.
 - Tests accompany every change. Never weaken a test to make it pass. See `.claude/rules/testing.md`.
-- Conventional Commits, phase branches, pull requests into protected `main`. See `.claude/rules/git-workflow.md`.
+- Conventional Commits, phase and development branches, `main` reserved for the published build. See `.claude/rules/git-workflow.md`.
 - Pin and lock dependencies; permissive licenses only (MIT, Apache-2.0, BSD, ISC, OFL for fonts). The published package has no runtime dependencies without an ADR.
 
 ## Workflow
@@ -96,7 +99,7 @@ After implementing: run `pnpm run verify`, review the diff, check for unrelated 
 
 ## Phase discipline
 
-Implement only the current phase. Do not start the next phase until the current one is accepted and merged. Do not silently change the schema. Do not expand scope without evidence. Phase 0 pull requests are never merged without explicit approval. See `.claude/rules/phase-discipline.md` and `.claude/rules/quality-gates.md`.
+Implement only the current phase. Do not start the next phase until the current one is accepted by the user. An accepted phase branch becomes the base of the next phase; nothing from a phase branch is merged into `main`. Do not silently change the schema. Do not expand scope without evidence. See `.claude/rules/phase-discipline.md` and `.claude/rules/quality-gates.md`.
 
 ## Skills, commands and reviewers
 
@@ -106,4 +109,4 @@ Commands in `.claude/commands/`: `/verify`, `/phase-status`, `/phase-execute`, `
 
 Reviewer agents in `.claude/agents/`: `test-reviewer`, `security-reviewer`, `architecture-reviewer`, `rendering-reviewer`.
 
-Guard hooks (`.claude/settings.json`) block force pushes, commits and pushes on `main`, invalid commit messages, and policy violations (including comments) in written files. Local git hooks live in `.githooks/` and are enabled with `git config core.hooksPath .githooks`.
+Guard hooks (`.claude/settings.json`) block force pushes, any push to `main`, pull requests into `main` from non-release branches, commits on `main`, invalid commit messages, and policy violations (including comments) in written files. Local git hooks live in `.githooks/` and are enabled with `git config core.hooksPath .githooks`.

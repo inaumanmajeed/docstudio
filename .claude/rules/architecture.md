@@ -2,7 +2,7 @@
 
 ## Module responsibilities
 
-All modules ship inside the single `document-studio` package as folders under `src/`.
+All modules ship inside the single `docstudio` package as folders under `src/`.
 
 - `core`: template schema and types, validation, schema versioning and migration, configuration resolution, binding, expression evaluation, component registry contracts, composite expansion, compilation, RDT. Pure functions over JSON. No React, DOM, browser APIs or Node-only APIs. It runs unchanged in Node, browsers and workers.
 - `render`: RDT to HTML and CSS for `screen`, `print` and `pdf` targets. Escapes all text. Serializes only whitelisted style properties. Never imports the designer.
