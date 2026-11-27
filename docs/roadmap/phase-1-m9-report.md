@@ -29,3 +29,7 @@ Median, macOS x64, Node 24 (`validation/artifacts/benchmarks/core-m9-composite.j
 - **Lint-driven destructuring.** Unused destructured keys were avoided by overriding `type` in the spread rather than discarding it.
 
 New diagnostic codes: `COMPONENT_NOT_FOUND`, `COMPONENT_INVALID`, `UNPINNED_COMPONENT`, `COMPOSITE_CYCLE`, `UNKNOWN_SLOT`. No dependency change.
+
+## CI
+
+Linux CI run 46049900263 on `phase/1-core` (commit `8ade956`): all jobs succeeded.
