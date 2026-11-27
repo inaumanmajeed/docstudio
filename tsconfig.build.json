@@ -4,9 +4,11 @@
     "rootDir": "src",
     "outDir": "dist",
     "declaration": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "sourceMap": false,
     "noEmit": false
   },
-  "include": ["src/**/*.ts"],
-  "exclude": ["src/**/*.test.ts", "src/**/*.bench.ts", "src/**/*.fixture.ts"]
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/**/*.bench.ts", "src/**/*.fixture.ts"]
 }

@@ -17,7 +17,7 @@ export const REQUIRED_EXPORTS = [
 
 export const ALLOWED_RUNTIME_DEPENDENCIES: readonly string[] = ['@cfworker/json-schema'];
 
-export const OPTIONAL_PEERS = ['react', 'react-dom', 'playwright'] as const;
+export const OPTIONAL_PEERS = ['react', 'react-dom', 'playwright', '@dnd-kit/core'] as const;
 
 const CONSUMER_INSTALL_SCRIPTS = ['preinstall', 'install', 'postinstall'] as const;
 

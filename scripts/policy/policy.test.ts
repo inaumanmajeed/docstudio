@@ -280,6 +280,7 @@ describe('single package manifest', () => {
       react: { optional: true },
       'react-dom': { optional: true },
       playwright: { optional: true },
+      '@dnd-kit/core': { optional: true },
     },
   };
   it('accepts the expected manifest', () => {
