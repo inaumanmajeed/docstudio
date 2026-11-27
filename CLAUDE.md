@@ -35,7 +35,7 @@ Approved architecture (settled, do not reopen without a concrete technical block
 
 ## Current phase
 
-Phase 2: renderer and PDF in `src/render`, `src/pdf` and `src/server`. Plan, scope and acceptance criteria: `docs/roadmap/phase-2-plan.md`. Phase 1 (core engine) is accepted; its evidence is `docs/roadmap/phase-1-report.md`. Do not implement Phase 3 work (designer) or later.
+Phase 3: designer in `src/designer`. Plan, scope and acceptance criteria: `docs/roadmap/phase-3-plan.md`. Phases 0, 1 and 2 are accepted; their evidence is in `docs/roadmap/phase-1-report.md` and `docs/roadmap/phase-2-report.md`. Do not implement Phase 4 work (binding and table editors) or later.
 
 Roadmap: `docs/roadmap/phases.md`.
 
