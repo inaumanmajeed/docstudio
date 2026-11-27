@@ -15,7 +15,7 @@ export const REQUIRED_EXPORTS = [
   './package.json',
 ] as const;
 
-export const ALLOWED_RUNTIME_DEPENDENCIES: readonly string[] = [];
+export const ALLOWED_RUNTIME_DEPENDENCIES: readonly string[] = ['@cfworker/json-schema'];
 
 export const OPTIONAL_PEERS = ['react', 'react-dom', 'playwright'] as const;
 

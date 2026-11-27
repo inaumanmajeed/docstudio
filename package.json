@@ -75,7 +75,7 @@
     "audit:deps": "pnpm audit --audit-level high",
     "verify": "bash scripts/verify.sh",
     "policy:main": "tsx scripts/policy/check-main.ts",
-    "bench": "tsx scripts/bench/core.ts"
+    "bench": "tsx scripts/bench/core.ts && tsx scripts/bench/validation.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -91,5 +91,8 @@
     "typescript-eslint": "8.74.0",
     "vite": "8.4.0",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "4.1.6"
   }
 }

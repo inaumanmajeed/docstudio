@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from 'esbuild';
@@ -67,11 +67,17 @@ async function main(): Promise<void> {
   );
   run('npm', ['install', '--no-audit', '--no-fund', '--ignore-scripts', tarball], consumer);
   const installed = join(consumer, 'node_modules');
+  const installedNames = readdirSync(installed).filter(
+    (n) => !n.startsWith('.') && n !== 'docstudio',
+  );
   check(
-    'install pulls no runtime or peer dependencies',
-    !['react', 'react-dom', 'playwright', 'playwright-core'].some((d) =>
-      existsSync(join(installed, d)),
-    ),
+    'install pulls only the approved runtime dependency and no peers',
+    JSON.stringify(installedNames) === JSON.stringify(['@cfworker']) &&
+      existsSync(join(installed, '@cfworker', 'json-schema')) &&
+      !['react', 'react-dom', 'playwright', 'playwright-core'].some((d) =>
+        existsSync(join(installed, d)),
+      ),
+    installedNames.join(', '),
   );
 
   writeFileSync(
@@ -179,35 +185,49 @@ export const ids: readonly string[] = [
       source: `import { CORE_MODULE_ID } from 'docstudio/core'; globalThis.x = CORE_MODULE_ID;`,
       platform: 'browser',
       mustContain: ['ds:core'],
-      mustNotContain: [...others(['ds:core']), 'react', 'playwright', 'node:'],
+      mustNotContain: [...others(['ds:core']), 'react', 'playwright', '"node:'],
+    },
+    {
+      name: 'core with structural validation (browser, no code evaluation)',
+      source: `import { validateTemplateStructure } from 'docstudio/core'; globalThis.x = validateTemplateStructure;`,
+      platform: 'browser',
+      mustContain: ['SCHEMA_VIOLATION'],
+      mustNotContain: [
+        ...others(['ds:core']),
+        'new Function',
+        'eval(',
+        'react',
+        'playwright',
+        '"node:',
+      ],
     },
     {
       name: 'root entry, one core symbol (browser, tree-shaken)',
       source: `import { CORE_MODULE_ID } from 'docstudio'; globalThis.x = CORE_MODULE_ID;`,
       platform: 'browser',
       mustContain: ['ds:core'],
-      mustNotContain: [...others(['ds:core']), 'react', 'playwright', 'node:'],
+      mustNotContain: [...others(['ds:core']), 'react', 'playwright', '"node:'],
     },
     {
       name: 'render (browser)',
       source: `import { RENDER_MODULE_ID, RENDER_DEPENDS_ON } from 'docstudio/render'; globalThis.x = [RENDER_MODULE_ID, RENDER_DEPENDS_ON];`,
       platform: 'browser',
       mustContain: ['ds:render', 'ds:core'],
-      mustNotContain: [...others(['ds:core', 'ds:render']), 'react', 'playwright', 'node:'],
+      mustNotContain: [...others(['ds:core', 'ds:render']), 'react', 'playwright', '"node:'],
     },
     {
       name: 'pdf client (browser)',
       source: `import { PDF_MODULE_ID } from 'docstudio/pdf'; globalThis.x = PDF_MODULE_ID;`,
       platform: 'browser',
       mustContain: ['ds:pdf'],
-      mustNotContain: [...others(['ds:pdf']), 'playwright', 'node:'],
+      mustNotContain: [...others(['ds:pdf']), 'playwright', '"node:'],
     },
     {
       name: 'designer (browser)',
       source: `import { DESIGNER_MODULE_ID } from 'docstudio/designer'; globalThis.x = DESIGNER_MODULE_ID;`,
       platform: 'browser',
       mustContain: ['ds:designer'],
-      mustNotContain: [...others(['ds:designer']), 'playwright', 'node:'],
+      mustNotContain: [...others(['ds:designer']), 'playwright', '"node:'],
     },
     {
       name: 'server entry in a Node bundle resolves to the real module',
