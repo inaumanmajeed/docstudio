@@ -2,6 +2,7 @@ import {
   createCollector,
   createDiagnostic,
   DEFAULT_LIMITS,
+  isRdt,
   type Diagnostic,
 } from '../core/index.js';
 import { DEFAULT_MAX_IMAGE_BYTES } from './assets.js';
@@ -21,7 +22,6 @@ import {
   screenCss,
   type PageBox,
 } from './page.js';
-import { isRdt } from './rdt-guard.js';
 import { createStyleSheet } from './stylesheet.js';
 import type { PdfLayout, RenderOptions, RenderResult } from './types.js';
 

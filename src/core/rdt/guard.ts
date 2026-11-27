@@ -1,4 +1,4 @@
-import type { Rdt } from '../core/index.js';
+import type { Rdt } from './types.js';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

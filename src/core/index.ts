@@ -246,3 +246,4 @@ export type { BindingPath, ListPathsOptions } from './schema-assist/paths.js';
 export { listBindingPaths, resolveSchemaPath } from './schema-assist/paths.js';
 export type { CheckBindingsOptions } from './schema-assist/bindings.js';
 export { checkBindings } from './schema-assist/bindings.js';
+export { isRdt } from './rdt/guard.js';

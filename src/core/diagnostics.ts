@@ -51,6 +51,9 @@ export const DIAGNOSTIC_CODES = [
   'ASSET_NOT_FOUND',
   'ASSET_REJECTED',
   'FONT_REJECTED',
+  'INVALID_PDF_REQUEST',
+  'PDF_TRANSPORT_FAILED',
+  'PDF_SERVER_ERROR',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];
