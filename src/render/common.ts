@@ -1,0 +1,129 @@
+import { createDiagnostic, type DiagnosticCollector, type ResolvedStyle } from '../core/index.js';
+import type { AssetResolver } from './assets.js';
+import { finiteWithin, formatNumber, length, oneOf, sizeValue } from './css-values.js';
+import { escapeHtml, escapeText } from './escape.js';
+import { styleCss } from './style-css.js';
+import type { StyleSheet } from './stylesheet.js';
+import type { RenderTarget } from './types.js';
+
+export interface Env {
+  readonly sheet: StyleSheet;
+  readonly collector: DiagnosticCollector;
+  readonly target: RenderTarget;
+  readonly assets: AssetResolver | undefined;
+  readonly maxImageBytes: number;
+  readonly maxNodes: number;
+  nodes: number;
+  exhausted: boolean;
+}
+
+export type Record2 = Readonly<Record<string, unknown>>;
+
+export function isRecord(value: unknown): value is Record2 {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function listOf(value: unknown): readonly unknown[] {
+  return Array.isArray(value) ? value : [];
+}
+
+export function textOf(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+export function warn(
+  env: Env,
+  code: Parameters<typeof createDiagnostic>[0],
+  message: string,
+  pointer: string,
+): void {
+  env.collector.add(createDiagnostic(code, 'warning', message, pointer));
+}
+
+function isStyle(value: unknown): value is ResolvedStyle {
+  return isRecord(value);
+}
+
+function frameCss(frame: unknown): string | undefined {
+  if (!isRecord(frame)) return undefined;
+  const x = length(frame['x'], 'mm', -10000, 10000);
+  const y = length(frame['y'], 'mm', -10000, 10000);
+  if (x === undefined || y === undefined) return undefined;
+  const parts = ['position:absolute', `left:${x}`, `top:${y}`];
+  const w = length(frame['w'], 'mm', 0, 10000);
+  const h = length(frame['h'], 'mm', 0, 10000);
+  if (w !== undefined) parts.push(`width:${w}`);
+  if (h !== undefined) parts.push(`height:${h}`);
+  const rotate = finiteWithin(frame['rotate'], -360, 360);
+  if (rotate !== undefined && rotate !== 0)
+    parts.push(`transform:rotate(${formatNumber(rotate)}deg)`);
+  const z = finiteWithin(frame['z'], -1000, 1000);
+  if (z !== undefined && Number.isInteger(z)) parts.push(`z-index:${String(z)}`);
+  return parts.join(';');
+}
+
+function breakCss(value: unknown): string | undefined {
+  if (!isRecord(value)) return undefined;
+  const parts: string[] = [];
+  if (value['before'] === true) parts.push('break-before:page');
+  if (value['after'] === true) parts.push('break-after:page');
+  const inside = oneOf(value['inside'], ['auto', 'avoid'] as const);
+  if (inside !== undefined) parts.push(`break-inside:${inside}`);
+  return parts.length === 0 ? undefined : parts.join(';');
+}
+
+export interface Prepared {
+  readonly css: string[];
+  readonly name: string;
+}
+
+export function prepare(env: Env, node: Record2, pointer: string, parentKind: string): Prepared {
+  const css: string[] = [];
+  const style = node['style'];
+  if (isStyle(style)) {
+    const result = styleCss(style);
+    if (result.declarations !== '') css.push(result.declarations);
+    for (const property of result.rejected) {
+      warn(
+        env,
+        'UNSAFE_STYLE_VALUE',
+        `style property "${property}" was rejected`,
+        `${pointer}/style/${property}`,
+      );
+    }
+  }
+  const width = sizeValue(node['width']);
+  const height = sizeValue(node['height']);
+  if (width !== undefined) css.push(`width:${width}`);
+  if (height !== undefined) css.push(`height:${height}`);
+  const breaks = breakCss(node['break']);
+  if (breaks !== undefined) css.push(breaks);
+  if (node['frame'] !== undefined) {
+    const frame = frameCss(node['frame']);
+    if (parentKind === 'fixed' && frame !== undefined) css.push(frame);
+  }
+  return { css, name: typeof node['name'] === 'string' ? node['name'] : '' };
+}
+
+export function classAttr(env: Env, hook: string, css: readonly string[]): string {
+  const declarations = css.filter((part) => part !== '').join(';');
+  return declarations === ''
+    ? `class="${hook}"`
+    : `class="${hook} ${env.sheet.className(declarations)}"`;
+}
+
+export function idAttr(node: Record2): string {
+  const id = node['id'];
+  return typeof id === 'string' && id.length > 0 ? ` data-ds-id="${escapeHtml(id)}"` : '';
+}
+
+export function renderRuns(runs: readonly unknown[]): string {
+  let html = '';
+  for (const run of runs) {
+    if (!isRecord(run)) continue;
+    const text = textOf(run['text']);
+    if (text === '') continue;
+    html += run['bound'] === true ? `<bdi>${escapeText(text)}</bdi>` : escapeText(text);
+  }
+  return html;
+}

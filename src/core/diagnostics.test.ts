@@ -13,6 +13,8 @@ describe('diagnostics', () => {
   it('lists every code exactly once', () => {
     expect([...DIAGNOSTIC_CODES].sort()).toEqual([
       'ARITY',
+      'ASSET_NOT_FOUND',
+      'ASSET_REJECTED',
       'BINDING_TYPE',
       'COMPONENT_INVALID',
       'COMPONENT_NOT_FOUND',
@@ -54,6 +56,7 @@ describe('diagnostics', () => {
       'UNKNOWN_TOKEN',
       'UNPINNED_COMPONENT',
       'UNSAFE_PATH',
+      'UNSAFE_STYLE_VALUE',
       'UNSUPPORTED_VERSION',
       'UNUSED_IMPORT',
       'VALIDATOR_FAILURE',

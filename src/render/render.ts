@@ -1,4 +1,7 @@
 import { createCollector, createDiagnostic, DEFAULT_LIMITS } from '../core/index.js';
+import { DEFAULT_MAX_IMAGE_BYTES } from './assets.js';
+import { type Env, listOf } from './common.js';
+import { renderNode } from './nodes.js';
 import { escapeHtml } from './escape.js';
 import { isRdt } from './rdt-guard.js';
 import { createStyleSheet } from './stylesheet.js';
@@ -33,11 +36,25 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
     };
   }
   const sheet = createStyleSheet();
+  const env: Env = {
+    sheet,
+    collector,
+    target: options.target,
+    assets: options.assets,
+    maxImageBytes: options.maxImageBytes ?? DEFAULT_MAX_IMAGE_BYTES,
+    maxNodes: DEFAULT_LIMITS.maxJsonNodes,
+    nodes: 0,
+    exhausted: false,
+  };
+  let body = '';
+  listOf(rdt.body).forEach((node, index) => {
+    body += renderNode(env, node, `/body/${String(index)}`, 'body', 0);
+  });
   const direction = rdt.page.direction === 'rtl' ? 'rtl' : 'ltr';
   const wanted = options.lang ?? rdt.page.locale;
   const lang = LANG.test(wanted) ? wanted : 'en';
   return {
-    html: documentOf(lang, direction, options.title ?? '', sheet.css(), ''),
+    html: documentOf(lang, direction, options.title ?? '', sheet.css(), body),
     diagnostics: collector.list(),
   };
 }
