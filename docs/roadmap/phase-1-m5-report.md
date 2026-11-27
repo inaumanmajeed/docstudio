@@ -65,3 +65,7 @@ Bundle size (minified, gzip): all core exports 69.4 KB and 22.4 KB; parse plus b
 - The playground gained a fourth panel for binding and policies (`pnpm run playground`, http://127.0.0.1:4173/): choose a policy and see the text, diagnostics and trace for sample segments.
 
 No architecture change was needed and no dependency was added.
+
+## CI
+
+Linux CI run 46045418511 on `phase/1-core` (commit `4ca82ee`): policy, lint, typecheck, test, build and security all succeeded.
