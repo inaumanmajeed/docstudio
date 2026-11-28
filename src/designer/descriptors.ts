@@ -97,6 +97,7 @@ export interface FormatOption {
   readonly min?: number;
   readonly max?: number;
   readonly required: boolean;
+  readonly pattern?: string;
   readonly fallback?: string | number;
 }
 
@@ -139,7 +140,14 @@ export const BUILTIN_FORMATTER_DESCRIPTORS: readonly FormatterDescriptor[] = [
     label: 'Currency',
     valueKind: 'number',
     options: [
-      { key: 'code', label: 'Currency code', kind: 'text', required: true, fallback: 'USD' },
+      {
+        key: 'code',
+        label: 'Currency code',
+        kind: 'text',
+        required: true,
+        pattern: '^[A-Z]{3}$',
+        fallback: 'USD',
+      },
       { key: 'decimals', label: 'Decimals', kind: 'integer', min: 0, max: 20, required: false },
     ],
   },
