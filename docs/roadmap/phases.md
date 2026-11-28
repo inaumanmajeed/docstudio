@@ -12,7 +12,7 @@ Each phase is developed on its own branch. A phase is accepted by the user, and 
 | 5     | `phase/5-components-and-lifecycle`   | Component library, composites, versioning, dependents, publish, rollback, migrations UX                                                          | 4 weeks  |
 | 6     | `phase/6-integration-and-production` | Host integration, storage adapters, assets, service deployment, security review, performance, documentation, first release preparation           | 4 weeks  |
 
-Phase 1 is planned in detail in `phase-1-plan.md`. Status: accepted; evidence in `phase-1-report.md`. Phase 2 is planned in `phase-2-plan.md`. Status: accepted; evidence in `phase-2-report.md`. Phase 3 is planned in `phase-3-plan.md`. Status: implemented and verified on `phase/3-designer`, awaiting acceptance; evidence in `phase-3-report.md`. Phases 3, 4 and 5 are accepted. Phase 6 is planned in `phase-6-plan.md` and implemented on `phase/6-integration-and-production`, awaiting acceptance; evidence in `phase-6-report.md`.
+Phase 1 is planned in detail in `phase-1-plan.md`. Status: accepted; evidence in `phase-1-report.md`. Phase 2 is planned in `phase-2-plan.md`. Status: accepted; evidence in `phase-2-report.md`. Phase 3 is planned in `phase-3-plan.md`. Status: implemented and verified on `phase/3-designer`, awaiting acceptance; evidence in `phase-3-report.md`. Phases 3, 4 and 5 are accepted. Phase 6 is accepted (`phase-6-plan.md`, `phase-6-report.md`). All roadmap phases are complete; the remaining work is release, described in `handoff.md` and `docs/release/checklist.md`.
 
 ## Phase 0 gates
 

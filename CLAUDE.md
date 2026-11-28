@@ -35,7 +35,7 @@ Approved architecture (settled, do not reopen without a concrete technical block
 
 ## Current phase
 
-Phase 6: integration and production readiness (storage ports and adapters, host handler, example host, deployment, release preparation). Plan, scope and acceptance criteria: `docs/roadmap/phase-6-plan.md`; Phase 6 is implemented and verified, with evidence in `docs/roadmap/phase-6-report.md`, and awaits acceptance. Phases 0 to 5 are accepted; their evidence is in the phase reports under `docs/roadmap/`. It is the last roadmap phase: nothing is published, and a release needs the owner's explicit authorization and decisions listed in `docs/release/checklist.md`.
+All roadmap phases (0 to 6) are accepted. The project is in the release stage: nothing is published, and a release needs the owner's decisions and explicit authorization (`docs/release/checklist.md`). Full status, what exists, pending items and environment notes: `docs/roadmap/handoff.md`. When the owner says "get ready", read that file, `docs/roadmap/phase-6-report.md` and the checklist, check `git status` and the branch, and report the state and the pending decisions before doing anything else.
 
 Roadmap: `docs/roadmap/phases.md`.
 

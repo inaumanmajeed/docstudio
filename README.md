@@ -41,15 +41,15 @@ Start with `docs/guides/getting-started.md`. Release steps and open decisions: `
 
 ## Roadmap
 
-| Phase | Scope                                            | State               |
-| ----- | ------------------------------------------------ | ------------------- |
-| 0     | Technical validation of the riskiest assumptions | Accepted            |
-| 1     | Core engine                                      | Accepted            |
-| 2     | HTML renderer and PDF output                     | Accepted            |
-| 3     | Visual designer                                  | Accepted            |
-| 4     | Dynamic data and tables                          | Accepted            |
-| 5     | Reusable components and template lifecycle       | Accepted            |
-| 6     | Integration and production readiness             | Awaiting acceptance |
+| Phase | Scope                                            | State    |
+| ----- | ------------------------------------------------ | -------- |
+| 0     | Technical validation of the riskiest assumptions | Accepted |
+| 1     | Core engine                                      | Accepted |
+| 2     | HTML renderer and PDF output                     | Accepted |
+| 3     | Visual designer                                  | Accepted |
+| 4     | Dynamic data and tables                          | Accepted |
+| 5     | Reusable components and template lifecycle       | Accepted |
+| 6     | Integration and production readiness             | Accepted |
 
 ## Development philosophy
 
