@@ -15,6 +15,7 @@ import {
   type Measured,
 } from './measure.js';
 import { scopeFor } from './data-context.js';
+import { PREVIEW_INSTANCE } from './canvas-html.js';
 import { libraryStore } from './library.js';
 import { visibleColumns } from './table-map.js';
 import { isJsonObject, mapRdtId } from './model.js';
@@ -73,6 +74,10 @@ export function Canvas(): React.JSX.Element {
   const { editor, messages, zoom, target } = ctx;
   const state = useEditorState(editor);
   const deferred = useDeferredValue(state.template);
+  const deferredDocument = useDeferredValue(state.document);
+  const previewPrefix = editor.component ? PREVIEW_INSTANCE : undefined;
+  const prefixRef = useRef(previewPrefix);
+  prefixRef.current = previewPrefix;
   const output = useMemo(
     () =>
       buildCanvasHtml({
@@ -81,6 +86,8 @@ export function Canvas(): React.JSX.Element {
         target,
         registry: ctx.registry,
         limits: editor.limits,
+        ...(editor.component ? { componentDocument: deferredDocument } : {}),
+        ...(ctx.sampleProps === undefined ? {} : { sampleProps: ctx.sampleProps }),
         ...(ctx.library === undefined ? {} : { components: libraryStore(ctx.library) }),
         ...(ctx.migrations === undefined ? {} : { migrations: ctx.migrations }),
         ...(ctx.formatters === undefined ? {} : { formatters: ctx.formatters }),
@@ -94,6 +101,9 @@ export function Canvas(): React.JSX.Element {
       editor.limits,
       ctx.library,
       ctx.migrations,
+      deferredDocument,
+      editor.component,
+      ctx.sampleProps,
     ],
   );
   const hostRef = useRef<HTMLDivElement>(null);
@@ -135,10 +145,10 @@ export function Canvas(): React.JSX.Element {
       const height = Math.max(rootSize.h, 100);
       frame.style.height = `${String(height)}px`;
       setSize({ w: width, h: height });
-      setMeasured(measureDocument(doc, indexRef.current));
+      setMeasured(measureDocument(doc, indexRef.current, prefixRef.current));
       doc.addEventListener('click', (event) => {
         event.preventDefault();
-        const id = elementIdAt(event.target, indexRef.current);
+        const id = elementIdAt(event.target, indexRef.current, prefixRef.current);
         if (id === undefined) editor.select([]);
         else if (event.shiftKey) {
           const selected = editor.getState().selection;
@@ -152,7 +162,7 @@ export function Canvas(): React.JSX.Element {
         }
       });
       doc.addEventListener('mousemove', (event) => {
-        setHover(elementIdAt(event.target, indexRef.current));
+        setHover(elementIdAt(event.target, indexRef.current, prefixRef.current));
       });
       doc.addEventListener('mouseleave', () => {
         setHover(undefined);
@@ -185,7 +195,7 @@ export function Canvas(): React.JSX.Element {
     if (doc === null || doc === undefined) return;
     for (const element of doc.querySelectorAll('[data-ds-id]')) {
       const raw = element.getAttribute('data-ds-id');
-      const id = raw === null ? undefined : mapRdtId(raw, state.index);
+      const id = raw === null ? undefined : mapRdtId(raw, state.index, previewPrefix);
       if (isStyled(element)) {
         element.style.visibility = id !== undefined && hiddenIds.has(id) ? 'hidden' : '';
       }
@@ -196,7 +206,7 @@ export function Canvas(): React.JSX.Element {
     const frame = frameRef.current;
     const doc = frame?.contentDocument;
     if (doc !== null && doc !== undefined && doc.readyState === 'complete') {
-      setMeasured(measureDocument(doc, state.index));
+      setMeasured(measureDocument(doc, state.index, previewPrefix));
     }
   }, [state.index]);
 

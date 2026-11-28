@@ -430,3 +430,39 @@ describe('reference documents', () => {
     });
   }
 });
+
+describe('component mode', () => {
+  const COMPONENT_DOC: JsonValue = {
+    schemaVersion: '1.0.0',
+    body: [
+      { id: 'slot-a', type: 'slot', slot: 'main' },
+      { id: 't', type: 'text', content: [{ path: '$props.title' }] },
+    ],
+  };
+
+  it('accepts props paths and slot nodes only in component mode', () => {
+    const component = createEditor({ template: COMPONENT_DOC, component: true });
+    expect(component.getState().valid).toBe(true);
+    expect(component.component).toBe(true);
+    const added = component.execute({
+      kind: 'insertType',
+      container: { kind: 'body' },
+      type: 'slot',
+    });
+    expect(added.ok).toBe(true);
+    const host = createEditor({ template: COMPONENT_DOC });
+    expect(host.getState().valid).toBe(false);
+    expect(host.component).toBe(false);
+    const plain = createEditor({ template: EMPTY });
+    expect(
+      plain.execute({ kind: 'insertType', container: { kind: 'body' }, type: 'slot' }).ok,
+    ).toBe(false);
+    const refused = plain.execute({
+      kind: 'insert',
+      container: { kind: 'body' },
+      node: { id: 's', type: 'slot', slot: 'x' },
+    });
+    expect(refused.ok).toBe(false);
+    expect(plain.getState().canUndo).toBe(false);
+  });
+});

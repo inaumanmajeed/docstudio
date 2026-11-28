@@ -203,6 +203,9 @@ export function Inspector(): React.JSX.Element {
             !(entry.type === 'table' && TABLE_OWN_KEYS.has(field.key)),
         ),
       )}
+      {entry.type === 'slot'
+        ? section(messages.properties, [], [{ key: 'slot', kind: 'text', required: true }])
+        : null}
       {entry.type === 'component' ? <InstanceTools entry={entry} scope={nodeScope} /> : null}
       {entry.type === 'table' ? <TableDesigner entry={entry} /> : null}
       {entry.type === 'repeater' ? <RepeaterTools entry={entry} scope={nodeScope} /> : null}

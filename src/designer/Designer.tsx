@@ -35,7 +35,13 @@ import type { Catalog } from './references.js';
 import { DESIGNER_CSS } from './designer-css.js';
 import type { FormatterDescriptor } from './descriptors.js';
 import { createEditor, type Editor } from './editor.js';
-import { DEFAULT_FRAME, DEFAULT_NODE_FACTORIES, uniqueId, type NodeDefaults } from './factory.js';
+import {
+  COMPONENT_NODE_FACTORIES,
+  DEFAULT_FRAME,
+  DEFAULT_NODE_FACTORIES,
+  uniqueId,
+  type NodeDefaults,
+} from './factory.js';
 import { moveCommandIndex, type Dragged, type DropTarget } from './geometry.js';
 import { Inspector } from './Inspector.js';
 import { JsonView } from './JsonView.js';
@@ -153,7 +159,8 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     () => ({ ...DEFAULT_MESSAGES, ...props.messages }),
     [props.messages],
   );
-  const factories = props.factories ?? DEFAULT_NODE_FACTORIES;
+  const factories =
+    props.factories ?? (editor.component ? COMPONENT_NODE_FACTORIES : DEFAULT_NODE_FACTORIES);
   const [target, setTarget] = useState<RenderTarget>(props.target ?? 'screen');
   const [zoom, setZoom] = useState(1);
   const [tab, setTab] = useState<Tab>('inspector');
@@ -187,8 +194,9 @@ export function Designer(props: DesignerProps): React.JSX.Element {
         sampleData,
         limits: editor.limits,
         ...(props.dataSchema === undefined ? {} : { dataSchema: props.dataSchema }),
+        ...(props.sampleProps === undefined ? {} : { sampleProps: props.sampleProps }),
       }),
-    [sampleData, props.dataSchema, editor.limits],
+    [sampleData, props.dataSchema, props.sampleProps, editor.limits],
   );
   const [columnSelection, setColumnSelection] = useState<ColumnSelection | undefined>(undefined);
   const selectedIds = state.selection;

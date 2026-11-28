@@ -11,7 +11,7 @@ import {
   type Template,
 } from '../core/index.js';
 import { planCommand, type Command } from './commands.js';
-import type { NodeDefaults } from './factory.js';
+import { COMPONENT_NODE_FACTORIES, type NodeDefaults } from './factory.js';
 import { applyPatch, type Patch, type PatchOp } from './json-patch.js';
 import { buildIndex, type NodeIndex } from './model.js';
 
@@ -157,7 +157,9 @@ export function createEditor(options: EditorOptions): Editor {
     },
     execute(command, executeOptions = {}) {
       const plan = planCommand(document, command, {
-        ...(options.factories === undefined ? {} : { factories: options.factories }),
+        ...(options.factories === undefined && options.component !== true
+          ? {}
+          : { factories: options.factories ?? COMPONENT_NODE_FACTORIES }),
         ...(options.maxOps === undefined ? {} : { maxOps: options.maxOps }),
       });
       if (!plan.ok) return { ok: false, reason: plan.reason, diagnostics: validation.diagnostics };

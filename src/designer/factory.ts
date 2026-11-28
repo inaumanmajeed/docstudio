@@ -24,6 +24,11 @@ export const DEFAULT_NODE_FACTORIES: NodeDefaults = {
   barcode: () => ({ type: 'barcode', value: '123456789012', format: 'code128', height: 15 }),
 };
 
+export const COMPONENT_NODE_FACTORIES: NodeDefaults = {
+  ...DEFAULT_NODE_FACTORIES,
+  slot: () => ({ type: 'slot', slot: 'main' }),
+};
+
 export const DEFAULT_FRAME = { x: 10, y: 10, w: 50, h: 12 } as const;
 
 export function uniqueId(index: NodeIndex, base: string, taken: ReadonlySet<string>): string {

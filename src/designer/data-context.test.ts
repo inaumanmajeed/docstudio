@@ -357,3 +357,45 @@ describe('capSample', () => {
     expect(capSample(sample, 2).truncations.length).toBe(20);
   });
 });
+
+describe('sample props for component authoring', () => {
+  const PROPS_TEMPLATE: JsonValue = {
+    schemaVersion: '1.0.0',
+    body: [
+      {
+        id: 'p',
+        type: 'text',
+        content: [{ path: '$props.title' }, { path: '$props.titel' }],
+      },
+    ],
+  };
+
+  it('suggests props paths, previews them and flags unknown ones', () => {
+    const context = createDataContext({
+      sampleData: {},
+      sampleProps: { title: 'Hello', count: 3 },
+    });
+    const index = buildIndex(PROPS_TEMPLATE);
+    const scope = scopeFor(context, index, 'p');
+    const paths = pathChoices(scope).map((choice) => choice.path);
+    expect(paths).toContain('$props.title');
+    expect(paths).toContain('$props.count');
+    expect(previewExpression({ path: '$props.title' }, scope.data, { purpose: 'text' }).text).toBe(
+      'Hello',
+    );
+    expect(unknownPathIn({ path: '$props.title' }, scope)).toBe(false);
+    expect(unknownPathIn({ path: '$props.titel' }, scope)).toBe(true);
+  });
+
+  it('offers no props paths without sample props and ignores invalid sample props', () => {
+    const none = scopeFor(createDataContext({ sampleData: {} }), buildIndex(PROPS_TEMPLATE), 'p');
+    expect(pathChoices(none).some((choice) => choice.path.startsWith('$props'))).toBe(false);
+    expect(unknownPathIn({ path: '$props.x' }, none)).toBe(false);
+    const bad = createDataContext({
+      sampleData: {},
+      sampleProps: { a: { b: { c: { d: 1 } } } },
+      limits: { ...DEFAULT_LIMITS, maxJsonDepth: 2 },
+    });
+    expect(bad.props).toBeUndefined();
+  });
+});

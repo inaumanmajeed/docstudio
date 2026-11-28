@@ -27,12 +27,15 @@ export interface DataContextOptions {
   readonly dataSchema?: DataSchema;
   readonly limits?: Limits;
   readonly sampleLimit?: number;
+  readonly sampleProps?: JsonValue;
 }
 
 export interface DataContext {
   readonly sample: JsonValue;
   readonly schema: DataSchema | undefined;
   readonly schemaSource: SchemaSource;
+  readonly props: JsonValue | undefined;
+  readonly propsSchema: DataSchema | undefined;
   readonly diagnostics: readonly Diagnostic[];
 }
 
@@ -41,6 +44,7 @@ export interface SchemaScope {
   readonly current: DataSchema | undefined;
   readonly parents: readonly (DataSchema | undefined)[];
   readonly rows: DataSchema | undefined;
+  readonly props: DataSchema | undefined;
 }
 
 export interface NodeScope {
@@ -84,21 +88,29 @@ export function createDataContext(options: DataContextOptions): DataContext {
     diagnostics.push(...checked);
     if (!checked.some((entry) => entry.severity === 'error')) sample = options.sampleData;
   }
+  const props =
+    options.sampleProps !== undefined &&
+    isJsonValue(options.sampleProps) &&
+    checkJsonData(options.sampleProps, limits).every((entry) => entry.severity !== 'error')
+      ? options.sampleProps
+      : undefined;
+  const propsSchema =
+    props === undefined || !isJsonObject(props) ? undefined : inferDataSchema(props);
+  const common = { sample, props, propsSchema, diagnostics };
   if (options.dataSchema !== undefined) {
-    return { sample, schema: options.dataSchema, schemaSource: 'supplied', diagnostics };
+    return { ...common, schema: options.dataSchema, schemaSource: 'supplied' };
   }
   const hasData =
     sample !== null &&
     typeof sample === 'object' &&
     (Array.isArray(sample) ? sample.length > 0 : Object.keys(sample).length > 0);
-  if (!hasData) return { sample, schema: undefined, schemaSource: 'none', diagnostics };
+  if (!hasData) return { ...common, schema: undefined, schemaSource: 'none' };
   const inferOptions =
     options.sampleLimit === undefined ? {} : { sampleLimit: options.sampleLimit };
   return {
-    sample,
+    ...common,
     schema: inferDataSchema(sample, inferOptions),
     schemaSource: 'inferred',
-    diagnostics,
   };
 }
 
@@ -123,6 +135,8 @@ function schemaOfExpression(expr: Expr, scope: SchemaScope): DataSchema | undefi
       base = scope.rows;
       break;
     case 'props':
+      base = scope.props;
+      break;
     case 'index':
     case 'count':
       base = undefined;
@@ -146,6 +160,7 @@ export function ofScope(scope: NodeScope, source: Expr): NodeScope {
       current: itemSchema(rows),
       parents: [scope.schema.current, ...scope.schema.parents],
       rows: scope.schema.rows,
+      props: scope.schema.props,
     },
     data: undefined,
     depth: scope.depth + 1,
@@ -170,6 +185,7 @@ function enter(scope: NodeScope, source: Expr, site: ScopeSite): NodeScope {
           current: itemSchema(rowsSchema),
           parents: [scope.schema.current, ...scope.schema.parents],
           rows: rowsSchema,
+          props: scope.schema.props,
         };
   if (site === 'rows') {
     return {
@@ -209,8 +225,14 @@ export function scopeFor(
     entry = owner;
   }
   let scope: NodeScope = {
-    schema: { root: context.schema, current: context.schema, parents: [], rows: undefined },
-    data: rootScope(context.sample),
+    schema: {
+      root: context.schema,
+      current: context.schema,
+      parents: [],
+      rows: undefined,
+      props: context.propsSchema,
+    },
+    data: rootScope(context.sample, context.props),
     depth: 0,
     hasRows: false,
   };
@@ -263,6 +285,7 @@ export function pathChoices(scope: NodeScope): readonly PathChoice[] {
       add('$parent.'.repeat(level + 1), parent, 'parent');
     });
   }
+  add('$props.', scope.schema.props, 'special');
   if (scope.depth > 0) {
     choices.push({ path: '$index', type: 'number', group: 'special' });
     choices.push({ path: '$count', type: 'number', group: 'special' });
@@ -305,6 +328,8 @@ export function unknownPathIn(expr: Expr, scope: NodeScope): boolean {
       base = scope.schema.rows;
       break;
     case 'props':
+      base = scope.schema.props;
+      break;
     case 'index':
     case 'count':
       base = undefined;

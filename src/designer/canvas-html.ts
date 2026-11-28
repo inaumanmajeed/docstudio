@@ -21,6 +21,7 @@ export interface CanvasInput {
   readonly components?: ComponentStore;
   readonly migrations?: MigrationRegistry;
   readonly sampleProps?: JsonValue;
+  readonly componentDocument?: JsonValue;
   readonly lang?: string;
 }
 
@@ -33,15 +34,49 @@ export interface CanvasOutput {
 const EMPTY_PAGE =
   '<!doctype html><html><head><meta charset="utf-8"><title></title></head><body></body></html>';
 
+export const PREVIEW_INSTANCE = 'preview';
+export const PREVIEW_NAME = 'previewComponent';
+export const PREVIEW_VERSION = '1.0.0';
+const PREVIEW_REF = `${PREVIEW_NAME}@${PREVIEW_VERSION}`;
+
+function previewHost(sampleProps: JsonValue | undefined): JsonValue {
+  const props: Record<string, JsonValue> = {};
+  if (typeof sampleProps === 'object' && sampleProps !== null && !Array.isArray(sampleProps)) {
+    for (const [key, value] of Object.entries(sampleProps)) {
+      if (value === null || ['string', 'number', 'boolean'].includes(typeof value))
+        props[key] = value;
+    }
+  }
+  return {
+    schemaVersion: '1.0.0',
+    imports: [{ alias: PREVIEW_INSTANCE, ref: PREVIEW_REF }],
+    body: [{ id: PREVIEW_INSTANCE, type: 'component', ref: PREVIEW_REF, props }],
+  };
+}
+
+function previewStore(document: JsonValue, inner: ComponentStore | undefined): ComponentStore {
+  return {
+    get(name, version) {
+      if (name === PREVIEW_NAME && version === PREVIEW_VERSION) return { template: document };
+      return inner?.get(name, version);
+    },
+  };
+}
+
 export function buildCanvasHtml(input: CanvasInput): CanvasOutput {
   if (input.template === undefined) return { html: EMPTY_PAGE, ok: false, diagnostics: [] };
+  const componentDocument = input.componentDocument;
   const compiled = compile({
-    template: input.template,
+    template: componentDocument === undefined ? input.template : previewHost(input.sampleProps),
     data: input.data ?? {},
     ...(input.registry === undefined ? {} : { registry: input.registry }),
     ...(input.formatters === undefined ? {} : { formatters: input.formatters }),
     ...(input.limits === undefined ? {} : { limits: input.limits }),
-    ...(input.components === undefined ? {} : { components: input.components }),
+    ...(componentDocument === undefined
+      ? input.components === undefined
+        ? {}
+        : { components: input.components }
+      : { components: previewStore(componentDocument, input.components) }),
     ...(input.migrations === undefined ? {} : { migrations: input.migrations }),
   });
   if (compiled.tree === undefined) {

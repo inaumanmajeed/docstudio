@@ -160,9 +160,11 @@ export function isDescendantOrSelf(index: NodeIndex, ancestorId: string, id: str
   return target.pointer === ancestor.pointer || target.pointer.startsWith(`${ancestor.pointer}/`);
 }
 
-export function mapRdtId(rdtId: string, index: NodeIndex): string | undefined {
-  const hash = rdtId.indexOf('#');
-  const base = hash === -1 ? rdtId : rdtId.slice(0, hash);
+export function mapRdtId(rdtId: string, index: NodeIndex, prefix?: string): string | undefined {
+  const unprefixed =
+    prefix !== undefined && rdtId.startsWith(`${prefix}:`) ? rdtId.slice(prefix.length + 1) : rdtId;
+  const hash = unprefixed.indexOf('#');
+  const base = hash === -1 ? unprefixed : unprefixed.slice(0, hash);
   if (index.entries.has(base)) return base;
   let cut = base.lastIndexOf(':');
   while (cut > 0) {

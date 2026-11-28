@@ -25,13 +25,13 @@ export function scrollSize(doc: Document): { readonly w: number; readonly h: num
   return { w: typeof w === 'number' ? w : 0, h: typeof h === 'number' ? h : 0 };
 }
 
-export function measureDocument(doc: Document, index: NodeIndex): Measured {
+export function measureDocument(doc: Document, index: NodeIndex, prefix?: string): Measured {
   const items: GeoItem[] = [];
   const all = new Map<string, Box[]>();
   for (const element of doc.querySelectorAll('[data-ds-id]')) {
     const raw = element.getAttribute('data-ds-id');
     if (raw === null) continue;
-    const id = mapRdtId(raw, index);
+    const id = mapRdtId(raw, index, prefix);
     if (id === undefined) continue;
     const box = boxOf(element);
     const list = all.get(id);
@@ -98,12 +98,16 @@ export function cellPositionAt(target: EventTarget | null): number | undefined {
   return [...parent.children].indexOf(cell);
 }
 
-export function elementIdAt(target: EventTarget | null, index: NodeIndex): string | undefined {
+export function elementIdAt(
+  target: EventTarget | null,
+  index: NodeIndex,
+  prefix?: string,
+): string | undefined {
   if (!isElement(target)) return undefined;
   let current: Element | null = target;
   while (current !== null) {
     const raw = current.getAttribute('data-ds-id');
-    if (raw !== null) return mapRdtId(raw, index);
+    if (raw !== null) return mapRdtId(raw, index, prefix);
     current = current.parentElement;
   }
   return undefined;
