@@ -79,6 +79,25 @@ export interface TableMessages {
 }
 
 export interface LibraryMessages {
+  readonly publishTitle: string;
+  readonly publishName: string;
+  readonly bump: string;
+  readonly major: string;
+  readonly minor: string;
+  readonly patch: string;
+  readonly check: string;
+  readonly publishAction: string;
+  readonly nextVersion: string;
+  readonly previousVersion: string;
+  readonly dependencies: string;
+  readonly none: string;
+  readonly versions: string;
+  readonly view: string;
+  readonly closeView: string;
+  readonly readOnlyJson: string;
+  readonly publishedAs: string;
+  readonly cannotPublish: string;
+  readonly notesLabel: string;
   readonly tab: string;
   readonly search: string;
   readonly empty: string;
@@ -295,6 +314,25 @@ export const DEFAULT_TABLE_MESSAGES: TableMessages = {
 };
 
 export const DEFAULT_LIBRARY_MESSAGES: LibraryMessages = {
+  publishTitle: 'Publish this component',
+  publishName: 'Component name',
+  bump: 'Version change',
+  major: 'Major (breaking)',
+  minor: 'Minor (additions)',
+  patch: 'Patch (fixes)',
+  check: 'Check',
+  publishAction: 'Publish',
+  nextVersion: 'Next version',
+  previousVersion: 'Previous version',
+  dependencies: 'Depends on',
+  none: 'none',
+  versions: 'Versions',
+  view: 'View',
+  closeView: 'Close view',
+  readOnlyJson: 'Published template (read only)',
+  publishedAs: 'Published',
+  cannotPublish: 'Publishing is only available when editing a component',
+  notesLabel: 'Release notes',
   tab: 'Library',
   search: 'Search components',
   empty: 'No components in the library',

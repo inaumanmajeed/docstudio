@@ -33,6 +33,7 @@ interface Boot {
   readonly mode?: 'template' | 'component';
   readonly sampleProps?: JsonValue;
   readonly migrations?: BootMigration[];
+  readonly readOnly?: boolean;
 }
 
 declare global {
@@ -40,6 +41,7 @@ declare global {
   var __editor: Editor | undefined;
   var __sampleChanges: unknown[] | undefined;
   var __published: PublishedComponent[] | undefined;
+  var __opened: PublishedComponent[] | undefined;
   var __setNodeValue: ((id: string, key: string, text: string) => boolean) | undefined;
 }
 
@@ -59,6 +61,7 @@ const editor = createEditor({
 globalThis.__editor = editor;
 globalThis.__sampleChanges = [];
 globalThis.__published = [];
+globalThis.__opened = [];
 globalThis.__setNodeValue = (id, key, text) => {
   const parsed: unknown = JSON.parse(text);
   if (!isJsonValue(parsed)) return false;
@@ -96,8 +99,12 @@ createRoot(mountPoint).render(
     onSampleDataChange={(value) => {
       globalThis.__sampleChanges?.push(value);
     }}
+    {...(boot.readOnly === true ? { readOnly: true } : {})}
     onPublish={(published) => {
       globalThis.__published?.push(published);
+    }}
+    onOpenVersion={(published) => {
+      globalThis.__opened?.push(published);
     }}
   />,
 );

@@ -77,6 +77,7 @@ export interface DesignerProps {
   readonly mode?: 'template' | 'component';
   readonly sampleProps?: JsonValue;
   readonly onPublish?: (published: PublishedComponent) => void;
+  readonly onOpenVersion?: (published: PublishedComponent) => void;
 }
 
 const EMPTY_TEMPLATE: JsonValue = { schemaVersion: '1.0.0', body: [] };
@@ -556,7 +557,9 @@ export function Designer(props: DesignerProps): React.JSX.Element {
               </div>
               {tab === 'inspector' ? <Inspector /> : null}
               {tab === 'data' ? <DataPanel /> : null}
-              {tab === 'library' ? <LibraryPanel /> : null}
+              {tab === 'library' ? (
+                <LibraryPanel onPublish={props.onPublish} onOpenVersion={props.onOpenVersion} />
+              ) : null}
               {tab === 'json' ? <JsonView /> : null}
               {tab === 'problems' ? <Problems /> : null}
             </div>

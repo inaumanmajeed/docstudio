@@ -1,29 +1,58 @@
 import { useMemo, useState } from 'react';
-import { useDesigner } from './context.js';
+import { useDesigner, useEditorState } from './context.js';
 import { importsOf, planInstance, propNames } from './component-info.js';
 import { insertTarget } from './insert-target.js';
-import { latestVersion, sortVersions } from './library.js';
+import {
+  COMPONENT_NAME,
+  latestVersion,
+  sortVersions,
+  type Bump,
+  type PublishedComponent,
+} from './library.js';
+import { executePublish, planPublish, type PlanResult } from './publish-plan.js';
 
-export function LibraryPanel(): React.JSX.Element {
+function shortHash(hash: string): string {
+  return hash.replace(/^[a-z0-9]+:/, '').slice(0, 12);
+}
+
+const BUMPS: readonly Bump[] = ['major', 'minor', 'patch'];
+
+function isBump(value: string): value is Bump {
+  return BUMPS.some((bump) => bump === value);
+}
+
+export function LibraryPanel(props: {
+  readonly onPublish: ((published: PublishedComponent) => void) | undefined;
+  readonly onOpenVersion: ((published: PublishedComponent) => void) | undefined;
+}): React.JSX.Element {
   const ctx = useDesigner();
   const t = ctx.messages.library;
+  const state = useEditorState(ctx.editor);
   const library = ctx.library;
+  const [revision, setRevision] = useState(0);
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<Readonly<Record<string, string>>>({});
-  const summaries = useMemo(() => library?.list() ?? [], [library]);
+  const [name, setName] = useState('');
+  const [bump, setBump] = useState<Bump>('minor');
+  const [notes, setNotes] = useState('');
+  const [plan, setPlan] = useState<PlanResult | undefined>(undefined);
+  const [outcome, setOutcome] = useState<string | undefined>(undefined);
+  const [viewing, setViewing] = useState<PublishedComponent | undefined>(undefined);
+  const summaries = useMemo(() => library?.list() ?? [], [library, revision]);
   const needle = query.trim().toLowerCase();
   const shown = summaries.filter(
     (entry) => needle === '' || entry.name.toLowerCase().includes(needle),
   );
+  const canPublish = ctx.mode === 'component' && !ctx.readOnly;
 
-  const insert = (name: string, version: string): void => {
-    const record = library?.get(name, version);
+  const insert = (componentName: string, version: string): void => {
+    const record = library?.get(componentName, version);
     if (record === undefined) return;
-    const ref = `${name}@${version}`;
+    const ref = `${componentName}@${version}`;
     const current = ctx.editor.getState();
-    const plan = planInstance(current.document, current.index, ref, propNames(record.template));
+    const planned = planInstance(current.document, current.index, ref, propNames(record.template));
     const where = insertTarget(current.index, current.selection[0]);
-    const imports = importsOf(plan.document);
+    const imports = importsOf(planned.document);
     const importsChanged = JSON.stringify(imports) !== JSON.stringify(importsOf(current.document));
     const result = ctx.editor.execute({
       kind: 'batch',
@@ -43,13 +72,52 @@ export function LibraryPanel(): React.JSX.Element {
           kind: 'insert',
           container: where.container,
           ...(where.index === undefined ? {} : { index: where.index }),
-          node: plan.node,
+          node: planned.node,
         },
       ],
     });
     ctx.announce(
       result.ok ? `${ctx.messages.inserted}: ${ref}` : `${ctx.messages.refused}: ${result.reason}`,
     );
+  };
+
+  const check = (): PlanResult | undefined => {
+    if (library === undefined) return undefined;
+    const result: PlanResult = state.valid
+      ? planPublish({
+          library,
+          name,
+          template: state.document,
+          bump,
+          notes,
+          registry: ctx.registry,
+        })
+      : {
+          ok: false,
+          reason: 'the component is not valid',
+          diagnostics: state.diagnostics.filter((entry) => entry.severity === 'error'),
+        };
+    setPlan(result);
+    setOutcome(undefined);
+    return result;
+  };
+
+  const publish = (): void => {
+    if (library === undefined) return;
+    const checked = check();
+    if (checked === undefined || !checked.ok) return;
+    const result = executePublish(library, checked.plan, state.document, new Date().toISOString());
+    if (!result.ok) {
+      setOutcome(`${ctx.messages.refused}: ${result.reason}`);
+      return;
+    }
+    setRevision((value) => value + 1);
+    setPlan(undefined);
+    setNotes('');
+    const label = `${t.publishedAs} ${result.published.name}@${result.published.version}`;
+    setOutcome(label);
+    ctx.announce(label);
+    props.onPublish?.(result.published);
   };
 
   return (
@@ -102,16 +170,159 @@ export function LibraryPanel(): React.JSX.Element {
               >
                 {t.insert}
               </button>
+              <button
+                type="button"
+                className="dsd-btn"
+                aria-label={`${t.view} ${entry.name} ${version}`}
+                disabled={version === ''}
+                onClick={() => {
+                  const record = library?.get(entry.name, version);
+                  setViewing(record);
+                  if (record !== undefined) props.onOpenVersion?.(record);
+                }}
+              >
+                {t.view}
+              </button>
               {info === undefined ? null : (
                 <p className="dsd-muted">
                   {info.notes === '' ? '' : `${info.notes} `}
-                  {`${t.hash} ${info.hash.slice(0, 12)}`}
+                  {`${t.hash} ${shortHash(info.hash)}`}
                 </p>
               )}
+              <ul aria-label={`${entry.name} ${t.versions}`} className="dsd-versions">
+                {[...entry.versions].reverse().map((item) => (
+                  <li key={item.version} data-version={item.version}>
+                    {`${item.version} ${item.publishedAt}`}
+                  </li>
+                ))}
+              </ul>
             </li>
           );
         })}
       </ul>
+      {viewing === undefined ? null : (
+        <div role="group" aria-label={t.readOnlyJson} data-testid="version-view">
+          <h3>{`${viewing.name}@${viewing.version}`}</h3>
+          <p className="dsd-muted">{`${t.hash} ${viewing.hash}`}</p>
+          <textarea
+            className="dsd-json"
+            readOnly
+            dir="ltr"
+            aria-label={t.readOnlyJson}
+            value={JSON.stringify(viewing.template, null, 2)}
+          />
+          <button
+            type="button"
+            className="dsd-btn"
+            onClick={() => {
+              setViewing(undefined);
+            }}
+          >
+            {t.closeView}
+          </button>
+        </div>
+      )}
+      <div role="group" aria-label={t.publishTitle} data-testid="publish-form">
+        <h3>{t.publishTitle}</h3>
+        {canPublish ? null : <p>{t.cannotPublish}</p>}
+        <label>
+          {t.publishName}
+          <input
+            type="text"
+            list="dsd-component-names"
+            aria-label={t.publishName}
+            dir="ltr"
+            value={name}
+            disabled={!canPublish}
+            aria-invalid={name !== '' && !COMPONENT_NAME.test(name)}
+            onChange={(event) => {
+              setName(event.target.value);
+              setPlan(undefined);
+            }}
+          />
+          <datalist id="dsd-component-names">
+            {summaries.map((entry) => (
+              <option key={entry.name} value={entry.name} />
+            ))}
+          </datalist>
+        </label>
+        <label>
+          {t.bump}
+          <select
+            aria-label={t.bump}
+            value={bump}
+            disabled={!canPublish}
+            onChange={(event) => {
+              if (isBump(event.target.value)) setBump(event.target.value);
+              setPlan(undefined);
+            }}
+          >
+            <option value="major">{t.major}</option>
+            <option value="minor">{t.minor}</option>
+            <option value="patch">{t.patch}</option>
+          </select>
+        </label>
+        <label>
+          {t.notesLabel}
+          <textarea
+            aria-label={t.notesLabel}
+            value={notes}
+            disabled={!canPublish}
+            onChange={(event) => {
+              setNotes(event.target.value);
+              setPlan(undefined);
+            }}
+          />
+        </label>
+        <button
+          type="button"
+          className="dsd-btn"
+          disabled={!canPublish}
+          onClick={() => {
+            check();
+          }}
+        >
+          {t.check}
+        </button>{' '}
+        <button
+          type="button"
+          className="dsd-btn"
+          disabled={!canPublish || name === ''}
+          onClick={publish}
+        >
+          {t.publishAction}
+        </button>
+        {plan === undefined ? null : plan.ok ? (
+          <dl data-testid="publish-plan">
+            <dt>{t.nextVersion}</dt>
+            <dd data-testid="plan-version">{plan.plan.version}</dd>
+            <dt>{t.previousVersion}</dt>
+            <dd data-testid="plan-previous">{plan.plan.previous ?? t.none}</dd>
+            <dt>{t.hash}</dt>
+            <dd data-testid="plan-hash">{shortHash(plan.plan.hash)}</dd>
+            <dt>{t.dependencies}</dt>
+            <dd data-testid="plan-dependencies">
+              {plan.plan.dependencies.length === 0 ? t.none : plan.plan.dependencies.join(', ')}
+            </dd>
+          </dl>
+        ) : (
+          <div className="dsd-error" role="alert" data-testid="publish-refusal">
+            {`${ctx.messages.refused}: ${plan.reason}`}
+            {plan.diagnostics.length > 0 ? (
+              <ul>
+                {plan.diagnostics.map((entry, position) => (
+                  <li key={position}>{`${entry.code} ${entry.path}`}</li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        )}
+        {outcome === undefined ? null : (
+          <p role="status" data-testid="publish-outcome">
+            {outcome}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
