@@ -1,0 +1,38 @@
+import { createRoot } from 'react-dom/client';
+import { DEFAULT_LIMITS, createDefaultRegistry } from '../../src/core/index.js';
+import { Designer, createEditor, type Editor } from '../../src/designer/index.js';
+
+interface Boot {
+  readonly template: unknown;
+  readonly data: unknown;
+  readonly direction: 'ltr' | 'rtl';
+  readonly maxTemplateNodes?: number;
+}
+
+declare global {
+  var __boot: Boot | undefined;
+  var __editor: Editor | undefined;
+}
+
+const boot = globalThis.__boot;
+const mountPoint = document.getElementById('root');
+if (boot === undefined || mountPoint === null) throw new Error('harness is not configured');
+
+const registry = createDefaultRegistry();
+const editor = createEditor({
+  template: boot.template,
+  registry,
+  ...(boot.maxTemplateNodes === undefined
+    ? {}
+    : { limits: { ...DEFAULT_LIMITS, maxTemplateNodes: boot.maxTemplateNodes } }),
+});
+globalThis.__editor = editor;
+
+createRoot(mountPoint).render(
+  <Designer
+    editor={editor}
+    registry={registry}
+    sampleData={boot.data}
+    direction={boot.direction}
+  />,
+);

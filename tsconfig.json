@@ -12,6 +12,7 @@
     "validation/**/*.ts",
     "scripts/**/*.ts",
     "tests/**/*.ts",
+    "tests/**/*.tsx",
     "vitest.config.ts"
   ],
   "exclude": ["**/node_modules", "**/dist"]
