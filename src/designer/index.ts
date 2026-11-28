@@ -101,3 +101,33 @@ export type {
 export { previewExpression, summarize } from './expression-preview.js';
 export type { MappedColumn } from './table-map.js';
 export { allColumns, columnAtPosition, visibleColumns } from './table-map.js';
+export type {
+  Bump,
+  ComponentLibrary,
+  ComponentSummary,
+  PublishOutcome,
+  PublishRequest,
+  PublishedComponent,
+  VersionInfo,
+} from './library.js';
+export {
+  COMPONENT_NAME,
+  bumpVersion,
+  contentHash,
+  createMemoryLibrary,
+  latestVersion,
+  libraryStore,
+  sortVersions,
+} from './library.js';
+export type { PlanResult, PublishInput, PublishPlan } from './publish-plan.js';
+export { executePublish, planPublish } from './publish-plan.js';
+export type { Catalog, CatalogEntry, Dependent, RewriteResult } from './references.js';
+export {
+  addImport,
+  findDependents,
+  referencesOf,
+  repin,
+  repinAll,
+  rewriteReferences,
+  uniqueAlias,
+} from './references.js';
