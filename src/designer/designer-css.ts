@@ -116,7 +116,7 @@ const CANVAS = `
 .dsd-ruler-ticks{stroke:var(--f);stroke-width:1;fill:none;shape-rendering:crispEdges}
 .dsd-ruler-label{fill:var(--m);font-size:10px}
 .dsd-root[dir=rtl] .dsd-canvas{direction:rtl}
-.dsd-canvas{~l;overflow:auto;scrollbar-gutter:stable;min-height:0;padding:28px 8px 64px;background-color:#e8eaef;}
+.dsd-canvas{~l;scrollbar-gutter:stable;min-height:0;padding:28px 8px 64px;background-color:#e8eaef;}
 .dsd-canvas>div{margin-inline:auto}
 .dsd-canvas>.dsd-note{margin:-28px -8px 20px;position:sticky;top:-28px;z-index:3}
 .dsd-stage{~l;transform-origin:0 0;width:max-content}

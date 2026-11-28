@@ -309,9 +309,38 @@ describe('page fit leaves nothing to scroll', () => {
         const m = await metrics(page);
         expect(m.canvasScrollX, `${String(width)}x${String(height)}`).toBe(false);
         expect(m.canvasScrollY, `${String(width)}x${String(height)}`).toBe(false);
+        const overflow = await page.evaluate(() => {
+          const canvas = document.querySelector('[data-testid="canvas"]');
+          return canvas === null
+            ? ''
+            : `${getComputedStyle(canvas).overflowX}/${getComputedStyle(canvas).overflowY}`;
+        });
+        expect(overflow).toBe('hidden/hidden');
       } finally {
         await page.close();
       }
+    }
+  });
+});
+
+describe('scrollbars return only when the page exceeds the canvas', () => {
+  it('turns scrolling back on once the zoom makes the page larger than the workspace', async () => {
+    const page = await open(1512, 785, { initialFit: 'page' });
+    try {
+      await page.waitForFunction(
+        () => document.querySelector('[data-testid="ruler-x"]')?.getAttribute('data-zoom') !== '1',
+      );
+      await page.getByLabel('Zoom', { exact: true }).selectOption('2');
+      await page.waitForTimeout(300);
+      const overflow = await page.evaluate(() => {
+        const canvas = document.querySelector('[data-testid="canvas"]');
+        return canvas === null
+          ? ''
+          : `${getComputedStyle(canvas).overflowX}/${getComputedStyle(canvas).overflowY}`;
+      });
+      expect(overflow).toBe('auto/auto');
+    } finally {
+      await page.close();
     }
   });
 });

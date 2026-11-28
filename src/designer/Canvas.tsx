@@ -623,6 +623,10 @@ export function Canvas(): React.JSX.Element {
         role="region"
         aria-label={messages.canvas}
         data-testid="canvas"
+        style={{
+          overflowX: size.w * zoom + 16 <= metrics.width + 2 ? 'hidden' : 'auto',
+          overflowY: size.h * zoom + 92 <= metrics.height + 2 ? 'hidden' : 'auto',
+        }}
         data-drop={ctx.dragging && drop !== undefined ? (drop.ok ? 'ok' : 'refused') : undefined}
       >
         {ctx.truncations.length > 0 ? (

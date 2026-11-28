@@ -465,7 +465,7 @@ export const DEFAULT_UI_MESSAGES: UiMessages = {
   categoryData: 'Data',
   categoryOther: 'Other',
   emptyCanvasTitle: 'Start designing',
-  emptyCanvasHint: 'Click or drag a component onto the page.',
+  emptyCanvasHint: 'Click or drag a component here.',
   rulerHorizontal: 'Horizontal ruler (mm)',
   rulerVertical: 'Vertical ruler (mm)',
   fitWidth: 'Fit width',
