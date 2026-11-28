@@ -139,7 +139,14 @@ export function renderNode(
         );
         return '';
       }
-      return `<div ${classAttr(env, 'ds-barcode', [...css, 'display:block', 'width:50mm', 'height:15mm'])}${id}>${barcodeSvg(bars, escapeHtml(value.slice(0, 64)))}</div>`;
+      const sized = (property: string): boolean =>
+        css.some((part) => part.split(';').some((entry) => entry.startsWith(`${property}:`)));
+      const defaults = [
+        'display:block',
+        ...(sized('width') ? [] : ['width:50mm']),
+        ...(sized('height') ? [] : ['height:15mm']),
+      ];
+      return `<div ${classAttr(env, 'ds-barcode', [...css, ...defaults])}${id}>${barcodeSvg(bars, escapeHtml(value.slice(0, 64)))}</div>`;
     }
     case 'stack':
       return `<div ${classAttr(env, 'ds-stack', [...flexCss(input, 'column'), ...css])}${id}>${children(env, input, pointer, 'stack', depth)}</div>`;

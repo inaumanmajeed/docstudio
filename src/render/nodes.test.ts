@@ -604,6 +604,33 @@ describe('barcodes', () => {
     expect(result.html).toContain('class="ds-barcode');
     expect(result.diagnostics.map((d) => d.path)).toEqual(['/body/1/value', '/body/2/value']);
   });
+  it('keeps the default size unless a frame or explicit size sets one', () => {
+    const plain = html([
+      { kind: 'barcode', id: 'a', style: STYLE, value: 'CERT-0042', format: 'code128' },
+    ]);
+    expect(plain.html).toContain('display:block;width:50mm;height:15mm');
+    const framed = html([
+      {
+        kind: 'fixed',
+        id: 'f',
+        style: STYLE,
+        size: { w: 100, h: 50 },
+        children: [
+          {
+            kind: 'barcode',
+            id: 'b',
+            style: STYLE,
+            value: 'CERT-0042',
+            format: 'code128',
+            frame: { x: 5, y: 6, w: 77, h: 20 },
+          },
+        ],
+      },
+    ]);
+    expect(framed.html).toContain('position:absolute;left:5mm;top:6mm;width:77mm;height:20mm');
+    expect(framed.html).not.toContain('width:50mm');
+    expect(framed.html).not.toContain('height:15mm');
+  });
 });
 
 function code39Ok(value: string): boolean {
