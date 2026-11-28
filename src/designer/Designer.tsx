@@ -23,9 +23,10 @@ import {
   DesignerContext,
   useEditorState,
   type CanvasApi,
+  type ColumnSelection,
   type DesignerContextValue,
 } from './context.js';
-import { capSample, createDataContext } from './data-context.js';
+import { capSample, createDataContext, scopeFor } from './data-context.js';
 import { DataPanel } from './DataPanel.js';
 import { DESIGNER_CSS } from './designer-css.js';
 import type { FormatterDescriptor } from './descriptors.js';
@@ -36,10 +37,11 @@ import { Inspector } from './Inspector.js';
 import { JsonView } from './JsonView.js';
 import { Layers, canContain, dropZone } from './Layers.js';
 import { DEFAULT_MESSAGES, type Messages } from './messages.js';
-import type { ContainerRef } from './model.js';
+import { isJsonObject, type ContainerRef } from './model.js';
 import type { Patch } from './json-patch.js';
 import { Problems } from './Problems.js';
 import { Splitter } from './Splitter.js';
+import { visibleColumns } from './table-map.js';
 import { Toolbox } from './Toolbox.js';
 
 export interface DesignerProps {
@@ -169,6 +171,31 @@ export function Designer(props: DesignerProps): React.JSX.Element {
         ...(props.dataSchema === undefined ? {} : { dataSchema: props.dataSchema }),
       }),
     [sampleData, props.dataSchema, editor.limits],
+  );
+  const [columnSelection, setColumnSelection] = useState<ColumnSelection | undefined>(undefined);
+  const selectedIds = state.selection;
+  useEffect(() => {
+    if (columnSelection === undefined) return;
+    const entry = editor.getState().index.entries.get(columnSelection.tableId);
+    const columns = entry?.node['columns'];
+    const present =
+      Array.isArray(columns) &&
+      columns.some((column) => isJsonObject(column) && column['id'] === columnSelection.columnId);
+    const only = selectedIds.length === 1 && selectedIds[0] === columnSelection.tableId;
+    if (!present || !only) setColumnSelection(undefined);
+  }, [columnSelection, selectedIds, editor, state.template]);
+  const selectCell = useCallback(
+    (tableId: string, position: number): void => {
+      const current = editor.getState();
+      const entry = current.index.entries.get(tableId);
+      if (entry === undefined || entry.type !== 'table') return;
+      const rows = scopeFor(data, current.index, tableId, 'rows');
+      const column = visibleColumns(entry.node, rows.data)[position];
+      if (column === undefined) return;
+      editor.select([tableId]);
+      setColumnSelection({ tableId, columnId: column.id });
+    },
+    [editor, data],
   );
   const previewRows = props.previewRows ?? DEFAULT_PREVIEW_ROWS;
   const capped = useMemo(() => capSample(data.sample, previewRows), [data.sample, previewRows]);
@@ -344,6 +371,9 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     formatters: props.formatters,
     factories,
     data,
+    columnSelection,
+    selectColumn: setColumnSelection,
+    selectCell,
     setSampleData,
     canvasData: capped.data,
     truncations: capped.truncations,

@@ -31,6 +31,8 @@ export const DESIGNER_CSS = `
 .dsd-stage iframe{display:block;border:0;background:#fff}
 .dsd-overlay{position:absolute;inset:0;pointer-events:none}
 .dsd-sel{position:absolute;border:2px solid #0969da;background:rgba(9,105,218,.08)}
+.dsd-col-band{position:absolute;background:rgba(9,105,218,.06);border-inline:1px dashed #0969da}
+.dsd-col-sel{position:absolute;border:2px solid #cf222e;background:rgba(207,34,46,.12)}
 .dsd-hover{position:absolute;border:1px dashed #0969da}
 .dsd-indicator{position:absolute;background:#0969da;border-radius:1px}
 .dsd-guide{position:absolute;background:#d1242f}
@@ -52,6 +54,9 @@ export const DESIGNER_CSS = `
 .dsd-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsd-rule{margin-block:6px;border:1px solid #d0d7de;border-radius:6px}
 .dsd-muted{color:#57606a;font-size:11px}
+.dsd-column,.dsd-footer-row{margin-block:6px;border:1px solid #d0d7de;border-radius:6px}
+.dsd-column[data-selected=true]{border-color:#cf222e;box-shadow:0 0 0 1px #cf222e}
+.dsd-footer-cell{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-block:4px}
 .dsd-note{padding:4px 8px;background:#fff8c5;border-block-end:1px solid #d4a72c;color:#4d2d00;font-size:12px}
 .dsd-tabs{display:flex;border-block-end:1px solid #d0d7de}
 .dsd-tab{flex:1;padding:6px;border:0;background:transparent;font:inherit;cursor:pointer;border-block-end:2px solid transparent}

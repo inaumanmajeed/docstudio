@@ -32,6 +32,48 @@ export interface ExpressionMessages {
   readonly groups: Readonly<Record<string, string>>;
 }
 
+export interface TableMessages {
+  readonly columns: string;
+  readonly column: string;
+  readonly selectColumn: string;
+  readonly header: string;
+  readonly cell: string;
+  readonly addCellContent: string;
+  readonly width: string;
+  readonly widthMode: string;
+  readonly widthValue: string;
+  readonly align: string;
+  readonly alignNone: string;
+  readonly visible: string;
+  readonly addVisible: string;
+  readonly removeVisible: string;
+  readonly duplicate: string;
+  readonly remove: string;
+  readonly addColumn: string;
+  readonly footer: string;
+  readonly footerRow: string;
+  readonly addFooterRow: string;
+  readonly removeFooterRow: string;
+  readonly footerCell: string;
+  readonly addFooterCell: string;
+  readonly removeFooterCell: string;
+  readonly cellText: string;
+  readonly cellCalculation: string;
+  readonly span: string;
+  readonly aggregate: string;
+  readonly ofColumn: string;
+  readonly applyAggregate: string;
+  readonly options: string;
+  readonly repeatHeader: string;
+  readonly zebra: string;
+  readonly rowBreak: string;
+  readonly emptyStateMode: string;
+  readonly emptyStateText: string;
+  readonly moveUp: string;
+  readonly moveDown: string;
+  readonly style: string;
+}
+
 export interface ContentMessages {
   readonly segments: string;
   readonly segment: string;
@@ -57,6 +99,7 @@ export interface ContentMessages {
 
 export interface Messages {
   readonly content: ContentMessages;
+  readonly table: TableMessages;
   readonly expression: ExpressionMessages;
   readonly undo: string;
   readonly redo: string;
@@ -180,8 +223,51 @@ export const DEFAULT_CONTENT_MESSAGES: ContentMessages = {
   repeaterRows: 'Rows in the sample data',
 };
 
+export const DEFAULT_TABLE_MESSAGES: TableMessages = {
+  columns: 'Columns',
+  column: 'Column',
+  selectColumn: 'Select column',
+  header: 'Header',
+  cell: 'Cell content',
+  addCellContent: 'Add cell content',
+  width: 'Width',
+  widthMode: 'Width mode',
+  widthValue: 'Width value',
+  align: 'Alignment',
+  alignNone: 'Default',
+  visible: 'Visible when',
+  addVisible: 'Add visibility condition',
+  removeVisible: 'Remove visibility condition',
+  duplicate: 'Duplicate',
+  remove: 'Remove',
+  addColumn: 'Add column',
+  footer: 'Footer rows',
+  footerRow: 'Footer row',
+  addFooterRow: 'Add footer row',
+  removeFooterRow: 'Remove footer row',
+  footerCell: 'Footer cell',
+  addFooterCell: 'Add footer cell',
+  removeFooterCell: 'Remove footer cell',
+  cellText: 'Text',
+  cellCalculation: 'Calculation',
+  span: 'Columns spanned',
+  aggregate: 'Aggregate',
+  ofColumn: 'of column',
+  applyAggregate: 'Use aggregate',
+  options: 'Table options',
+  repeatHeader: 'Repeat header on each page',
+  zebra: 'Striped rows',
+  rowBreak: 'Row breaks',
+  emptyStateMode: 'When there are no rows',
+  emptyStateText: 'Message',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  style: 'Style',
+};
+
 export const DEFAULT_MESSAGES: Messages = {
   content: DEFAULT_CONTENT_MESSAGES,
+  table: DEFAULT_TABLE_MESSAGES,
   expression: DEFAULT_EXPRESSION_MESSAGES,
   undo: 'Undo',
   redo: 'Redo',

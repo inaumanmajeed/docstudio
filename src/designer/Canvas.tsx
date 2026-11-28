@@ -6,7 +6,16 @@ import { useDesigner, useEditorState } from './context.js';
 import { FrameEditor } from './FrameEditor.js';
 import { roundMm, type FrameValue } from './frame-math.js';
 import { resolveDrop, type Box, type Dragged } from './geometry.js';
-import { measureDocument, elementIdAt, scrollSize, type Measured } from './measure.js';
+import {
+  cellPositionAt,
+  columnBoxesOf,
+  elementIdAt,
+  measureDocument,
+  scrollSize,
+  type Measured,
+} from './measure.js';
+import { scopeFor } from './data-context.js';
+import { visibleColumns } from './table-map.js';
 import { isJsonObject, mapRdtId } from './model.js';
 
 const DEFAULT_PAGE_WIDTH = 794;
@@ -79,6 +88,8 @@ export function Canvas(): React.JSX.Element {
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const indexRef = useRef(state.index);
+  const selectCellRef = useRef(ctx.selectCell);
+  selectCellRef.current = ctx.selectCell;
   const measuredRef = useRef<Measured | undefined>(undefined);
   const [measured, setMeasured] = useState<Measured | undefined>(undefined);
   const [hover, setHover] = useState<string | undefined>(undefined);
@@ -122,7 +133,11 @@ export function Canvas(): React.JSX.Element {
           editor.select(
             selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id],
           );
-        } else editor.select([id]);
+        } else {
+          editor.select([id]);
+          const position = cellPositionAt(event.target);
+          if (position !== undefined) selectCellRef.current(id, position);
+        }
       });
       doc.addEventListener('mousemove', (event) => {
         setHover(elementIdAt(event.target, indexRef.current));
@@ -264,6 +279,20 @@ export function Canvas(): React.JSX.Element {
     }
   }
 
+  let columnBoxes: ReturnType<typeof columnBoxesOf>;
+  const columnSelection = ctx.columnSelection;
+  if (columnSelection !== undefined && measured !== undefined && only === columnSelection.tableId) {
+    const tableEntry = state.index.entries.get(columnSelection.tableId);
+    const frameDoc = frameRef.current?.contentDocument;
+    if (tableEntry !== undefined && frameDoc !== null && frameDoc !== undefined) {
+      const rows = scopeFor(ctx.data, state.index, tableEntry.id, 'rows');
+      const position = visibleColumns(tableEntry.node, rows.data).findIndex(
+        (column) => column.id === columnSelection.columnId,
+      );
+      if (position >= 0) columnBoxes = columnBoxesOf(frameDoc, columnSelection.tableId, position);
+    }
+  }
+
   const hoverBoxes =
     hover === undefined || state.selection.includes(hover)
       ? []
@@ -291,6 +320,17 @@ export function Canvas(): React.JSX.Element {
         <div ref={stageRef} className="dsd-stage" style={{ transform: `scale(${String(zoom)})` }}>
           <div ref={hostRef} />
           <div className="dsd-overlay" data-testid="overlay">
+            {columnBoxes === undefined ? null : (
+              <>
+                <div className="dsd-col-band" style={boxStyle(columnBoxes.band)} />
+                <div
+                  className="dsd-col-sel"
+                  data-testid="column-overlay"
+                  data-column={columnSelection?.columnId}
+                  style={boxStyle(columnBoxes.header)}
+                />
+              </>
+            )}
             {hoverBoxes.map((box, i) => (
               <div key={`h${String(i)}`} className="dsd-hover" style={boxStyle(box)} />
             ))}

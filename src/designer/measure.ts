@@ -63,6 +63,41 @@ function isElement(target: EventTarget | null): target is Element {
   return target !== null && 'nodeType' in target && target.nodeType === 1;
 }
 
+export interface ColumnBoxes {
+  readonly header: Box;
+  readonly band: Box;
+}
+
+export function columnBoxesOf(
+  doc: Document,
+  tableId: string,
+  position: number,
+): ColumnBoxes | undefined {
+  for (const table of doc.querySelectorAll('table[data-ds-id]')) {
+    if (table.getAttribute('data-ds-id') !== tableId) continue;
+    const header = table.querySelectorAll('thead th')[position];
+    if (header === undefined) return undefined;
+    const head = boxOf(header);
+    const whole = boxOf(table);
+    return {
+      header: head,
+      band: { x: head.x, y: head.y, w: head.w, h: Math.max(whole.y + whole.h - head.y, head.h) },
+    };
+  }
+  return undefined;
+}
+
+export function cellPositionAt(target: EventTarget | null): number | undefined {
+  if (!isElement(target)) return undefined;
+  const cell = target.closest('th, td');
+  if (cell === null || cell.closest('tfoot') !== null || cell.classList.contains('ds-empty')) {
+    return undefined;
+  }
+  const parent = cell.parentElement;
+  if (parent === null) return undefined;
+  return [...parent.children].indexOf(cell);
+}
+
 export function elementIdAt(target: EventTarget | null, index: NodeIndex): string | undefined {
   if (!isElement(target)) return undefined;
   let current: Element | null = target;

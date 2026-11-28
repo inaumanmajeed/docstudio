@@ -8,6 +8,7 @@ import {
 } from './ContentEditors.js';
 import { scopeFor } from './data-context.js';
 import { Field } from './Field.js';
+import { TableDesigner } from './TableDesigner.js';
 import { isJsonObject } from './model.js';
 import { typeLabel } from './messages.js';
 import {
@@ -28,6 +29,14 @@ function valueAt(root: JsonValue | undefined, path: readonly string[]): JsonValu
   return current;
 }
 
+const TABLE_OWN_KEYS: ReadonlySet<string> = new Set([
+  'columns',
+  'footer',
+  'repeatHeader',
+  'zebra',
+  'rowBreak',
+  'emptyState',
+]);
 const REGIONS = ['header', 'footer'] as const;
 const REGION_HEIGHT: FieldSpec = { key: 'height', kind: 'number', required: true, min: 0 };
 
@@ -188,9 +197,12 @@ export function Inspector(): React.JSX.Element {
         messages.properties,
         [],
         nodeFields(entry.type).filter(
-          (field) => !(entry.type === 'text' && field.key === 'content'),
+          (field) =>
+            !(entry.type === 'text' && field.key === 'content') &&
+            !(entry.type === 'table' && TABLE_OWN_KEYS.has(field.key)),
         ),
       )}
+      {entry.type === 'table' ? <TableDesigner entry={entry} /> : null}
       {entry.type === 'repeater' ? <RepeaterTools entry={entry} scope={nodeScope} /> : null}
       <ConditionEditor entry={entry} scope={nodeScope} />
       <StyleWhenEditor entry={entry} scope={nodeScope} />

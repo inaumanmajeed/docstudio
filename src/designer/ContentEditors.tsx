@@ -6,17 +6,9 @@ import { FUNCTION_DESCRIPTORS } from './descriptors.js';
 import { ExpressionEditor } from './ExpressionEditor.js';
 import { isExpr } from './expression-edit.js';
 import { previewEnvironment, previewExpression } from './expression-preview.js';
-import { Field } from './Field.js';
-import {
-  insertItem,
-  moveItem,
-  removeItem,
-  replaceItem,
-  setStyleProperty,
-  summarizeSegment,
-} from './list-edit.js';
+import { insertItem, moveItem, removeItem, replaceItem, summarizeSegment } from './list-edit.js';
 import { isJsonObject, type NodeEntry } from './model.js';
-import { styleFields } from './schema-fields.js';
+import { StyleProps } from './StyleProps.js';
 
 function useNodeSetter(
   entry: NodeEntry,
@@ -205,7 +197,6 @@ export function StyleWhenEditor(props: {
   const set = useNodeSetter(props.entry);
   const raw = props.entry.node['styleWhen'];
   const list: readonly JsonValue[] = Array.isArray(raw) ? raw : [];
-  const fields = styleFields();
   const commit = (next: readonly JsonValue[], coalesce?: string): void => {
     set('styleWhen', next.length === 0 ? undefined : [...next], coalesce);
   };
@@ -215,8 +206,6 @@ export function StyleWhenEditor(props: {
       {list.map((item, index) => {
         const entry = isJsonObject(item) ? item : {};
         const style = isJsonObject(entry['style']) ? entry['style'] : {};
-        const used = new Set(Object.keys(style));
-        const free = fields.filter((field) => !used.has(field.key));
         const write = (
           when: JsonValue | undefined,
           nextStyle: typeof style,
@@ -239,58 +228,15 @@ export function StyleWhenEditor(props: {
                   write(next, style, `${props.entry.id}:styleWhen.${String(index)}.when`);
               }}
             />
-            {Object.keys(style).map((key) => {
-              const spec = fields.find((field) => field.key === key);
-              if (spec === undefined) return null;
-              return (
-                <div key={key} className="dsd-style-prop">
-                  <Field
-                    spec={spec}
-                    label={`${t.rule} ${String(index + 1)} ${key}`}
-                    value={style[key]}
-                    disabled={ctx.readOnly}
-                    onCommit={(value) => {
-                      write(
-                        when,
-                        setStyleProperty(style, key, value),
-                        `${props.entry.id}:styleWhen.${String(index)}.${key}`,
-                      );
-                    }}
-                  />
-                  <button
-                    type="button"
-                    className="dsd-btn"
-                    aria-label={`${t.removeProperty} ${key} ${String(index + 1)}`}
-                    disabled={ctx.readOnly}
-                    onClick={() => {
-                      write(when, setStyleProperty(style, key, undefined));
-                    }}
-                  >
-                    {t.removeProperty}
-                  </button>
-                </div>
-              );
-            })}
-            <select
-              aria-label={`${t.addProperty} ${String(index + 1)}`}
-              value=""
-              disabled={ctx.readOnly || free.length === 0}
-              onChange={(event) => {
-                const spec = fields.find((field) => field.key === event.target.value);
-                if (spec === undefined) return;
-                write(
-                  when,
-                  setStyleProperty(style, spec.key, defaultFor(spec.key, spec.kind, spec.options)),
-                );
+            <StyleProps
+              style={style}
+              label={`${t.rule} ${String(index + 1)}`}
+              ordinal={String(index + 1)}
+              coalescePrefix={`${props.entry.id}.styleWhen.${String(index)}`}
+              onChange={(nextStyle, coalesce) => {
+                write(when, nextStyle, coalesce);
               }}
-            >
-              <option value="">{t.addProperty}</option>
-              {free.map((field) => (
-                <option key={field.key} value={field.key}>
-                  {field.key}
-                </option>
-              ))}
-            </select>
+            />
             <button
               type="button"
               className="dsd-btn"
@@ -339,34 +285,6 @@ export function StyleWhenEditor(props: {
       </button>
     </div>
   );
-}
-
-const STYLE_DEFAULTS: Readonly<Record<string, JsonValue>> = {
-  fontSize: 10,
-  lineHeight: 1.2,
-  letterSpacing: 0,
-  opacity: 1,
-  padding: 0,
-  margin: 0,
-  border: { width: 0.3, style: 'solid' },
-  fontFamily: 'sans-serif',
-};
-
-function defaultFor(key: string, kind: string, options: readonly string[] | undefined): JsonValue {
-  const known = STYLE_DEFAULTS[key];
-  if (known !== undefined) return known;
-  if (options !== undefined && options[0] !== undefined) return options[0];
-  switch (kind) {
-    case 'number':
-    case 'integer':
-      return 1;
-    case 'boolean':
-      return true;
-    case 'color':
-      return '#000000';
-    default:
-      return '';
-  }
 }
 
 export function RepeaterTools(props: {

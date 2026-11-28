@@ -8,6 +8,11 @@ import type { NodeDefaults } from './factory.js';
 import type { Dragged, DropTarget } from './geometry.js';
 import type { Messages } from './messages.js';
 
+export interface ColumnSelection {
+  readonly tableId: string;
+  readonly columnId: string;
+}
+
 export interface CanvasApi {
   resolveAt(clientX: number, clientY: number, dragged: Dragged): DropTarget;
 }
@@ -19,6 +24,9 @@ export interface DesignerContextValue {
   readonly formatters: FormatterRegistry | undefined;
   readonly factories: NodeDefaults;
   readonly data: DataContext;
+  readonly columnSelection: ColumnSelection | undefined;
+  readonly selectColumn: (selection: ColumnSelection | undefined) => void;
+  readonly selectCell: (tableId: string, position: number) => void;
   readonly setSampleData: (value: unknown) => void;
   readonly canvasData: JsonValue;
   readonly truncations: readonly Truncation[];
