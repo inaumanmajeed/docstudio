@@ -35,6 +35,7 @@ import {
   type PreviewPurpose,
 } from './expression-preview.js';
 import type { ExpressionMessages } from './messages.js';
+import { FormatPanel } from './FormatPanel.js';
 import { PathPicker } from './PathPicker.js';
 
 type LiteralType = 'text' | 'number' | 'boolean' | 'empty';
@@ -393,7 +394,7 @@ function ExpressionPreview(props: {
     <div className="dsd-preview" role="group" aria-label={props.t.preview}>
       <div>
         {props.t.preview}:{' '}
-        <output data-testid="expr-preview-text">
+        <output data-testid="expr-preview-text" dir="auto">
           {result.state === 'unavailable' ? result.binding : result.text}
         </output>
       </div>
@@ -477,6 +478,14 @@ export function ExpressionEditor(props: ExpressionEditorProps): React.JSX.Elemen
           {error}
         </p>
       )}
+      <FormatPanel
+        label={props.label}
+        value={props.value}
+        disabled={props.disabled}
+        onResult={(result) => {
+          apply(result.ok ? replaceAt(props.value, [], result.value) : result);
+        }}
+      />
       <ExpressionPreview expr={props.value} scope={props.scope} purpose={props.purpose} t={t} />
       <button
         type="button"

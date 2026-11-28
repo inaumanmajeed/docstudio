@@ -16,6 +16,10 @@ export interface ExpressionMessages {
   readonly removeArgument: string;
   readonly fallback: string;
   readonly fallbackValue: string;
+  readonly formatAs: string;
+  readonly formatter: string;
+  readonly removeFormat: string;
+  readonly noDescriptor: string;
   readonly perItem: string;
   readonly unwrap: string;
   readonly wrap: string;
@@ -176,6 +180,10 @@ export const DEFAULT_EXPRESSION_MESSAGES: ExpressionMessages = {
   removeArgument: 'Remove argument',
   fallback: 'Use a fallback',
   fallbackValue: 'Fallback value',
+  formatAs: 'Format as',
+  formatter: 'Formatter',
+  removeFormat: 'Remove format',
+  noDescriptor: 'This formatter has no description; edit it in the function tree',
   perItem: 'Per item',
   unwrap: 'Remove function',
   wrap: 'Wrap in function',
