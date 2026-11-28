@@ -99,6 +99,8 @@ async function main(): Promise<void> {
       'react@19.3.1',
       'react-dom@19.3.1',
       '@dnd-kit/core@6.3.1',
+      '@types/react@19.3.3',
+      '@types/react-dom@19.3.0',
     ],
     consumer,
   );
@@ -179,7 +181,8 @@ export const ids: readonly string[] = [
           module: moduleKind,
           moduleResolution: resolution,
           target: 'ES2022',
-          types: [],
+          lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+          types: ['react'],
         },
         files: ['types.ts'],
       }),
