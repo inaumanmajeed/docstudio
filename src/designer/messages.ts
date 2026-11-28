@@ -466,16 +466,16 @@ export const DEFAULT_UI_MESSAGES: UiMessages = {
   categoryOther: 'Other',
   emptyCanvasTitle: 'Start designing',
   emptyCanvasHint: 'Click or drag a component here.',
-  rulerHorizontal: 'Horizontal ruler (mm)',
-  rulerVertical: 'Vertical ruler (mm)',
+  rulerHorizontal: 'Horizontal ruler',
+  rulerVertical: 'Vertical ruler',
   fitWidth: 'Fit width',
   fitPage: 'Fit page',
   dropInside: 'Drop inside the page',
   groupContent: 'Content',
   groupLayout: 'Layout',
   groupLogic: 'Logic',
-  fixedPosition: 'Fixed position',
-  flowPosition: 'Flow layout',
+  fixedPosition: 'Fixed',
+  flowPosition: 'Flow',
 };
 
 export const DEFAULT_MESSAGES: Messages = {

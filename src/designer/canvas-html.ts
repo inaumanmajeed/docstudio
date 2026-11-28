@@ -64,7 +64,7 @@ function previewStore(document: JsonValue, inner: ComponentStore | undefined): C
 }
 
 const CANVAS_CHROME =
-  '<style data-designer-canvas>html{background:transparent!important}body{padding:0!important}.ds-sheet{box-shadow:none!important}</style>';
+  '<style data-designer-canvas>html{background:none!important;overflow:hidden!important}body{padding:0!important}.ds-sheet{box-shadow:none!important}</style>';
 
 function withCanvasChrome(html: string): string {
   const at = html.indexOf('</head>');

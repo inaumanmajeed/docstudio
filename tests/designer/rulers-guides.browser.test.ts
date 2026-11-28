@@ -146,11 +146,13 @@ describe('canvas workspace', () => {
         const sheet = doc.querySelector('.ds-sheet');
         return {
           paddingTop: getComputedStyle(doc.body).paddingTop,
+          overflow: getComputedStyle(doc.documentElement).overflow,
           background: getComputedStyle(doc.documentElement).backgroundColor,
           sheetTop: sheet?.getBoundingClientRect().top,
         };
       });
       expect(chrome.paddingTop).toBe('0px');
+      expect(chrome.overflow).toBe('hidden');
       expect(chrome.background).toBe('rgba(0, 0, 0, 0)');
       expect(chrome.sheetTop).toBe(0);
     } finally {

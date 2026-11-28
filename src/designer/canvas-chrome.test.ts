@@ -34,7 +34,7 @@ describe('canvas preview chrome', () => {
       target: 'screen',
     });
     const css = CHROME.exec(canvas.html)?.[0] ?? '';
-    expect(css).toContain('html{background:transparent!important}');
+    expect(css).toContain('html{background:none!important;overflow:hidden!important}');
     expect(css).toContain('body{padding:0!important}');
     expect(css).toContain('.ds-sheet{box-shadow:none!important}');
   });
