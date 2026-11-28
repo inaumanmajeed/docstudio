@@ -74,6 +74,7 @@ export {
   wrapInCall,
 } from './expression-edit.js';
 export type {
+  CappedSample,
   DataContext,
   DataContextOptions,
   NodeScope,
@@ -81,8 +82,10 @@ export type {
   SchemaScope,
   SchemaSource,
   ScopeSite,
+  Truncation,
 } from './data-context.js';
 export {
+  capSample,
   createDataContext,
   filterChoices,
   pathChoices,

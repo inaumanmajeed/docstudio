@@ -41,6 +41,16 @@ export interface Messages {
   readonly invalidJson: string;
   readonly applied: string;
   readonly dragHandle: string;
+  readonly data: string;
+  readonly sampleData: string;
+  readonly schemaSupplied: string;
+  readonly schemaInferred: string;
+  readonly schemaNone: string;
+  readonly bindingPaths: string;
+  readonly missingData: string;
+  readonly canvasTruncated: string;
+  readonly loadFile: string;
+  readonly sampleInvalid: string;
   readonly resizeLayers: string;
   readonly resizeInspector: string;
   readonly nodeTypes: Readonly<Record<string, string>>;
@@ -89,6 +99,16 @@ export const DEFAULT_MESSAGES: Messages = {
   invalidJson: 'The JSON is not valid',
   applied: 'Applied',
   dragHandle: 'Drag to reorder',
+  data: 'Data',
+  sampleData: 'Sample data',
+  schemaSupplied: 'Schema supplied by the host',
+  schemaInferred: 'Schema inferred from the sample',
+  schemaNone: 'No schema',
+  bindingPaths: 'Binding paths',
+  missingData: 'Missing data',
+  canvasTruncated: 'The canvas shows only the first rows of',
+  loadFile: 'Load from file',
+  sampleInvalid: 'The sample data is not valid',
   resizeLayers: 'Resize layers panel',
   resizeInspector: 'Resize inspector panel',
   nodeTypes: {},

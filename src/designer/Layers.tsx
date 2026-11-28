@@ -226,7 +226,7 @@ export function Layers(props: {
   const ctx = useDesigner();
   const state = useEditorState(ctx.editor);
   const groups = layerGroups(state.document);
-  const pointers = [...state.diagnostics, ...ctx.compileDiagnostics]
+  const pointers = [...state.diagnostics, ...ctx.compileDiagnostics, ...ctx.bindingDiagnostics]
     .filter((d) => d.severity === 'error' || d.severity === 'warning')
     .map((d) => d.path);
   const labels = {

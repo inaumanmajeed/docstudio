@@ -67,13 +67,13 @@ export function Canvas(): React.JSX.Element {
     () =>
       buildCanvasHtml({
         template: deferred,
-        data: ctx.sampleData,
+        data: ctx.canvasData,
         target,
         registry: ctx.registry,
         limits: editor.limits,
         ...(ctx.formatters === undefined ? {} : { formatters: ctx.formatters }),
       }),
-    [deferred, ctx.sampleData, target, ctx.registry, ctx.formatters, editor.limits],
+    [deferred, ctx.canvasData, target, ctx.registry, ctx.formatters, editor.limits],
   );
   const hostRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -279,6 +279,14 @@ export function Canvas(): React.JSX.Element {
       aria-label={messages.canvas}
       data-testid="canvas"
     >
+      {ctx.truncations.length > 0 ? (
+        <div className="dsd-note" role="status" data-testid="canvas-truncated">
+          {messages.canvasTruncated}{' '}
+          {ctx.truncations
+            .map((entry) => `${entry.path} (${String(entry.shown)} of ${String(entry.total)})`)
+            .join(', ')}
+        </div>
+      ) : null}
       <div style={{ width: size.w * zoom, height: size.h * zoom }}>
         <div ref={stageRef} className="dsd-stage" style={{ transform: `scale(${String(zoom)})` }}>
           <div ref={hostRef} />

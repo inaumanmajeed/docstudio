@@ -1,5 +1,7 @@
 import { createContext, useContext, useSyncExternalStore } from 'react';
-import type { Diagnostic, FormatterRegistry, Registry } from '../core/index.js';
+import type { Diagnostic, FormatterRegistry, JsonValue, Registry } from '../core/index.js';
+import type { DataContext, Truncation } from './data-context.js';
+import type { FormatterDescriptor } from './descriptors.js';
 import type { RenderTarget } from '../render/index.js';
 import type { Editor, EditorState } from './editor.js';
 import type { NodeDefaults } from './factory.js';
@@ -16,7 +18,13 @@ export interface DesignerContextValue {
   readonly registry: Registry;
   readonly formatters: FormatterRegistry | undefined;
   readonly factories: NodeDefaults;
-  readonly sampleData: unknown;
+  readonly data: DataContext;
+  readonly setSampleData: (value: unknown) => void;
+  readonly canvasData: JsonValue;
+  readonly truncations: readonly Truncation[];
+  readonly previewRows: number;
+  readonly bindingDiagnostics: readonly Diagnostic[];
+  readonly formatterDescriptors: readonly FormatterDescriptor[];
   readonly readOnly: boolean;
   readonly target: RenderTarget;
   readonly setTarget: (target: RenderTarget) => void;

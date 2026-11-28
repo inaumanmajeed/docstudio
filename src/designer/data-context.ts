@@ -298,3 +298,57 @@ export function unknownPathIn(expr: Expr, scope: NodeScope): boolean {
   if (base === undefined) return false;
   return resolveSegments(base, node.segments).step.kind === 'missing';
 }
+
+export interface Truncation {
+  readonly path: string;
+  readonly total: number;
+  readonly shown: number;
+}
+
+export interface CappedSample {
+  readonly data: JsonValue;
+  readonly truncations: readonly Truncation[];
+}
+
+const MAX_TRUNCATIONS = 20;
+const MAX_CAP_DEPTH = 64;
+
+export function capSample(sample: JsonValue, cap: number): CappedSample {
+  const truncations: Truncation[] = [];
+  const limit = Math.max(1, Math.floor(cap));
+  const visit = (value: JsonValue, path: string, depth: number): JsonValue => {
+    if (depth > MAX_CAP_DEPTH) return value;
+    if (Array.isArray(value)) {
+      const kept = value.length > limit ? value.slice(0, limit) : value;
+      if (value.length > limit && truncations.length < MAX_TRUNCATIONS) {
+        truncations.push({
+          path: path === '' ? '(root)' : path,
+          total: value.length,
+          shown: limit,
+        });
+      }
+      let changed = kept !== value;
+      const next = kept.map((item, position) => {
+        const result = visit(item, `${path}[${String(position)}]`, depth + 1);
+        if (result !== item) changed = true;
+        return result;
+      });
+      return changed ? next : value;
+    }
+    if (value !== null && typeof value === 'object') {
+      let changed = false;
+      const next: Record<string, JsonValue> = {};
+      for (const key of Object.keys(value)) {
+        const child = value[key];
+        if (child === undefined) continue;
+        const result = visit(child, path === '' ? key : `${path}.${key}`, depth + 1);
+        if (result !== child) changed = true;
+        next[key] = result;
+      }
+      return changed ? next : value;
+    }
+    return value;
+  };
+  const data = visit(sample, '', 0);
+  return { data, truncations };
+}

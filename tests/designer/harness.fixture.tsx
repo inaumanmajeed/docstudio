@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import { DEFAULT_LIMITS, createDefaultRegistry } from '../../src/core/index.js';
+import { DEFAULT_LIMITS, createDefaultRegistry, type DataSchema } from '../../src/core/index.js';
 import { Designer, createEditor, type Editor } from '../../src/designer/index.js';
 
 interface Boot {
@@ -7,11 +7,14 @@ interface Boot {
   readonly data: unknown;
   readonly direction: 'ltr' | 'rtl';
   readonly maxTemplateNodes?: number;
+  readonly dataSchema?: DataSchema;
+  readonly previewRows?: number;
 }
 
 declare global {
   var __boot: Boot | undefined;
   var __editor: Editor | undefined;
+  var __sampleChanges: unknown[] | undefined;
 }
 
 const boot = globalThis.__boot;
@@ -27,6 +30,7 @@ const editor = createEditor({
     : { limits: { ...DEFAULT_LIMITS, maxTemplateNodes: boot.maxTemplateNodes } }),
 });
 globalThis.__editor = editor;
+globalThis.__sampleChanges = [];
 
 createRoot(mountPoint).render(
   <Designer
@@ -34,5 +38,10 @@ createRoot(mountPoint).render(
     registry={registry}
     sampleData={boot.data}
     direction={boot.direction}
+    {...(boot.dataSchema === undefined ? {} : { dataSchema: boot.dataSchema })}
+    {...(boot.previewRows === undefined ? {} : { previewRows: boot.previewRows })}
+    onSampleDataChange={(value) => {
+      globalThis.__sampleChanges?.push(value);
+    }}
   />,
 );

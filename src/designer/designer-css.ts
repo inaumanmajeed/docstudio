@@ -38,6 +38,7 @@ export const DESIGNER_CSS = `
 .dsd-handle{position:absolute;width:10px;height:10px;margin:-5px;background:#fff;border:2px solid #0969da;pointer-events:auto;touch-action:none}
 .dsd-rotate{position:absolute;left:50%;top:-24px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff;border:2px solid #0969da;cursor:grab;pointer-events:auto;touch-action:none}
 .dsd-move-handle{position:absolute;top:-22px;inset-inline-start:0;padding:0 4px;background:#0969da;color:#fff;border-radius:4px 4px 0 0;font-size:11px;cursor:grab;pointer-events:auto;touch-action:none}
+.dsd-note{padding:4px 8px;background:#fff8c5;border-block-end:1px solid #d4a72c;color:#4d2d00;font-size:12px}
 .dsd-tabs{display:flex;border-block-end:1px solid #d0d7de}
 .dsd-tab{flex:1;padding:6px;border:0;background:transparent;font:inherit;cursor:pointer;border-block-end:2px solid transparent}
 .dsd-tab[aria-selected=true]{border-block-end-color:#0969da;font-weight:600}

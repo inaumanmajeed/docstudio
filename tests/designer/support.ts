@@ -1,5 +1,6 @@
 import { build } from 'esbuild';
 import { chromium, type Browser, type Page } from 'playwright';
+import type { DataSchema } from '../../src/core/index.js';
 import { loadData, loadTemplate } from '../../src/designer/golden.fixture.js';
 
 export type GoldenName = 'certificate' | 'flow-report' | 'invoice' | 'rtl-statement';
@@ -34,6 +35,8 @@ export interface OpenOptions {
   readonly data: unknown;
   readonly direction?: 'ltr' | 'rtl';
   readonly maxTemplateNodes?: number;
+  readonly dataSchema?: DataSchema;
+  readonly previewRows?: number;
   readonly viewport?: { readonly width: number; readonly height: number };
 }
 
@@ -48,6 +51,8 @@ export async function openDesigner(browser: Browser, options: OpenOptions): Prom
     ...(options.maxTemplateNodes === undefined
       ? {}
       : { maxTemplateNodes: options.maxTemplateNodes }),
+    ...(options.dataSchema === undefined ? {} : { dataSchema: options.dataSchema }),
+    ...(options.previewRows === undefined ? {} : { previewRows: options.previewRows }),
   }).replaceAll('<', '\\u003c');
   const bundle = await bundleHarness();
   await page.setContent(

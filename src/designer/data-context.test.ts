@@ -4,13 +4,16 @@ import {
   createDefaultRegistry,
   DEFAULT_LIMITS,
   evaluateExpression,
+  listBindingPaths,
   parseExpression,
+  resolveSchemaPath,
   validateTemplate,
   type Expr,
   type JsonValue,
   type Template,
 } from '../core/index.js';
 import {
+  capSample,
   createDataContext,
   filterChoices,
   pathChoices,
@@ -263,6 +266,24 @@ describe('path choices', () => {
     expect(filtered.every((c) => c.path.toLowerCase().includes('sku'))).toBe(true);
   });
 
+  it('equals the binding paths of the schema at the scope', () => {
+    const { document } = build();
+    const context = createDataContext({ sampleData: SAMPLE });
+    const index = buildIndex(document);
+    const schema = context.schema;
+    if (schema === undefined) throw new Error('no schema');
+    const top = pathChoices(scopeFor(context, index, 't1'))
+      .filter((c) => c.group === 'current')
+      .map((c) => c.path);
+    expect(top).toEqual(listBindingPaths(schema).map((entry) => entry.path));
+    const orders = resolveSchemaPath(schema, 'orders[0]');
+    if (orders === undefined) throw new Error('no items schema');
+    const row = pathChoices(scopeFor(context, index, 't2'))
+      .filter((c) => c.group === 'current')
+      .map((c) => c.path);
+    expect(row).toEqual(listBindingPaths(orders).map((entry) => entry.path));
+  });
+
   it('equals the schema catalogue for the scope and never exceeds the cap', () => {
     const big: JsonValue = Object.fromEntries(
       Array.from({ length: 800 }, (_, i) => [`field${String(i)}`, i]),
@@ -301,4 +322,38 @@ describe('preview equals the core evaluator for the reference documents', () => 
       }
     },
   );
+});
+
+describe('capSample', () => {
+  it('keeps small samples as the same value and reports no truncation', () => {
+    const result = capSample(SAMPLE, 50);
+    expect(result.data).toBe(SAMPLE);
+    expect(result.truncations).toEqual([]);
+  });
+
+  it('caps every collection, reports totals and never mutates the input', () => {
+    const rows = Array.from({ length: 120 }, (_, i) => ({
+      id: i,
+      lines: Array.from({ length: 7 }, (_, j) => ({ j })),
+    }));
+    const sample: JsonValue = { orders: rows, tags: ['a', 'b'] };
+    const before = JSON.stringify(sample);
+    const result = capSample(sample, 5);
+    expect(JSON.stringify(sample)).toBe(before);
+    expect(result.data).toEqual({
+      orders: rows.slice(0, 5).map((r) => ({ ...r, lines: r.lines.slice(0, 5) })),
+      tags: ['a', 'b'],
+    });
+    expect(result.truncations[0]).toEqual({ path: 'orders', total: 120, shown: 5 });
+    expect(result.truncations.some((t) => t.path === 'orders[0].lines' && t.total === 7)).toBe(
+      true,
+    );
+  });
+
+  it('bounds the number of reported truncations', () => {
+    const sample: JsonValue = Object.fromEntries(
+      Array.from({ length: 50 }, (_, i) => [`k${String(i)}`, [1, 2, 3, 4]]),
+    );
+    expect(capSample(sample, 2).truncations.length).toBe(20);
+  });
 });

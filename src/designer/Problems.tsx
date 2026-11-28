@@ -43,7 +43,7 @@ export function Problems(): React.JSX.Element {
     <section className="dsd-panel" aria-label={ctx.messages.problems}>
       <h2>{ctx.messages.problems}</h2>
       <DiagnosticList
-        diagnostics={[...state.diagnostics, ...ctx.compileDiagnostics]}
+        diagnostics={[...state.diagnostics, ...ctx.compileDiagnostics, ...ctx.bindingDiagnostics]}
         index={state.index}
         empty={ctx.messages.noProblems}
         onSelect={(id) => {

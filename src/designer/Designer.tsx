@@ -8,8 +8,10 @@ import {
 } from '@dnd-kit/core';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
+  checkBindings,
   compileLocks,
   createDefaultRegistry,
+  type DataSchema,
   type Diagnostic,
   type FormatterRegistry,
   type JsonValue,
@@ -23,7 +25,10 @@ import {
   type CanvasApi,
   type DesignerContextValue,
 } from './context.js';
+import { capSample, createDataContext } from './data-context.js';
+import { DataPanel } from './DataPanel.js';
 import { DESIGNER_CSS } from './designer-css.js';
+import type { FormatterDescriptor } from './descriptors.js';
 import { createEditor, type Editor } from './editor.js';
 import { DEFAULT_FRAME, DEFAULT_NODE_FACTORIES, uniqueId, type NodeDefaults } from './factory.js';
 import { moveCommandIndex, type Dragged, type DropTarget } from './geometry.js';
@@ -42,6 +47,10 @@ export interface DesignerProps {
   readonly defaultTemplate?: unknown;
   readonly onChange?: (template: JsonValue, patch: Patch) => void;
   readonly sampleData?: unknown;
+  readonly dataSchema?: DataSchema;
+  readonly onSampleDataChange?: (data: unknown) => void;
+  readonly formatterDescriptors?: readonly FormatterDescriptor[];
+  readonly previewRows?: number;
   readonly registry?: Registry;
   readonly formatters?: FormatterRegistry;
   readonly factories?: NodeDefaults;
@@ -56,7 +65,9 @@ const EMPTY_TEMPLATE: JsonValue = { schemaVersion: '1.0.0', body: [] };
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const START_PANEL = { initial: 240, min: 180, max: 480 } as const;
 const END_PANEL = { initial: 320, min: 240, max: 560 } as const;
-type Tab = 'inspector' | 'json' | 'problems';
+type Tab = 'inspector' | 'data' | 'json' | 'problems';
+const DEFAULT_PREVIEW_ROWS = 50;
+const NO_DESCRIPTORS: readonly FormatterDescriptor[] = [];
 
 type DragSource =
   { readonly kind: 'tool'; readonly type: string } | { readonly kind: 'node'; readonly id: string };
@@ -123,12 +134,43 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(new Set());
   const [resolved, setResolved] = useState<Resolved | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
+  const [sampleData, setSampleDataState] = useState<unknown>(props.sampleData);
   const [startWidth, setStartWidth] = useState<number>(START_PANEL.initial);
   const [endWidth, setEndWidth] = useState<number>(END_PANEL.initial);
   const canvasApi = useRef<CanvasApi | undefined>(undefined);
   const lastResolved = useRef<Resolved | undefined>(undefined);
   const readOnly = props.readOnly ?? false;
   const onChange = props.onChange;
+  const onSampleDataChange = props.onSampleDataChange;
+  const incomingSample = props.sampleData;
+  useEffect(() => {
+    setSampleDataState(incomingSample);
+  }, [incomingSample]);
+  const setSampleData = useCallback(
+    (value: unknown): void => {
+      setSampleDataState(value);
+      onSampleDataChange?.(value);
+    },
+    [onSampleDataChange],
+  );
+  const data = useMemo(
+    () =>
+      createDataContext({
+        sampleData,
+        limits: editor.limits,
+        ...(props.dataSchema === undefined ? {} : { dataSchema: props.dataSchema }),
+      }),
+    [sampleData, props.dataSchema, editor.limits],
+  );
+  const previewRows = props.previewRows ?? DEFAULT_PREVIEW_ROWS;
+  const capped = useMemo(() => capSample(data.sample, previewRows), [data.sample, previewRows]);
+  const bindingDiagnostics = useMemo(
+    () =>
+      data.schema === undefined || state.template === undefined
+        ? []
+        : checkBindings(state.template, data.schema, { limits: editor.limits }),
+    [data.schema, state.template, editor.limits],
+  );
   const lockSet = useMemo(() => compileLocks(props.locks).locks, [props.locks]);
 
   useEffect(() => {
@@ -279,7 +321,13 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     registry,
     formatters: props.formatters,
     factories,
-    sampleData: props.sampleData,
+    data,
+    setSampleData,
+    canvasData: capped.data,
+    truncations: capped.truncations,
+    previewRows,
+    bindingDiagnostics,
+    formatterDescriptors: props.formatterDescriptors ?? NO_DESCRIPTORS,
     readOnly,
     target,
     setTarget,
@@ -299,10 +347,15 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   const errors =
     state.diagnostics.filter((d) => d.severity === 'error').length +
     compileDiagnostics.filter((d) => d.severity === 'error').length;
+  const problemCount = errors + bindingDiagnostics.length;
   const tabs: readonly { id: Tab; label: string }[] = [
     { id: 'inspector', label: messages.inspector },
+    { id: 'data', label: messages.data },
     { id: 'json', label: messages.json },
-    { id: 'problems', label: `${messages.problems}${errors > 0 ? ` (${String(errors)})` : ''}` },
+    {
+      id: 'problems',
+      label: `${messages.problems}${problemCount > 0 ? ` (${String(problemCount)})` : ''}`,
+    },
   ];
 
   return (
@@ -416,6 +469,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
                 ))}
               </div>
               {tab === 'inspector' ? <Inspector /> : null}
+              {tab === 'data' ? <DataPanel /> : null}
               {tab === 'json' ? <JsonView /> : null}
               {tab === 'problems' ? <Problems /> : null}
             </div>
