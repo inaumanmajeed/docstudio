@@ -199,6 +199,23 @@ describe('editor commands', () => {
     expect(editor.getState().canUndo).toBe(true);
   });
 
+  it('appends when an insert asks for an index past the end and refuses a negative index', () => {
+    const editor = createEditor({ template: EMPTY });
+    editor.execute({ kind: 'insertType', container: { kind: 'body' }, type: 'text' });
+    const appended = editor.execute({
+      kind: 'insertType',
+      container: { kind: 'body' },
+      index: Number.MAX_SAFE_INTEGER,
+      type: 'text',
+    });
+    expect(appended.ok).toBe(true);
+    expect(bodyIds(editor.getState().document)).toEqual(['text-1', 'text-2']);
+    expect(
+      editor.execute({ kind: 'insertType', container: { kind: 'body' }, index: -1, type: 'text' })
+        .ok,
+    ).toBe(false);
+  });
+
   it('refuses an insert beyond the node limit and leaves state untouched', () => {
     const editor = createEditor({
       template: EMPTY,

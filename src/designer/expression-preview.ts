@@ -33,7 +33,7 @@ export function previewEnvironment(
   return { policy, formatters: formatters ?? createFormatterRegistry({ locale }) };
 }
 
-export type PreviewPurpose = 'text' | 'condition' | 'value';
+export type PreviewPurpose = 'text' | 'condition' | 'value' | 'collection';
 
 export interface PreviewOptions {
   readonly purpose: PreviewPurpose;
@@ -114,6 +114,20 @@ export function previewExpression(
       valueType: typeName(value),
       value,
       binding: truthy ? 'shown' : 'hidden',
+      diagnostics: [...parsed.diagnostics, ...report.diagnostics],
+    };
+  }
+  if (options.purpose === 'collection') {
+    const collection = binder.bindCollection(parsed.expression, scope);
+    const report = binder.report();
+    const count = collection.items.length;
+    return {
+      state: collection.failed ? 'failed' : 'ok',
+      text: `${String(count)} ${count === 1 ? 'row' : 'rows'}`,
+      valueType:
+        collection.state === 'present' || collection.state === 'empty' ? 'array' : typeName(value),
+      value,
+      binding: collection.state,
       diagnostics: [...parsed.diagnostics, ...report.diagnostics],
     };
   }

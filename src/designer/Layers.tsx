@@ -12,6 +12,7 @@ export interface LayerNode {
   readonly type: string;
   readonly name: string | undefined;
   readonly children: readonly LayerNode[];
+  readonly region?: { readonly owner: string };
 }
 
 function layerList(list: JsonValue | undefined, depth: number): LayerNode[] {
@@ -24,15 +25,23 @@ function layerList(list: JsonValue | undefined, depth: number): LayerNode[] {
     const slotChildren = isJsonObject(slots)
       ? Object.values(slots).flatMap((value) => layerList(value, depth + 1))
       : [];
+    const emptyRegion: LayerNode[] =
+      node['type'] === 'repeater'
+        ? [
+            {
+              id: `${node['id']}::empty`,
+              type: 'emptyState',
+              name: undefined,
+              region: { owner: node['id'] },
+              children: layerList(node['empty'], depth + 1),
+            },
+          ]
+        : layerList(node['empty'], depth + 1);
     result.push({
       id: node['id'],
       type: node['type'],
       name: typeof node['name'] === 'string' ? node['name'] : undefined,
-      children: [
-        ...layerList(node['children'], depth + 1),
-        ...layerList(node['empty'], depth + 1),
-        ...slotChildren,
-      ],
+      children: [...layerList(node['children'], depth + 1), ...emptyRegion, ...slotChildren],
     });
   }
   return result;
@@ -88,12 +97,19 @@ function LayerRow(props: {
   const state = useEditorState(ctx.editor);
   const { node } = props;
   const entry = state.index.entries.get(node.id);
+  const region = node.region;
   const draggable = useDraggable({
     id: `layer:${node.id}`,
     data: { kind: 'node', id: node.id },
-    disabled: ctx.readOnly,
+    disabled: ctx.readOnly || region !== undefined,
   });
-  const droppable = useDroppable({ id: `row:${node.id}`, data: { kind: 'row', id: node.id } });
+  const droppable = useDroppable({
+    id: `row:${node.id}`,
+    data:
+      region === undefined
+        ? { kind: 'row', id: node.id }
+        : { kind: 'region', owner: region.owner, list: 'empty' },
+  });
   const selected = state.selection.includes(node.id);
   const when = entry?.node['when'];
   const hiddenByCondition =
@@ -108,7 +124,10 @@ function LayerRow(props: {
     })();
   const zone = ctx.layerDrop?.id === node.id ? ctx.layerDrop.zone : undefined;
   const count = entry === undefined ? 0 : problemCount(props.pointers, entry);
-  const label = `${typeLabel(ctx.messages, node.type)}${node.name === undefined ? '' : `: ${node.name}`} (${node.id})`;
+  const label =
+    region === undefined
+      ? `${typeLabel(ctx.messages, node.type)}${node.name === undefined ? '' : `: ${node.name}`} (${node.id})`
+      : ctx.messages.content.emptyState;
   const move = (direction: -1 | 1): void => {
     if (entry === undefined) return;
     const result = ctx.editor.execute({
@@ -120,7 +139,7 @@ function LayerRow(props: {
     ctx.announce(result.ok ? ctx.messages.moved : `${ctx.messages.refused}: ${result.reason}`);
   };
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (ctx.readOnly) return;
+    if (ctx.readOnly || region !== undefined) return;
     if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault();
       move(event.key === 'ArrowUp' ? -1 : 1);
@@ -189,8 +208,9 @@ function LayerRow(props: {
         aria-selected={selected}
         data-layer={node.id}
         data-condition={hiddenByCondition ? 'hidden' : undefined}
+        data-region={region === undefined ? undefined : 'empty'}
         onClick={() => {
-          ctx.editor.select([node.id]);
+          if (region === undefined) ctx.editor.select([node.id]);
         }}
         onKeyDown={onKeyDown}
         {...draggable.attributes}
@@ -203,21 +223,23 @@ function LayerRow(props: {
         {hiddenByCondition ? (
           <span className="dsd-muted">{`(${ctx.messages.content.hiddenByCondition})`}</span>
         ) : null}
-        <button
-          type="button"
-          className="dsd-btn"
-          aria-pressed={hidden}
-          aria-label={`Hide ${node.id}`}
-          onPointerDown={(event) => {
-            event.stopPropagation();
-          }}
-          onClick={(event) => {
-            event.stopPropagation();
-            props.toggleHidden(node.id);
-          }}
-        >
-          {hidden ? 'Show' : 'Hide'}
-        </button>
+        {region === undefined ? (
+          <button
+            type="button"
+            className="dsd-btn"
+            aria-pressed={hidden}
+            aria-label={`Hide ${node.id}`}
+            onPointerDown={(event) => {
+              event.stopPropagation();
+            }}
+            onClick={(event) => {
+              event.stopPropagation();
+              props.toggleHidden(node.id);
+            }}
+          >
+            {hidden ? 'Show' : 'Hide'}
+          </button>
+        ) : null}
         {count > 0 ? <span className="dsd-badge">{count}</span> : null}
       </div>
       {node.children.length > 0 ? (

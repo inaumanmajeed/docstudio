@@ -1,6 +1,6 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { launch, openDesigner } from './support.js';
+import { launch, openDesigner, waitForFrameText } from './support.js';
 
 let browser: Browser;
 
@@ -81,9 +81,7 @@ describe('sample data panel', () => {
       const next = { customer: { name: 'Grace' }, orders: [{ id: 9 }] };
       await page.locator('textarea[aria-label="Sample data"]').fill(JSON.stringify(next));
       await page.getByRole('button', { name: 'Apply' }).click();
-      await page.waitForFunction(() =>
-        document.querySelector('iframe')?.contentDocument?.body.textContent.includes('Grace'),
-      );
+      await waitForFrameText(page, 'Grace');
       const outcome = await page.evaluate(() => ({
         same: document.querySelector('iframe') === Reflect.get(globalThis, '__frame'),
         frames: document.querySelectorAll('iframe').length,

@@ -33,7 +33,7 @@ async function documentOf(page: Page): Promise<string> {
 
 async function layerIds(page: Page): Promise<string[]> {
   return page.evaluate(() =>
-    [...document.querySelectorAll('[data-layer]')].flatMap((el) => {
+    [...document.querySelectorAll('[data-layer]:not([data-region])')].flatMap((el) => {
       const id = el.getAttribute('data-layer');
       return id === null ? [] : [id];
     }),

@@ -93,6 +93,14 @@ function rowId(data: unknown): string | undefined {
   return typeof id === 'string' ? id : undefined;
 }
 
+function regionOwner(data: unknown): string | undefined {
+  if (typeof data !== 'object' || data === null || Reflect.get(data, 'kind') !== 'region') {
+    return undefined;
+  }
+  const owner: unknown = Reflect.get(data, 'owner');
+  return typeof owner === 'string' ? owner : undefined;
+}
+
 function pointerOf(event: DragMoveEvent | DragEndEvent): { x: number; y: number } | undefined {
   const origin = event.activatorEvent;
   if (!('clientX' in origin) || !('clientY' in origin)) return undefined;
@@ -192,6 +200,20 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     if (source === undefined || pointer === undefined || event.over === null) return undefined;
     const dragged: Dragged =
       source.kind === 'tool' ? { kind: 'new', type: source.type } : { kind: 'move', id: source.id };
+    const region = regionOwner(event.over.data.current);
+    if (region !== undefined) {
+      return {
+        drop: {
+          ok: true,
+          container: { kind: 'node', id: region, list: 'empty' },
+          index: Number.MAX_SAFE_INTEGER,
+          indicator: { x: 0, y: 0, w: 0, h: 0 },
+          fixedAt: undefined,
+        },
+        fromCanvas: false,
+        layer: { id: `${region}::empty`, zone: 'inside' },
+      };
+    }
     const row = rowId(event.over.data.current);
     if (event.over.id === 'canvas') {
       const drop = canvasApi.current?.resolveAt(pointer.x, pointer.y, dragged);

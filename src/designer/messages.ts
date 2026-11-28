@@ -50,6 +50,9 @@ export interface ContentMessages {
   readonly removeRule: string;
   readonly addProperty: string;
   readonly removeProperty: string;
+  readonly emptyState: string;
+  readonly addEmptyText: string;
+  readonly repeaterRows: string;
 }
 
 export interface Messages {
@@ -172,6 +175,9 @@ export const DEFAULT_CONTENT_MESSAGES: ContentMessages = {
   removeRule: 'Remove rule',
   addProperty: 'Add style property',
   removeProperty: 'Remove',
+  emptyState: 'Empty state',
+  addEmptyText: 'Add text to the empty state',
+  repeaterRows: 'Rows in the sample data',
 };
 
 export const DEFAULT_MESSAGES: Messages = {

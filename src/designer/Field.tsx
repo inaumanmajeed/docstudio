@@ -50,7 +50,7 @@ export function Field(props: FieldProps): React.JSX.Element {
           label={props.label}
           value={isExpr(props.value) ? props.value : null}
           scope={props.scope}
-          purpose="text"
+          purpose={spec.key === 'source' ? 'collection' : 'text'}
           disabled={props.disabled}
           onChange={(next) => {
             if (isJsonValue(next)) props.onCommit(next);

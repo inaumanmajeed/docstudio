@@ -5,6 +5,7 @@ import { pathChoices, type NodeScope } from './data-context.js';
 import { FUNCTION_DESCRIPTORS } from './descriptors.js';
 import { ExpressionEditor } from './ExpressionEditor.js';
 import { isExpr } from './expression-edit.js';
+import { previewEnvironment, previewExpression } from './expression-preview.js';
 import { Field } from './Field.js';
 import {
   insertItem,
@@ -366,4 +367,51 @@ function defaultFor(key: string, kind: string, options: readonly string[] | unde
     default:
       return '';
   }
+}
+
+export function RepeaterTools(props: {
+  readonly entry: NodeEntry;
+  readonly scope: NodeScope;
+}): React.JSX.Element {
+  const ctx = useDesigner();
+  const t = ctx.messages.content;
+  const source = props.entry.node['source'];
+  const environment = previewEnvironment(ctx.editor.getState().document, ctx.formatters);
+  const rows = isExpr(source)
+    ? previewExpression(source, props.scope.data, {
+        purpose: 'collection',
+        policy: environment.policy,
+        formatters: environment.formatters,
+        limits: ctx.editor.limits,
+      })
+    : undefined;
+  return (
+    <div
+      className="dsd-repeater"
+      role="group"
+      aria-label={ctx.messages.nodeTypes['repeater'] ?? 'repeater'}
+    >
+      <p data-testid="repeater-rows">
+        {t.repeaterRows}:{' '}
+        {rows === undefined ? '' : rows.state === 'unavailable' ? rows.binding : rows.text}
+      </p>
+      <button
+        type="button"
+        className="dsd-btn"
+        disabled={ctx.readOnly}
+        onClick={() => {
+          const result = ctx.editor.execute({
+            kind: 'insertType',
+            container: { kind: 'node', id: props.entry.id, list: 'empty' },
+            type: 'text',
+          });
+          ctx.announce(
+            result.ok ? ctx.messages.inserted : `${ctx.messages.refused}: ${result.reason}`,
+          );
+        }}
+      >
+        {t.addEmptyText}
+      </button>
+    </div>
+  );
 }

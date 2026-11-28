@@ -1,6 +1,6 @@
 import type { ContainerRef, NodeIndex } from './model.js';
 
-const CONTAINERS = new Set(['stack', 'row', 'grid', 'section', 'fixed']);
+const CONTAINERS = new Set(['stack', 'row', 'grid', 'section', 'fixed', 'repeater']);
 
 export interface InsertTarget {
   readonly container: ContainerRef;

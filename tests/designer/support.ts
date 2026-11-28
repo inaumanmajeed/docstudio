@@ -77,3 +77,13 @@ export function openGolden(
     direction,
   });
 }
+
+export async function waitForFrameText(page: Page, needle: string): Promise<void> {
+  await page.waitForFunction((text) => {
+    const doc = document.querySelector('iframe')?.contentDocument;
+    const body: unknown = doc === null || doc === undefined ? null : Reflect.get(doc, 'body');
+    const content: unknown =
+      typeof body === 'object' && body !== null ? Reflect.get(body, 'textContent') : '';
+    return typeof content === 'string' && content.includes(text);
+  }, needle);
+}

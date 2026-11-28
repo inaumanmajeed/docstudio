@@ -217,8 +217,9 @@ function insertInto(
   if (list === undefined) return 'container not found';
   const current = ws.get(list);
   if (!Array.isArray(current)) return 'container is not a list';
-  const position = requestedIndex === undefined ? current.length : requestedIndex;
-  if (!Number.isInteger(position) || position < 0 || position > current.length) {
+  const position =
+    requestedIndex === undefined ? current.length : Math.min(requestedIndex, current.length);
+  if (!Number.isInteger(position) || position < 0) {
     return 'index out of range';
   }
   const prepared = adjustFrame(node, containerIsFixed(ws, container));

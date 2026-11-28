@@ -1,6 +1,11 @@
 import type { JsonValue } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
-import { ConditionEditor, SegmentsEditor, StyleWhenEditor } from './ContentEditors.js';
+import {
+  ConditionEditor,
+  RepeaterTools,
+  SegmentsEditor,
+  StyleWhenEditor,
+} from './ContentEditors.js';
 import { scopeFor } from './data-context.js';
 import { Field } from './Field.js';
 import { isJsonObject } from './model.js';
@@ -186,6 +191,7 @@ export function Inspector(): React.JSX.Element {
           (field) => !(entry.type === 'text' && field.key === 'content'),
         ),
       )}
+      {entry.type === 'repeater' ? <RepeaterTools entry={entry} scope={nodeScope} /> : null}
       <ConditionEditor entry={entry} scope={nodeScope} />
       <StyleWhenEditor entry={entry} scope={nodeScope} />
       {section(messages.size, [], sizeFields())}
