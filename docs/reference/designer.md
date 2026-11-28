@@ -80,3 +80,31 @@ Chromium, headless, one run on the development machine; the tests assert the bud
 | 10,000 at default limit | 5.8 s | not applicable | not applicable | not applicable | refused with `LIMIT_EXCEEDED`, responsive |
 
 Size of `docstudio/designer` with React and dnd-kit external: 189,197 bytes minified, 62,419 bytes gzip, budget 215,040 and 73,728 in `scripts/size-budget.json`, enforced by `pnpm run package:check`. The core, render, pdf and root budgets are unchanged.
+
+## Data, expressions and tables (Phase 4)
+
+Decisions: ADR 0024 to 0027. New props of `Designer`: `dataSchema`, `onSampleDataChange`, `formatterDescriptors` and `previewRows` (default 50). New exports of `docstudio/designer`: `createDataContext`, `scopeFor`, `pathChoices`, `capSample`, `previewExpression`, the expression operations (`setPath`, `setFunction`, `addArg`, `removeArg`, `wrapInCall`, `unwrapCall`, `setFallback`, `setOf`, `replaceAt`, `isValidExpression`), `FUNCTION_DESCRIPTORS`, `BUILTIN_FORMATTER_DESCRIPTORS`, the formatting operations and `visibleColumns`.
+
+### Sample data and schema
+
+Sample data is not part of the template. The host passes `sampleData` and receives edits through `onSampleDataChange`; the Data tab edits it as JSON within the editor limits and refuses non-JSON and over-limit data, and loads files up to 10 MB into the editor text. A host `dataSchema` wins over a schema inferred from the sample (first 1,000 items per array); a schema only adds warnings (`UNKNOWN_BINDING`, `BINDING_TYPE`) in the problems panel and on layers and never changes the rendered output. The canvas renders a copy of the sample in which every collection is capped at `previewRows` rows, with a visible note; previews, warnings and path suggestions use the full sample.
+
+### Expression editor
+
+Expressions are built structurally: fixed value, data path with optional fallback, or function call with arguments and, for `sum`, `avg`, `count`, `min` and `max`, a per item part. Path suggestions come from the schema at the scope of the node (current item, `$root`, `$parent` chain, `$index`, `$count`, `$rows`). Every edit is validated by the expression parser before it is committed, and the preview (value, type, binding state under the active missing-data policy, diagnostics) runs through the core binder with the formatter registry the compiler would build from the template locale. There is no formula text.
+
+### Content, conditions and styles
+
+Text content is a list of literal and binding segments. Any node can have a condition (`when`); nodes hidden by their condition are marked in the layer tree and stay in the template. Conditional style rules offer only the schema style properties.
+
+### Repeaters and tables
+
+A repeater has its source, alias (stored; scopes are positional), children and an "Empty state" region that is its own layer and drop target with the enclosing scope. A table is edited as columns (header, width, alignment, cell content in the row scope, visibility condition, style), footer rows (text or calculation, spans never wider than the table, aggregates of a column) and options. Clicking a header or body cell on the canvas selects the column by position among the visible columns and draws an overlay on the header cell.
+
+### Formatting
+
+Any expression can be formatted as a date, number, currency, percent or yes/no value, or as a host formatter described by `formatterDescriptors`. Options are positional in the `format` call, validated by kind, bounds, choices and pattern, and previewed with the template locale. A formatter without a descriptor remains editable as a raw call.
+
+### Limits
+
+Sample data and expressions follow the core limits. Path suggestions are capped at 500. A page with a very large sample builds the JSON text of the whole sample for the Data tab. Suggestions inside a per item part use the item schema but have no row preview.
