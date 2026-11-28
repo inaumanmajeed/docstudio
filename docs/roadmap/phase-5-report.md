@@ -51,7 +51,11 @@ Authors can reuse and evolve documents safely. A component library (a host port 
 
 ## Linux CI
 
-The CI result of the final commit is recorded in the repository history of the branch.
+| Commit    | Run         | Result  |
+| --------- | ----------- | ------- |
+| `856df76` | 46128649642 | success |
+
+All six jobs (policy, lint, typecheck, build, test, security) passed on the last code and documentation commit, including the Chromium tests.
 
 ## Recommendation
 
