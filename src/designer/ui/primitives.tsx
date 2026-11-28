@@ -15,7 +15,7 @@ export function IconButton(props: {
       type="button"
       className="dsd-ibtn"
       aria-label={props.label}
-      data-tip={props.tip ?? props.label}
+      title={props.tip ?? props.label}
       data-tone={props.tone}
       aria-pressed={props.pressed}
       disabled={props.disabled}
@@ -47,7 +47,7 @@ export function Segmented<T extends string>(props: {
           role="radio"
           aria-checked={props.value === option.value}
           className="dsd-seg-item"
-          data-tip={option.label}
+          title={option.label}
           onClick={() => {
             props.onChange(option.value);
           }}
@@ -64,33 +64,31 @@ export function Group(props: {
   readonly title: string;
   readonly children: ReactNode;
   readonly defaultOpen?: boolean;
-  readonly count?: number;
+  readonly open?: boolean;
+  readonly onToggle?: () => void;
 }): JSX.Element {
-  const [open, setOpen] = useState(props.defaultOpen ?? true);
+  const [inner, setInner] = useState(props.defaultOpen ?? true);
+  const open = props.open ?? inner;
   const id = useId();
   return (
-    <section className="dsd-group" data-open={open}>
+    <div className="dsd-group" data-open={open} role="group" aria-label={props.title}>
       <button
         type="button"
         className="dsd-group-head"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => {
-          setOpen((value) => !value);
+          if (props.onToggle === undefined) setInner((value) => !value);
+          else props.onToggle();
         }}
       >
         <Icon name={open ? 'chevronDown' : 'chevronRight'} size={14} />
         <span>{props.title}</span>
-        {props.count === undefined || props.count === 0 ? null : (
-          <span className="dsd-count">{props.count}</span>
-        )}
       </button>
-      {open ? (
-        <div id={id} className="dsd-group-body">
-          {props.children}
-        </div>
-      ) : null}
-    </section>
+      <div id={id} className="dsd-group-body" hidden={!open}>
+        {props.children}
+      </div>
+    </div>
   );
 }
 

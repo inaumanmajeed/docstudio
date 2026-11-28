@@ -1,10 +1,12 @@
 import {
   DndContext,
+  DragOverlay,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
   type DragMoveEvent,
+  type DragStartEvent,
 } from '@dnd-kit/core';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
@@ -49,8 +51,8 @@ import { moveCommandIndex, type Dragged, type DropTarget } from './geometry.js';
 import { Inspector } from './Inspector.js';
 import { JsonView } from './JsonView.js';
 import { Layers, canContain, dropZone } from './Layers.js';
-import { DEFAULT_MESSAGES, type Messages } from './messages.js';
-import { Icon } from './ui/icons.js';
+import { DEFAULT_MESSAGES, typeLabel, type Messages } from './messages.js';
+import { Icon, typeIcon } from './ui/icons.js';
 import { IconButton, Segmented } from './ui/primitives.js';
 import { isJsonObject, type ContainerRef } from './model.js';
 import type { Patch } from './json-patch.js';
@@ -75,6 +77,7 @@ export interface DesignerProps {
   readonly messages?: Partial<Messages>;
   readonly direction?: 'ltr' | 'rtl';
   readonly readOnly?: boolean;
+  readonly initialFit?: 'width' | 'page';
   readonly target?: RenderTarget;
   readonly library?: ComponentLibrary;
   readonly catalog?: Catalog;
@@ -192,6 +195,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(new Set());
   const [resolved, setResolved] = useState<Resolved | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
+  const [activeSource, setActiveSource] = useState<DragSource | undefined>(undefined);
   const [sampleData, setSampleDataState] = useState<unknown>(props.sampleData);
   const [startWidth, setStartWidth] = useState<number>(START_PANEL.initial);
   const [endWidth, setEndWidth] = useState<number>(END_PANEL.initial);
@@ -356,6 +360,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
 
   const onDragEnd = (event: DragEndEvent): void => {
     setDragging(false);
+    setActiveSource(undefined);
     const source = dragSource(event.active.data.current);
     const next = resolve(event) ?? lastResolved.current;
     lastResolved.current = undefined;
@@ -472,6 +477,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     hiddenIds,
     announce,
     canvasApi,
+    initialFit: props.initialFit,
     dragging,
     drop: resolved?.fromCanvas === true ? resolved.drop : undefined,
     layerDrop: resolved?.layer,
@@ -484,6 +490,18 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     compileDiagnostics.filter((d) => d.severity === 'error').length;
   const problemCount = errors + bindingDiagnostics.length;
   const ui = messages.ui;
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const query = window.matchMedia('(max-width: 900px)');
+    const onChange = (event: MediaQueryListEvent): void => {
+      setStartOpen(!event.matches);
+      setEndOpen(!event.matches);
+    };
+    query.addEventListener('change', onChange);
+    return () => {
+      query.removeEventListener('change', onChange);
+    };
+  }, []);
   const columns = `${startOpen ? `${String(startWidth)}px 6px` : '0 0'} minmax(0, 1fr) ${endOpen ? `6px ${String(endWidth)}px` : '0 0'}`;
   const tabs: readonly { id: Tab; label: string }[] = [
     { id: 'inspector', label: messages.inspector },
@@ -501,7 +519,12 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   return (
     <DesignerContext.Provider value={value}>
       <style>{DESIGNER_CSS}</style>
-      <div className="dsd-root" dir={props.direction} onKeyDown={onKeyDown} data-testid="designer">
+      <div
+        className={`dsd-root${dragging ? ' dsd-dragging' : ''}`}
+        dir={props.direction}
+        onKeyDown={onKeyDown}
+        data-testid="designer"
+      >
         <div className="dsd-top">
           <MigrationBanner />
           <div className="dsd-toolbar" role="toolbar" aria-label="Designer">
@@ -522,7 +545,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
                 type="button"
                 className="dsd-ibtn"
                 aria-label={messages.undo}
-                data-tip={messages.undo}
+                title={messages.undo}
                 disabled={!state.canUndo || readOnly}
                 onClick={() => {
                   if (editor.undo()) announce(messages.undone);
@@ -534,7 +557,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
                 type="button"
                 className="dsd-ibtn"
                 aria-label={messages.redo}
-                data-tip={messages.redo}
+                title={messages.redo}
                 disabled={!state.canRedo || readOnly}
                 onClick={() => {
                   if (editor.redo()) announce(messages.redone);
@@ -622,13 +645,15 @@ export function Designer(props: DesignerProps): React.JSX.Element {
         </div>
         <DndContext
           sensors={sensors}
-          onDragStart={() => {
+          onDragStart={(event: DragStartEvent) => {
             setDragging(true);
+            setActiveSource(dragSource(event.active.data.current));
           }}
           onDragMove={onDragMove}
           onDragEnd={onDragEnd}
           onDragCancel={() => {
             setDragging(false);
+            setActiveSource(undefined);
             setResolved(undefined);
           }}
         >
@@ -685,6 +710,25 @@ export function Designer(props: DesignerProps): React.JSX.Element {
               {tab === 'problems' ? <Problems /> : null}
             </div>
           </div>
+          <DragOverlay dropAnimation={null}>
+            {activeSource === undefined ? null : (
+              <div className="dsd-ghost" data-testid="drag-ghost">
+                <Icon
+                  name={typeIcon(
+                    activeSource.kind === 'tool'
+                      ? activeSource.type
+                      : (state.index.entries.get(activeSource.id)?.type ?? 'component'),
+                  )}
+                  size={16}
+                />
+                <span>
+                  {activeSource.kind === 'tool'
+                    ? typeLabel(messages, activeSource.type)
+                    : `${typeLabel(messages, state.index.entries.get(activeSource.id)?.type ?? '')} ${activeSource.id}`}
+                </span>
+              </div>
+            )}
+          </DragOverlay>
         </DndContext>
         <div className="dsd-live" role="status" aria-live="polite">
           {announcement}

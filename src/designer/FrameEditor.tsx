@@ -44,6 +44,7 @@ export interface FrameEditorProps {
   readonly siblings: readonly FrameValue[];
   readonly zoom: number;
   readonly label: string;
+  readonly onPreview?: (frame: FrameValue | undefined) => void;
   readonly onCommit: (value: JsonObject, coalesceKey: string | undefined) => void;
 }
 
@@ -68,6 +69,17 @@ export function FrameEditor(props: FrameEditorProps): React.JSX.Element {
   const gesture = useRef<Gesture | undefined>(undefined);
   const targets = useRef<SnapTargets | undefined>(undefined);
   const current = preview ?? props.frame;
+  const previewSink = useRef(props.onPreview);
+  previewSink.current = props.onPreview;
+  useEffect(() => {
+    previewSink.current?.(preview);
+  }, [preview]);
+  useEffect(
+    () => () => {
+      previewSink.current?.(undefined);
+    },
+    [],
+  );
 
   useEffect(() => {
     const onKey = (event: globalThis.KeyboardEvent): void => {
@@ -202,15 +214,6 @@ export function FrameEditor(props: FrameEditorProps): React.JSX.Element {
             onPointerCancel={cancel}
           />
         ))}
-        {preview === undefined ? null : (
-          <div
-            className="dsd-readout"
-            aria-hidden="true"
-            style={{ transform: `scale(${String(1 / zoom)})`, transformOrigin: '0 0' }}
-          >
-            {`X ${String(roundMm(current.x))}  Y ${String(roundMm(current.y))}  W ${String(roundMm(current.w))}  H ${String(roundMm(current.h))}`}
-          </div>
-        )}
         <div
           className="dsd-rotate"
           data-handle="rotate"

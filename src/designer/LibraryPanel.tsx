@@ -148,7 +148,7 @@ export function LibraryPanel(props: {
           }}
         />
       </label>
-      {shown.length === 0 ? <EmptyState icon="library" title={t.empty} /> : null}
+      {shown.length === 0 ? <EmptyState icon="component" title={t.empty} /> : null}
       <ul className="dsd-library" aria-label={t.tab}>
         {shown.map((entry) => {
           const versions = sortVersions(entry.versions.map((item) => item.version));

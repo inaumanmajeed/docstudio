@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { JsonValue } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
 import {
@@ -12,6 +13,7 @@ import { InstanceTools } from './InstanceTools.js';
 import { TableDesigner } from './TableDesigner.js';
 import { isJsonObject } from './model.js';
 import { Icon, typeIcon } from './ui/icons.js';
+import { Group } from './ui/primitives.js';
 import { typeLabel } from './messages.js';
 import {
   frameFields,
@@ -50,57 +52,84 @@ export function Inspector(): React.JSX.Element {
   const state = useEditorState(editor);
   const id = state.selection.length === 1 ? state.selection[0] : undefined;
   const entry = id === undefined ? undefined : state.index.entries.get(id);
+  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
+  const acc = (key: string, title: string, body: React.ReactNode): React.JSX.Element => (
+    <Group
+      title={title}
+      open={!closed.has(key)}
+      onToggle={() => {
+        setClosed((previous) => {
+          const next = new Set(previous);
+          if (next.has(key)) next.delete(key);
+          else next.add(key);
+          return next;
+        });
+      }}
+    >
+      {body}
+    </Group>
+  );
 
   if (entry === undefined) {
     return (
       <section className="dsd-panel" aria-label={messages.inspector}>
         <h2>{messages.inspector}</h2>
         <p>{messages.noSelection}</p>
-        <h3>{messages.page}</h3>
-        {templateFields().map(({ path, spec }) => {
-          const locked = ctx.locks.isLocked(path.slice(path[0] === 'config' ? 1 : 0));
-          return (
-            <Field
-              key={path.join('.')}
-              spec={spec}
-              label={path.slice(-1).join('')}
-              value={valueAt(state.document, path)}
-              disabled={ctx.readOnly || locked}
-              {...(locked ? { title: messages.locked } : {})}
-              onCommit={(value) => {
-                const result = editor.execute(
-                  { kind: 'set', target: { kind: 'template' }, path, value },
-                  { coalesceKey: `template:${path.join('.')}` },
-                );
-                if (!result.ok) ctx.announce(`${messages.refused}: ${result.reason}`);
-              }}
-            />
-          );
-        })}
-        {REGIONS.some((region) => isJsonObject(valueAt(state.document, ['page', region]))) ? (
-          <h3>{messages.regions}</h3>
-        ) : null}
-        {REGIONS.filter((region) => isJsonObject(valueAt(state.document, ['page', region]))).map(
-          (region) => {
-            const path = ['page', region, 'height'];
-            return (
-              <Field
-                key={path.join('.')}
-                spec={REGION_HEIGHT}
-                label={`${region} height`}
-                value={valueAt(state.document, path)}
-                disabled={ctx.readOnly}
-                onCommit={(value) => {
-                  const result = editor.execute(
-                    { kind: 'set', target: { kind: 'template' }, path, value },
-                    { coalesceKey: `template:${path.join('.')}` },
-                  );
-                  if (!result.ok) ctx.announce(`${messages.refused}: ${result.reason}`);
-                }}
-              />
-            );
-          },
+        {acc(
+          'page',
+          messages.page,
+          <>
+            {templateFields().map(({ path, spec }) => {
+              const locked = ctx.locks.isLocked(path.slice(path[0] === 'config' ? 1 : 0));
+              return (
+                <Field
+                  key={path.join('.')}
+                  spec={spec}
+                  label={path.slice(-1).join('')}
+                  value={valueAt(state.document, path)}
+                  disabled={ctx.readOnly || locked}
+                  {...(locked ? { title: messages.locked } : {})}
+                  onCommit={(value) => {
+                    const result = editor.execute(
+                      { kind: 'set', target: { kind: 'template' }, path, value },
+                      { coalesceKey: `template:${path.join('.')}` },
+                    );
+                    if (!result.ok) ctx.announce(`${messages.refused}: ${result.reason}`);
+                  }}
+                />
+              );
+            })}
+          </>,
         )}
+        {REGIONS.some((region) => isJsonObject(valueAt(state.document, ['page', region])))
+          ? acc(
+              'regions',
+              messages.regions,
+              <>
+                {REGIONS.filter((region) =>
+                  isJsonObject(valueAt(state.document, ['page', region])),
+                ).map((region) => {
+                  const path = ['page', region, 'height'];
+                  return (
+                    <Field
+                      key={path.join('.')}
+                      spec={REGION_HEIGHT}
+                      label={`${region} height`}
+                      value={valueAt(state.document, path)}
+                      disabled={ctx.readOnly}
+                      onCommit={(value) => {
+                        const result = editor.execute(
+                          { kind: 'set', target: { kind: 'template' }, path, value },
+                          { coalesceKey: `template:${path.join('.')}` },
+                        );
+                        if (!result.ok) ctx.announce(`${messages.refused}: ${result.reason}`);
+                      }}
+                    />
+                  );
+                })}
+              </>,
+            )
+          : null}
       </section>
     );
   }
@@ -116,8 +145,7 @@ export function Inspector(): React.JSX.Element {
     path: readonly string[],
     specs: readonly FieldSpec[],
   ): React.JSX.Element => (
-    <div>
-      <h3>{title}</h3>
+    <div aria-label={title}>
       {specs.map((spec) => {
         const full = [...path, spec.key];
         return (
@@ -144,7 +172,39 @@ export function Inspector(): React.JSX.Element {
     const result = editor.execute(command);
     if (!result.ok) ctx.announce(`${messages.refused}: ${result.reason}`);
   };
+  const hasContent = ['text', 'component', 'table', 'repeater'].includes(entry.type);
   const nameSpec: FieldSpec = { key: 'name', kind: 'text', required: false };
+  const contentGroup = hasContent
+    ? acc(
+        'content',
+        messages.ui.groupContent,
+        <>
+          {entry.type === 'text' ? <SegmentsEditor entry={entry} scope={nodeScope} /> : null}
+          {entry.type === 'component' ? <InstanceTools entry={entry} scope={nodeScope} /> : null}
+          {entry.type === 'table' ? <TableDesigner entry={entry} /> : null}
+          {entry.type === 'repeater' ? <RepeaterTools entry={entry} scope={nodeScope} /> : null}
+        </>,
+      )
+    : null;
+  const propertiesGroup = acc(
+    'properties',
+    messages.properties,
+    <>
+      {section(messages.name, [], [nameSpec])}
+      {section(
+        messages.properties,
+        [],
+        nodeFields(entry.type).filter(
+          (field) =>
+            !(entry.type === 'text' && field.key === 'content') &&
+            !(entry.type === 'table' && TABLE_OWN_KEYS.has(field.key)),
+        ),
+      )}
+      {entry.type === 'slot'
+        ? section(messages.properties, [], [{ key: 'slot', kind: 'text', required: true }])
+        : null}
+    </>,
+  );
   return (
     <section className="dsd-panel" aria-label={messages.inspector}>
       <h2>{messages.inspector}</h2>
@@ -198,28 +258,34 @@ export function Inspector(): React.JSX.Element {
           {messages.unwrap}
         </button>
       </div>
-      {section(messages.name, [], [nameSpec])}
-      {entry.type === 'text' ? <SegmentsEditor entry={entry} scope={nodeScope} /> : null}
-      {section(
-        messages.properties,
-        [],
-        nodeFields(entry.type).filter(
-          (field) =>
-            !(entry.type === 'text' && field.key === 'content') &&
-            !(entry.type === 'table' && TABLE_OWN_KEYS.has(field.key)),
-        ),
+      {entry.type === 'text' ? (
+        <>
+          {contentGroup}
+          {propertiesGroup}
+        </>
+      ) : (
+        <>
+          {propertiesGroup}
+          {contentGroup}
+        </>
       )}
-      {entry.type === 'slot'
-        ? section(messages.properties, [], [{ key: 'slot', kind: 'text', required: true }])
-        : null}
-      {entry.type === 'component' ? <InstanceTools entry={entry} scope={nodeScope} /> : null}
-      {entry.type === 'table' ? <TableDesigner entry={entry} /> : null}
-      {entry.type === 'repeater' ? <RepeaterTools entry={entry} scope={nodeScope} /> : null}
-      <ConditionEditor entry={entry} scope={nodeScope} />
-      <StyleWhenEditor entry={entry} scope={nodeScope} />
-      {section(messages.size, [], sizeFields())}
-      {frameOwner ? section(messages.frame, ['frame'], frameFields()) : null}
-      {section(messages.style, ['style'], styleFields())}
+      {acc(
+        'layout',
+        messages.ui.groupLayout,
+        <>
+          {section(messages.size, [], sizeFields())}
+          {frameOwner ? section(messages.frame, ['frame'], frameFields()) : null}
+        </>,
+      )}
+      {acc('style', messages.style, section(messages.style, ['style'], styleFields()))}
+      {acc(
+        'logic',
+        messages.ui.groupLogic,
+        <>
+          <ConditionEditor entry={entry} scope={nodeScope} />
+          <StyleWhenEditor entry={entry} scope={nodeScope} />
+        </>,
+      )}
     </section>
   );
 }

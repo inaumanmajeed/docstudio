@@ -148,6 +148,15 @@ export function Canvas(): React.JSX.Element {
   const anchorRef = useRef<{ mmX: number; mmY: number; x: number; y: number } | undefined>(
     undefined,
   );
+  const [livePx, setLivePx] = useState<
+    { x0: number; x1: number; y0: number; y1: number } | undefined
+  >(undefined);
+  const fittedRef = useRef(false);
+  const autoZoomRef = useRef<number | undefined>(undefined);
+  const initialFitRef = useRef(ctx.initialFit);
+  const zoomSink = useRef(ctx.setZoom);
+  zoomSink.current = ctx.setZoom;
+  const wheelRef = useRef<((event: WheelEvent, frame?: DOMRect) => void) | undefined>(undefined);
   const sizeRef = useRef(size);
   sizeRef.current = size;
   const zoomRef = useRef(zoom);
@@ -199,6 +208,23 @@ export function Canvas(): React.JSX.Element {
       const height = Math.max(rootSize.h, 100);
       frame.style.height = `${String(height)}px`;
       setSize({ w: width, h: height });
+      if (!fittedRef.current && sheet !== null && initialFitRef.current !== undefined) {
+        fittedRef.current = true;
+        const scroller = scrollRef.current;
+        if (scroller !== null && scroller.clientWidth > 0) {
+          const target = Math.min(
+            1,
+            fitZoom(
+              { width: scroller.clientWidth, height: scroller.clientHeight },
+              { width, height },
+              initialFitRef.current,
+              16,
+            ),
+          );
+          autoZoomRef.current = target;
+          zoomSink.current(target);
+        }
+      }
       setMeasured(measureDocument(doc, indexRef.current, prefixRef.current));
       doc.addEventListener('click', (event) => {
         event.preventDefault();
@@ -221,6 +247,13 @@ export function Canvas(): React.JSX.Element {
       doc.addEventListener('mouseleave', () => {
         setHover(undefined);
       });
+      doc.addEventListener(
+        'wheel',
+        (event) => {
+          wheelRef.current?.(event, frame.getBoundingClientRect());
+        },
+        { passive: false },
+      );
     };
     frame.addEventListener('load', onLoad);
     host.appendChild(frame);
@@ -301,17 +334,27 @@ export function Canvas(): React.JSX.Element {
         measureViewport();
       });
     };
-    const onWheel = (event: WheelEvent): void => {
-      if (!event.ctrlKey && !event.metaKey) return;
+    const onWheel = (event: WheelEvent, fromFrame?: DOMRect): void => {
+      const zooming = event.ctrlKey || event.metaKey;
+      if (fromFrame !== undefined && !zooming) {
+        event.preventDefault();
+        scroller.scrollBy(event.deltaX, event.deltaY);
+        return;
+      }
+      if (!zooming) return;
       event.preventDefault();
+      const clientX =
+        fromFrame === undefined ? event.clientX : fromFrame.left + event.clientX * zoomRef.current;
+      const clientY =
+        fromFrame === undefined ? event.clientY : fromFrame.top + event.clientY * zoomRef.current;
       const outer = scroller.getBoundingClientRect();
       const inner = stageRef.current?.getBoundingClientRect();
       if (inner === undefined) return;
       const current = zoomRef.current;
       const next = clampZoom(current * Math.exp(-event.deltaY * 0.0025));
       if (next === current) return;
-      const x = event.clientX - outer.left;
-      const y = event.clientY - outer.top;
+      const x = clientX - outer.left;
+      const y = clientY - outer.top;
       anchorRef.current = {
         mmX: viewToMm(
           x,
@@ -326,13 +369,37 @@ export function Canvas(): React.JSX.Element {
       setZoom(next);
     };
     scroller.addEventListener('scroll', schedule, { passive: true });
-    scroller.addEventListener('wheel', onWheel, { passive: false });
+    wheelRef.current = onWheel;
+    const onScrollerWheel = (event: WheelEvent): void => {
+      onWheel(event);
+    };
+    scroller.addEventListener('wheel', onScrollerWheel, { passive: false });
+    const onResize = (): void => {
+      schedule();
+      const mode = initialFitRef.current;
+      const auto = autoZoomRef.current;
+      if (mode === undefined || auto === undefined || zoomRef.current !== auto) return;
+      const page = sizeRef.current;
+      const target = Math.min(
+        1,
+        fitZoom(
+          { width: scroller.clientWidth, height: scroller.clientHeight },
+          { width: page.w, height: page.h },
+          mode,
+          16,
+        ),
+      );
+      if (target === auto) return;
+      autoZoomRef.current = target;
+      setZoom(target);
+    };
     const observer =
-      typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(schedule);
+      typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(onResize);
     observer?.observe(scroller);
     return () => {
       scroller.removeEventListener('scroll', schedule);
-      scroller.removeEventListener('wheel', onWheel);
+      scroller.removeEventListener('wheel', onScrollerWheel);
+      wheelRef.current = undefined;
       observer?.disconnect();
       if (frame !== 0) cancelAnimationFrame(frame);
     };
@@ -431,6 +498,18 @@ export function Canvas(): React.JSX.Element {
           container={parentBox}
           containerMm={{ w: mm.w, h: mm.h }}
           siblings={siblings}
+          onPreview={(preview) => {
+            setLivePx(
+              preview === undefined
+                ? undefined
+                : {
+                    x0: parentBox.x + preview.x * pxPerMm,
+                    x1: parentBox.x + (preview.x + preview.w) * pxPerMm,
+                    y0: parentBox.y + preview.y * pxPerMm,
+                    y1: parentBox.y + (preview.y + preview.h) * pxPerMm,
+                  },
+            );
+          }}
           zoom={zoom}
           label={`${messages.frame}: ${only}`}
           onCommit={(value, coalesceKey) => {
@@ -494,7 +573,7 @@ export function Canvas(): React.JSX.Element {
     if (dx !== 0 || dy !== 0) scroller.scrollBy(dx, dy);
   }, [only, measured, zoom]);
 
-  const selectionRange = selectedBoxes.reduce<
+  const selectionBase = selectedBoxes.reduce<
     { x0: number; x1: number; y0: number; y1: number } | undefined
   >(
     (range, { box }) =>
@@ -508,6 +587,7 @@ export function Canvas(): React.JSX.Element {
           },
     undefined,
   );
+  const selectionRange = livePx ?? selectionBase;
   const rangeX =
     selectionRange === undefined
       ? undefined
@@ -529,6 +609,7 @@ export function Canvas(): React.JSX.Element {
         pageMm={size.w / PX_PER_MM}
         range={rangeX}
         label={messages.ui.rulerHorizontal}
+        scroller={scrollRef}
       />
       <Ruler
         orientation="y"
@@ -539,6 +620,7 @@ export function Canvas(): React.JSX.Element {
         pageMm={size.h / PX_PER_MM}
         range={rangeY}
         label={messages.ui.rulerVertical}
+        scroller={scrollRef}
       />
       <div
         className="dsd-canvas"
@@ -549,6 +631,7 @@ export function Canvas(): React.JSX.Element {
         role="region"
         aria-label={messages.canvas}
         data-testid="canvas"
+        data-drop={ctx.dragging && drop !== undefined ? (drop.ok ? 'ok' : 'refused') : undefined}
       >
         {ctx.truncations.length > 0 ? (
           <div className="dsd-note" role="status" data-testid="canvas-truncated">
@@ -558,19 +641,25 @@ export function Canvas(): React.JSX.Element {
               .join(', ')}
           </div>
         ) : null}
-        {isEmptyDocument(state.document) ? (
-          <div className="dsd-canvas-empty">
-            <EmptyState
-              icon="layers"
-              title={messages.ui.emptyCanvasTitle}
-              hint={messages.ui.emptyCanvasHint}
-            />
+        {ctx.dragging && drop?.ok === false ? (
+          <div className="dsd-drop-hint" role="status">
+            {messages.ui.dropInside}
           </div>
         ) : null}
         <div style={{ width: size.w * zoom, height: size.h * zoom }}>
           <div ref={stageRef} className="dsd-stage" style={{ transform: `scale(${String(zoom)})` }}>
             <div ref={hostRef} />
             <div className="dsd-overlay" data-testid="overlay">
+              {isEmptyDocument(state.document) ? (
+                <div className="dsd-canvas-empty">
+                  <EmptyState
+                    icon="layers"
+                    title={messages.ui.emptyCanvasTitle}
+                    hint={messages.ui.emptyCanvasHint}
+                  />
+                </div>
+              ) : null}
+
               {columnBoxes === undefined ? null : (
                 <>
                   <div className="dsd-col-band" style={boxStyle(columnBoxes.band)} />

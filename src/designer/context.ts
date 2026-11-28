@@ -63,6 +63,7 @@ export interface DesignerContextValue {
   readonly locks: { readonly isLocked: (path: readonly string[]) => boolean };
   readonly hiddenIds: ReadonlySet<string>;
   readonly announce: (message: string) => void;
+  readonly initialFit: 'width' | 'page' | undefined;
   readonly canvasApi: { current: CanvasApi | undefined };
   readonly dragging: boolean;
   readonly drop: DropTarget | undefined;

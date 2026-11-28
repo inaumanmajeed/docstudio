@@ -50,8 +50,11 @@ async function buildAppBundle(): Promise<string> {
 }
 
 function appBundle(): Promise<string> {
-  bundle ??= buildAppBundle();
-  return bundle;
+  if (process.env['DOCSTUDIO_HOST_CACHE'] === '1') {
+    bundle ??= buildAppBundle();
+    return bundle;
+  }
+  return buildAppBundle();
 }
 
 export interface ExampleHostOptions {

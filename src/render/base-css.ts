@@ -11,4 +11,5 @@ export const BASE_CSS =
   '.ds-zebra tbody.ds-body tr:nth-child(even) .ds-td{background-color:#f4f4f4}' +
   '.ds-avoid tr{break-inside:avoid}' +
   '.ds-footer .ds-td{font-weight:bold;border-block-end:0}' +
-  '.ds-empty{text-align:center}';
+  '.ds-empty{text-align:center}' +
+  '.ds-barcode svg,.ds-qr svg{display:block;width:100%;height:100%}';

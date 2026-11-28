@@ -3,6 +3,7 @@ import { useDesigner, useEditorState } from './context.js';
 import { insertTarget } from './insert-target.js';
 import { typeLabel } from './messages.js';
 import { Icon, typeIcon } from './ui/icons.js';
+import { Group } from './ui/primitives.js';
 
 function ToolItem(props: { readonly type: string }): React.JSX.Element {
   const ctx = useDesigner();
@@ -56,8 +57,8 @@ export function Toolbox(): React.JSX.Element {
     .filter((type) => Object.hasOwn(ctx.factories, type))
     .sort();
   const categories = [
-    { label: ui.categoryContent, items: types.filter((type) => CONTENT.has(type)) },
-    { label: ui.categoryLayout, items: types.filter((type) => LAYOUT.has(type)) },
+    { label: ui.groupContent, items: types.filter((type) => CONTENT.has(type)) },
+    { label: ui.groupLayout, items: types.filter((type) => LAYOUT.has(type)) },
     { label: ui.categoryData, items: types.filter((type) => DATA.has(type)) },
     {
       label: ui.categoryOther,
@@ -68,14 +69,13 @@ export function Toolbox(): React.JSX.Element {
     <section className="dsd-panel dsd-toolbox" aria-label={ctx.messages.toolbox}>
       <h2>{ctx.messages.toolbox}</h2>
       {categories.map((category) => (
-        <div key={category.label}>
-          <h3 className="dsd-cat">{category.label}</h3>
+        <Group key={category.label} title={category.label}>
           <div className="dsd-tools">
             {category.items.map((type) => (
               <ToolItem key={type} type={type} />
             ))}
           </div>
-        </div>
+        </Group>
       ))}
     </section>
   );

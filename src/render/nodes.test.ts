@@ -604,6 +604,39 @@ describe('barcodes', () => {
     expect(result.html).toContain('class="ds-barcode');
     expect(result.diagnostics.map((d) => d.path)).toEqual(['/body/1/value', '/body/2/value']);
   });
+  it('fits the symbol to its box and lets a frame size a QR code', () => {
+    const result = html([
+      {
+        kind: 'fixed',
+        id: 'f',
+        style: STYLE,
+        size: { w: 100, h: 50 },
+        children: [
+          {
+            kind: 'qr',
+            id: 'q',
+            style: STYLE,
+            value: 'hello',
+            frame: { x: 1, y: 2, w: 40, h: 12 },
+          },
+          {
+            kind: 'barcode',
+            id: 'b',
+            style: STYLE,
+            value: 'CERT-0042',
+            format: 'code128',
+            frame: { x: 5, y: 6, w: 77, h: 20 },
+          },
+        ],
+      },
+    ]);
+    expect(result.html).toContain(
+      '.ds-barcode svg,.ds-qr svg{display:block;width:100%;height:100%}',
+    );
+    expect(result.html).toContain('width:40mm');
+    expect(result.html).toContain('height:12mm');
+    expect(result.html).not.toContain('width:25mm');
+  });
   it('keeps the default size unless a frame or explicit size sets one', () => {
     const plain = html([
       { kind: 'barcode', id: 'a', style: STYLE, value: 'CERT-0042', format: 'code128' },

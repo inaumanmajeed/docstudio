@@ -186,20 +186,18 @@ export interface UiMessages {
   readonly viewPdf: string;
   readonly saved: string;
   readonly unsaved: string;
-  readonly categoryContent: string;
-  readonly categoryLayout: string;
   readonly categoryData: string;
   readonly categoryOther: string;
   readonly emptyCanvasTitle: string;
   readonly emptyCanvasHint: string;
-  readonly nodeCount: string;
-  readonly show: string;
-  readonly hide: string;
-  readonly noLayers: string;
   readonly rulerHorizontal: string;
   readonly rulerVertical: string;
   readonly fitWidth: string;
   readonly fitPage: string;
+  readonly dropInside: string;
+  readonly groupContent: string;
+  readonly groupLayout: string;
+  readonly groupLogic: string;
   readonly fixedPosition: string;
   readonly flowPosition: string;
 }
@@ -455,8 +453,8 @@ export const DEFAULT_MIGRATION_MESSAGES: MigrationMessages = {
 };
 
 export const DEFAULT_UI_MESSAGES: UiMessages = {
-  togglePanelStart: 'Toggle tools panel',
-  togglePanelEnd: 'Toggle properties panel',
+  togglePanelStart: 'Tools panel',
+  togglePanelEnd: 'Properties panel',
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   viewScreen: 'Screen',
@@ -464,20 +462,18 @@ export const DEFAULT_UI_MESSAGES: UiMessages = {
   viewPdf: 'PDF',
   saved: 'All changes saved',
   unsaved: 'Unsaved changes',
-  categoryContent: 'Content',
-  categoryLayout: 'Layout',
   categoryData: 'Data',
   categoryOther: 'Other',
   emptyCanvasTitle: 'Start designing',
-  emptyCanvasHint: 'Click a component in the toolbox, or drag one onto the page.',
-  nodeCount: 'elements',
-  show: 'Show',
-  hide: 'Hide',
-  noLayers: 'Nothing here yet',
-  rulerHorizontal: 'Horizontal ruler in millimetres',
-  rulerVertical: 'Vertical ruler in millimetres',
+  emptyCanvasHint: 'Click or drag a component onto the page.',
+  rulerHorizontal: 'Horizontal ruler (mm)',
+  rulerVertical: 'Vertical ruler (mm)',
   fitWidth: 'Fit width',
   fitPage: 'Fit page',
+  dropInside: 'Drop inside the page',
+  groupContent: 'Content',
+  groupLayout: 'Layout',
+  groupLogic: 'Logic',
   fixedPosition: 'Fixed position',
   flowPosition: 'Flow layout',
 };

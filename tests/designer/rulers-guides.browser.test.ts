@@ -406,3 +406,70 @@ describe('toolbox layout', () => {
     }
   });
 });
+
+describe('ruler feedback while dragging', () => {
+  it('shows a red pointer marker with the coordinate on both rulers during a toolbox drag', async () => {
+    const page = await openGolden(browser, 'flow-report');
+    try {
+      const tool = await page.locator('[data-tool="text"]').boundingBox();
+      const canvas = await page.getByTestId('canvas').boundingBox();
+      if (tool === null || canvas === null) throw new Error('missing');
+      await page.mouse.move(tool.x + 20, tool.y + 15);
+      await page.mouse.down();
+      await page.mouse.move(tool.x + 50, tool.y + 30, { steps: 4 });
+      await page.mouse.move(canvas.x + 300, canvas.y + 200, { steps: 8 });
+      await page.waitForSelector('[data-testid="ruler-marker-x"]');
+      await page.waitForSelector('[data-testid="ruler-marker-y"]');
+      const marks = await page.evaluate(() => ({
+        x: Number(
+          document.querySelector('[data-testid="ruler-marker-x"]')?.getAttribute('data-mm'),
+        ),
+        y: Number(
+          document.querySelector('[data-testid="ruler-marker-y"]')?.getAttribute('data-mm'),
+        ),
+        colour: getComputedStyle(
+          document.querySelector('[data-testid="ruler-marker-x"] line') ?? document.body,
+        ).stroke,
+      }));
+      const expected = await page.evaluate(() => {
+        const stage = document.querySelector('.dsd-stage')?.getBoundingClientRect();
+        return stage === undefined ? undefined : { left: stage.left, top: stage.top };
+      });
+      expect(Math.abs(marks.x - (canvas.x + 300 - (expected?.left ?? 0)) / PX_PER_MM)).toBeLessThan(
+        1,
+      );
+      expect(Math.abs(marks.y - (canvas.y + 200 - (expected?.top ?? 0)) / PX_PER_MM)).toBeLessThan(
+        1,
+      );
+      expect(marks.colour).toBe('rgb(240, 68, 56)');
+      await page.mouse.up();
+    } finally {
+      await page.close();
+    }
+  });
+
+  it('moves the selection range on the rulers while a frame is dragged', async () => {
+    const page = await openGolden(browser, 'certificate');
+    try {
+      await page.evaluate(() => {
+        globalThis.__editor?.select(['qr']);
+      });
+      await page.getByTestId('frame-editor').waitFor();
+      const startRange = async (): Promise<number> =>
+        page.evaluate(() =>
+          Number(document.querySelector('[data-testid="ruler-range-x"]')?.getAttribute('x')),
+        );
+      const before = await startRange();
+      const box = await stableBox(page, 'frame-editor');
+      const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      await page.mouse.move(from.x, from.y);
+      await page.mouse.down();
+      await page.mouse.move(from.x + 12 * PX_PER_MM, from.y, { steps: 6 });
+      const during = await startRange();
+      expect(during - before).toBeGreaterThan(8 * PX_PER_MM);
+      await page.mouse.up();
+    } finally {
+      await page.close();
+    }
+  });
+});
