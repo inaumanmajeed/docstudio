@@ -319,13 +319,21 @@ export const ids: readonly string[] = [
   const budget: unknown = JSON.parse(
     readFileSync(join(root, 'scripts', 'size-budget.json'), 'utf8'),
   );
-  const budgetEntries: readonly (readonly [string, string])[] = [
-    ['coreEntry', 'docstudio/core'],
-    ['renderEntry', 'docstudio/render'],
-    ['pdfEntry', 'docstudio/pdf'],
-    ['rootEntry', 'docstudio'],
+  const designerPeers = [
+    'react',
+    'react-dom',
+    'react/jsx-runtime',
+    'react-dom/client',
+    '@dnd-kit/core',
   ];
-  for (const [key, specifier] of budgetEntries) {
+  const budgetEntries: readonly (readonly [string, string, readonly string[]])[] = [
+    ['coreEntry', 'docstudio/core', []],
+    ['renderEntry', 'docstudio/render', []],
+    ['designerEntry', 'docstudio/designer', designerPeers],
+    ['pdfEntry', 'docstudio/pdf', []],
+    ['rootEntry', 'docstudio', []],
+  ];
+  for (const [key, specifier, peers] of budgetEntries) {
     const limits = isRecord(budget) && isRecord(budget[key]) ? budget[key] : undefined;
     const maxMinified = limits?.['maxMinifiedBytes'];
     const maxGzip = limits?.['maxGzipBytes'];
@@ -339,6 +347,7 @@ export const ids: readonly string[] = [
       platform: 'browser',
       minify: true,
       treeShaking: true,
+      external: [...peers],
       logLevel: 'silent',
       absWorkingDir: consumer,
     });
