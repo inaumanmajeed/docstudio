@@ -131,6 +131,9 @@ function valueAt(root: JsonValue | undefined, path: readonly string[]): JsonValu
   return current;
 }
 
+const REGIONS = ['header', 'footer'] as const;
+const REGION_HEIGHT: FieldSpec = { key: 'height', kind: 'number', required: true, min: 0 };
+
 export function Inspector(): React.JSX.Element {
   const ctx = useDesigner();
   const { editor, messages } = ctx;
@@ -164,6 +167,30 @@ export function Inspector(): React.JSX.Element {
             />
           );
         })}
+        {REGIONS.some((region) => isJsonObject(valueAt(state.document, ['page', region]))) ? (
+          <h3>{messages.regions}</h3>
+        ) : null}
+        {REGIONS.filter((region) => isJsonObject(valueAt(state.document, ['page', region]))).map(
+          (region) => {
+            const path = ['page', region, 'height'];
+            return (
+              <Field
+                key={path.join('.')}
+                spec={REGION_HEIGHT}
+                label={`${region} height`}
+                value={valueAt(state.document, path)}
+                disabled={ctx.readOnly}
+                onCommit={(value) => {
+                  const result = editor.execute(
+                    { kind: 'set', target: { kind: 'template' }, path, value },
+                    { coalesceKey: `template:${path.join('.')}` },
+                  );
+                  if (!result.ok) ctx.announce(`${messages.refused}: ${result.reason}`);
+                }}
+              />
+            );
+          },
+        )}
       </section>
     );
   }

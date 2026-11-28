@@ -10,6 +10,7 @@ export interface Messages {
   readonly problems: string;
   readonly canvas: string;
   readonly page: string;
+  readonly regions: string;
   readonly header: string;
   readonly footer: string;
   readonly body: string;
@@ -57,6 +58,7 @@ export const DEFAULT_MESSAGES: Messages = {
   problems: 'Problems',
   canvas: 'Document canvas',
   page: 'Page',
+  regions: 'Page regions',
   header: 'Header',
   footer: 'Footer',
   body: 'Body',
