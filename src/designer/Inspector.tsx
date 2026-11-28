@@ -152,6 +152,9 @@ export function Inspector(): React.JSX.Element {
         <Icon name={typeIcon(entry.type)} size={18} />
         <strong>{typeLabel(messages, entry.type)}</strong>
         <code>{entry.id}</code>
+        <span className="dsd-chip-tag" data-position={frameOwner ? 'fixed' : 'flow'}>
+          {frameOwner ? messages.ui.fixedPosition : messages.ui.flowPosition}
+        </span>
       </div>
       <div className="dsd-actions">
         <button

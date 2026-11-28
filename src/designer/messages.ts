@@ -196,6 +196,12 @@ export interface UiMessages {
   readonly show: string;
   readonly hide: string;
   readonly noLayers: string;
+  readonly rulerHorizontal: string;
+  readonly rulerVertical: string;
+  readonly fitWidth: string;
+  readonly fitPage: string;
+  readonly fixedPosition: string;
+  readonly flowPosition: string;
 }
 
 export interface Messages {
@@ -468,6 +474,12 @@ export const DEFAULT_UI_MESSAGES: UiMessages = {
   show: 'Show',
   hide: 'Hide',
   noLayers: 'Nothing here yet',
+  rulerHorizontal: 'Horizontal ruler in millimetres',
+  rulerVertical: 'Vertical ruler in millimetres',
+  fitWidth: 'Fit width',
+  fitPage: 'Fit page',
+  fixedPosition: 'Fixed position',
+  flowPosition: 'Flow layout',
 };
 
 export const DEFAULT_MESSAGES: Messages = {

@@ -1,5 +1,13 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core';
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { JsonObject, JsonValue } from '../core/index.js';
 import { buildCanvasHtml, FRAME_CSP } from './canvas-html.js';
 import { useDesigner, useEditorState } from './context.js';
@@ -20,6 +28,17 @@ import { libraryStore } from './library.js';
 import { visibleColumns } from './table-map.js';
 import { isJsonObject, mapRdtId } from './model.js';
 import { EmptyState } from './ui/primitives.js';
+import { Ruler } from './Ruler.js';
+import {
+  EMPTY_METRICS,
+  PX_PER_MM,
+  clampZoom,
+  fitZoom,
+  sameMetrics,
+  scrollForAnchor,
+  viewToMm,
+  type ViewportMetrics,
+} from './viewport.js';
 
 const DEFAULT_PAGE_WIDTH = 794;
 
@@ -124,6 +143,33 @@ export function Canvas(): React.JSX.Element {
   const [measured, setMeasured] = useState<Measured | undefined>(undefined);
   const [hover, setHover] = useState<string | undefined>(undefined);
   const [size, setSize] = useState({ w: DEFAULT_PAGE_WIDTH, h: 1123 });
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [metrics, setMetrics] = useState<ViewportMetrics>(EMPTY_METRICS);
+  const anchorRef = useRef<{ mmX: number; mmY: number; x: number; y: number } | undefined>(
+    undefined,
+  );
+  const sizeRef = useRef(size);
+  sizeRef.current = size;
+  const zoomRef = useRef(zoom);
+  zoomRef.current = zoom;
+  const measureViewport = useCallback(() => {
+    const scroller = scrollRef.current;
+    const stage = stageRef.current;
+    if (scroller === null || stage === null) return;
+    const outer = scroller.getBoundingClientRect();
+    const inner = stage.getBoundingClientRect();
+    const round = (value: number): number => Math.round(value * 100) / 100;
+    const next: ViewportMetrics = {
+      originX: round(inner.left - outer.left + scroller.scrollLeft),
+      originY: round(inner.top - outer.top + scroller.scrollTop),
+      scrollLeft: scroller.scrollLeft,
+      scrollTop: scroller.scrollTop,
+      zoom: zoomRef.current,
+      width: scroller.clientWidth,
+      height: scroller.clientHeight,
+    };
+    setMetrics((previous) => (sameMetrics(previous, next) ? previous : next));
+  }, []);
   const { setNodeRef } = useDroppable({ id: 'canvas' });
   indexRef.current = state.index;
   measuredRef.current = measured;
@@ -218,7 +264,96 @@ export function Canvas(): React.JSX.Element {
     }
   }, [state.index]);
 
+  const setZoom = ctx.setZoom;
+  useLayoutEffect(() => {
+    const scroller = scrollRef.current;
+    const anchor = anchorRef.current;
+    measureViewport();
+    if (scroller === null || anchor === undefined) return;
+    anchorRef.current = undefined;
+    const stage = stageRef.current;
+    if (stage === null) return;
+    const outer = scroller.getBoundingClientRect();
+    const inner = stage.getBoundingClientRect();
+    scroller.scrollLeft = scrollForAnchor(
+      anchor.mmX,
+      anchor.x,
+      inner.left - outer.left + scroller.scrollLeft,
+      zoom,
+    );
+    scroller.scrollTop = scrollForAnchor(
+      anchor.mmY,
+      anchor.y,
+      inner.top - outer.top + scroller.scrollTop,
+      zoom,
+    );
+    measureViewport();
+  }, [zoom, size, measureViewport]);
+
+  useEffect(() => {
+    const scroller = scrollRef.current;
+    if (scroller === null) return undefined;
+    let frame = 0;
+    const schedule = (): void => {
+      if (frame !== 0) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        measureViewport();
+      });
+    };
+    const onWheel = (event: WheelEvent): void => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const outer = scroller.getBoundingClientRect();
+      const inner = stageRef.current?.getBoundingClientRect();
+      if (inner === undefined) return;
+      const current = zoomRef.current;
+      const next = clampZoom(current * Math.exp(-event.deltaY * 0.0025));
+      if (next === current) return;
+      const x = event.clientX - outer.left;
+      const y = event.clientY - outer.top;
+      anchorRef.current = {
+        mmX: viewToMm(
+          x,
+          inner.left - outer.left + scroller.scrollLeft,
+          scroller.scrollLeft,
+          current,
+        ),
+        mmY: viewToMm(y, inner.top - outer.top + scroller.scrollTop, scroller.scrollTop, current),
+        x,
+        y,
+      };
+      setZoom(next);
+    };
+    scroller.addEventListener('scroll', schedule, { passive: true });
+    scroller.addEventListener('wheel', onWheel, { passive: false });
+    const observer =
+      typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(schedule);
+    observer?.observe(scroller);
+    return () => {
+      scroller.removeEventListener('scroll', schedule);
+      scroller.removeEventListener('wheel', onWheel);
+      observer?.disconnect();
+      if (frame !== 0) cancelAnimationFrame(frame);
+    };
+  }, [measureViewport, setZoom]);
+
   ctx.canvasApi.current = {
+    fit(mode) {
+      const scroller = scrollRef.current;
+      if (scroller === null) return;
+      const page = sizeRef.current;
+      setZoom(
+        fitZoom(
+          { width: scroller.clientWidth, height: scroller.clientHeight },
+          { width: page.w, height: page.h },
+          mode,
+          16,
+        ),
+      );
+      scroller.scrollLeft = 0;
+      scroller.scrollTop = 0;
+    },
     resolveAt(clientX, clientY, dragged: Dragged) {
       const rect = stageRef.current?.getBoundingClientRect();
       const current = measuredRef.current;
@@ -330,72 +465,150 @@ export function Canvas(): React.JSX.Element {
   const firstBox = only === undefined ? undefined : measured?.all.get(only)?.[0];
   const drop = ctx.drop;
 
+  const revealedRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (only === undefined) {
+      revealedRef.current = undefined;
+      return;
+    }
+    const box = measured?.all.get(only)?.[0];
+    const scroller = scrollRef.current;
+    const stage = stageRef.current;
+    if (box === undefined || scroller === null || stage === null || revealedRef.current === only)
+      return;
+    revealedRef.current = only;
+    const outer = scroller.getBoundingClientRect();
+    const inner = stage.getBoundingClientRect();
+    const margin = 48;
+    const left = inner.left + box.x * zoom - outer.left;
+    const right = left + box.w * zoom;
+    const top = inner.top + box.y * zoom - outer.top;
+    const bottom = top + box.h * zoom;
+    const shift = (start: number, end: number, extent: number): number => {
+      if (start < margin) return start - margin;
+      if (end > extent - margin) return Math.min(end - (extent - margin), start - margin);
+      return 0;
+    };
+    const dx = shift(left, right, scroller.clientWidth);
+    const dy = shift(top, bottom, scroller.clientHeight);
+    if (dx !== 0 || dy !== 0) scroller.scrollBy(dx, dy);
+  }, [only, measured, zoom]);
+
+  const selectionRange = selectedBoxes.reduce<
+    { x0: number; x1: number; y0: number; y1: number } | undefined
+  >(
+    (range, { box }) =>
+      range === undefined
+        ? { x0: box.x, x1: box.x + box.w, y0: box.y, y1: box.y + box.h }
+        : {
+            x0: Math.min(range.x0, box.x),
+            x1: Math.max(range.x1, box.x + box.w),
+            y0: Math.min(range.y0, box.y),
+            y1: Math.max(range.y1, box.y + box.h),
+          },
+    undefined,
+  );
+  const rangeX =
+    selectionRange === undefined
+      ? undefined
+      : { start: selectionRange.x0 / PX_PER_MM, end: selectionRange.x1 / PX_PER_MM };
+  const rangeY =
+    selectionRange === undefined
+      ? undefined
+      : { start: selectionRange.y0 / PX_PER_MM, end: selectionRange.y1 / PX_PER_MM };
+
   return (
-    <div
-      className="dsd-canvas"
-      ref={setNodeRef}
-      role="region"
-      aria-label={messages.canvas}
-      data-testid="canvas"
-    >
-      {ctx.truncations.length > 0 ? (
-        <div className="dsd-note" role="status" data-testid="canvas-truncated">
-          {messages.canvasTruncated}{' '}
-          {ctx.truncations
-            .map((entry) => `${entry.path} (${String(entry.shown)} of ${String(entry.total)})`)
-            .join(', ')}
-        </div>
-      ) : null}
-      {isEmptyDocument(state.document) ? (
-        <div className="dsd-canvas-empty">
-          <EmptyState
-            icon="layers"
-            title={messages.ui.emptyCanvasTitle}
-            hint={messages.ui.emptyCanvasHint}
-          />
-        </div>
-      ) : null}
-      <div style={{ width: size.w * zoom, height: size.h * zoom }}>
-        <div ref={stageRef} className="dsd-stage" style={{ transform: `scale(${String(zoom)})` }}>
-          <div ref={hostRef} />
-          <div className="dsd-overlay" data-testid="overlay">
-            {columnBoxes === undefined ? null : (
-              <>
-                <div className="dsd-col-band" style={boxStyle(columnBoxes.band)} />
-                <div
-                  className="dsd-col-sel"
-                  data-testid="column-overlay"
-                  data-column={columnSelection?.columnId}
-                  style={boxStyle(columnBoxes.header)}
-                />
-              </>
-            )}
-            {hoverBoxes.map((box, i) => (
-              <div key={`h${String(i)}`} className="dsd-hover" style={boxStyle(box)} />
-            ))}
-            {frameEditor === undefined
-              ? selectedBoxes.map(({ id, box }, i) => (
+    <div className="dsd-workspace" data-testid="workspace">
+      <div className="dsd-ruler-corner" aria-hidden="true" />
+      <Ruler
+        orientation="x"
+        origin={metrics.originX}
+        scroll={metrics.scrollLeft}
+        zoom={zoom}
+        length={Math.max(0, metrics.width)}
+        pageMm={size.w / PX_PER_MM}
+        range={rangeX}
+        label={messages.ui.rulerHorizontal}
+      />
+      <Ruler
+        orientation="y"
+        origin={metrics.originY}
+        scroll={metrics.scrollTop}
+        zoom={zoom}
+        length={Math.max(0, metrics.height)}
+        pageMm={size.h / PX_PER_MM}
+        range={rangeY}
+        label={messages.ui.rulerVertical}
+      />
+      <div
+        className="dsd-canvas"
+        ref={(element) => {
+          scrollRef.current = element;
+          setNodeRef(element);
+        }}
+        role="region"
+        aria-label={messages.canvas}
+        data-testid="canvas"
+      >
+        {ctx.truncations.length > 0 ? (
+          <div className="dsd-note" role="status" data-testid="canvas-truncated">
+            {messages.canvasTruncated}{' '}
+            {ctx.truncations
+              .map((entry) => `${entry.path} (${String(entry.shown)} of ${String(entry.total)})`)
+              .join(', ')}
+          </div>
+        ) : null}
+        {isEmptyDocument(state.document) ? (
+          <div className="dsd-canvas-empty">
+            <EmptyState
+              icon="layers"
+              title={messages.ui.emptyCanvasTitle}
+              hint={messages.ui.emptyCanvasHint}
+            />
+          </div>
+        ) : null}
+        <div style={{ width: size.w * zoom, height: size.h * zoom }}>
+          <div ref={stageRef} className="dsd-stage" style={{ transform: `scale(${String(zoom)})` }}>
+            <div ref={hostRef} />
+            <div className="dsd-overlay" data-testid="overlay">
+              {columnBoxes === undefined ? null : (
+                <>
+                  <div className="dsd-col-band" style={boxStyle(columnBoxes.band)} />
                   <div
-                    key={`${id}${String(i)}`}
-                    className="dsd-sel"
-                    data-selected={id}
-                    style={boxStyle(box)}
+                    className="dsd-col-sel"
+                    data-testid="column-overlay"
+                    data-column={columnSelection?.columnId}
+                    style={boxStyle(columnBoxes.header)}
                   />
-                ))
-              : frameEditor}
-            {frameEditor === undefined &&
-            only !== undefined &&
-            firstBox !== undefined &&
-            !ctx.readOnly ? (
-              <MoveHandle id={only} box={firstBox} label={messages.dragHandle} />
-            ) : null}
-            {drop?.ok === true ? (
-              <div
-                className="dsd-indicator"
-                data-testid="drop-indicator"
-                style={boxStyle(drop.indicator)}
-              />
-            ) : null}
+                </>
+              )}
+              {hoverBoxes.map((box, i) => (
+                <div key={`h${String(i)}`} className="dsd-hover" style={boxStyle(box)} />
+              ))}
+              {frameEditor === undefined
+                ? selectedBoxes.map(({ id, box }, i) => (
+                    <div
+                      key={`${id}${String(i)}`}
+                      className="dsd-sel"
+                      data-selected={id}
+                      style={boxStyle(box)}
+                    />
+                  ))
+                : frameEditor}
+              {frameEditor === undefined &&
+              only !== undefined &&
+              firstBox !== undefined &&
+              !ctx.readOnly ? (
+                <MoveHandle id={only} box={firstBox} label={messages.dragHandle} />
+              ) : null}
+              {drop?.ok === true ? (
+                <div
+                  className="dsd-indicator"
+                  data-testid="drop-indicator"
+                  style={boxStyle(drop.indicator)}
+                />
+              ) : null}
+            </div>
           </div>
         </div>
       </div>

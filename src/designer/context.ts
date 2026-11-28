@@ -25,6 +25,7 @@ export interface ColumnSelection {
 
 export interface CanvasApi {
   resolveAt(clientX: number, clientY: number, dragged: Dragged): DropTarget;
+  fit(mode: 'width' | 'page'): void;
 }
 
 export interface DesignerContextValue {

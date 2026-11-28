@@ -87,9 +87,9 @@ export interface DesignerProps {
 }
 
 const EMPTY_TEMPLATE: JsonValue = { schemaVersion: '1.0.0', body: [] };
-const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-const START_PANEL = { initial: 240, min: 180, max: 480 } as const;
-const END_PANEL = { initial: 320, min: 240, max: 560 } as const;
+const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+const START_PANEL = { initial: 264, min: 232, max: 480 } as const;
+const END_PANEL = { initial: 340, min: 280, max: 560 } as const;
 type Tab = 'inspector' | 'data' | 'library' | 'json' | 'problems';
 const DEFAULT_PREVIEW_ROWS = 50;
 const NO_DESCRIPTORS: readonly FormatterDescriptor[] = [];
@@ -561,16 +561,32 @@ export function Designer(props: DesignerProps): React.JSX.Element {
                   setZoom(Number(event.target.value));
                 }}
               >
-                {ZOOMS.map((z) => (
-                  <option key={z} value={String(z)}>{`${String(Math.round(z * 100))}%`}</option>
-                ))}
+                {(ZOOMS.includes(zoom) ? ZOOMS : [...ZOOMS, zoom].sort((a, b) => a - b)).map(
+                  (z) => (
+                    <option key={z} value={String(z)}>{`${String(Math.round(z * 100))}%`}</option>
+                  ),
+                )}
               </select>
               <IconButton
                 icon="zoomIn"
                 label={ui.zoomIn}
-                disabled={zoom >= (ZOOMS[ZOOMS.length - 1] ?? 2)}
+                disabled={zoom >= (ZOOMS[ZOOMS.length - 1] ?? 4)}
                 onClick={() => {
                   setZoom(ZOOMS.find((z) => z > zoom) ?? zoom);
+                }}
+              />
+              <IconButton
+                icon="fitWidth"
+                label={ui.fitWidth}
+                onClick={() => {
+                  canvasApi.current?.fit('width');
+                }}
+              />
+              <IconButton
+                icon="fitPage"
+                label={ui.fitPage}
+                onClick={() => {
+                  canvasApi.current?.fit('page');
                 }}
               />
             </div>

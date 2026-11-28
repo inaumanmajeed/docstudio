@@ -261,7 +261,10 @@ function LayerRow(props: {
           {label}
         </span>
         {hiddenByCondition ? (
-          <span className="dsd-muted">{`(${ctx.messages.content.hiddenByCondition})`}</span>
+          <span className="dsd-cond" title={ctx.messages.content.hiddenByCondition}>
+            <Icon name="eyeOff" size={12} />
+            <span className="dsd-sr">{`(${ctx.messages.content.hiddenByCondition})`}</span>
+          </span>
         ) : null}
         {region === undefined ? (
           <button

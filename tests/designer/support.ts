@@ -68,7 +68,7 @@ export async function openDesigner(browser: Browser, options: OpenOptions): Prom
   }).replaceAll('<', '\\u003c');
   const bundle = await bundleHarness();
   await page.setContent(
-    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Designer</title></head><body><div id="root"></div><script>window.__boot = ${boot};</script><script>${bundle}</script></body></html>`,
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Designer</title><style>html,body{margin:0;height:100%}#root{height:100%}</style></head><body><div id="root"></div><script>window.__boot = ${boot};</script><script>${bundle}</script></body></html>`,
   );
   await page.waitForSelector('[data-testid="designer"]');
   await page.waitForFunction(() => {

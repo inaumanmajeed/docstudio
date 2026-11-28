@@ -48,6 +48,8 @@ const PATHS = {
   lock: 'M4.5 7.5h7v6h-7zM6 7.5V5.5a2 2 0 0 1 4 0v2',
   monitor: 'M2.5 3h11v8h-11zM6 14h4M8 11v3',
   print: 'M4.5 6V2.5h7V6M4.5 11.5h-2v-5h11v5h-2M4.5 9.5h7v4h-7z',
+  fitWidth: 'M2 3v10M14 3v10M5 8h6M5 8l2-2M5 8l2 2M11 8 9 6M11 8l-2 2',
+  fitPage: 'M4.5 2.5h7v11h-7zM2 5V2.5h2.5M14 5V2.5h-2.5M2 11v2.5h2.5M14 11v2.5h-2.5',
   pdf: 'M4 2.5h5.5L12.5 5.5v8h-8.5zM9.5 2.5v3h3M6 9h4M6 11h4',
 } as const;
 
