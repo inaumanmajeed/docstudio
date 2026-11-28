@@ -81,6 +81,8 @@ export function fieldFromSchema(key: string, raw: unknown, required: boolean): F
   if (schema['type'] === 'number') return { key, kind: 'number', ...bounds(schema), required };
   if (schema['type'] === 'string') return { key, kind: 'text', required };
   const parts = branches(schema);
+  const presets = parts.flatMap((part) => strings(part['enum']));
+  if (presets.length > 0) return { key, kind: 'select', options: presets, required };
   const number = parts.find((part) => part['type'] === 'number');
   if (number !== undefined) return { key, kind: 'number', ...bounds(number), required };
   const text = parts.find((part) => part['type'] === 'string');
@@ -175,4 +177,43 @@ export function parseFieldValue(field: FieldSpec, input: string): ParsedValue {
       }
     }
   }
+}
+
+export interface PathField {
+  readonly path: readonly string[];
+  readonly spec: FieldSpec;
+}
+
+function property(schema: Schema, key: string): Schema {
+  const properties = schema['properties'];
+  return isPlainObject(properties) ? resolve(properties[key]) : {};
+}
+
+export function templateFields(): readonly PathField[] {
+  const root: Schema = TEMPLATE_SCHEMA;
+  const config = property(root, 'config');
+  const page = property(config, 'page');
+  const result: PathField[] = [];
+  const pageProps = page['properties'];
+  if (isPlainObject(pageProps)) {
+    for (const key of Object.keys(pageProps)) {
+      result.push({
+        path: ['config', 'page', key],
+        spec: fieldFromSchema(key, pageProps[key], false),
+      });
+    }
+  }
+  for (const key of ['locale', 'missingData', 'theme']) {
+    const configProps = config['properties'];
+    if (isPlainObject(configProps)) {
+      result.push({ path: ['config', key], spec: fieldFromSchema(key, configProps[key], false) });
+    }
+  }
+  for (const key of ['name', 'description']) {
+    const rootProps = root['properties'];
+    if (isPlainObject(rootProps)) {
+      result.push({ path: [key], spec: fieldFromSchema(key, rootProps[key], false) });
+    }
+  }
+  return result;
 }

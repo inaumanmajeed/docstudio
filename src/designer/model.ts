@@ -172,3 +172,34 @@ export function mapRdtId(rdtId: string, index: NodeIndex): string | undefined {
   }
   return undefined;
 }
+
+export function entryForPointer(index: NodeIndex, pointer: string): NodeEntry | undefined {
+  let best: NodeEntry | undefined;
+  for (const entry of index.entries.values()) {
+    const hit = pointer === entry.pointer || pointer.startsWith(`${entry.pointer}/`);
+    if (hit && (best === undefined || entry.pointer.length > best.pointer.length)) best = entry;
+  }
+  return best;
+}
+
+export function ancestorIds(index: NodeIndex, id: string): string[] {
+  const result: string[] = [];
+  let current = index.entries.get(id);
+  while (
+    current !== undefined &&
+    (current.container.kind === 'node' || current.container.kind === 'slot')
+  ) {
+    result.push(current.container.id);
+    current = index.entries.get(current.container.id);
+  }
+  return result;
+}
+
+export function parentOf(index: NodeIndex, id: string): NodeEntry | undefined {
+  const entry = index.entries.get(id);
+  if (entry === undefined) return undefined;
+  const container = entry.container;
+  return container.kind === 'node' || container.kind === 'slot'
+    ? index.entries.get(container.id)
+    : undefined;
+}

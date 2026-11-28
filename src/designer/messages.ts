@@ -1,0 +1,93 @@
+export interface Messages {
+  readonly undo: string;
+  readonly redo: string;
+  readonly delete: string;
+  readonly duplicate: string;
+  readonly toolbox: string;
+  readonly layers: string;
+  readonly inspector: string;
+  readonly json: string;
+  readonly problems: string;
+  readonly canvas: string;
+  readonly page: string;
+  readonly header: string;
+  readonly footer: string;
+  readonly body: string;
+  readonly noSelection: string;
+  readonly noProblems: string;
+  readonly apply: string;
+  readonly revert: string;
+  readonly zoom: string;
+  readonly target: string;
+  readonly style: string;
+  readonly frame: string;
+  readonly size: string;
+  readonly properties: string;
+  readonly name: string;
+  readonly wrap: string;
+  readonly unwrap: string;
+  readonly moveUp: string;
+  readonly moveDown: string;
+  readonly indent: string;
+  readonly outdent: string;
+  readonly locked: string;
+  readonly refused: string;
+  readonly inserted: string;
+  readonly moved: string;
+  readonly deleted: string;
+  readonly undone: string;
+  readonly redone: string;
+  readonly invalidJson: string;
+  readonly applied: string;
+  readonly dragHandle: string;
+  readonly nodeTypes: Readonly<Record<string, string>>;
+}
+
+export const DEFAULT_MESSAGES: Messages = {
+  undo: 'Undo',
+  redo: 'Redo',
+  delete: 'Delete',
+  duplicate: 'Duplicate',
+  toolbox: 'Toolbox',
+  layers: 'Layers',
+  inspector: 'Inspector',
+  json: 'JSON',
+  problems: 'Problems',
+  canvas: 'Document canvas',
+  page: 'Page',
+  header: 'Header',
+  footer: 'Footer',
+  body: 'Body',
+  noSelection: 'Select an element to edit it, or edit the page settings below.',
+  noProblems: 'No problems found.',
+  apply: 'Apply',
+  revert: 'Revert',
+  zoom: 'Zoom',
+  target: 'View',
+  style: 'Style',
+  frame: 'Frame',
+  size: 'Size',
+  properties: 'Properties',
+  name: 'Name',
+  wrap: 'Wrap in stack',
+  unwrap: 'Unwrap',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  indent: 'Move into previous container',
+  outdent: 'Move out of container',
+  locked: 'Locked by configuration',
+  refused: 'Change refused',
+  inserted: 'Inserted',
+  moved: 'Moved',
+  deleted: 'Deleted',
+  undone: 'Undone',
+  redone: 'Redone',
+  invalidJson: 'The JSON is not valid',
+  applied: 'Applied',
+  dragHandle: 'Drag to reorder',
+  nodeTypes: {},
+};
+
+export function typeLabel(messages: Messages, type: string): string {
+  return messages.nodeTypes[type] ?? type;
+}

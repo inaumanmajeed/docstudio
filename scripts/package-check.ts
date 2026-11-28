@@ -88,6 +88,20 @@ async function main(): Promise<void> {
       ),
     installedNames.join(', '),
   );
+  run(
+    'npm',
+    [
+      'install',
+      '--no-save',
+      '--no-audit',
+      '--no-fund',
+      '--ignore-scripts',
+      'react@19.3.1',
+      'react-dom@19.3.1',
+      '@dnd-kit/core@6.3.1',
+    ],
+    consumer,
+  );
 
   writeFileSync(
     join(consumer, 'runtime.mjs'),

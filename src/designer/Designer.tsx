@@ -1,0 +1,397 @@
+import {
+  DndContext,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragMoveEvent,
+} from '@dnd-kit/core';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  compileLocks,
+  createDefaultRegistry,
+  type Diagnostic,
+  type FormatterRegistry,
+  type JsonValue,
+  type Registry,
+} from '../core/index.js';
+import type { RenderTarget } from '../render/index.js';
+import { Canvas } from './Canvas.js';
+import {
+  DesignerContext,
+  useEditorState,
+  type CanvasApi,
+  type DesignerContextValue,
+} from './context.js';
+import { DESIGNER_CSS } from './designer-css.js';
+import { createEditor, type Editor } from './editor.js';
+import { DEFAULT_FRAME, DEFAULT_NODE_FACTORIES, uniqueId, type NodeDefaults } from './factory.js';
+import { moveCommandIndex, type Dragged, type DropTarget } from './geometry.js';
+import { Inspector } from './Inspector.js';
+import { JsonView } from './JsonView.js';
+import { Layers, canContain, dropZone } from './Layers.js';
+import { DEFAULT_MESSAGES, type Messages } from './messages.js';
+import type { ContainerRef } from './model.js';
+import type { Patch } from './json-patch.js';
+import { Problems } from './Problems.js';
+import { Toolbox } from './Toolbox.js';
+
+export interface DesignerProps {
+  readonly editor?: Editor;
+  readonly defaultTemplate?: unknown;
+  readonly onChange?: (template: JsonValue, patch: Patch) => void;
+  readonly sampleData?: unknown;
+  readonly registry?: Registry;
+  readonly formatters?: FormatterRegistry;
+  readonly factories?: NodeDefaults;
+  readonly locks?: readonly string[];
+  readonly messages?: Partial<Messages>;
+  readonly direction?: 'ltr' | 'rtl';
+  readonly readOnly?: boolean;
+  readonly target?: RenderTarget;
+}
+
+const EMPTY_TEMPLATE: JsonValue = { schemaVersion: '1.0.0', body: [] };
+const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+type Tab = 'inspector' | 'json' | 'problems';
+
+type DragSource =
+  { readonly kind: 'tool'; readonly type: string } | { readonly kind: 'node'; readonly id: string };
+
+function dragSource(data: unknown): DragSource | undefined {
+  if (typeof data !== 'object' || data === null) return undefined;
+  const kind: unknown = Reflect.get(data, 'kind');
+  if (kind === 'tool') {
+    const type: unknown = Reflect.get(data, 'type');
+    return typeof type === 'string' ? { kind: 'tool', type } : undefined;
+  }
+  if (kind === 'node') {
+    const id: unknown = Reflect.get(data, 'id');
+    return typeof id === 'string' ? { kind: 'node', id } : undefined;
+  }
+  return undefined;
+}
+
+function rowId(data: unknown): string | undefined {
+  if (typeof data !== 'object' || data === null || Reflect.get(data, 'kind') !== 'row')
+    return undefined;
+  const id: unknown = Reflect.get(data, 'id');
+  return typeof id === 'string' ? id : undefined;
+}
+
+function pointerOf(event: DragMoveEvent | DragEndEvent): { x: number; y: number } | undefined {
+  const origin = event.activatorEvent;
+  if (!('clientX' in origin) || !('clientY' in origin)) return undefined;
+  const x: unknown = origin.clientX;
+  const y: unknown = origin.clientY;
+  if (typeof x !== 'number' || typeof y !== 'number') return undefined;
+  return { x: x + event.delta.x, y: y + event.delta.y };
+}
+
+interface Resolved {
+  readonly drop: DropTarget;
+  readonly fromCanvas: boolean;
+  readonly layer: { readonly id: string; readonly zone: 'before' | 'inside' | 'after' } | undefined;
+}
+
+export function Designer(props: DesignerProps): React.JSX.Element {
+  const registry = useMemo(() => props.registry ?? createDefaultRegistry(), [props.registry]);
+  const [editor] = useState<Editor>(
+    () =>
+      props.editor ??
+      createEditor({
+        template: props.defaultTemplate ?? EMPTY_TEMPLATE,
+        registry,
+        ...(props.formatters === undefined ? {} : { formatters: props.formatters }),
+        ...(props.factories === undefined ? {} : { factories: props.factories }),
+      }),
+  );
+  const state = useEditorState(editor);
+  const messages = useMemo<Messages>(
+    () => ({ ...DEFAULT_MESSAGES, ...props.messages }),
+    [props.messages],
+  );
+  const factories = props.factories ?? DEFAULT_NODE_FACTORIES;
+  const [target, setTarget] = useState<RenderTarget>(props.target ?? 'screen');
+  const [zoom, setZoom] = useState(1);
+  const [tab, setTab] = useState<Tab>('inspector');
+  const [announcement, setAnnouncement] = useState('');
+  const [compileDiagnostics, setCompileDiagnostics] = useState<readonly Diagnostic[]>([]);
+  const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(new Set());
+  const [resolved, setResolved] = useState<Resolved | undefined>(undefined);
+  const canvasApi = useRef<CanvasApi | undefined>(undefined);
+  const lastResolved = useRef<Resolved | undefined>(undefined);
+  const readOnly = props.readOnly ?? false;
+  const onChange = props.onChange;
+  const lockSet = useMemo(() => compileLocks(props.locks).locks, [props.locks]);
+
+  useEffect(() => {
+    if (onChange === undefined) return undefined;
+    return editor.subscribe((next, patch) => {
+      if (patch.length > 0) onChange(next.document, patch);
+    });
+  }, [editor, onChange]);
+
+  const announce = useCallback((message: string): void => {
+    setAnnouncement(message);
+  }, []);
+
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
+
+  const resolve = (event: DragMoveEvent | DragEndEvent): Resolved | undefined => {
+    const source = dragSource(event.active.data.current);
+    const pointer = pointerOf(event);
+    if (source === undefined || pointer === undefined || event.over === null) return undefined;
+    const dragged: Dragged =
+      source.kind === 'tool' ? { kind: 'new', type: source.type } : { kind: 'move', id: source.id };
+    const row = rowId(event.over.data.current);
+    if (event.over.id === 'canvas') {
+      const drop = canvasApi.current?.resolveAt(pointer.x, pointer.y, dragged);
+      return drop === undefined ? undefined : { drop, fromCanvas: true, layer: undefined };
+    }
+    if (row === undefined) return undefined;
+    const entry = editor.getState().index.entries.get(row);
+    if (entry === undefined) return undefined;
+    const zone = dropZone(
+      event.over.rect.top,
+      event.over.rect.height,
+      pointer.y,
+      canContain(entry.type),
+    );
+    const container: ContainerRef =
+      zone === 'inside' ? { kind: 'node', id: entry.id, list: 'children' } : entry.container;
+    const index =
+      zone === 'before'
+        ? entry.index
+        : zone === 'after'
+          ? entry.index + 1
+          : Number.MAX_SAFE_INTEGER;
+    return {
+      drop: {
+        ok: true,
+        container,
+        index,
+        indicator: { x: 0, y: 0, w: 0, h: 0 },
+        fixedAt: undefined,
+      },
+      fromCanvas: false,
+      layer: { id: entry.id, zone },
+    };
+  };
+
+  const onDragMove = (event: DragMoveEvent): void => {
+    const next = resolve(event);
+    lastResolved.current = next;
+    setResolved(next);
+  };
+
+  const onDragEnd = (event: DragEndEvent): void => {
+    const source = dragSource(event.active.data.current);
+    const next = resolve(event) ?? lastResolved.current;
+    lastResolved.current = undefined;
+    setResolved(undefined);
+    if (source === undefined || next === undefined || readOnly) return;
+    if (!next.drop.ok) {
+      announce(`${messages.refused}: ${next.drop.reason}`);
+      return;
+    }
+    const { container, index, fixedAt } = next.drop;
+    const current = editor.getState();
+    if (source.kind === 'tool') {
+      const factory = factories[source.type];
+      if (factory === undefined) return;
+      const node = factory();
+      node['id'] = uniqueId(current.index, source.type, new Set());
+      if (fixedAt !== undefined) node['frame'] = { ...DEFAULT_FRAME, x: fixedAt.x, y: fixedAt.y };
+      const result = editor.execute({ kind: 'insert', container, index, node });
+      announce(result.ok ? messages.inserted : `${messages.refused}: ${result.reason}`);
+      return;
+    }
+    const position = next.fromCanvas
+      ? moveCommandIndex(current.index, source.id, container, index)
+      : index;
+    const commands: Parameters<Editor['execute']>[0][] = [
+      { kind: 'move', id: source.id, container, index: position },
+    ];
+    if (fixedAt !== undefined) {
+      commands.push({
+        kind: 'set',
+        target: { kind: 'node', id: source.id },
+        path: ['frame'],
+        value: { x: fixedAt.x, y: fixedAt.y, w: DEFAULT_FRAME.w, h: DEFAULT_FRAME.h },
+      });
+    }
+    const result = editor.execute({ kind: 'batch', commands, label: 'move' });
+    announce(result.ok ? messages.moved : `${messages.refused}: ${result.reason}`);
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    const element = event.target;
+    const typing =
+      element instanceof HTMLInputElement ||
+      element instanceof HTMLTextAreaElement ||
+      element instanceof HTMLSelectElement;
+    const modifier = event.ctrlKey || event.metaKey;
+    const key = event.key.toLowerCase();
+    if (modifier && key === 'z' && !typing) {
+      event.preventDefault();
+      if (event.shiftKey) {
+        if (editor.redo()) announce(messages.redone);
+      } else if (editor.undo()) announce(messages.undone);
+      return;
+    }
+    if (modifier && key === 'y' && !typing) {
+      event.preventDefault();
+      if (editor.redo()) announce(messages.redone);
+      return;
+    }
+    if (typing || readOnly) return;
+    const selection = editor.getState().selection;
+    if ((key === 'delete' || key === 'backspace') && selection.length > 0) {
+      event.preventDefault();
+      const result = editor.execute({ kind: 'delete', ids: selection });
+      announce(result.ok ? messages.deleted : `${messages.refused}: ${result.reason}`);
+    } else if (modifier && key === 'd' && selection.length === 1 && selection[0] !== undefined) {
+      event.preventDefault();
+      editor.execute({ kind: 'duplicate', id: selection[0] });
+    }
+  };
+
+  const toggleHidden = useCallback((id: string): void => {
+    setHiddenIds((previous) => {
+      const next = new Set(previous);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const value: DesignerContextValue = {
+    editor,
+    messages,
+    registry,
+    formatters: props.formatters,
+    factories,
+    sampleData: props.sampleData,
+    readOnly,
+    target,
+    setTarget,
+    zoom,
+    setZoom,
+    locks: lockSet,
+    hiddenIds,
+    announce,
+    canvasApi,
+    drop: resolved?.fromCanvas === true ? resolved.drop : undefined,
+    layerDrop: resolved?.layer,
+    compileDiagnostics,
+    setCompileDiagnostics,
+  };
+
+  const errors =
+    state.diagnostics.filter((d) => d.severity === 'error').length +
+    compileDiagnostics.filter((d) => d.severity === 'error').length;
+  const tabs: readonly { id: Tab; label: string }[] = [
+    { id: 'inspector', label: messages.inspector },
+    { id: 'json', label: messages.json },
+    { id: 'problems', label: `${messages.problems}${errors > 0 ? ` (${String(errors)})` : ''}` },
+  ];
+
+  return (
+    <DesignerContext.Provider value={value}>
+      <style>{DESIGNER_CSS}</style>
+      <div className="dsd-root" dir={props.direction} onKeyDown={onKeyDown} data-testid="designer">
+        <div className="dsd-toolbar" role="toolbar" aria-label="Designer">
+          <button
+            type="button"
+            className="dsd-btn"
+            disabled={!state.canUndo || readOnly}
+            onClick={() => {
+              if (editor.undo()) announce(messages.undone);
+            }}
+          >
+            {messages.undo}
+          </button>
+          <button
+            type="button"
+            className="dsd-btn"
+            disabled={!state.canRedo || readOnly}
+            onClick={() => {
+              if (editor.redo()) announce(messages.redone);
+            }}
+          >
+            {messages.redo}
+          </button>
+          <label>
+            {messages.zoom}
+            <select
+              value={String(zoom)}
+              onChange={(event) => {
+                setZoom(Number(event.target.value));
+              }}
+            >
+              {ZOOMS.map((z) => (
+                <option key={z} value={String(z)}>{`${String(Math.round(z * 100))}%`}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {messages.target}
+            <select
+              value={target}
+              onChange={(event) => {
+                const next = event.target.value;
+                if (next === 'screen' || next === 'print' || next === 'pdf') setTarget(next);
+              }}
+            >
+              <option value="screen">screen</option>
+              <option value="print">print</option>
+              <option value="pdf">pdf</option>
+            </select>
+          </label>
+          {state.dirty ? <span aria-label="unsaved changes">*</span> : null}
+        </div>
+        <DndContext
+          sensors={sensors}
+          onDragMove={onDragMove}
+          onDragEnd={onDragEnd}
+          onDragCancel={() => {
+            setResolved(undefined);
+          }}
+        >
+          <div className="dsd-main">
+            <div className="dsd-side">
+              <Toolbox />
+              <Layers hidden={hiddenIds} toggleHidden={toggleHidden} />
+            </div>
+            <Canvas />
+            <div className="dsd-side dsd-right">
+              <div className="dsd-tabs" role="tablist">
+                {tabs.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    className="dsd-tab"
+                    aria-selected={tab === item.id}
+                    onClick={() => {
+                      setTab(item.id);
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+              {tab === 'inspector' ? <Inspector /> : null}
+              {tab === 'json' ? <JsonView /> : null}
+              {tab === 'problems' ? <Problems /> : null}
+            </div>
+          </div>
+        </DndContext>
+        <div className="dsd-live" role="status" aria-live="polite">
+          {announcement}
+        </div>
+      </div>
+    </DesignerContext.Provider>
+  );
+}
