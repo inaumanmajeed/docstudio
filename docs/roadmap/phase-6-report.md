@@ -44,7 +44,11 @@ A host can now adopt DocStudio end to end. Templates, published components and a
 
 ## Linux CI
 
-Recorded in the next section after the final run.
+| Commit    | Run         | Result  |
+| --------- | ----------- | ------- |
+| `e9f67f6` | 46134215871 | success |
+
+All six jobs passed, including the real Chromium end to end, deployment and performance tests. The first run (`a012d57`, run 46133792669) failed only the format check of `eslint.config.js`, fixed in `e9f67f6`. The package check passes on Linux (23 of 23) with unchanged size budgets.
 
 ## Recommendation
 
