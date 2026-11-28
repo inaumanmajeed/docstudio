@@ -23,7 +23,7 @@ Authors can bind documents to data without JSON: sample data and schema panels, 
 | 11  | Safety            | Pass                 | `docs/validation/phase-4-security-review.md`                                                                                                                                                               |
 | 12  | Performance       | Pass                 | A 10,000 row sample and a 5,000 row table within asserted budgets                                                                                                                                          |
 | 13  | Packaging         | Pass                 | `package:check` 23 of 23; designer entry 249,646 bytes against a raised 262,144 budget; no new entry point                                                                                                 |
-| 14  | Governance        | Pass pending CI      | policy, licenses, format, lint, typecheck, build and package check pass on Linux; no comments or em dashes; ADRs 0024 to 0027                                                                              |
+| 14  | Governance        | Pass                 | policy, licenses, format, lint, typecheck, build and package check pass on Linux; no comments or em dashes; ADRs 0024 to 0027                                                                              |
 
 ## Defects found and fixed
 
@@ -42,7 +42,11 @@ Authors can bind documents to data without JSON: sample data and schema panels, 
 
 ## Linux CI
 
-The CI result of the final commit is recorded in the repository history of the branch.
+| Commit    | Run         | Result  |
+| --------- | ----------- | ------- |
+| `701fdbc` | 46124713151 | success |
+
+All six jobs (policy, lint, typecheck, build, test, security) passed on the last code and documentation commit, including the Chromium tests.
 
 ## Recommendation
 
