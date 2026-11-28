@@ -19,6 +19,7 @@ import { PREVIEW_INSTANCE } from './canvas-html.js';
 import { libraryStore } from './library.js';
 import { visibleColumns } from './table-map.js';
 import { isJsonObject, mapRdtId } from './model.js';
+import { EmptyState } from './ui/primitives.js';
 
 const DEFAULT_PAGE_WIDTH = 794;
 
@@ -67,6 +68,12 @@ function frameOf(node: JsonObject, box: Box | undefined, pxPerMm: number): Frame
   const h = numberOf(raw['h']) ?? (box === undefined ? 10 : box.h / pxPerMm);
   const rotate = numberOf(raw['rotate']);
   return { x, y, w, h, ...(rotate === undefined ? {} : { rotate }) };
+}
+
+function isEmptyDocument(document: JsonValue): boolean {
+  if (!isJsonObject(document)) return false;
+  const body = document['body'];
+  return Array.isArray(body) && body.length === 0;
 }
 
 export function Canvas(): React.JSX.Element {
@@ -337,6 +344,15 @@ export function Canvas(): React.JSX.Element {
           {ctx.truncations
             .map((entry) => `${entry.path} (${String(entry.shown)} of ${String(entry.total)})`)
             .join(', ')}
+        </div>
+      ) : null}
+      {isEmptyDocument(state.document) ? (
+        <div className="dsd-canvas-empty">
+          <EmptyState
+            icon="layers"
+            title={messages.ui.emptyCanvasTitle}
+            hint={messages.ui.emptyCanvasHint}
+          />
         </div>
       ) : null}
       <div style={{ width: size.w * zoom, height: size.h * zoom }}>

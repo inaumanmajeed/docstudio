@@ -2,6 +2,7 @@ import { useDraggable } from '@dnd-kit/core';
 import { useDesigner, useEditorState } from './context.js';
 import { insertTarget } from './insert-target.js';
 import { typeLabel } from './messages.js';
+import { Icon, typeIcon } from './ui/icons.js';
 
 function ToolItem(props: { readonly type: string }): React.JSX.Element {
   const ctx = useDesigner();
@@ -37,25 +38,45 @@ function ToolItem(props: { readonly type: string }): React.JSX.Element {
       {...attributes}
       {...listeners}
     >
-      {label}
+      <Icon name={typeIcon(props.type)} size={16} />
+      <span>{label}</span>
     </button>
   );
 }
 
+const CONTENT = new Set(['text', 'image', 'divider', 'shape', 'pageNumber', 'qr', 'barcode']);
+const LAYOUT = new Set(['stack', 'row', 'grid', 'fixed', 'section']);
+const DATA = new Set(['table', 'repeater']);
+
 export function Toolbox(): React.JSX.Element {
   const ctx = useDesigner();
+  const ui = ctx.messages.ui;
   const types = ctx.registry
     .types()
     .filter((type) => Object.hasOwn(ctx.factories, type))
     .sort();
+  const categories = [
+    { label: ui.categoryContent, items: types.filter((type) => CONTENT.has(type)) },
+    { label: ui.categoryLayout, items: types.filter((type) => LAYOUT.has(type)) },
+    { label: ui.categoryData, items: types.filter((type) => DATA.has(type)) },
+    {
+      label: ui.categoryOther,
+      items: types.filter((type) => !CONTENT.has(type) && !LAYOUT.has(type) && !DATA.has(type)),
+    },
+  ].filter((category) => category.items.length > 0);
   return (
-    <section className="dsd-panel" aria-label={ctx.messages.toolbox}>
+    <section className="dsd-panel dsd-toolbox" aria-label={ctx.messages.toolbox}>
       <h2>{ctx.messages.toolbox}</h2>
-      <div className="dsd-tools">
-        {types.map((type) => (
-          <ToolItem key={type} type={type} />
-        ))}
-      </div>
+      {categories.map((category) => (
+        <div key={category.label}>
+          <h3 className="dsd-cat">{category.label}</h3>
+          <div className="dsd-tools">
+            {category.items.map((type) => (
+              <ToolItem key={type} type={type} />
+            ))}
+          </div>
+        </div>
+      ))}
     </section>
   );
 }

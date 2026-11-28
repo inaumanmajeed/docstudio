@@ -22,7 +22,7 @@ const PAGE = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DocStudio host example</title>
-<style>html, body { margin: 0; height: 100%; } #root { height: calc(100% - 48px); }</style>
+<style>html, body { margin: 0; height: 100%; font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #f2f4f7; } #root { height: calc(100% - 48px); } .host-bar { display: flex; gap: 8px; align-items: center; height: 48px; padding: 0 12px; box-sizing: border-box; background: #101828; color: #d0d5dd; } .host-bar button { height: 28px; padding: 0 12px; border: 1px solid #475467; border-radius: 6px; background: #1d2939; color: #f9fafb; font: inherit; font-weight: 500; cursor: pointer; } .host-bar button:hover { background: #344054; } .host-bar button:focus-visible { outline: 2px solid #8098f9; outline-offset: 1px; } .host-bar [role=status] { margin-inline-start: auto; font-size: 12px; color: #98a2b3; }</style>
 </head>
 <body>
 <div id="root"></div>
