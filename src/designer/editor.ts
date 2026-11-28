@@ -1,4 +1,5 @@
 import {
+  DEFAULT_LIMITS,
   cloneJson,
   isJsonValue,
   validateTemplate,
@@ -49,6 +50,7 @@ export type ExecuteResult =
   | { readonly ok: false; readonly reason: string; readonly diagnostics: readonly Diagnostic[] };
 
 export interface Editor {
+  readonly limits: Limits;
   getState(): EditorState;
   subscribe(listener: (state: EditorState, patch: Patch) => void): () => void;
   execute(command: Command, options?: ExecuteOptions): ExecuteResult;
@@ -141,6 +143,7 @@ export function createEditor(options: EditorOptions): Editor {
   };
 
   return {
+    limits: options.limits ?? DEFAULT_LIMITS,
     getState: state,
     subscribe(listener) {
       listeners.add(listener);

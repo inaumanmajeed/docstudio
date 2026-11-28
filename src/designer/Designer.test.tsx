@@ -56,8 +56,12 @@ describe('Designer component', () => {
 
   it('shows locked page settings as disabled', () => {
     const mounted = mount(<Designer locks={['page.size']} />);
-    const select = query(mounted.container, '#dsd-field-size-size');
-    expect(select.hasAttribute('disabled')).toBe(true);
+    const label = [...mounted.container.querySelectorAll('label')].find(
+      (candidate) => candidate.textContent === 'size',
+    );
+    const select = label === undefined ? null : document.getElementById(label.htmlFor);
+    expect(select).not.toBeNull();
+    expect(select?.hasAttribute('disabled')).toBe(true);
     mounted.unmount();
   });
 

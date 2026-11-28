@@ -26,6 +26,7 @@ export interface DesignerContextValue {
   readonly hiddenIds: ReadonlySet<string>;
   readonly announce: (message: string) => void;
   readonly canvasApi: { current: CanvasApi | undefined };
+  readonly dragging: boolean;
   readonly drop: DropTarget | undefined;
   readonly layerDrop:
     { readonly id: string; readonly zone: 'before' | 'inside' | 'after' } | undefined;

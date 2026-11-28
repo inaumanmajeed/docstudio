@@ -10,7 +10,7 @@ export const DESIGNER_CSS = `
 .dsd-panel h2{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#57606a}
 .dsd-btn{padding:4px 8px;border:1px solid #d0d7de;border-radius:6px;background:#f6f8fa;color:inherit;font:inherit;cursor:pointer}
 .dsd-btn:disabled{opacity:.5;cursor:default}
-.dsd-btn:focus-visible,.dsd-row:focus-visible,.dsd-tab:focus-visible,.dsd-frame:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #0969da;outline-offset:1px}
+.dsd-btn:focus-visible,.dsd-row:focus-visible,.dsd-tab:focus-visible,.dsd-frame:focus-visible,iframe:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #0969da;outline-offset:1px}
 .dsd-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .dsd-tool{touch-action:none}
 .dsd-tree{list-style:none;margin:0;padding:0}

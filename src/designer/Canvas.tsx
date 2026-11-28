@@ -70,9 +70,10 @@ export function Canvas(): React.JSX.Element {
         data: ctx.sampleData,
         target,
         registry: ctx.registry,
+        limits: editor.limits,
         ...(ctx.formatters === undefined ? {} : { formatters: ctx.formatters }),
       }),
-    [deferred, ctx.sampleData, target, ctx.registry, ctx.formatters],
+    [deferred, ctx.sampleData, target, ctx.registry, ctx.formatters, editor.limits],
   );
   const hostRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -98,6 +99,7 @@ export function Canvas(): React.JSX.Element {
     frame.setAttribute('sandbox', 'allow-same-origin');
     frame.setAttribute('csp', FRAME_CSP);
     frame.title = messages.canvas;
+    frame.tabIndex = -1;
     frame.style.width = `${String(DEFAULT_PAGE_WIDTH)}px`;
     const onLoad = (): void => {
       const doc = frame.contentDocument;
@@ -143,6 +145,12 @@ export function Canvas(): React.JSX.Element {
     const frame = frameRef.current;
     if (frame !== null && frame.srcdoc !== output.html) frame.srcdoc = output.html;
   }, [output.html]);
+
+  const dragging = ctx.dragging;
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (frame !== null) frame.style.pointerEvents = dragging ? 'none' : '';
+  }, [dragging]);
 
   const hiddenIds = ctx.hiddenIds;
   useEffect(() => {

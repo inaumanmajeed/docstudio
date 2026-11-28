@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { JsonValue } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
 import { isJsonObject } from './model.js';
@@ -38,7 +38,7 @@ export function Field(props: FieldProps): React.JSX.Element {
     setDraft(shown);
     setError(undefined);
   }, [shown]);
-  const id = `dsd-field-${spec.key}-${props.label}`;
+  const id = useId();
   const change = (input: string): void => {
     setDraft(input);
     const parsed = parseFieldValue(spec, input);

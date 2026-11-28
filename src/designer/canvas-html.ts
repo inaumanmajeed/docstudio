@@ -2,6 +2,7 @@ import {
   compile,
   type Diagnostic,
   type FormatterRegistry,
+  type Limits,
   type Registry,
   type Template,
 } from '../core/index.js';
@@ -13,6 +14,7 @@ export interface CanvasInput {
   readonly target: RenderTarget;
   readonly registry?: Registry;
   readonly formatters?: FormatterRegistry;
+  readonly limits?: Limits;
   readonly lang?: string;
 }
 
@@ -32,6 +34,7 @@ export function buildCanvasHtml(input: CanvasInput): CanvasOutput {
     data: input.data ?? {},
     ...(input.registry === undefined ? {} : { registry: input.registry }),
     ...(input.formatters === undefined ? {} : { formatters: input.formatters }),
+    ...(input.limits === undefined ? {} : { limits: input.limits }),
   });
   if (compiled.tree === undefined) {
     return { html: EMPTY_PAGE, ok: false, diagnostics: compiled.diagnostics };

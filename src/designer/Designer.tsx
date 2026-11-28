@@ -119,6 +119,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   const [compileDiagnostics, setCompileDiagnostics] = useState<readonly Diagnostic[]>([]);
   const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(new Set());
   const [resolved, setResolved] = useState<Resolved | undefined>(undefined);
+  const [dragging, setDragging] = useState(false);
   const canvasApi = useRef<CanvasApi | undefined>(undefined);
   const lastResolved = useRef<Resolved | undefined>(undefined);
   const readOnly = props.readOnly ?? false;
@@ -186,6 +187,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   };
 
   const onDragEnd = (event: DragEndEvent): void => {
+    setDragging(false);
     const source = dragSource(event.active.data.current);
     const next = resolve(event) ?? lastResolved.current;
     lastResolved.current = undefined;
@@ -282,6 +284,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     hiddenIds,
     announce,
     canvasApi,
+    dragging,
     drop: resolved?.fromCanvas === true ? resolved.drop : undefined,
     layerDrop: resolved?.layer,
     compileDiagnostics,
@@ -353,9 +356,13 @@ export function Designer(props: DesignerProps): React.JSX.Element {
         </div>
         <DndContext
           sensors={sensors}
+          onDragStart={() => {
+            setDragging(true);
+          }}
           onDragMove={onDragMove}
           onDragEnd={onDragEnd}
           onDragCancel={() => {
+            setDragging(false);
             setResolved(undefined);
           }}
         >
