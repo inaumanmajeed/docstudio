@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { validateCommitMessage } from './git-rules.js';
 
@@ -10,7 +10,12 @@ if (mode === '--file' && value !== undefined) {
   for (const p of problems) console.error(`commit message: ${p}`);
   failed = problems.length > 0;
 } else if (mode === '--range' && value !== undefined) {
-  const log = execFileSync('git', ['log', '--format=%H%x1f%B%x1e', value], { encoding: 'utf8' });
+  const [base = '', head = ''] = value.split('..');
+  const baseKnown = spawnSync('git', ['cat-file', '-e', `${base}^{commit}`]).status === 0;
+  const selection = baseKnown ? [value] : ['-1', head];
+  const log = execFileSync('git', ['log', '--format=%H%x1f%B%x1e', ...selection], {
+    encoding: 'utf8',
+  });
   for (const record of log.split('\x1e')) {
     const [hash, body] = record.trim().split('\x1f');
     if (hash === undefined || body === undefined) continue;
