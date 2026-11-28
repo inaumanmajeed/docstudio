@@ -12,6 +12,7 @@ import {
   Designer,
   createEditor,
   createMemoryLibrary,
+  prepareTemplate,
   type Editor,
   type CatalogEntry,
   type PublishedComponent,
@@ -21,6 +22,7 @@ interface BootMigration {
   readonly from: string;
   readonly to: string;
   readonly add: Record<string, JsonValue>;
+  readonly throws?: boolean;
 }
 
 interface Boot {
@@ -52,6 +54,24 @@ const mountPoint = document.getElementById('root');
 if (boot === undefined || mountPoint === null) throw new Error('harness is not configured');
 
 const registry = createDefaultRegistry();
+const library = boot.library === undefined ? undefined : createMemoryLibrary(boot.library);
+const migrations =
+  boot.migrations === undefined
+    ? undefined
+    : createMigrationRegistry(
+        boot.migrations.map((entry) => ({
+          from: entry.from,
+          to: entry.to,
+          apply: (input: JsonObject): JsonObject => {
+            if (entry.throws === true) throw new Error('migration failed');
+            return { ...input, ...entry.add };
+          },
+        })),
+      );
+
+const migration =
+  migrations === undefined ? undefined : prepareTemplate(boot.template, migrations, registry);
+
 const editor = createEditor({
   template: boot.template,
   registry,
@@ -75,18 +95,6 @@ globalThis.__setNodeValue = (id, key, text) => {
   }).ok;
 };
 
-const library = boot.library === undefined ? undefined : createMemoryLibrary(boot.library);
-const migrations =
-  boot.migrations === undefined
-    ? undefined
-    : createMigrationRegistry(
-        boot.migrations.map((entry) => ({
-          from: entry.from,
-          to: entry.to,
-          apply: (input: JsonObject): JsonObject => ({ ...input, ...entry.add }),
-        })),
-      );
-
 createRoot(mountPoint).render(
   <Designer
     editor={editor}
@@ -97,6 +105,7 @@ createRoot(mountPoint).render(
     {...(boot.previewRows === undefined ? {} : { previewRows: boot.previewRows })}
     {...(library === undefined ? {} : { library })}
     {...(migrations === undefined ? {} : { migrations })}
+    {...(migration === undefined ? {} : { migration })}
     {...(boot.sampleProps === undefined ? {} : { sampleProps: boot.sampleProps })}
     onSampleDataChange={(value) => {
       globalThis.__sampleChanges?.push(value);

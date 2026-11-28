@@ -10,6 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 import {
   checkBindings,
   compileLocks,
+  validateTemplate,
   createDefaultRegistry,
   type DataSchema,
   type Diagnostic,
@@ -30,6 +31,8 @@ import {
 import { capSample, createDataContext, scopeFor } from './data-context.js';
 import { DataPanel } from './DataPanel.js';
 import { LibraryPanel } from './LibraryPanel.js';
+import { MigrationBanner } from './MigrationBanner.js';
+import { isPending, prepareTemplate, type MigrationOutcome } from './migration.js';
 import type { ComponentLibrary, PublishedComponent } from './library.js';
 import type { Catalog } from './references.js';
 import { DESIGNER_CSS } from './designer-css.js';
@@ -76,6 +79,7 @@ export interface DesignerProps {
   readonly migrations?: MigrationRegistry;
   readonly mode?: 'template' | 'component';
   readonly sampleProps?: JsonValue;
+  readonly migration?: MigrationOutcome;
   readonly onPublish?: (published: PublishedComponent) => void;
   readonly onOpenVersion?: (published: PublishedComponent) => void;
 }
@@ -144,11 +148,17 @@ interface Resolved {
 
 export function Designer(props: DesignerProps): React.JSX.Element {
   const registry = useMemo(() => props.registry ?? createDefaultRegistry(), [props.registry]);
+  const [prepared] = useState<MigrationOutcome | undefined>(() =>
+    props.editor === undefined && props.migrations !== undefined
+      ? prepareTemplate(props.defaultTemplate ?? EMPTY_TEMPLATE, props.migrations, registry)
+      : undefined,
+  );
   const [editor] = useState<Editor>(
     () =>
       props.editor ??
       createEditor({
-        template: props.defaultTemplate ?? EMPTY_TEMPLATE,
+        template:
+          prepared === undefined ? (props.defaultTemplate ?? EMPTY_TEMPLATE) : prepared.original,
         registry,
         component: props.mode === 'component',
         ...(props.formatters === undefined ? {} : { formatters: props.formatters }),
@@ -175,7 +185,18 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   const [endWidth, setEndWidth] = useState<number>(END_PANEL.initial);
   const canvasApi = useRef<CanvasApi | undefined>(undefined);
   const lastResolved = useRef<Resolved | undefined>(undefined);
-  const readOnly = props.readOnly ?? false;
+  const migration = props.migration ?? prepared;
+  const migrationPending = isPending(migration, state.document);
+  const [migrationKept, setMigrationKept] = useState(false);
+  const readOnly = (props.readOnly ?? false) || migrationPending;
+  const previewTemplate = useMemo(
+    () =>
+      migrationPending && migration?.status === 'migrated'
+        ? validateTemplate(migration.document, { registry }).template
+        : undefined,
+    [migrationPending, migration, registry],
+  );
+
   const onChange = props.onChange;
   const onSampleDataChange = props.onSampleDataChange;
   const incomingSample = props.sampleData;
@@ -244,6 +265,18 @@ export function Designer(props: DesignerProps): React.JSX.Element {
 
   const announce = useCallback((message: string): void => {
     setAnnouncement(message);
+  }, []);
+  const acceptMigration = useCallback((): void => {
+    if (migration === undefined || migration.status !== 'migrated') return;
+    const result = editor.execute(
+      { kind: 'replaceDocument', document: migration.document },
+      { label: 'migration' },
+    );
+    setMigrationKept(false);
+    announce(result.ok ? messages.migration.accepted : `${messages.refused}: ${result.reason}`);
+  }, [editor, migration, announce, messages]);
+  const keepOriginal = useCallback((): void => {
+    setMigrationKept(true);
   }, []);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }));
@@ -398,6 +431,12 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     formatters: props.formatters,
     factories,
     data,
+    migration,
+    migrationPending,
+    migrationKept,
+    acceptMigration,
+    keepOriginal,
+    previewTemplate,
     library: props.library,
     catalog: props.catalog,
     migrations: props.migrations,
@@ -449,55 +488,58 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     <DesignerContext.Provider value={value}>
       <style>{DESIGNER_CSS}</style>
       <div className="dsd-root" dir={props.direction} onKeyDown={onKeyDown} data-testid="designer">
-        <div className="dsd-toolbar" role="toolbar" aria-label="Designer">
-          <button
-            type="button"
-            className="dsd-btn"
-            disabled={!state.canUndo || readOnly}
-            onClick={() => {
-              if (editor.undo()) announce(messages.undone);
-            }}
-          >
-            {messages.undo}
-          </button>
-          <button
-            type="button"
-            className="dsd-btn"
-            disabled={!state.canRedo || readOnly}
-            onClick={() => {
-              if (editor.redo()) announce(messages.redone);
-            }}
-          >
-            {messages.redo}
-          </button>
-          <label>
-            {messages.zoom}
-            <select
-              value={String(zoom)}
-              onChange={(event) => {
-                setZoom(Number(event.target.value));
+        <div className="dsd-top">
+          <MigrationBanner />
+          <div className="dsd-toolbar" role="toolbar" aria-label="Designer">
+            <button
+              type="button"
+              className="dsd-btn"
+              disabled={!state.canUndo || readOnly}
+              onClick={() => {
+                if (editor.undo()) announce(messages.undone);
               }}
             >
-              {ZOOMS.map((z) => (
-                <option key={z} value={String(z)}>{`${String(Math.round(z * 100))}%`}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            {messages.target}
-            <select
-              value={target}
-              onChange={(event) => {
-                const next = event.target.value;
-                if (next === 'screen' || next === 'print' || next === 'pdf') setTarget(next);
+              {messages.undo}
+            </button>
+            <button
+              type="button"
+              className="dsd-btn"
+              disabled={!state.canRedo || readOnly}
+              onClick={() => {
+                if (editor.redo()) announce(messages.redone);
               }}
             >
-              <option value="screen">screen</option>
-              <option value="print">print</option>
-              <option value="pdf">pdf</option>
-            </select>
-          </label>
-          {state.dirty ? <span aria-label="unsaved changes">*</span> : null}
+              {messages.redo}
+            </button>
+            <label>
+              {messages.zoom}
+              <select
+                value={String(zoom)}
+                onChange={(event) => {
+                  setZoom(Number(event.target.value));
+                }}
+              >
+                {ZOOMS.map((z) => (
+                  <option key={z} value={String(z)}>{`${String(Math.round(z * 100))}%`}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {messages.target}
+              <select
+                value={target}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  if (next === 'screen' || next === 'print' || next === 'pdf') setTarget(next);
+                }}
+              >
+                <option value="screen">screen</option>
+                <option value="print">print</option>
+                <option value="pdf">pdf</option>
+              </select>
+            </label>
+            {state.dirty ? <span aria-label="unsaved changes">*</span> : null}
+          </div>
         </div>
         <DndContext
           sensors={sensors}

@@ -5,9 +5,11 @@ import type {
   JsonValue,
   MigrationRegistry,
   Registry,
+  Template,
 } from '../core/index.js';
 import type { DataContext, Truncation } from './data-context.js';
 import type { ComponentLibrary } from './library.js';
+import type { MigrationOutcome } from './migration.js';
 import type { Catalog } from './references.js';
 import type { FormatterDescriptor } from './descriptors.js';
 import type { RenderTarget } from '../render/index.js';
@@ -32,6 +34,12 @@ export interface DesignerContextValue {
   readonly formatters: FormatterRegistry | undefined;
   readonly factories: NodeDefaults;
   readonly data: DataContext;
+  readonly migration: MigrationOutcome | undefined;
+  readonly migrationPending: boolean;
+  readonly migrationKept: boolean;
+  readonly acceptMigration: () => void;
+  readonly keepOriginal: () => void;
+  readonly previewTemplate: Template | undefined;
   readonly library: ComponentLibrary | undefined;
   readonly catalog: Catalog | undefined;
   readonly migrations: MigrationRegistry | undefined;

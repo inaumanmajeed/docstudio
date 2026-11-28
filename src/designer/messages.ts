@@ -139,6 +139,20 @@ export interface LibraryMessages {
   readonly pinned: string;
 }
 
+export interface MigrationMessages {
+  readonly title: string;
+  readonly migratedFrom: string;
+  readonly to: string;
+  readonly failed: string;
+  readonly accept: string;
+  readonly keep: string;
+  readonly kept: string;
+  readonly steps: string;
+  readonly messages: string;
+  readonly accepted: string;
+  readonly pendingNote: string;
+}
+
 export interface ContentMessages {
   readonly segments: string;
   readonly segment: string;
@@ -164,6 +178,7 @@ export interface ContentMessages {
 
 export interface Messages {
   readonly content: ContentMessages;
+  readonly migration: MigrationMessages;
   readonly library: LibraryMessages;
   readonly table: TableMessages;
   readonly expression: ExpressionMessages;
@@ -396,8 +411,23 @@ export const DEFAULT_LIBRARY_MESSAGES: LibraryMessages = {
   pinned: 'Pinned to',
 };
 
+export const DEFAULT_MIGRATION_MESSAGES: MigrationMessages = {
+  title: 'Schema migration',
+  migratedFrom: 'Migrated from',
+  to: 'to',
+  failed: 'This template could not be migrated and is open read only',
+  accept: 'Accept the migrated template',
+  keep: 'Keep the original (read only)',
+  kept: 'Keeping the original, read only',
+  steps: 'Steps',
+  messages: 'Messages',
+  accepted: 'Migration accepted',
+  pendingNote: 'The template is read only until you accept the migration',
+};
+
 export const DEFAULT_MESSAGES: Messages = {
   content: DEFAULT_CONTENT_MESSAGES,
+  migration: DEFAULT_MIGRATION_MESSAGES,
   library: DEFAULT_LIBRARY_MESSAGES,
   table: DEFAULT_TABLE_MESSAGES,
   expression: DEFAULT_EXPRESSION_MESSAGES,

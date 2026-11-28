@@ -81,7 +81,7 @@ export function Canvas(): React.JSX.Element {
   const output = useMemo(
     () =>
       buildCanvasHtml({
-        template: deferred,
+        template: ctx.previewTemplate ?? deferred,
         data: ctx.canvasData,
         target,
         registry: ctx.registry,
@@ -94,6 +94,7 @@ export function Canvas(): React.JSX.Element {
       }),
     [
       deferred,
+      ctx.previewTemplate,
       ctx.canvasData,
       target,
       ctx.registry,
