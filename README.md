@@ -8,7 +8,7 @@ DocStudio is a developer-focused document composition platform that combines vis
 
 It is not exclusively a PDF generator, a hospital reporting tool, a form builder or a React component library. It stays generic and extensible: reports, invoices, receipts, certificates, forms, labels, statements, clinical documents and any other structured document are expressed as templates and extensions.
 
-## Capabilities (planned)
+## Capabilities
 
 - Visual template designer with a paper-sized canvas, toolbox, inspector, layers and undo/redo.
 - Flow layouts (stacks, rows, grids) and fixed-position regions in the same document model.
@@ -35,19 +35,21 @@ The product is published as a single npm package, `docstudio`, with internal mod
 
 ## Current status
 
-The project is in Phase 0 (technical validation). Nothing has been released or published. Work proceeds in phases on dedicated branches. The `main` branch holds only the build that will be published.
+Phases 0 to 5 are accepted: the core engine, the HTML renderer and PDF service, the visual designer, dynamic data and tables, and reusable components with a template lifecycle. Phase 6 (integration and production readiness) adds storage ports and adapters, a host HTTP handler, an example host application and release preparation. Nothing has been released or published; the package is private and the license is not chosen. Work proceeds in phases on dedicated branches, and the `main` branch holds only the build that will be published.
+
+Start with `docs/guides/getting-started.md`. Release steps and open decisions: `docs/release/checklist.md`.
 
 ## Roadmap
 
-| Phase | Scope                                                                                                                                                                |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | Technical validation of pagination, right-to-left text, headers and footers, preview parity, fixed layout, expressions, dependencies and designer build-versus-adopt |
-| 1     | Core engine                                                                                                                                                          |
-| 2     | HTML renderer and PDF output                                                                                                                                         |
-| 3     | Visual designer                                                                                                                                                      |
-| 4     | Dynamic data and tables                                                                                                                                              |
-| 5     | Reusable components and template lifecycle                                                                                                                           |
-| 6     | Integration and production readiness                                                                                                                                 |
+| Phase | Scope                                            | State       |
+| ----- | ------------------------------------------------ | ----------- |
+| 0     | Technical validation of the riskiest assumptions | Accepted    |
+| 1     | Core engine                                      | Accepted    |
+| 2     | HTML renderer and PDF output                     | Accepted    |
+| 3     | Visual designer                                  | Accepted    |
+| 4     | Dynamic data and tables                          | Accepted    |
+| 5     | Reusable components and template lifecycle       | Accepted    |
+| 6     | Integration and production readiness             | In progress |
 
 ## Development philosophy
 
