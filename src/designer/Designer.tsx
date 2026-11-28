@@ -57,6 +57,14 @@ import { IconButton, Segmented } from './ui/primitives.js';
 import { isJsonObject, type ContainerRef } from './model.js';
 import type { Patch } from './json-patch.js';
 import { Problems } from './Problems.js';
+import {
+  END_LIMITS,
+  NARROW_QUERY,
+  START_LIMITS,
+  fitPanels,
+  maxFor,
+  panelDefaults,
+} from './panel-layout.js';
 import { Splitter } from './Splitter.js';
 import { visibleColumns } from './table-map.js';
 import { Toolbox } from './Toolbox.js';
@@ -91,8 +99,6 @@ export interface DesignerProps {
 
 const EMPTY_TEMPLATE: JsonValue = { schemaVersion: '1.0.0', body: [] };
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
-const START_PANEL = { initial: 264, min: 232, max: 480 } as const;
-const END_PANEL = { initial: 340, min: 280, max: 560 } as const;
 type Tab = 'inspector' | 'data' | 'library' | 'json' | 'problems';
 const DEFAULT_PREVIEW_ROWS = 50;
 const NO_DESCRIPTORS: readonly FormatterDescriptor[] = [];
@@ -151,11 +157,15 @@ interface Resolved {
   readonly layer: { readonly id: string; readonly zone: 'before' | 'inside' | 'after' } | undefined;
 }
 
+function isCompact(): boolean {
+  return typeof window !== 'undefined' && window.innerWidth < 1100;
+}
+
 function isNarrow(): boolean {
   return (
     typeof window !== 'undefined' &&
     typeof window.matchMedia === 'function' &&
-    window.matchMedia('(max-width: 900px)').matches
+    window.matchMedia(NARROW_QUERY).matches
   );
 }
 
@@ -187,7 +197,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     props.factories ?? (editor.component ? COMPONENT_NODE_FACTORIES : DEFAULT_NODE_FACTORIES);
   const [target, setTarget] = useState<RenderTarget>(props.target ?? 'screen');
   const [zoom, setZoom] = useState(1);
-  const [startOpen, setStartOpen] = useState(() => !isNarrow());
+  const [startOpen, setStartOpen] = useState(() => !isNarrow() && !isCompact());
   const [endOpen, setEndOpen] = useState(() => !isNarrow());
   const [tab, setTab] = useState<Tab>('inspector');
   const [announcement, setAnnouncement] = useState('');
@@ -197,8 +207,14 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   const [dragging, setDragging] = useState(false);
   const [activeSource, setActiveSource] = useState<DragSource | undefined>(undefined);
   const [sampleData, setSampleDataState] = useState<unknown>(props.sampleData);
-  const [startWidth, setStartWidth] = useState<number>(START_PANEL.initial);
-  const [endWidth, setEndWidth] = useState<number>(END_PANEL.initial);
+  const [viewport, setViewport] = useState(() =>
+    typeof window === 'undefined' ? 1440 : window.innerWidth,
+  );
+  const defaults = panelDefaults(viewport);
+  const [startWidth, setStartWidth] = useState<number>(defaults.start);
+  const [endWidth, setEndWidth] = useState<number>(defaults.end);
+  const [narrow, setNarrow] = useState(() => isNarrow());
+  const userSized = useRef(false);
   const canvasApi = useRef<CanvasApi | undefined>(undefined);
   const lastResolved = useRef<Resolved | undefined>(undefined);
   const migration = props.migration ?? prepared;
@@ -478,6 +494,11 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     announce,
     canvasApi,
     initialFit: props.initialFit,
+    closeDrawers: () => {
+      if (!narrow) return;
+      setStartOpen(false);
+      setEndOpen(false);
+    },
     dragging,
     drop: resolved?.fromCanvas === true ? resolved.drop : undefined,
     layerDrop: resolved?.layer,
@@ -492,8 +513,9 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   const ui = messages.ui;
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
-    const query = window.matchMedia('(max-width: 900px)');
+    const query = window.matchMedia(NARROW_QUERY);
     const onChange = (event: MediaQueryListEvent): void => {
+      setNarrow(event.matches);
       setStartOpen(!event.matches);
       setEndOpen(!event.matches);
     };
@@ -502,7 +524,42 @@ export function Designer(props: DesignerProps): React.JSX.Element {
       query.removeEventListener('change', onChange);
     };
   }, []);
-  const columns = `${startOpen ? `${String(startWidth)}px 6px` : '0 0'} minmax(0, 1fr) ${endOpen ? `6px ${String(endWidth)}px` : '0 0'}`;
+  useEffect(() => {
+    let frame = 0;
+    const onResize = (): void => {
+      if (frame !== 0) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setViewport(window.innerWidth);
+      });
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (frame !== 0) cancelAnimationFrame(frame);
+    };
+  }, []);
+  const bucketStart = defaults.start;
+  const bucketEnd = defaults.end;
+  useEffect(() => {
+    if (userSized.current) return;
+    setStartWidth(bucketStart);
+    setEndWidth(bucketEnd);
+  }, [bucketStart, bucketEnd]);
+  useEffect(() => {
+    if (!narrow || (!startOpen && !endOpen)) return undefined;
+    const onKey = (event: globalThis.KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      setStartOpen(false);
+      setEndOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [narrow, startOpen, endOpen]);
+  const fitted = fitPanels(viewport, startWidth, endWidth, startOpen, endOpen);
+  const columns = `${startOpen ? `${String(fitted.start)}px 6px` : '0 0'} minmax(0, 1fr) ${endOpen ? `6px ${String(fitted.end)}px` : '0 0'}`;
   const tabs: readonly { id: Tab; label: string }[] = [
     { id: 'inspector', label: messages.inspector },
     { id: 'data', label: messages.data },
@@ -663,26 +720,42 @@ export function Designer(props: DesignerProps): React.JSX.Element {
             data-end={endOpen ? 'open' : 'closed'}
             style={{ gridTemplateColumns: columns }}
           >
+            {narrow && (startOpen || endOpen) ? (
+              <div
+                className="dsd-scrim"
+                aria-hidden="true"
+                onClick={() => {
+                  setStartOpen(false);
+                  setEndOpen(false);
+                }}
+              />
+            ) : null}
             <div className="dsd-side">
               <Toolbox />
               <Layers hidden={hiddenIds} toggleHidden={toggleHidden} />
             </div>
             <Splitter
               label={messages.resizeLayers}
-              value={startWidth}
-              min={START_PANEL.min}
-              max={START_PANEL.max}
+              value={fitted.start}
+              min={START_LIMITS.min}
+              max={maxFor(viewport, fitted.end, endOpen, START_LIMITS)}
               growsOnRight={props.direction !== 'rtl'}
-              onChange={setStartWidth}
+              onChange={(value) => {
+                userSized.current = true;
+                setStartWidth(value);
+              }}
             />
             <Canvas />
             <Splitter
               label={messages.resizeInspector}
-              value={endWidth}
-              min={END_PANEL.min}
-              max={END_PANEL.max}
+              value={fitted.end}
+              min={END_LIMITS.min}
+              max={maxFor(viewport, fitted.start, startOpen, END_LIMITS)}
               growsOnRight={props.direction === 'rtl'}
-              onChange={setEndWidth}
+              onChange={(value) => {
+                userSized.current = true;
+                setEndWidth(value);
+              }}
             />
             <div className="dsd-side dsd-right">
               <div className="dsd-tabs" role="tablist">

@@ -41,6 +41,13 @@ import {
 } from './viewport.js';
 
 const DEFAULT_PAGE_WIDTH = 794;
+const FIT_MARGIN = { x: 12, y: 46 } as const;
+type FitMode = 'width' | 'page';
+interface FitState {
+  readonly mode: FitMode | undefined;
+  readonly cap: boolean;
+  readonly auto: number | undefined;
+}
 
 function isStyled(element: Element): element is HTMLElement {
   return 'style' in element;
@@ -152,10 +159,11 @@ export function Canvas(): React.JSX.Element {
     { x0: number; x1: number; y0: number; y1: number } | undefined
   >(undefined);
   const fittedRef = useRef(false);
-  const autoZoomRef = useRef<number | undefined>(undefined);
+  const fitRef = useRef<FitState>({ mode: undefined, cap: false, auto: undefined });
+  const applyFitRef = useRef<
+    (mode: FitMode, cap: boolean, page?: { w: number; h: number }) => void
+  >(() => undefined);
   const initialFitRef = useRef(ctx.initialFit);
-  const zoomSink = useRef(ctx.setZoom);
-  zoomSink.current = ctx.setZoom;
   const wheelRef = useRef<((event: WheelEvent, frame?: DOMRect) => void) | undefined>(undefined);
   const sizeRef = useRef(size);
   sizeRef.current = size;
@@ -210,20 +218,7 @@ export function Canvas(): React.JSX.Element {
       setSize({ w: width, h: height });
       if (!fittedRef.current && sheet !== null && initialFitRef.current !== undefined) {
         fittedRef.current = true;
-        const scroller = scrollRef.current;
-        if (scroller !== null && scroller.clientWidth > 0) {
-          const target = Math.min(
-            1,
-            fitZoom(
-              { width: scroller.clientWidth, height: scroller.clientHeight },
-              { width, height },
-              initialFitRef.current,
-              16,
-            ),
-          );
-          autoZoomRef.current = target;
-          zoomSink.current(target);
-        }
+        applyFitRef.current(initialFitRef.current, true, { w: width, h: height });
       }
       setMeasured(measureDocument(doc, indexRef.current, prefixRef.current));
       doc.addEventListener('click', (event) => {
@@ -298,6 +293,27 @@ export function Canvas(): React.JSX.Element {
   }, [state.index]);
 
   const setZoom = ctx.setZoom;
+  applyFitRef.current = (mode, cap, page = sizeRef.current) => {
+    const scroller = scrollRef.current;
+    if (scroller === null || scroller.clientWidth <= 0) return;
+    const raw = fitZoom(
+      { width: scroller.clientWidth, height: scroller.clientHeight },
+      { width: page.w, height: page.h },
+      mode,
+      FIT_MARGIN,
+    );
+    const target = cap ? Math.min(1, raw) : raw;
+    fitRef.current = { mode, cap, auto: target };
+    setZoom(target);
+    scroller.scrollLeft = 0;
+    scroller.scrollTop = 0;
+  };
+  useEffect(() => {
+    const fitting = fitRef.current;
+    if (fitting.mode !== undefined && fitting.auto === zoomRef.current) {
+      applyFitRef.current(fitting.mode, fitting.cap);
+    }
+  }, [size.w, size.h]);
   useLayoutEffect(() => {
     const scroller = scrollRef.current;
     const anchor = anchorRef.current;
@@ -376,22 +392,10 @@ export function Canvas(): React.JSX.Element {
     scroller.addEventListener('wheel', onScrollerWheel, { passive: false });
     const onResize = (): void => {
       schedule();
-      const mode = initialFitRef.current;
-      const auto = autoZoomRef.current;
-      if (mode === undefined || auto === undefined || zoomRef.current !== auto) return;
-      const page = sizeRef.current;
-      const target = Math.min(
-        1,
-        fitZoom(
-          { width: scroller.clientWidth, height: scroller.clientHeight },
-          { width: page.w, height: page.h },
-          mode,
-          16,
-        ),
-      );
-      if (target === auto) return;
-      autoZoomRef.current = target;
-      setZoom(target);
+      const fitting = fitRef.current;
+      if (fitting.mode !== undefined && fitting.auto === zoomRef.current) {
+        applyFitRef.current(fitting.mode, fitting.cap);
+      }
     };
     const observer =
       typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(onResize);
@@ -407,19 +411,7 @@ export function Canvas(): React.JSX.Element {
 
   ctx.canvasApi.current = {
     fit(mode) {
-      const scroller = scrollRef.current;
-      if (scroller === null) return;
-      const page = sizeRef.current;
-      setZoom(
-        fitZoom(
-          { width: scroller.clientWidth, height: scroller.clientHeight },
-          { width: page.w, height: page.h },
-          mode,
-          16,
-        ),
-      );
-      scroller.scrollLeft = 0;
-      scroller.scrollTop = 0;
+      applyFitRef.current(mode, false);
     },
     resolveAt(clientX, clientY, dragged: Dragged) {
       const rect = stageRef.current?.getBoundingClientRect();

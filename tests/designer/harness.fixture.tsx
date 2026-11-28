@@ -37,6 +37,7 @@ interface Boot {
   readonly sampleProps?: JsonValue;
   readonly migrations?: BootMigration[];
   readonly readOnly?: boolean;
+  readonly initialFit?: 'width' | 'page';
   readonly catalog?: CatalogEntry[];
 }
 
@@ -112,6 +113,7 @@ createRoot(mountPoint).render(
     }}
     {...(boot.catalog === undefined ? {} : { catalog: { entries: () => boot.catalog ?? [] } })}
     {...(boot.readOnly === true ? { readOnly: true } : {})}
+    {...(boot.initialFit === undefined ? {} : { initialFit: boot.initialFit })}
     onPublish={(published) => {
       globalThis.__published?.push(published);
     }}

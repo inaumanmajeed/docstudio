@@ -44,11 +44,13 @@ export function fitZoom(
   viewport: { readonly width: number; readonly height: number },
   page: { readonly width: number; readonly height: number },
   mode: 'width' | 'page',
-  margin: number,
+  margin: number | { readonly x: number; readonly y: number },
 ): number {
+  const marginX = typeof margin === 'number' ? margin : margin.x;
+  const marginY = typeof margin === 'number' ? margin : margin.y;
   if (page.width <= 0 || page.height <= 0) return 1;
-  const byWidth = (viewport.width - margin * 2) / page.width;
-  const byHeight = (viewport.height - margin * 2) / page.height;
+  const byWidth = (viewport.width - marginX * 2) / page.width;
+  const byHeight = (viewport.height - marginY * 2) / page.height;
   const raw = mode === 'width' ? byWidth : Math.min(byWidth, byHeight);
   if (!Number.isFinite(raw) || raw <= 0) return 1;
   return Math.min(4, Math.max(0.1, Math.floor(raw * 100) / 100));

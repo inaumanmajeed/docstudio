@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 
 const STEP = 16;
 const LARGE_STEP = 64;
@@ -20,6 +20,19 @@ export function Splitter(props: SplitterProps): React.JSX.Element {
   const { value, min, max, growsOnRight, onChange } = props;
   const sign = growsOnRight ? 1 : -1;
   const drag = useRef<{ readonly startX: number; readonly start: number } | undefined>(undefined);
+
+  useEffect(() => {
+    const onEscape = (event: globalThis.KeyboardEvent): void => {
+      const active = drag.current;
+      if (event.key !== 'Escape' || active === undefined) return;
+      drag.current = undefined;
+      onChange(active.start);
+    };
+    document.addEventListener('keydown', onEscape);
+    return () => {
+      document.removeEventListener('keydown', onEscape);
+    };
+  }, [onChange]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const step = event.shiftKey ? LARGE_STEP : STEP;

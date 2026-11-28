@@ -22,6 +22,7 @@ function ToolItem(props: { readonly type: string }): React.JSX.Element {
       ...(where.index === undefined ? {} : { index: where.index }),
       type: props.type,
     });
+    if (result.ok) ctx.closeDrawers();
     ctx.announce(
       result.ok
         ? `${ctx.messages.inserted}: ${label}`

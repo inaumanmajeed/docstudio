@@ -42,14 +42,18 @@ export interface OpenOptions {
   readonly sampleProps?: unknown;
   readonly migrations?: readonly unknown[];
   readonly readOnly?: boolean;
+  readonly initialFit?: 'width' | 'page';
+  readonly touch?: boolean;
   readonly catalog?: readonly unknown[];
   readonly viewport?: { readonly width: number; readonly height: number };
 }
 
 export async function openDesigner(browser: Browser, options: OpenOptions): Promise<Page> {
-  const page = await browser.newPage({
+  const context = await browser.newContext({
     viewport: options.viewport ?? { width: 1600, height: 1000 },
+    ...(options.touch === true ? { hasTouch: true } : {}),
   });
+  const page = await context.newPage();
   const boot = JSON.stringify({
     template: options.template,
     data: options.data,
@@ -64,6 +68,7 @@ export async function openDesigner(browser: Browser, options: OpenOptions): Prom
     ...(options.sampleProps === undefined ? {} : { sampleProps: options.sampleProps }),
     ...(options.migrations === undefined ? {} : { migrations: options.migrations }),
     ...(options.readOnly === true ? { readOnly: true } : {}),
+    ...(options.initialFit === undefined ? {} : { initialFit: options.initialFit }),
     ...(options.catalog === undefined ? {} : { catalog: options.catalog }),
   }).replaceAll('<', '\\u003c');
   const bundle = await bundleHarness();
