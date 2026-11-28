@@ -4,6 +4,7 @@ export const ALLOWED_TOP_LEVEL = new Set([
   '.github',
   '.githooks',
   '.gitignore',
+  '.dockerignore',
   '.nvmrc',
   '.prettierignore',
   '.prettierrc.json',

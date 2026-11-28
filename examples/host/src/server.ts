@@ -1,5 +1,4 @@
 import { join } from 'node:path';
-import { build } from 'esbuild';
 import type { FontRegistry } from '../../../src/render/index.js';
 import {
   createFileStorage,
@@ -33,8 +32,9 @@ const PAGE = `<!doctype html>
 
 let bundle: Promise<string> | undefined;
 
-function appBundle(): Promise<string> {
-  bundle ??= build({
+async function buildAppBundle(): Promise<string> {
+  const { build } = await import('esbuild');
+  const result = await build({
     entryPoints: [join(root, 'examples/host/src/app.tsx')],
     bundle: true,
     write: false,
@@ -45,7 +45,12 @@ function appBundle(): Promise<string> {
     minify: true,
     define: { 'process.env.NODE_ENV': '"production"' },
     logLevel: 'silent',
-  }).then((result) => result.outputFiles.map((file) => file.text).join('\n'));
+  });
+  return result.outputFiles.map((file) => file.text).join('\n');
+}
+
+function appBundle(): Promise<string> {
+  bundle ??= buildAppBundle();
   return bundle;
 }
 
@@ -56,6 +61,7 @@ export interface ExampleHostOptions {
   readonly launchBrowser?: () => Promise<BrowserLike>;
   readonly authorize?: (request: HostRequestLike) => boolean | Promise<boolean>;
   readonly serveApp?: boolean;
+  readonly appBundle?: () => Promise<string>;
 }
 
 export interface ExampleHost {
@@ -83,7 +89,7 @@ export async function createExampleHost(options: ExampleHostOptions): Promise<Ex
     const path = (request.url ?? '').split('?')[0];
     if (serveApp && request.method === 'GET' && (path === '/' || path === '/app.js')) {
       const respond = async (): Promise<void> => {
-        const body = path === '/' ? PAGE : await appBundle();
+        const body = path === '/' ? PAGE : await (options.appBundle ?? appBundle)();
         response.writeHead(200, {
           'content-type':
             path === '/' ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8',

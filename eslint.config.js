@@ -4,7 +4,7 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/dist/**', '**/node_modules/**', 'validation/artifacts/**', 'validation/fonts/**'],
+    ignores: ['**/dist/**', 'host-dist/**', '**/node_modules/**', 'validation/artifacts/**', 'validation/fonts/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
