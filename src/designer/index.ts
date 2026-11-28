@@ -40,3 +40,61 @@ export type { FieldKind, FieldSpec, ParsedValue } from './schema-fields.js';
 export { nodeFields, parseFieldValue, styleFields } from './schema-fields.js';
 export type { CanvasInput, CanvasOutput } from './canvas-html.js';
 export { buildCanvasHtml } from './canvas-html.js';
+export type {
+  FormatOption,
+  FormatterDescriptor,
+  FunctionDescriptor,
+  FunctionGroup,
+} from './descriptors.js';
+export {
+  BUILTIN_FORMATTER_DESCRIPTORS,
+  FUNCTION_DESCRIPTORS,
+  FUNCTION_GROUPS,
+  OF_FUNCTIONS,
+  arityOf,
+  describeFormatter,
+  functionsIn,
+} from './descriptors.js';
+export type { EditResult, ExprAt, ExprKind, ExprStep } from './expression-edit.js';
+export {
+  addArg,
+  defaultCall,
+  exprAt,
+  isExpr,
+  isValidExpression,
+  kindOf,
+  removeArg,
+  replaceAt,
+  setFallback,
+  setFunction,
+  setLiteral,
+  setOf,
+  setPath,
+  unwrapCall,
+  wrapInCall,
+} from './expression-edit.js';
+export type {
+  DataContext,
+  DataContextOptions,
+  NodeScope,
+  PathChoice,
+  SchemaScope,
+  SchemaSource,
+  ScopeSite,
+} from './data-context.js';
+export {
+  createDataContext,
+  filterChoices,
+  pathChoices,
+  scopeFor,
+  unknownPathIn,
+} from './data-context.js';
+export type {
+  Preview,
+  PreviewOptions,
+  PreviewPurpose,
+  PreviewState,
+} from './expression-preview.js';
+export { previewExpression, summarize } from './expression-preview.js';
+export type { MappedColumn } from './table-map.js';
+export { allColumns, columnAtPosition, visibleColumns } from './table-map.js';
