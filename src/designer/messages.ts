@@ -79,6 +79,28 @@ export interface TableMessages {
 }
 
 export interface LibraryMessages {
+  readonly pinsTitle: string;
+  readonly statusCurrent: string;
+  readonly statusNewer: string;
+  readonly statusUnknown: string;
+  readonly targetVersion: string;
+  readonly previewImpact: string;
+  readonly upgrade: string;
+  readonly rollback: string;
+  readonly moveAll: string;
+  readonly upgradeAll: string;
+  readonly impactTitle: string;
+  readonly problemsBefore: string;
+  readonly problemsAfter: string;
+  readonly newProblems: string;
+  readonly resolvedProblems: string;
+  readonly usedBy: string;
+  readonly noDependents: string;
+  readonly direct: string;
+  readonly through: string;
+  readonly majorWarning: string;
+  readonly noPins: string;
+  readonly applied: string;
   readonly publishTitle: string;
   readonly publishName: string;
   readonly bump: string;
@@ -314,6 +336,28 @@ export const DEFAULT_TABLE_MESSAGES: TableMessages = {
 };
 
 export const DEFAULT_LIBRARY_MESSAGES: LibraryMessages = {
+  pinsTitle: 'Pinned components',
+  statusCurrent: 'Up to date',
+  statusNewer: 'Newer version available',
+  statusUnknown: 'Not in the library',
+  targetVersion: 'Target version',
+  previewImpact: 'Preview impact',
+  upgrade: 'Upgrade',
+  rollback: 'Roll back',
+  moveAll: 'Move all pins',
+  upgradeAll: 'Upgrade all to latest',
+  impactTitle: 'Impact',
+  problemsBefore: 'Problems before',
+  problemsAfter: 'Problems after',
+  newProblems: 'New problems',
+  resolvedProblems: 'Resolved problems',
+  usedBy: 'Used by',
+  noDependents: 'Nothing uses this version',
+  direct: 'direct',
+  through: 'through',
+  majorWarning: 'Dependents of the previous version',
+  noPins: 'This document uses no components',
+  applied: 'Applied',
   publishTitle: 'Publish this component',
   publishName: 'Component name',
   bump: 'Version change',

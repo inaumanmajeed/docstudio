@@ -9,7 +9,10 @@ import {
   type Bump,
   type PublishedComponent,
 } from './library.js';
+import { PinsPanel } from './PinsPanel.js';
 import { executePublish, planPublish, type PlanResult } from './publish-plan.js';
+import { findDependents, type Dependent } from './references.js';
+import { libraryEntries } from './upgrade.js';
 
 function shortHash(hash: string): string {
   return hash.replace(/^[a-z0-9]+:/, '').slice(0, 12);
@@ -38,12 +41,22 @@ export function LibraryPanel(props: {
   const [plan, setPlan] = useState<PlanResult | undefined>(undefined);
   const [outcome, setOutcome] = useState<string | undefined>(undefined);
   const [viewing, setViewing] = useState<PublishedComponent | undefined>(undefined);
+  const [usedBy, setUsedBy] = useState<
+    { readonly ref: string; readonly list: readonly Dependent[] } | undefined
+  >(undefined);
   const summaries = useMemo(() => library?.list() ?? [], [library, revision]);
   const needle = query.trim().toLowerCase();
   const shown = summaries.filter(
     (entry) => needle === '' || entry.name.toLowerCase().includes(needle),
   );
   const canPublish = ctx.mode === 'component' && !ctx.readOnly;
+  const dependentsOf = (ref: string): readonly Dependent[] =>
+    library === undefined
+      ? []
+      : findDependents(
+          { entries: () => [...libraryEntries(library), ...(ctx.catalog?.entries() ?? [])] },
+          ref,
+        );
 
   const insert = (componentName: string, version: string): void => {
     const record = library?.get(componentName, version);
@@ -192,7 +205,18 @@ export function LibraryPanel(props: {
               <ul aria-label={`${entry.name} ${t.versions}`} className="dsd-versions">
                 {[...entry.versions].reverse().map((item) => (
                   <li key={item.version} data-version={item.version}>
-                    {`${item.version} ${item.publishedAt}`}
+                    {`${item.version} ${item.publishedAt}`}{' '}
+                    <button
+                      type="button"
+                      className="dsd-btn"
+                      aria-label={`${t.usedBy} ${entry.name}@${item.version}`}
+                      onClick={() => {
+                        const ref = `${entry.name}@${item.version}`;
+                        setUsedBy({ ref, list: dependentsOf(ref) });
+                      }}
+                    >
+                      {t.usedBy}
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -200,6 +224,22 @@ export function LibraryPanel(props: {
           );
         })}
       </ul>
+      {usedBy === undefined ? null : (
+        <div role="group" aria-label={`${t.usedBy} ${usedBy.ref}`} data-testid="dependents">
+          <h3>{`${t.usedBy} ${usedBy.ref}`}</h3>
+          {usedBy.list.length === 0 ? <p>{t.noDependents}</p> : null}
+          <ul>
+            {usedBy.list.map((entry) => (
+              <li key={entry.id} data-dependent={entry.id} data-direct={String(entry.direct)}>
+                {entry.direct
+                  ? `${entry.id} (${t.direct})`
+                  : `${entry.id} (${t.through} ${entry.via.join(', ')})`}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <PinsPanel />
       {viewing === undefined ? null : (
         <div role="group" aria-label={t.readOnlyJson} data-testid="version-view">
           <h3>{`${viewing.name}@${viewing.version}`}</h3>
@@ -300,6 +340,14 @@ export function LibraryPanel(props: {
             <dd data-testid="plan-previous">{plan.plan.previous ?? t.none}</dd>
             <dt>{t.hash}</dt>
             <dd data-testid="plan-hash">{shortHash(plan.plan.hash)}</dd>
+            {plan.plan.bump === 'major' && plan.plan.previous !== undefined ? (
+              <>
+                <dt>{t.majorWarning}</dt>
+                <dd data-testid="plan-dependents">
+                  {String(dependentsOf(`${plan.plan.name}@${plan.plan.previous}`).length)}
+                </dd>
+              </>
+            ) : null}
             <dt>{t.dependencies}</dt>
             <dd data-testid="plan-dependencies">
               {plan.plan.dependencies.length === 0 ? t.none : plan.plan.dependencies.join(', ')}

@@ -131,3 +131,7 @@ export {
   rewriteReferences,
   uniqueAlias,
 } from './references.js';
+export type { Impact, ImpactInput, PinStatus } from './upgrade.js';
+export { libraryEntries, pinStatuses, previewRepin, upgradeAllToLatest } from './upgrade.js';
+export { declaredSlots, importsOf, planInstance, propNames, slotNames } from './component-info.js';
+export { COMPONENT_NODE_FACTORIES } from './factory.js';

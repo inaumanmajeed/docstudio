@@ -13,6 +13,7 @@ import {
   createEditor,
   createMemoryLibrary,
   type Editor,
+  type CatalogEntry,
   type PublishedComponent,
 } from '../../src/designer/index.js';
 
@@ -34,6 +35,7 @@ interface Boot {
   readonly sampleProps?: JsonValue;
   readonly migrations?: BootMigration[];
   readonly readOnly?: boolean;
+  readonly catalog?: CatalogEntry[];
 }
 
 declare global {
@@ -99,6 +101,7 @@ createRoot(mountPoint).render(
     onSampleDataChange={(value) => {
       globalThis.__sampleChanges?.push(value);
     }}
+    {...(boot.catalog === undefined ? {} : { catalog: { entries: () => boot.catalog ?? [] } })}
     {...(boot.readOnly === true ? { readOnly: true } : {})}
     onPublish={(published) => {
       globalThis.__published?.push(published);

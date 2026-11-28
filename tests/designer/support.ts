@@ -42,6 +42,7 @@ export interface OpenOptions {
   readonly sampleProps?: unknown;
   readonly migrations?: readonly unknown[];
   readonly readOnly?: boolean;
+  readonly catalog?: readonly unknown[];
   readonly viewport?: { readonly width: number; readonly height: number };
 }
 
@@ -63,6 +64,7 @@ export async function openDesigner(browser: Browser, options: OpenOptions): Prom
     ...(options.sampleProps === undefined ? {} : { sampleProps: options.sampleProps }),
     ...(options.migrations === undefined ? {} : { migrations: options.migrations }),
     ...(options.readOnly === true ? { readOnly: true } : {}),
+    ...(options.catalog === undefined ? {} : { catalog: options.catalog }),
   }).replaceAll('<', '\\u003c');
   const bundle = await bundleHarness();
   await page.setContent(
