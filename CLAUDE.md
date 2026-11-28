@@ -35,7 +35,7 @@ Approved architecture (settled, do not reopen without a concrete technical block
 
 ## Current phase
 
-Phase 4: data and tables in `src/designer`. Plan, scope and acceptance criteria: `docs/roadmap/phase-4-plan.md`; Phase 4 is implemented and verified, with evidence in `docs/roadmap/phase-4-report.md`, and awaits acceptance. Phases 0 to 3 are accepted; their evidence is in the phase reports under `docs/roadmap/`. Do not implement Phase 5 work (component library, composites, versioning) or later.
+Phase 5: components and lifecycle in `src/designer`. Plan, scope and acceptance criteria: `docs/roadmap/phase-5-plan.md`; Phase 5 is implemented and verified, with evidence in `docs/roadmap/phase-5-report.md`, and awaits acceptance. Phases 0 to 4 are accepted; their evidence is in the phase reports under `docs/roadmap/`. Do not implement Phase 6 work (host integration, storage adapters, deployment) or later.
 
 Roadmap: `docs/roadmap/phases.md`.
 

@@ -108,3 +108,35 @@ Any expression can be formatted as a date, number, currency, percent or yes/no v
 ### Limits
 
 Sample data and expressions follow the core limits. Path suggestions are capped at 500. A page with a very large sample builds the JSON text of the whole sample for the Data tab. Suggestions inside a per item part use the item schema but have no row preview.
+
+## Components and lifecycle (Phase 5)
+
+Decisions: ADR 0028 to 0031. New props of `Designer`: `library`, `catalog`, `migrations`, `migration`, `mode`, `sampleProps`, `onPublish` and `onOpenVersion`. New exports of `docstudio/designer`: `createMemoryLibrary`, `libraryStore`, `bumpVersion`, `planPublish`, `executePublish`, `findDependents`, `referencesOf`, `repin`, `repinAll`, `addImport`, `previewRepin`, `pinStatuses`, `upgradeAllToLatest`, `libraryEntries`, `prepareTemplate`, `isPending`, `planInstance`, `propNames`, `slotNames`, `declaredSlots` and `COMPONENT_NODE_FACTORIES`.
+
+### Library port
+
+The host passes a `ComponentLibrary` with synchronous `list`, `get` and `publish`, backed by its own cache; persistence is the host's job. `createMemoryLibrary` is a reference implementation that stores deep frozen copies, refuses a second publish of a version and never changes or removes one. The canvas compiles with the library as the component store, so previews show expanded components.
+
+### Instances and slots
+
+The Library tab lists components with versions and a search. Inserting adds a pinned import with a unique alias and the instance as one undoable step. Properties are edited with the expression editor in the call scope; names are validated and prototype keys are refused. Every declared slot is its own layer region and drop target.
+
+### Authoring mode
+
+`mode: 'component'` (or the editor option `component`) edits a template as a reusable component: the `slot` node is offered, `$props` paths are suggested and previewed from `sampleProps`, and validation allows props and slots, which template mode refuses. The canvas previews the component through a synthetic host instance.
+
+### Publishing and versions
+
+The publish form checks the name, validity as a component, that every dependency is pinned and in the library, that the component would not depend on itself, and that the content changed, then shows the next version, previous version, hash and dependencies. Publishing stores the version with notes and a content hash, tells the host through `onPublish` and never changes an existing version. A published version can be viewed read only and handed to the host with `onOpenVersion`.
+
+### Dependents, upgrade and rollback
+
+"Used by" lists direct and transitive dependents from the library and the host `catalog`. Each pinned reference shows whether a newer version exists; an impact preview compiles the document before and after a re-pin and lists the new and resolved problems; upgrade, rollback, moving all pins of a component and upgrade all are single undoable steps that rewrite only the named reference. A major publish shows how many things use the previous version.
+
+### Migrations
+
+`prepareTemplate(input, registry)` runs the host migration registry; the designer shows the steps and diagnostics, keeps the template read only until the author accepts the migrated document (one undoable step) or keeps the original, and reports gaps, newer majors and failed migrations without crashing. The migrated document is never saved by the designer.
+
+### Limits
+
+The library view is synchronous, so large libraries must be preloaded. Dependents scans are bounded (200,000 visited values per document, 10,000 library visits per publish check). The canvas wrapper passes only top level text, number, boolean and null sample props to the preview instance.
