@@ -68,7 +68,7 @@ async function start(root: HTMLElement): Promise<void> {
       report(`pdf ready, ${String(pdf.size)} bytes`);
     };
     return (
-      <div role="toolbar" aria-label="Host actions" style={{ display: 'flex', gap: 8, padding: 8 }}>
+      <div role="toolbar" aria-label="Host actions" className="host-bar">
         <button type="button" onClick={() => void save()}>
           Save to server
         </button>

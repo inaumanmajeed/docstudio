@@ -7,6 +7,7 @@ import { isExpr } from './expression-edit.js';
 import { previewExpression } from './expression-preview.js';
 import { isJsonObject, type NodeEntry } from './model.js';
 import { typeLabel } from './messages.js';
+import { Icon, typeIcon } from './ui/icons.js';
 
 export interface LayerNode {
   readonly id: string;
@@ -251,16 +252,21 @@ function LayerRow(props: {
         {...draggable.listeners}
       >
         <span className="dsd-grip" aria-hidden="true">
-          ::
+          <Icon name="grip" size={14} />
         </span>
-        <span>{label}</span>
+        <span className="dsd-row-icon" aria-hidden="true">
+          <Icon name={typeIcon(node.type === 'slotRegion' ? 'slot' : node.type)} size={14} />
+        </span>
+        <span className="dsd-row-name" title={label}>
+          {label}
+        </span>
         {hiddenByCondition ? (
           <span className="dsd-muted">{`(${ctx.messages.content.hiddenByCondition})`}</span>
         ) : null}
         {region === undefined ? (
           <button
             type="button"
-            className="dsd-btn"
+            className="dsd-ibtn dsd-row-act"
             aria-pressed={hidden}
             aria-label={`Hide ${node.id}`}
             onPointerDown={(event) => {
@@ -271,7 +277,7 @@ function LayerRow(props: {
               props.toggleHidden(node.id);
             }}
           >
-            {hidden ? 'Show' : 'Hide'}
+            <Icon name={hidden ? 'eyeOff' : 'eye'} size={14} />
           </button>
         ) : null}
         {count > 0 ? <span className="dsd-badge">{count}</span> : null}
@@ -309,11 +315,11 @@ export function Layers(props: {
     footer: ctx.messages.footer,
   };
   return (
-    <section className="dsd-panel" aria-label={ctx.messages.layers}>
+    <section className="dsd-panel dsd-layers" aria-label={ctx.messages.layers}>
       <h2>{ctx.messages.layers}</h2>
       {groups.map((group) => (
         <div key={group.key}>
-          <h3>{labels[group.key]}</h3>
+          <h3 className="dsd-region">{labels[group.key]}</h3>
           <ul role="tree" className="dsd-tree" aria-label={labels[group.key]}>
             {group.nodes.map((node) => (
               <LayerRow

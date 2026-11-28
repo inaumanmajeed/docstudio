@@ -11,6 +11,7 @@ import { Field } from './Field.js';
 import { InstanceTools } from './InstanceTools.js';
 import { TableDesigner } from './TableDesigner.js';
 import { isJsonObject } from './model.js';
+import { Icon, typeIcon } from './ui/icons.js';
 import { typeLabel } from './messages.js';
 import {
   frameFields,
@@ -147,10 +148,12 @@ export function Inspector(): React.JSX.Element {
   return (
     <section className="dsd-panel" aria-label={messages.inspector}>
       <h2>{messages.inspector}</h2>
-      <p>
-        <strong>{typeLabel(messages, entry.type)}</strong> <code>{entry.id}</code>
-      </p>
-      <div>
+      <div className="dsd-identity">
+        <Icon name={typeIcon(entry.type)} size={18} />
+        <strong>{typeLabel(messages, entry.type)}</strong>
+        <code>{entry.id}</code>
+      </div>
+      <div className="dsd-actions">
         <button
           type="button"
           className="dsd-btn"
@@ -160,7 +163,7 @@ export function Inspector(): React.JSX.Element {
           }}
         >
           {messages.duplicate}
-        </button>{' '}
+        </button>
         <button
           type="button"
           className="dsd-btn"
@@ -170,7 +173,7 @@ export function Inspector(): React.JSX.Element {
           }}
         >
           {messages.delete}
-        </button>{' '}
+        </button>
         <button
           type="button"
           className="dsd-btn"
@@ -180,7 +183,7 @@ export function Inspector(): React.JSX.Element {
           }}
         >
           {messages.wrap}
-        </button>{' '}
+        </button>
         <button
           type="button"
           className="dsd-btn"

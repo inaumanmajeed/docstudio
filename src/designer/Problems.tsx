@@ -1,3 +1,4 @@
+import { EmptyState } from './ui/primitives.js';
 import type { Diagnostic } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
 import { entryForPointer, type NodeIndex } from './model.js';
@@ -8,7 +9,8 @@ export function DiagnosticList(props: {
   readonly onSelect: (id: string) => void;
   readonly empty: string;
 }): React.JSX.Element {
-  if (props.diagnostics.length === 0) return <p>{props.empty}</p>;
+  if (props.diagnostics.length === 0)
+    return props.empty === '' ? <p /> : <EmptyState icon="check" title={props.empty} />;
   return (
     <ul className="dsd-diag">
       {props.diagnostics.map((diagnostic, i) => {
@@ -27,8 +29,10 @@ export function DiagnosticList(props: {
               }}
             >
               {diagnostic.severity}
-            </button>{' '}
-            <code>{diagnostic.code}</code> {diagnostic.message} <code>{diagnostic.path}</code>
+            </button>
+            <code>{diagnostic.code}</code>
+            <span>{diagnostic.message}</span>
+            <code className="dsd-diag-path">{diagnostic.path}</code>
           </li>
         );
       })}

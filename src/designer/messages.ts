@@ -176,7 +176,30 @@ export interface ContentMessages {
   readonly repeaterRows: string;
 }
 
+export interface UiMessages {
+  readonly togglePanelStart: string;
+  readonly togglePanelEnd: string;
+  readonly zoomIn: string;
+  readonly zoomOut: string;
+  readonly viewScreen: string;
+  readonly viewPrint: string;
+  readonly viewPdf: string;
+  readonly saved: string;
+  readonly unsaved: string;
+  readonly categoryContent: string;
+  readonly categoryLayout: string;
+  readonly categoryData: string;
+  readonly categoryOther: string;
+  readonly emptyCanvasTitle: string;
+  readonly emptyCanvasHint: string;
+  readonly nodeCount: string;
+  readonly show: string;
+  readonly hide: string;
+  readonly noLayers: string;
+}
+
 export interface Messages {
+  readonly ui: UiMessages;
   readonly content: ContentMessages;
   readonly migration: MigrationMessages;
   readonly library: LibraryMessages;
@@ -425,7 +448,30 @@ export const DEFAULT_MIGRATION_MESSAGES: MigrationMessages = {
   pendingNote: 'The template is read only until you accept the migration',
 };
 
+export const DEFAULT_UI_MESSAGES: UiMessages = {
+  togglePanelStart: 'Toggle tools panel',
+  togglePanelEnd: 'Toggle properties panel',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  viewScreen: 'Screen',
+  viewPrint: 'Print',
+  viewPdf: 'PDF',
+  saved: 'All changes saved',
+  unsaved: 'Unsaved changes',
+  categoryContent: 'Content',
+  categoryLayout: 'Layout',
+  categoryData: 'Data',
+  categoryOther: 'Other',
+  emptyCanvasTitle: 'Start designing',
+  emptyCanvasHint: 'Click a component in the toolbox, or drag one onto the page.',
+  nodeCount: 'elements',
+  show: 'Show',
+  hide: 'Hide',
+  noLayers: 'Nothing here yet',
+};
+
 export const DEFAULT_MESSAGES: Messages = {
+  ui: DEFAULT_UI_MESSAGES,
   content: DEFAULT_CONTENT_MESSAGES,
   migration: DEFAULT_MIGRATION_MESSAGES,
   library: DEFAULT_LIBRARY_MESSAGES,
@@ -485,7 +531,22 @@ export const DEFAULT_MESSAGES: Messages = {
   sampleInvalid: 'The sample data is not valid',
   resizeLayers: 'Resize layers panel',
   resizeInspector: 'Resize inspector panel',
-  nodeTypes: {},
+  nodeTypes: {
+    text: 'Text',
+    image: 'Image',
+    divider: 'Divider',
+    shape: 'Shape',
+    stack: 'Stack',
+    row: 'Row',
+    grid: 'Grid',
+    fixed: 'Fixed region',
+    section: 'Section',
+    table: 'Table',
+    repeater: 'Repeater',
+    pageNumber: 'Page number',
+    qr: 'QR code',
+    barcode: 'Barcode',
+  },
 };
 
 export function typeLabel(messages: Messages, type: string): string {

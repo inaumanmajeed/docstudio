@@ -50,6 +50,8 @@ import { Inspector } from './Inspector.js';
 import { JsonView } from './JsonView.js';
 import { Layers, canContain, dropZone } from './Layers.js';
 import { DEFAULT_MESSAGES, type Messages } from './messages.js';
+import { Icon } from './ui/icons.js';
+import { IconButton, Segmented } from './ui/primitives.js';
 import { isJsonObject, type ContainerRef } from './model.js';
 import type { Patch } from './json-patch.js';
 import { Problems } from './Problems.js';
@@ -146,6 +148,14 @@ interface Resolved {
   readonly layer: { readonly id: string; readonly zone: 'before' | 'inside' | 'after' } | undefined;
 }
 
+function isNarrow(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(max-width: 900px)').matches
+  );
+}
+
 export function Designer(props: DesignerProps): React.JSX.Element {
   const registry = useMemo(() => props.registry ?? createDefaultRegistry(), [props.registry]);
   const [prepared] = useState<MigrationOutcome | undefined>(() =>
@@ -174,6 +184,8 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     props.factories ?? (editor.component ? COMPONENT_NODE_FACTORIES : DEFAULT_NODE_FACTORIES);
   const [target, setTarget] = useState<RenderTarget>(props.target ?? 'screen');
   const [zoom, setZoom] = useState(1);
+  const [startOpen, setStartOpen] = useState(() => !isNarrow());
+  const [endOpen, setEndOpen] = useState(() => !isNarrow());
   const [tab, setTab] = useState<Tab>('inspector');
   const [announcement, setAnnouncement] = useState('');
   const [compileDiagnostics, setCompileDiagnostics] = useState<readonly Diagnostic[]>([]);
@@ -471,6 +483,8 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     state.diagnostics.filter((d) => d.severity === 'error').length +
     compileDiagnostics.filter((d) => d.severity === 'error').length;
   const problemCount = errors + bindingDiagnostics.length;
+  const ui = messages.ui;
+  const columns = `${startOpen ? `${String(startWidth)}px 6px` : '0 0'} minmax(0, 1fr) ${endOpen ? `6px ${String(endWidth)}px` : '0 0'}`;
   const tabs: readonly { id: Tab; label: string }[] = [
     { id: 'inspector', label: messages.inspector },
     { id: 'data', label: messages.data },
@@ -491,29 +505,57 @@ export function Designer(props: DesignerProps): React.JSX.Element {
         <div className="dsd-top">
           <MigrationBanner />
           <div className="dsd-toolbar" role="toolbar" aria-label="Designer">
-            <button
-              type="button"
-              className="dsd-btn"
-              disabled={!state.canUndo || readOnly}
-              onClick={() => {
-                if (editor.undo()) announce(messages.undone);
-              }}
-            >
-              {messages.undo}
-            </button>
-            <button
-              type="button"
-              className="dsd-btn"
-              disabled={!state.canRedo || readOnly}
-              onClick={() => {
-                if (editor.redo()) announce(messages.redone);
-              }}
-            >
-              {messages.redo}
-            </button>
-            <label>
-              {messages.zoom}
+            <div className="dsd-tgroup">
+              <IconButton
+                icon="panelLeft"
+                label={ui.togglePanelStart}
+                pressed={startOpen}
+                onClick={() => {
+                  if (!startOpen && isNarrow()) setEndOpen(false);
+                  setStartOpen((value) => !value);
+                }}
+              />
+            </div>
+            <span className="dsd-sep" />
+            <div className="dsd-tgroup">
+              <button
+                type="button"
+                className="dsd-ibtn"
+                aria-label={messages.undo}
+                data-tip={messages.undo}
+                disabled={!state.canUndo || readOnly}
+                onClick={() => {
+                  if (editor.undo()) announce(messages.undone);
+                }}
+              >
+                <Icon name="undo" />
+              </button>
+              <button
+                type="button"
+                className="dsd-ibtn"
+                aria-label={messages.redo}
+                data-tip={messages.redo}
+                disabled={!state.canRedo || readOnly}
+                onClick={() => {
+                  if (editor.redo()) announce(messages.redone);
+                }}
+              >
+                <Icon name="redo" />
+              </button>
+            </div>
+            <span className="dsd-sep" />
+            <div className="dsd-tgroup">
+              <IconButton
+                icon="zoomOut"
+                label={ui.zoomOut}
+                disabled={zoom <= (ZOOMS[0] ?? 0.5)}
+                onClick={() => {
+                  setZoom(ZOOMS.filter((z) => z < zoom).pop() ?? zoom);
+                }}
+              />
               <select
+                className="dsd-zoom"
+                aria-label={messages.zoom}
                 value={String(zoom)}
                 onChange={(event) => {
                   setZoom(Number(event.target.value));
@@ -523,22 +565,43 @@ export function Designer(props: DesignerProps): React.JSX.Element {
                   <option key={z} value={String(z)}>{`${String(Math.round(z * 100))}%`}</option>
                 ))}
               </select>
-            </label>
-            <label>
-              {messages.target}
-              <select
-                value={target}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  if (next === 'screen' || next === 'print' || next === 'pdf') setTarget(next);
+              <IconButton
+                icon="zoomIn"
+                label={ui.zoomIn}
+                disabled={zoom >= (ZOOMS[ZOOMS.length - 1] ?? 2)}
+                onClick={() => {
+                  setZoom(ZOOMS.find((z) => z > zoom) ?? zoom);
                 }}
-              >
-                <option value="screen">screen</option>
-                <option value="print">print</option>
-                <option value="pdf">pdf</option>
-              </select>
-            </label>
-            {state.dirty ? <span aria-label="unsaved changes">*</span> : null}
+              />
+            </div>
+            <span className="dsd-spacer" />
+            <Segmented
+              label={messages.target}
+              value={target}
+              options={[
+                { value: 'screen', label: ui.viewScreen, icon: 'monitor' },
+                { value: 'print', label: ui.viewPrint, icon: 'print' },
+                { value: 'pdf', label: ui.viewPdf, icon: 'pdf' },
+              ]}
+              onChange={setTarget}
+            />
+            <span className="dsd-spacer" />
+            <span
+              className="dsd-status"
+              data-state={state.dirty ? 'unsaved' : 'saved'}
+              aria-label={state.dirty ? 'unsaved changes' : undefined}
+            >
+              {state.dirty ? ui.unsaved : ui.saved}
+            </span>
+            <IconButton
+              icon="panelRight"
+              label={ui.togglePanelEnd}
+              pressed={endOpen}
+              onClick={() => {
+                if (!endOpen && isNarrow()) setStartOpen(false);
+                setEndOpen((value) => !value);
+              }}
+            />
           </div>
         </div>
         <DndContext
@@ -555,9 +618,9 @@ export function Designer(props: DesignerProps): React.JSX.Element {
         >
           <div
             className="dsd-main"
-            style={{
-              gridTemplateColumns: `${String(startWidth)}px 6px minmax(0, 1fr) 6px ${String(endWidth)}px`,
-            }}
+            data-start={startOpen ? 'open' : 'closed'}
+            data-end={endOpen ? 'open' : 'closed'}
+            style={{ gridTemplateColumns: columns }}
           >
             <div className="dsd-side">
               <Toolbox />

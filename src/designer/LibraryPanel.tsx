@@ -1,3 +1,4 @@
+import { EmptyState } from './ui/primitives.js';
 import { useMemo, useState } from 'react';
 import { useDesigner, useEditorState } from './context.js';
 import { importsOf, planInstance, propNames } from './component-info.js';
@@ -147,7 +148,7 @@ export function LibraryPanel(props: {
           }}
         />
       </label>
-      {shown.length === 0 ? <p>{t.empty}</p> : null}
+      {shown.length === 0 ? <EmptyState icon="library" title={t.empty} /> : null}
       <ul className="dsd-library" aria-label={t.tab}>
         {shown.map((entry) => {
           const versions = sortVersions(entry.versions.map((item) => item.version));
