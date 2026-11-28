@@ -31,3 +31,38 @@ export type {
   ServiceResult,
   ServiceStats,
 } from './types.js';
+export { assetResolverFor, resolverForDocument } from './asset-resolver.js';
+export { createMemoryStorage } from './memory-storage.js';
+export type { MemoryStorageOptions } from './memory-storage.js';
+export {
+  ASSET_MIME_TYPES,
+  COMPONENT_NAME,
+  DEFAULT_STORAGE_LIMITS,
+  STORAGE_ID,
+  checkAsset,
+  checkComponentName,
+  checkId,
+  checkPublish,
+  checkTemplate,
+  checkVersion,
+  failure,
+  sizeOf,
+  success,
+} from './storage.js';
+export type {
+  AssetData,
+  AssetStore,
+  AssetSummary,
+  ComponentPublishRequest,
+  ComponentStorage,
+  ComponentSummary,
+  ComponentVersion,
+  Storage,
+  StorageErrorCode,
+  StorageLimits,
+  StorageResult,
+  StoredComponent,
+  StoredTemplate,
+  TemplateStore,
+  TemplateSummary,
+} from './storage.js';
