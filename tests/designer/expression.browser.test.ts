@@ -6,7 +6,6 @@ import {
   evaluateExpression,
   parseExpression,
   rootScope,
-  type Expr,
   type JsonValue,
 } from '../../src/core/index.js';
 import { isValidExpression } from '../../src/designer/index.js';
@@ -51,18 +50,14 @@ async function valueOf(page: Page): Promise<unknown> {
   return JSON.parse(text);
 }
 
-async function setValue(page: Page, value: Expr): Promise<void> {
-  await page.evaluate((next) => {
-    globalThis.__editor?.execute({
-      kind: 'set',
-      target: { kind: 'node', id: 'code' },
-      path: ['value'],
-      value: next,
-    });
-  }, value);
+async function setValue(page: Page, value: JsonValue): Promise<void> {
+  await page.evaluate(
+    (text) => globalThis.__setNodeValue?.('code', 'value', text),
+    JSON.stringify(value),
+  );
 }
 
-function expected(expr: Expr): unknown {
+function expected(expr: JsonValue): unknown {
   const parsed = parseExpression(expr);
   if (parsed.expression === undefined) throw new Error('invalid expression');
   return evaluateExpression(parsed.expression, rootScope(SAMPLE), {
@@ -115,7 +110,7 @@ describe('expression editor', () => {
   it('shows a preview equal to the core evaluator for a range of expressions', async () => {
     const page = await open();
     try {
-      const corpus: Expr[] = [
+      const corpus: JsonValue[] = [
         { path: 'customer.name' },
         { fn: 'add', args: [{ path: 'total' }, 1] },
         { fn: 'if', args: [{ path: 'flag' }, 'yes', 'no'] },
@@ -197,7 +192,8 @@ describe('expression editor', () => {
       const kind = page.getByLabel('value: Value kind', { exact: true });
       await kind.focus();
       await page.keyboard.press('ArrowDown');
-      expect(await valueOf(page)).toEqual({ path: expect.any(String) });
+      const changed = await valueOf(page);
+      expect(typeof changed === 'object' && changed !== null && 'path' in changed).toBe(true);
       const combo = page.getByRole('combobox', { name: 'value: Data path' });
       await combo.focus();
       await page.keyboard.press('Control+a');

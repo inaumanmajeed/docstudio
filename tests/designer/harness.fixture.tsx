@@ -1,5 +1,10 @@
 import { createRoot } from 'react-dom/client';
-import { DEFAULT_LIMITS, createDefaultRegistry, type DataSchema } from '../../src/core/index.js';
+import {
+  DEFAULT_LIMITS,
+  createDefaultRegistry,
+  isJsonValue,
+  type DataSchema,
+} from '../../src/core/index.js';
 import { Designer, createEditor, type Editor } from '../../src/designer/index.js';
 
 interface Boot {
@@ -15,6 +20,7 @@ declare global {
   var __boot: Boot | undefined;
   var __editor: Editor | undefined;
   var __sampleChanges: unknown[] | undefined;
+  var __setNodeValue: ((id: string, key: string, text: string) => boolean) | undefined;
 }
 
 const boot = globalThis.__boot;
@@ -31,6 +37,16 @@ const editor = createEditor({
 });
 globalThis.__editor = editor;
 globalThis.__sampleChanges = [];
+globalThis.__setNodeValue = (id, key, text) => {
+  const parsed: unknown = JSON.parse(text);
+  if (!isJsonValue(parsed)) return false;
+  return editor.execute({
+    kind: 'set',
+    target: { kind: 'node', id },
+    path: [key],
+    value: parsed,
+  }).ok;
+};
 
 createRoot(mountPoint).render(
   <Designer
