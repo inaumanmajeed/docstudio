@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { validateTemplate, type JsonValue } from '../core/index.js';
+import { DEFAULT_LIMITS, validateTemplate, type JsonValue } from '../core/index.js';
 import { loadTemplate } from './golden.fixture.js';
-import { createEditor, type Command } from './index.js';
+import { applyOp, createEditor, type Command } from './index.js';
 
 const EMPTY: JsonValue = { schemaVersion: '1.0.0', body: [] };
 
@@ -163,6 +163,27 @@ describe('editor commands', () => {
     expect(editor.execute({ kind: 'set', target, path: ['type'], value: 'image' }).ok).toBe(false);
   });
 
+  it('refuses prototype keys in patch paths and leaves Object.prototype clean', () => {
+    const doc: JsonValue = { schemaVersion: '1.0.0', body: [] };
+    for (const path of [
+      '/__proto__/polluted',
+      '/body/constructor/prototype/polluted',
+      '/prototype',
+    ]) {
+      const result = applyOp(doc, { op: 'add', path, value: true });
+      expect(result.ok).toBe(false);
+    }
+    expect(Reflect.get(Object.prototype, 'polluted')).toBeUndefined();
+    const editor = createEditor({ template: EMPTY });
+    editor.execute({ kind: 'insertType', container: { kind: 'body' }, type: 'text' });
+    const target = { kind: 'node', id: 'text-1' } as const;
+    expect(
+      editor.execute({ kind: 'set', target, path: ['style', '__proto__', 'polluted'], value: 1 })
+        .ok,
+    ).toBe(false);
+    expect(Reflect.get(Object.prototype, 'polluted')).toBeUndefined();
+  });
+
   it('refuses a change that makes a valid template invalid and leaves state untouched', () => {
     const editor = createEditor({ template: EMPTY });
     editor.execute({ kind: 'insertType', container: { kind: 'body' }, type: 'text' });
@@ -176,6 +197,42 @@ describe('editor commands', () => {
     expect(result.ok).toBe(false);
     expect(editor.getState().document).toBe(before.document);
     expect(editor.getState().canUndo).toBe(true);
+  });
+
+  it('refuses an insert beyond the node limit and leaves state untouched', () => {
+    const editor = createEditor({
+      template: EMPTY,
+      limits: { ...DEFAULT_LIMITS, maxTemplateNodes: 2 },
+    });
+    expect(
+      editor.execute({ kind: 'insertType', container: { kind: 'body' }, type: 'text' }).ok,
+    ).toBe(true);
+    expect(
+      editor.execute({ kind: 'insertType', container: { kind: 'body' }, type: 'text' }).ok,
+    ).toBe(true);
+    const before = editor.getState();
+    const result = editor.execute({
+      kind: 'insertType',
+      container: { kind: 'body' },
+      type: 'text',
+    });
+    expect(result.ok).toBe(false);
+    expect(editor.getState().document).toBe(before.document);
+    expect(editor.limits.maxTemplateNodes).toBe(2);
+  });
+
+  it('refuses a frame on a node outside a fixed region and leaves state untouched', () => {
+    const editor = createEditor({ template: EMPTY });
+    editor.execute({ kind: 'insertType', container: { kind: 'body' }, type: 'text' });
+    const before = editor.getState();
+    const result = editor.execute({
+      kind: 'set',
+      target: { kind: 'node', id: 'text-1' },
+      path: ['frame'],
+      value: { x: 1, y: 1 },
+    });
+    expect(result.ok).toBe(false);
+    expect(editor.getState().document).toBe(before.document);
   });
 
   it('applies a document replacement as one undoable step', () => {

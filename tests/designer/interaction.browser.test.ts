@@ -114,6 +114,27 @@ describe('insert and reorder with the pointer and keyboard', () => {
     }
   });
 
+  it('refuses a drop outside the page with an announcement and no state change', async () => {
+    const page = await openGolden(browser, 'flow-report');
+    try {
+      const before = await documentOf(page);
+      const canvas = await page.getByTestId('canvas').boundingBox();
+      if (canvas === null) throw new Error('no canvas');
+      const tool = page.locator('[data-tool="text"]');
+      await drag(page, await center(tool), {
+        x: canvas.x + canvas.width - 8,
+        y: canvas.y + 200,
+      });
+      await expect(page.locator('.dsd-live').textContent()).resolves.toContain('Change refused');
+      expect(await documentOf(page)).toBe(before);
+      expect(await page.evaluate(() => globalThis.__editor?.getState().canUndo ?? true)).toBe(
+        false,
+      );
+    } finally {
+      await page.close();
+    }
+  });
+
   it('inserts from the toolbox with the keyboard at the selection', async () => {
     const page = await openGolden(browser, 'flow-report');
     try {
@@ -148,6 +169,36 @@ describe('insert and reorder with the pointer and keyboard', () => {
       const after = await bodyIds(page);
       expect(after).not.toEqual(original);
       expect(after.at(-1)).toBe('h1');
+      expect(await undo(page)).toBe(true);
+      expect(await documentOf(page)).toBe(before);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it('reorders on the canvas with the move handle and undoes in one step', async () => {
+    const page = await openGolden(browser, 'flow-report');
+    try {
+      const before = await documentOf(page);
+      const original = await bodyIds(page);
+      await page.evaluate(() => {
+        globalThis.__editor?.select(['summary']);
+      });
+      const handle = page.getByLabel('Drag to reorder');
+      await handle.waitFor();
+      const target = await page.evaluate(() => {
+        const frame = document.querySelector('iframe');
+        const element = frame?.contentDocument?.querySelector('[data-ds-id="h1"]');
+        if (frame === null || element === null || element === undefined) return undefined;
+        const frameRect = frame.getBoundingClientRect();
+        const rect = element.getBoundingClientRect();
+        return { x: frameRect.left + rect.left + 20, y: frameRect.top + rect.top + 2 };
+      });
+      if (target === undefined) throw new Error('no target');
+      await drag(page, await center(handle), target);
+      const after = await bodyIds(page);
+      expect(after).not.toEqual(original);
+      expect(after[0]).toBe('summary');
       expect(await undo(page)).toBe(true);
       expect(await documentOf(page)).toBe(before);
     } finally {

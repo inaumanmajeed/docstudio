@@ -18,6 +18,15 @@ afterAll(async () => {
   await browser.close();
 });
 
+function at(value: unknown, ...keys: string[]): unknown {
+  let current = value;
+  for (const key of keys) {
+    if (typeof current !== 'object' || current === null) return undefined;
+    current = Reflect.get(current, key);
+  }
+  return current;
+}
+
 async function documentOf(page: Page): Promise<string> {
   return page.evaluate(() => JSON.stringify(globalThis.__editor?.getState().document ?? null));
 }
@@ -239,6 +248,51 @@ describe('inspector', () => {
       expect(await documentOf(page)).not.toBe(before);
       expect(await page.evaluate(() => globalThis.__editor?.undo() ?? false)).toBe(true);
       expect(await documentOf(page)).toBe(before);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it('edits page settings and region heights as undoable commands', async () => {
+    const page = await openGolden(browser, 'invoice');
+    try {
+      const before = await documentOf(page);
+      const header = page.locator('.dsd-field', { hasText: /^header height$/ }).locator('input');
+      await expect(header.inputValue()).resolves.toBe('15');
+      await header.fill('20');
+      const edited = await documentOf(page);
+      expect(at(JSON.parse(edited), 'page', 'header', 'height')).toBe(20);
+      await header.fill('-5');
+      expect(await documentOf(page)).toBe(edited);
+      expect(await page.evaluate(() => globalThis.__editor?.undo() ?? false)).toBe(true);
+      expect(await documentOf(page)).toBe(before);
+      const orientation = page.getByLabel('orientation', { exact: true });
+      await orientation.selectOption('landscape');
+      expect(at(JSON.parse(await documentOf(page)), 'config', 'page', 'orientation')).toBe(
+        'landscape',
+      );
+      expect(await page.evaluate(() => globalThis.__editor?.undo() ?? false)).toBe(true);
+      expect(await documentOf(page)).toBe(before);
+    } finally {
+      await page.close();
+    }
+  });
+
+  it('does not run editor shortcuts while typing in a field', async () => {
+    const page = await openGolden(browser, 'certificate');
+    try {
+      await page.evaluate(() => {
+        globalThis.__editor?.select(['title']);
+      });
+      const before = await entryIds(page);
+      const field = page.locator('.dsd-field', { hasText: /^name$/ }).locator('input');
+      await field.click();
+      await page.keyboard.type('abc');
+      await page.keyboard.press('Backspace');
+      await page.keyboard.press('Backspace');
+      await page.keyboard.press('Delete');
+      await page.keyboard.press('Control+d');
+      expect(await entryIds(page)).toEqual(before);
     } finally {
       await page.close();
     }
