@@ -7,6 +7,7 @@ import {
   rotateFrame,
   roundMm,
   snapTargetsFor,
+  snapToleranceMm,
 } from './frame-math.js';
 
 const frame = { x: 10, y: 10, w: 40, h: 20 };
@@ -78,5 +79,58 @@ describe('frame math', () => {
       x: 20,
       y: 20,
     });
+  });
+
+  it('reports every simultaneous alignment, edges and centres', () => {
+    const others = [
+      { x: 100, y: 30, w: 30, h: 10 },
+      { x: 120, y: 60, w: 10, h: 10 },
+    ];
+    const many = snapTargetsFor({ w: 180, h: 80 }, others);
+    const result = moveFrame({ x: 70, y: 29.9, w: 30, h: 10 }, 0.2, 0, many, true);
+    expect(result.frame.y).toBe(30);
+    const xs = result.guides.filter((guide) => guide.axis === 'x').map((guide) => guide.at);
+    const ys = result.guides.filter((guide) => guide.axis === 'y').map((guide) => guide.at);
+    expect(xs).toContain(100);
+    expect(ys).toContain(30);
+    const centred = moveFrame({ x: 70, y: 10, w: 40, h: 20 }, 19.5, 9.8, many, true);
+    expect(centred.frame.x).toBe(90);
+    expect(centred.guides).toContainEqual({ axis: 'x', at: 90 });
+    expect(centred.guides.some((guide) => guide.axis === 'y')).toBe(true);
+  });
+
+  it('lists a guide once when several targets coincide', () => {
+    const twins = snapTargetsFor({ w: 180, h: 80 }, [
+      { x: 50, y: 0, w: 10, h: 10 },
+      { x: 50, y: 20, w: 10, h: 10 },
+    ]);
+    const result = moveFrame({ x: 49.5, y: 40, w: 10, h: 10 }, 0, 0, twins, true);
+    expect(result.guides.filter((guide) => guide.axis === 'x' && guide.at === 50)).toHaveLength(1);
+  });
+
+  it('does not report a guide when nothing is within tolerance', () => {
+    expect(moveFrame({ x: 20, y: 12, w: 10, h: 10 }, 0, 0, targets, true).guides).toEqual([]);
+  });
+
+  it('derives the snap tolerance from screen pixels', () => {
+    const atOne = snapToleranceMm(3.7795, 1);
+    expect(atOne).toBeCloseTo(6 / 3.7795, 6);
+    expect(snapToleranceMm(3.7795, 2)).toBeCloseTo(atOne / 2, 6);
+    expect(snapToleranceMm(3.7795, 0.5)).toBeCloseTo(atOne * 2, 6);
+    expect(snapToleranceMm(0, 1)).toBeGreaterThan(0);
+  });
+
+  it('honours a custom tolerance when snapping', () => {
+    const tight = moveFrame({ x: 50, y: 0, w: 40, h: 20 }, 9.5, 0, targets, true, 0.4);
+    expect(tight.frame.x).toBe(59.5);
+    const loose = moveFrame({ x: 50, y: 0, w: 40, h: 20 }, 9.5, 0, targets, true, 2);
+    expect(loose.frame.x).toBe(60);
+  });
+
+  it('is stable when moved back and forth across a target', () => {
+    const positions = [-1.4, -0.7, 0, 0.7, 1.4, 0.7, 0, -0.7].map(
+      (dx) => moveFrame({ x: 100, y: 0, w: 10, h: 10 }, dx, 0, targets, true).frame.x,
+    );
+    expect(new Set(positions).size).toBe(1);
   });
 });
