@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
-import { listBindingPaths, rootScope, type JsonValue, type MissingPolicy } from '../core/index.js';
+import { listBindingPaths, rootScope, type JsonValue } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
 import { createDataContext } from './data-context.js';
-import { previewExpression } from './expression-preview.js';
-import { isJsonObject } from './model.js';
+import { previewEnvironment, previewExpression } from './expression-preview.js';
 
 const MAX_FILE_BYTES = 10_000_000;
 const MAX_LISTED_PATHS = 200;
@@ -17,22 +16,16 @@ const MISSING_CASES: readonly { readonly label: string; readonly path: string }[
   { label: 'present', path: 'present' },
 ];
 
-function policyOf(document: JsonValue): MissingPolicy {
-  if (!isJsonObject(document)) return 'placeholder';
-  const config = document['config'];
-  const value = isJsonObject(config) ? config['missingData'] : undefined;
-  return value === 'blank' || value === 'warn' || value === 'error' ? value : 'placeholder';
-}
-
 function MissingDataPreview(): React.JSX.Element {
   const ctx = useDesigner();
   const state = useEditorState(ctx.editor);
-  const policy = policyOf(state.document);
+  const { policy, formatters } = previewEnvironment(state.document, ctx.formatters);
   const rows = MISSING_CASES.map((entry) => ({
     ...entry,
     preview: previewExpression({ path: entry.path }, rootScope(MISSING_SAMPLE), {
       purpose: 'text',
       policy,
+      formatters,
     }),
   }));
   return (

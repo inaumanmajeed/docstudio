@@ -1,6 +1,9 @@
 import { useEffect, useId, useState } from 'react';
-import type { JsonValue } from '../core/index.js';
+import { isJsonValue, type JsonValue } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
+import { scopeFor, type NodeScope } from './data-context.js';
+import { ExpressionEditor } from './ExpressionEditor.js';
+import { isExpr } from './expression-edit.js';
 import { isJsonObject } from './model.js';
 import { typeLabel } from './messages.js';
 import {
@@ -26,6 +29,7 @@ interface FieldProps {
   readonly value: JsonValue | undefined;
   readonly disabled: boolean;
   readonly title?: string;
+  readonly scope?: NodeScope;
   readonly onCommit: (value: JsonValue | undefined) => void;
 }
 
@@ -49,6 +53,23 @@ export function Field(props: FieldProps): React.JSX.Element {
     setError(undefined);
     props.onCommit(parsed.value);
   };
+  if (spec.expression === true && props.scope !== undefined) {
+    return (
+      <div className="dsd-field" title={props.title}>
+        <span>{props.label}</span>
+        <ExpressionEditor
+          label={props.label}
+          value={isExpr(props.value) ? props.value : null}
+          scope={props.scope}
+          purpose="text"
+          disabled={props.disabled}
+          onChange={(next) => {
+            if (isJsonValue(next)) props.onCommit(next);
+          }}
+        />
+      </div>
+    );
+  }
   let control: React.JSX.Element;
   if (spec.kind === 'select') {
     control = (
@@ -200,6 +221,7 @@ export function Inspector(): React.JSX.Element {
     entry.container.kind === 'node' &&
     entry.container.list === 'children' &&
     state.index.entries.get(entry.container.id)?.type === 'fixed';
+  const nodeScope = scopeFor(ctx.data, state.index, entry.id);
   const section = (
     title: string,
     path: readonly string[],
@@ -216,6 +238,7 @@ export function Inspector(): React.JSX.Element {
             label={spec.key}
             value={valueAt(entry.node, full)}
             disabled={ctx.readOnly}
+            scope={nodeScope}
             onCommit={(value) => {
               const result = editor.execute(
                 { kind: 'set', target, path: full, value },

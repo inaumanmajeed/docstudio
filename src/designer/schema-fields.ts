@@ -10,6 +10,7 @@ export interface FieldSpec {
   readonly min?: number;
   readonly max?: number;
   readonly required: boolean;
+  readonly expression?: true;
 }
 
 type Schema = Readonly<Record<string, unknown>>;
@@ -73,7 +74,7 @@ export function fieldFromSchema(key: string, raw: unknown, required: boolean): F
   const schema = resolve(raw);
   if (refName === '#/$defs/color') return { key, kind: 'color', required };
   if (refName === '#/$defs/size') return { key, kind: 'size', required };
-  if (refName === '#/$defs/expr') return { key, kind: 'json', required };
+  if (refName === '#/$defs/expr') return { key, kind: 'json', required, expression: true };
   const enumeration = strings(schema['enum']);
   if (enumeration.length > 0) return { key, kind: 'select', options: enumeration, required };
   if (schema['type'] === 'boolean') return { key, kind: 'boolean', required };

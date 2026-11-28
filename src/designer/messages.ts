@@ -1,4 +1,39 @@
+export interface ExpressionMessages {
+  readonly kind: string;
+  readonly literal: string;
+  readonly path: string;
+  readonly call: string;
+  readonly literalText: string;
+  readonly literalNumber: string;
+  readonly literalBoolean: string;
+  readonly literalEmpty: string;
+  readonly yes: string;
+  readonly no: string;
+  readonly literalType: string;
+  readonly function: string;
+  readonly argument: string;
+  readonly addArgument: string;
+  readonly removeArgument: string;
+  readonly fallback: string;
+  readonly fallbackValue: string;
+  readonly perItem: string;
+  readonly unwrap: string;
+  readonly wrap: string;
+  readonly editJson: string;
+  readonly hideJson: string;
+  readonly applyJson: string;
+  readonly preview: string;
+  readonly previewValue: string;
+  readonly previewType: string;
+  readonly previewBinding: string;
+  readonly unknownPath: string;
+  readonly invalidNumber: string;
+  readonly invalidJson: string;
+  readonly groups: Readonly<Record<string, string>>;
+}
+
 export interface Messages {
+  readonly expression: ExpressionMessages;
   readonly undo: string;
   readonly redo: string;
   readonly delete: string;
@@ -56,7 +91,50 @@ export interface Messages {
   readonly nodeTypes: Readonly<Record<string, string>>;
 }
 
+export const DEFAULT_EXPRESSION_MESSAGES: ExpressionMessages = {
+  kind: 'Value kind',
+  literal: 'Fixed value',
+  path: 'Data path',
+  call: 'Function',
+  literalText: 'Text',
+  literalNumber: 'Number',
+  literalBoolean: 'Yes or no',
+  literalEmpty: 'Empty',
+  yes: 'Yes',
+  no: 'No',
+  literalType: 'Type of fixed value',
+  function: 'Function',
+  argument: 'Argument',
+  addArgument: 'Add argument',
+  removeArgument: 'Remove argument',
+  fallback: 'Use a fallback',
+  fallbackValue: 'Fallback value',
+  perItem: 'Per item',
+  unwrap: 'Remove function',
+  wrap: 'Wrap in function',
+  editJson: 'Edit as JSON',
+  hideJson: 'Hide JSON',
+  applyJson: 'Apply JSON',
+  preview: 'Preview',
+  previewValue: 'Value',
+  previewType: 'Type',
+  previewBinding: 'Binding',
+  unknownPath: 'Not in the data schema',
+  invalidNumber: 'Enter a number',
+  invalidJson: 'Not a valid expression',
+  groups: {
+    arithmetic: 'Arithmetic',
+    comparison: 'Comparison',
+    logic: 'Logic',
+    presence: 'Presence',
+    text: 'Text',
+    aggregate: 'Lists',
+    format: 'Format',
+  },
+};
+
 export const DEFAULT_MESSAGES: Messages = {
+  expression: DEFAULT_EXPRESSION_MESSAGES,
   undo: 'Undo',
   redo: 'Redo',
   delete: 'Delete',

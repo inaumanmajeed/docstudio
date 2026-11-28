@@ -1,15 +1,37 @@
 import {
   createBinder,
+  createFormatterRegistry,
   DEFAULT_PLACEHOLDER,
   parseExpression,
   type Diagnostic,
   type Expr,
   type FormatterRegistry,
+  type JsonValue,
   type Limits,
   type MissingPolicy,
   type Scope,
   type Value,
 } from '../core/index.js';
+
+import { isJsonObject } from './model.js';
+
+export interface PreviewEnvironment {
+  readonly policy: MissingPolicy;
+  readonly formatters: FormatterRegistry;
+}
+
+export function previewEnvironment(
+  document: JsonValue,
+  formatters: FormatterRegistry | undefined,
+): PreviewEnvironment {
+  const config = isJsonObject(document) ? document['config'] : undefined;
+  const settings = isJsonObject(config) ? config : {};
+  const missing = settings['missingData'];
+  const policy: MissingPolicy =
+    missing === 'blank' || missing === 'warn' || missing === 'error' ? missing : 'placeholder';
+  const locale = typeof settings['locale'] === 'string' ? settings['locale'] : 'en';
+  return { policy, formatters: formatters ?? createFormatterRegistry({ locale }) };
+}
 
 export type PreviewPurpose = 'text' | 'condition' | 'value';
 

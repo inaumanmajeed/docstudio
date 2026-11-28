@@ -138,6 +138,21 @@ function itemSchema(rows: DataSchema | undefined): DataSchema | undefined {
   return isRecord(items) ? items : undefined;
 }
 
+export function ofScope(scope: NodeScope, source: Expr): NodeScope {
+  const rows = schemaOfExpression(source, scope.schema);
+  return {
+    schema: {
+      root: scope.schema.root,
+      current: itemSchema(rows),
+      parents: [scope.schema.current, ...scope.schema.parents],
+      rows: scope.schema.rows,
+    },
+    data: undefined,
+    depth: scope.depth + 1,
+    hasRows: scope.hasRows,
+  };
+}
+
 function enter(scope: NodeScope, source: Expr, site: ScopeSite): NodeScope {
   const rowsSchema = schemaOfExpression(source, scope.schema) ?? ARRAY_SCHEMA;
   const parsed = parseExpression(source);
