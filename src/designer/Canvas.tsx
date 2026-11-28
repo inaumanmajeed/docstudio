@@ -6,7 +6,7 @@ import { useDesigner, useEditorState } from './context.js';
 import { FrameEditor } from './FrameEditor.js';
 import { roundMm, type FrameValue } from './frame-math.js';
 import { resolveDrop, type Box, type Dragged } from './geometry.js';
-import { measureDocument, elementIdAt, type Measured } from './measure.js';
+import { measureDocument, elementIdAt, scrollSize, type Measured } from './measure.js';
 import { isJsonObject, mapRdtId } from './model.js';
 
 const DEFAULT_PAGE_WIDTH = 794;
@@ -103,13 +103,13 @@ export function Canvas(): React.JSX.Element {
     frame.style.width = `${String(DEFAULT_PAGE_WIDTH)}px`;
     const onLoad = (): void => {
       const doc = frame.contentDocument;
-      if (doc === null) return;
+      const rootSize = doc === null ? undefined : scrollSize(doc);
+      if (doc === null || rootSize === undefined) return;
       frame.style.width = '100px';
       const sheet = doc.querySelector('.ds-sheet');
-      const width =
-        sheet === null ? DEFAULT_PAGE_WIDTH : Math.max(doc.documentElement.scrollWidth, 100);
+      const width = sheet === null ? DEFAULT_PAGE_WIDTH : Math.max(rootSize.w, 100);
       frame.style.width = `${String(width)}px`;
-      const height = Math.max(doc.documentElement.scrollHeight, 100);
+      const height = Math.max(rootSize.h, 100);
       frame.style.height = `${String(height)}px`;
       setSize({ w: width, h: height });
       setMeasured(measureDocument(doc, indexRef.current));

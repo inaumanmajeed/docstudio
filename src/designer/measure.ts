@@ -17,6 +17,14 @@ function regionBox(doc: Document, selector: string): Box | undefined {
   return element === null ? undefined : boxOf(element);
 }
 
+export function scrollSize(doc: Document): { readonly w: number; readonly h: number } | undefined {
+  const root: unknown = Reflect.get(doc, 'documentElement');
+  if (typeof root !== 'object' || root === null) return undefined;
+  const w: unknown = Reflect.get(root, 'scrollWidth');
+  const h: unknown = Reflect.get(root, 'scrollHeight');
+  return { w: typeof w === 'number' ? w : 0, h: typeof h === 'number' ? h : 0 };
+}
+
 export function measureDocument(doc: Document, index: NodeIndex): Measured {
   const items: GeoItem[] = [];
   const all = new Map<string, Box[]>();
@@ -37,7 +45,6 @@ export function measureDocument(doc: Document, index: NodeIndex): Measured {
   const header = regionBox(doc, '.ds-header');
   const body = regionBox(doc, '.ds-content');
   const footer = regionBox(doc, '.ds-footer');
-  const root = doc.documentElement;
   return {
     geometry: {
       items,
@@ -48,7 +55,7 @@ export function measureDocument(doc: Document, index: NodeIndex): Measured {
       },
     },
     all,
-    size: { w: root.scrollWidth, h: root.scrollHeight },
+    size: scrollSize(doc) ?? { w: 0, h: 0 },
   };
 }
 

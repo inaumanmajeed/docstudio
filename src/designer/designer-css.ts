@@ -48,6 +48,10 @@ export const DESIGNER_CSS = `
 .dsd-options li[aria-selected=true]{background:#ddf4ff}
 .dsd-warn{color:#7d4e00}
 .dsd-preview{padding:4px 6px;background:#fff;border:1px dashed #8c959f;border-radius:6px;font-size:12px}
+.dsd-segment-list{margin:0;padding:0;list-style:none}
+.dsd-chip{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsd-rule{margin-block:6px;border:1px solid #d0d7de;border-radius:6px}
+.dsd-muted{color:#57606a;font-size:11px}
 .dsd-note{padding:4px 8px;background:#fff8c5;border-block-end:1px solid #d4a72c;color:#4d2d00;font-size:12px}
 .dsd-tabs{display:flex;border-block-end:1px solid #d0d7de}
 .dsd-tab{flex:1;padding:6px;border:0;background:transparent;font:inherit;cursor:pointer;border-block-end:2px solid transparent}

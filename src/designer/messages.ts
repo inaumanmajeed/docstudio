@@ -32,7 +32,28 @@ export interface ExpressionMessages {
   readonly groups: Readonly<Record<string, string>>;
 }
 
+export interface ContentMessages {
+  readonly segments: string;
+  readonly segment: string;
+  readonly moveUp: string;
+  readonly moveDown: string;
+  readonly remove: string;
+  readonly addText: string;
+  readonly addBinding: string;
+  readonly condition: string;
+  readonly addCondition: string;
+  readonly removeCondition: string;
+  readonly hiddenByCondition: string;
+  readonly conditionalStyles: string;
+  readonly rule: string;
+  readonly addRule: string;
+  readonly removeRule: string;
+  readonly addProperty: string;
+  readonly removeProperty: string;
+}
+
 export interface Messages {
+  readonly content: ContentMessages;
   readonly expression: ExpressionMessages;
   readonly undo: string;
   readonly redo: string;
@@ -133,7 +154,28 @@ export const DEFAULT_EXPRESSION_MESSAGES: ExpressionMessages = {
   },
 };
 
+export const DEFAULT_CONTENT_MESSAGES: ContentMessages = {
+  segments: 'Text content',
+  segment: 'Segment',
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  remove: 'Remove',
+  addText: 'Add text',
+  addBinding: 'Add binding',
+  condition: 'Condition',
+  addCondition: 'Add condition',
+  removeCondition: 'Remove condition',
+  hiddenByCondition: 'hidden by condition',
+  conditionalStyles: 'Conditional styles',
+  rule: 'Rule',
+  addRule: 'Add rule',
+  removeRule: 'Remove rule',
+  addProperty: 'Add style property',
+  removeProperty: 'Remove',
+};
+
 export const DEFAULT_MESSAGES: Messages = {
+  content: DEFAULT_CONTENT_MESSAGES,
   expression: DEFAULT_EXPRESSION_MESSAGES,
   undo: 'Undo',
   redo: 'Redo',

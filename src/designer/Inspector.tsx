@@ -1,147 +1,18 @@
-import { useEffect, useId, useState } from 'react';
-import { isJsonValue, type JsonValue } from '../core/index.js';
+import type { JsonValue } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
-import { scopeFor, type NodeScope } from './data-context.js';
-import { ExpressionEditor } from './ExpressionEditor.js';
-import { isExpr } from './expression-edit.js';
+import { ConditionEditor, SegmentsEditor, StyleWhenEditor } from './ContentEditors.js';
+import { scopeFor } from './data-context.js';
+import { Field } from './Field.js';
 import { isJsonObject } from './model.js';
 import { typeLabel } from './messages.js';
 import {
   frameFields,
   nodeFields,
-  parseFieldValue,
   sizeFields,
   styleFields,
   templateFields,
   type FieldSpec,
 } from './schema-fields.js';
-
-export function formatValue(value: JsonValue | undefined): string {
-  if (value === undefined) return '';
-  if (typeof value === 'string') return value;
-  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
-  return JSON.stringify(value);
-}
-
-interface FieldProps {
-  readonly spec: FieldSpec;
-  readonly label: string;
-  readonly value: JsonValue | undefined;
-  readonly disabled: boolean;
-  readonly title?: string;
-  readonly scope?: NodeScope;
-  readonly onCommit: (value: JsonValue | undefined) => void;
-}
-
-export function Field(props: FieldProps): React.JSX.Element {
-  const { spec } = props;
-  const shown = formatValue(props.value);
-  const [draft, setDraft] = useState(shown);
-  const [error, setError] = useState<string | undefined>(undefined);
-  useEffect(() => {
-    setDraft(shown);
-    setError(undefined);
-  }, [shown]);
-  const id = useId();
-  const change = (input: string): void => {
-    setDraft(input);
-    const parsed = parseFieldValue(spec, input);
-    if (!parsed.ok) {
-      setError(parsed.message);
-      return;
-    }
-    setError(undefined);
-    props.onCommit(parsed.value);
-  };
-  if (spec.expression === true && props.scope !== undefined) {
-    return (
-      <div className="dsd-field" title={props.title}>
-        <span>{props.label}</span>
-        <ExpressionEditor
-          label={props.label}
-          value={isExpr(props.value) ? props.value : null}
-          scope={props.scope}
-          purpose="text"
-          disabled={props.disabled}
-          onChange={(next) => {
-            if (isJsonValue(next)) props.onCommit(next);
-          }}
-        />
-      </div>
-    );
-  }
-  let control: React.JSX.Element;
-  if (spec.kind === 'select') {
-    control = (
-      <select
-        id={id}
-        value={draft}
-        disabled={props.disabled}
-        aria-invalid={error !== undefined}
-        onChange={(event) => {
-          change(event.target.value);
-        }}
-      >
-        {spec.required ? null : <option value="" />}
-        {spec.options?.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-    );
-  } else if (spec.kind === 'boolean') {
-    control = (
-      <input
-        id={id}
-        type="checkbox"
-        checked={draft === 'true'}
-        disabled={props.disabled}
-        onChange={(event) => {
-          change(event.target.checked ? 'true' : 'false');
-        }}
-      />
-    );
-  } else if (spec.kind === 'json') {
-    control = (
-      <textarea
-        id={id}
-        rows={2}
-        value={draft}
-        disabled={props.disabled}
-        aria-invalid={error !== undefined}
-        onChange={(event) => {
-          change(event.target.value);
-        }}
-      />
-    );
-  } else {
-    control = (
-      <input
-        id={id}
-        type="text"
-        inputMode={spec.kind === 'number' || spec.kind === 'integer' ? 'decimal' : 'text'}
-        value={draft}
-        disabled={props.disabled}
-        aria-invalid={error !== undefined}
-        onChange={(event) => {
-          change(event.target.value);
-        }}
-      />
-    );
-  }
-  return (
-    <div className="dsd-field" title={props.title}>
-      <label htmlFor={id}>{props.label}</label>
-      {control}
-      {error === undefined ? null : (
-        <span className="dsd-error" role="alert">
-          {error}
-        </span>
-      )}
-    </div>
-  );
-}
 
 function valueAt(root: JsonValue | undefined, path: readonly string[]): JsonValue | undefined {
   let current: JsonValue | undefined = root;
@@ -154,6 +25,8 @@ function valueAt(root: JsonValue | undefined, path: readonly string[]): JsonValu
 
 const REGIONS = ['header', 'footer'] as const;
 const REGION_HEIGHT: FieldSpec = { key: 'height', kind: 'number', required: true, min: 0 };
+
+export { Field, formatValue } from './Field.js';
 
 export function Inspector(): React.JSX.Element {
   const ctx = useDesigner();
@@ -305,7 +178,16 @@ export function Inspector(): React.JSX.Element {
         </button>
       </div>
       {section(messages.name, [], [nameSpec])}
-      {section(messages.properties, [], nodeFields(entry.type))}
+      {entry.type === 'text' ? <SegmentsEditor entry={entry} scope={nodeScope} /> : null}
+      {section(
+        messages.properties,
+        [],
+        nodeFields(entry.type).filter(
+          (field) => !(entry.type === 'text' && field.key === 'content'),
+        ),
+      )}
+      <ConditionEditor entry={entry} scope={nodeScope} />
+      <StyleWhenEditor entry={entry} scope={nodeScope} />
       {section(messages.size, [], sizeFields())}
       {frameOwner ? section(messages.frame, ['frame'], frameFields()) : null}
       {section(messages.style, ['style'], styleFields())}

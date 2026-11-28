@@ -1,6 +1,9 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import type { JsonValue } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
+import { scopeFor } from './data-context.js';
+import { isExpr } from './expression-edit.js';
+import { previewExpression } from './expression-preview.js';
 import { isJsonObject, type NodeEntry } from './model.js';
 import { typeLabel } from './messages.js';
 
@@ -92,6 +95,17 @@ function LayerRow(props: {
   });
   const droppable = useDroppable({ id: `row:${node.id}`, data: { kind: 'row', id: node.id } });
   const selected = state.selection.includes(node.id);
+  const when = entry?.node['when'];
+  const hiddenByCondition =
+    when !== undefined &&
+    isExpr(when) &&
+    (() => {
+      const scope = scopeFor(ctx.data, state.index, node.id);
+      return (
+        scope.data !== undefined &&
+        previewExpression(when, scope.data, { purpose: 'condition' }).text === 'false'
+      );
+    })();
   const zone = ctx.layerDrop?.id === node.id ? ctx.layerDrop.zone : undefined;
   const count = entry === undefined ? 0 : problemCount(props.pointers, entry);
   const label = `${typeLabel(ctx.messages, node.type)}${node.name === undefined ? '' : `: ${node.name}`} (${node.id})`;
@@ -174,6 +188,7 @@ function LayerRow(props: {
         className={`dsd-row${dropClass}${hidden ? ' dsd-hidden' : ''}`}
         aria-selected={selected}
         data-layer={node.id}
+        data-condition={hiddenByCondition ? 'hidden' : undefined}
         onClick={() => {
           ctx.editor.select([node.id]);
         }}
@@ -185,6 +200,9 @@ function LayerRow(props: {
           ::
         </span>
         <span>{label}</span>
+        {hiddenByCondition ? (
+          <span className="dsd-muted">{`(${ctx.messages.content.hiddenByCondition})`}</span>
+        ) : null}
         <button
           type="button"
           className="dsd-btn"
