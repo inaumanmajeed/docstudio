@@ -35,7 +35,7 @@ Approved architecture (settled, do not reopen without a concrete technical block
 
 ## Current phase
 
-Phase 3: designer in `src/designer`. Plan, scope and acceptance criteria: `docs/roadmap/phase-3-plan.md`. Phases 0, 1 and 2 are accepted; their evidence is in `docs/roadmap/phase-1-report.md` and `docs/roadmap/phase-2-report.md`. Do not implement Phase 4 work (binding and table editors) or later.
+Phase 3: designer in `src/designer`. Plan, scope and acceptance criteria: `docs/roadmap/phase-3-plan.md`. Phases 0, 1 and 2 are accepted; their evidence is in `docs/roadmap/phase-1-report.md` and `docs/roadmap/phase-2-report.md`. Phase 3 is implemented and verified, with evidence in `docs/roadmap/phase-3-report.md`, and awaits acceptance. Do not implement Phase 4 work (binding and table editors) or later on this branch.
 
 Roadmap: `docs/roadmap/phases.md`.
 

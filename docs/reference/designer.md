@@ -1,0 +1,82 @@
+# Designer (Phase 3)
+
+Public from `docstudio/designer`: `Designer`, `createEditor`, `applyPatch`, `applyOp`, `planCommand`, `buildCanvasHtml`, the geometry and frame helpers, `DEFAULT_MESSAGES` and the types `Editor`, `EditorState`, `EditorOptions`, `Command`, `Patch`, `DesignerProps` and `Messages`. React and React DOM are optional peers; `@dnd-kit/core` 6.x is an optional peer. Decisions: ADR 0005 and 0020 to 0023.
+
+## Host contract
+
+```tsx
+<Designer
+  defaultTemplate={template}
+  sampleData={data}
+  registry={registry}
+  formatters={formatters}
+  direction="ltr"
+  readOnly={false}
+  onChange={(template, patch) => save(template)}
+/>
+```
+
+`editor` may be passed instead of `defaultTemplate` to share one headless editor with the host. `locks` takes configuration paths shown read-only with the reason "Locked by configuration". `messages` overrides labels; layout and direction are supported for right-to-left, translations are supplied by the host. Persistence is the host's job.
+
+## Headless editor
+
+`createEditor({ template, registry?, formatters?, limits?, factories?, maxHistory?, maxOps?, coalesceMs? })` returns an `Editor` with `getState`, `subscribe`, `execute`, `undo`, `redo`, `select`, `markSaved` and a read-only `limits`. State is immutable; the document is a JSON value.
+
+Commands: `insert`, `insertType`, `delete`, `duplicate`, `move` (also reorder), `set`, `wrap`, `unwrap`, `replaceDocument` and `batch`. Every command is planned as RFC 6902 patch operations with inverses, applied to a copy, and validated with `validateTemplate`. A command that would make the template invalid is refused with diagnostics and the state is unchanged.
+
+| Limit                  | Value  | Where                                             |
+| ---------------------- | ------ | ------------------------------------------------- |
+| History depth          | 200    | `maxHistory`                                      |
+| Operations per command | 50,000 | `maxOps`                                          |
+| Template nodes         | 5,000  | `limits.maxTemplateNodes`, shared with the canvas |
+| Coalescing window      | 500 ms | `coalesceMs`; same key and target only            |
+
+The canvas compiles with the limits of the editor, so a host that raises `maxTemplateNodes` gets an editor and canvas that agree. Above the limit the editor reports `LIMIT_EXCEEDED`, the canvas shows no document and the page stays responsive.
+
+## Canvas
+
+The template is compiled with the sample data and rendered by `render` into a sandboxed `iframe` (`sandbox="allow-same-origin"`, a restrictive `csp`, no scripts, not in the tab order). The designer never produces document markup itself; a test fails if it imports another markup route. The overlay sits in the host document and is positioned from `getBoundingClientRect` of elements found through `data-ds-id`, so overlay rectangles match element geometry within one CSS pixel. Edits update `srcdoc` on the same frame without remounting it. While a drag is active the frame ignores pointer events so the host keeps receiving pointer movement.
+
+Targets: `screen`, `print` and `pdf` page views. Zoom: 50% to 200%.
+
+## Fixed regions
+
+Frames are in millimetres from the physical left and top (ADR 0004), also on right-to-left pages. Precision is 0.1 mm. Snapping tolerance is 1.5 mm to region edges and centres and to sibling edges and centres; hold Alt to disable snapping. Rotation snaps to 15 degrees (1 degree with Shift). A frame may overshoot its region by at most 5 mm. A whole drag is one undo step; arrow keys nudge (Shift for larger steps) and coalesce into one step.
+
+## Keyboard
+
+| Action                   | Keys                                                           |
+| ------------------------ | -------------------------------------------------------------- |
+| Undo, redo               | Ctrl or Cmd Z, Shift Z, Y                                      |
+| Delete, duplicate        | Delete or Backspace, Ctrl or Cmd D                             |
+| Insert from the toolbox  | Enter or Space on a toolbox item (inserts at the selection)    |
+| Select a layer           | Enter or Space on a layer row                                  |
+| Reorder, indent, outdent | Alt with Up, Down, Right, Left on a layer row                  |
+| Nudge a frame            | Arrow keys on the focused frame                                |
+| Resize a side panel      | Arrow keys on the separator, Shift for larger steps, Home, End |
+
+Panel separators are direction aware: in right-to-left mode the arrow that moves the separator toward the screen edge grows the panel on that side.
+
+## Accessibility
+
+Controls have accessible names, regions are labelled, the tab strip, tree and toolbar use matching roles, focus is visible on every control, and undo, redo, insert, move, delete and refused drops are announced in a polite live region; drag announcements come from dnd-kit. The editor chrome defines no transitions or animations, and a reduced-motion rule disables any that a host stylesheet adds inside the editor. Automated checks run against Chromium's accessibility tree; they are not a full WCAG audit (see the Phase 3 report).
+
+## Inspector, layers and JSON view
+
+Property panels are generated from the template schema and the registry. Style fields are the schema's whitelisted style properties. Invalid values are refused with a message and never reach the template. The layer tree mirrors the template; hide and lock are editor-only. The JSON view applies an edit as one undoable `replaceDocument` patch only when the text is valid JSON and a valid template under the editor's limits. Diagnostics are mapped from their JSON Pointer to the nearest node and shown as badges on layers and in the problems panel.
+
+## Not in this phase
+
+Binding and sample data editors, repeater and table designers, calculation, condition and formatting editors (Phase 4); component library UI, composite authoring and the `slot` node in the toolbox (Phase 5); host integration examples and storage adapters (Phase 6); on-canvas text editing; collaborative editing.
+
+## Measured budgets
+
+Chromium, headless, one run on the development machine; the tests assert the budget, not the measurement.
+
+| Template                | Load  | Command p95    | Selection      | Longest task   | Budget (load, p95, selection)             |
+| ----------------------- | ----- | -------------- | -------------- | -------------- | ----------------------------------------- |
+| 1,000 flat nodes        | 0.8 s | 36 ms          | 220 ms         | 557 ms         | 5 s, 150 ms, 1 s                          |
+| 10,000 flat nodes       | 7.3 s | 221 ms         | 1.1 s          | 4.6 s          | 30 s, 1 s, 5 s                            |
+| 10,000 at default limit | 5.8 s | not applicable | not applicable | not applicable | refused with `LIMIT_EXCEEDED`, responsive |
+
+Size of `docstudio/designer` with React and dnd-kit external: 189,197 bytes minified, 62,419 bytes gzip, budget 215,040 and 73,728 in `scripts/size-budget.json`, enforced by `pnpm run package:check`. The core, render, pdf and root budgets are unchanged.
