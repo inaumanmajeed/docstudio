@@ -35,7 +35,7 @@ Approved architecture (settled, do not reopen without a concrete technical block
 
 ## Current phase
 
-All roadmap phases (0 to 6) are accepted. The project is in the release stage: nothing is published, and a release needs the owner's decisions and explicit authorization (`docs/release/checklist.md`). Full status, what exists, pending items and environment notes: `docs/roadmap/handoff.md`. When the owner says "get ready", read that file, `docs/roadmap/phase-6-report.md` and the checklist, check `git status` and the branch, and report the state and the pending decisions before doing anything else.
+All roadmap phases (0 to 6) are accepted. The project is in the release stage: nothing is published, and a release needs the owner's decisions and explicit authorization (`docs/release/checklist.md`). Full status, what exists, pending items and environment notes: `docs/roadmap/handoff.md`. The owner accepted Phase 6 without reviewing it, so `docs/roadmap/owner-review.md` lists every limitation, unverified item and release decision for re-approval. When the owner says "get ready", read the handoff, that register, `docs/roadmap/phase-6-report.md` and the checklist, check `git status` and the branch, report the state, then ask the owner to approve or change each register item and record the answers in the register before doing anything else. Do not begin release work until the owner has completed that review.
 
 Roadmap: `docs/roadmap/phases.md`.
 

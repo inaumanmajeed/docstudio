@@ -2,6 +2,10 @@
 
 Read this first in a new session. Last updated after Phase 6 acceptance.
 
+## First action in a new session
+
+The owner accepted Phase 6 without reviewing it and will review it separately. Open `owner-review.md`, present its items (release decisions, unverified items, product limitations, host limitations) and ask the owner to approve or change each one. Record the decisions in that file, commit and push. Do no release work before that review is finished.
+
 ## State in one paragraph
 
 All seven roadmap phases (0 to 6) are built, verified and accepted by the owner. Nothing has been published and `main` holds only the placeholder published-build branch. The latest work is on `phase/6-integration-and-production` (last code commit `e9f67f6`, CI green, run 46134215871). The only remaining work is release: it needs decisions and explicit authorization from the owner.
