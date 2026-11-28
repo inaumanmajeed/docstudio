@@ -68,8 +68,9 @@ The designer is a React editor over a framework-free editor core. Every edit is 
 | --------- | ----------- | ------- |
 | `1134d37` | 46113841774 | success |
 | `781b0f3` | 46116105204 | success |
+| `ec9948a` | 46117486779 | success |
 
-The final commit of the phase is listed in the repository history of `phase/3-designer`; its run is recorded in the pull request or the commit status.
+`ec9948a` is the last code and test commit of the phase; all six jobs (policy, lint, typecheck, build, test, security) passed, including the 71 Chromium tests.
 
 ## Recommendation
 
