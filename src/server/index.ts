@@ -66,3 +66,5 @@ export type {
   TemplateStore,
   TemplateSummary,
 } from './storage.js';
+export { createFileStorage } from './file-storage.js';
+export type { FileOperations, FileStorageOptions } from './file-storage.js';
