@@ -4,6 +4,9 @@ export const DESIGNER_CSS = `
 .dsd-toolbar{display:flex;gap:8px;align-items:center;padding:6px 10px;border-block-end:1px solid #d0d7de;background:#fff;flex-wrap:wrap}
 .dsd-toolbar label{display:flex;gap:4px;align-items:center}
 .dsd-main{display:grid;grid-template-columns:minmax(180px,240px) 1fr minmax(240px,320px);min-height:0}
+.dsd-splitter{background:#d0d7de;cursor:col-resize;touch-action:none}
+.dsd-splitter:hover{background:#8c959f}
+.dsd-splitter:focus-visible{outline:2px solid #0969da;outline-offset:-2px;background:#0969da}
 .dsd-side{display:flex;flex-direction:column;min-height:0;overflow:auto;background:#fff;border-inline-end:1px solid #d0d7de}
 .dsd-side.dsd-right{border-inline-end:0;border-inline-start:1px solid #d0d7de}
 .dsd-panel{padding:8px;border-block-end:1px solid #d0d7de}

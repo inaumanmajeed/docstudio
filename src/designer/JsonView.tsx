@@ -37,6 +37,7 @@ export function JsonView(): React.JSX.Element {
     }
     const checked = validateTemplate(parsed.value, {
       registry: ctx.registry,
+      limits: editor.limits,
       ...(ctx.formatters === undefined ? {} : { formatters: ctx.formatters }),
     });
     if (!checked.valid) {

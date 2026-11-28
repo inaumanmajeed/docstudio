@@ -34,6 +34,7 @@ import { DEFAULT_MESSAGES, type Messages } from './messages.js';
 import type { ContainerRef } from './model.js';
 import type { Patch } from './json-patch.js';
 import { Problems } from './Problems.js';
+import { Splitter } from './Splitter.js';
 import { Toolbox } from './Toolbox.js';
 
 export interface DesignerProps {
@@ -53,6 +54,8 @@ export interface DesignerProps {
 
 const EMPTY_TEMPLATE: JsonValue = { schemaVersion: '1.0.0', body: [] };
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2];
+const START_PANEL = { initial: 240, min: 180, max: 480 } as const;
+const END_PANEL = { initial: 320, min: 240, max: 560 } as const;
 type Tab = 'inspector' | 'json' | 'problems';
 
 type DragSource =
@@ -120,6 +123,8 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(new Set());
   const [resolved, setResolved] = useState<Resolved | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
+  const [startWidth, setStartWidth] = useState<number>(START_PANEL.initial);
+  const [endWidth, setEndWidth] = useState<number>(END_PANEL.initial);
   const canvasApi = useRef<CanvasApi | undefined>(undefined);
   const lastResolved = useRef<Resolved | undefined>(undefined);
   const readOnly = props.readOnly ?? false;
@@ -366,12 +371,33 @@ export function Designer(props: DesignerProps): React.JSX.Element {
             setResolved(undefined);
           }}
         >
-          <div className="dsd-main">
+          <div
+            className="dsd-main"
+            style={{
+              gridTemplateColumns: `${String(startWidth)}px 6px minmax(0, 1fr) 6px ${String(endWidth)}px`,
+            }}
+          >
             <div className="dsd-side">
               <Toolbox />
               <Layers hidden={hiddenIds} toggleHidden={toggleHidden} />
             </div>
+            <Splitter
+              label={messages.resizeLayers}
+              value={startWidth}
+              min={START_PANEL.min}
+              max={START_PANEL.max}
+              growsOnRight={props.direction !== 'rtl'}
+              onChange={setStartWidth}
+            />
             <Canvas />
+            <Splitter
+              label={messages.resizeInspector}
+              value={endWidth}
+              min={END_PANEL.min}
+              max={END_PANEL.max}
+              growsOnRight={props.direction === 'rtl'}
+              onChange={setEndWidth}
+            />
             <div className="dsd-side dsd-right">
               <div className="dsd-tabs" role="tablist">
                 {tabs.map((item) => (

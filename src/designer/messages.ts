@@ -40,6 +40,8 @@ export interface Messages {
   readonly invalidJson: string;
   readonly applied: string;
   readonly dragHandle: string;
+  readonly resizeLayers: string;
+  readonly resizeInspector: string;
   readonly nodeTypes: Readonly<Record<string, string>>;
 }
 
@@ -85,6 +87,8 @@ export const DEFAULT_MESSAGES: Messages = {
   invalidJson: 'The JSON is not valid',
   applied: 'Applied',
   dragHandle: 'Drag to reorder',
+  resizeLayers: 'Resize layers panel',
+  resizeInspector: 'Resize inspector panel',
   nodeTypes: {},
 };
 
