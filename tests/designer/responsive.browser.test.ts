@@ -290,6 +290,32 @@ describe('fit modes', () => {
   });
 });
 
+describe('page fit leaves nothing to scroll', () => {
+  it('opens fitted to the page without any canvas scrollbar', async () => {
+    for (const [width, height] of [
+      [1680, 763],
+      [1512, 785],
+      [1366, 700],
+      [1280, 720],
+      [1100, 650],
+    ] as const) {
+      const page = await open(width, height, { initialFit: 'page' });
+      try {
+        await page.waitForFunction(
+          () =>
+            document.querySelector('[data-testid="ruler-x"]')?.getAttribute('data-zoom') !== '1',
+        );
+        await page.waitForTimeout(200);
+        const m = await metrics(page);
+        expect(m.canvasScrollX, `${String(width)}x${String(height)}`).toBe(false);
+        expect(m.canvasScrollY, `${String(width)}x${String(height)}`).toBe(false);
+      } finally {
+        await page.close();
+      }
+    }
+  });
+});
+
 describe('independent scrolling', () => {
   it('scrolls the toolbox and layers separately and keeps the inspector independent', async () => {
     const page = await open(1400, 500);

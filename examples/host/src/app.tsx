@@ -92,7 +92,7 @@ async function start(root: HTMLElement): Promise<void> {
 
   createRoot(root).render(
     <Designer
-      initialFit="width"
+      initialFit="page"
       editor={editor}
       registry={registry}
       library={library}
