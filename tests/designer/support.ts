@@ -37,6 +37,10 @@ export interface OpenOptions {
   readonly maxTemplateNodes?: number;
   readonly dataSchema?: DataSchema;
   readonly previewRows?: number;
+  readonly library?: readonly unknown[];
+  readonly mode?: 'template' | 'component';
+  readonly sampleProps?: unknown;
+  readonly migrations?: readonly unknown[];
   readonly viewport?: { readonly width: number; readonly height: number };
 }
 
@@ -53,6 +57,10 @@ export async function openDesigner(browser: Browser, options: OpenOptions): Prom
       : { maxTemplateNodes: options.maxTemplateNodes }),
     ...(options.dataSchema === undefined ? {} : { dataSchema: options.dataSchema }),
     ...(options.previewRows === undefined ? {} : { previewRows: options.previewRows }),
+    ...(options.library === undefined ? {} : { library: options.library }),
+    ...(options.mode === undefined ? {} : { mode: options.mode }),
+    ...(options.sampleProps === undefined ? {} : { sampleProps: options.sampleProps }),
+    ...(options.migrations === undefined ? {} : { migrations: options.migrations }),
   }).replaceAll('<', '\\u003c');
   const bundle = await bundleHarness();
   await page.setContent(

@@ -8,6 +8,7 @@ import {
 } from './ContentEditors.js';
 import { scopeFor } from './data-context.js';
 import { Field } from './Field.js';
+import { InstanceTools } from './InstanceTools.js';
 import { TableDesigner } from './TableDesigner.js';
 import { isJsonObject } from './model.js';
 import { typeLabel } from './messages.js';
@@ -202,6 +203,7 @@ export function Inspector(): React.JSX.Element {
             !(entry.type === 'table' && TABLE_OWN_KEYS.has(field.key)),
         ),
       )}
+      {entry.type === 'component' ? <InstanceTools entry={entry} scope={nodeScope} /> : null}
       {entry.type === 'table' ? <TableDesigner entry={entry} /> : null}
       {entry.type === 'repeater' ? <RepeaterTools entry={entry} scope={nodeScope} /> : null}
       <ConditionEditor entry={entry} scope={nodeScope} />

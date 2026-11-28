@@ -2,10 +2,25 @@ import { createRoot } from 'react-dom/client';
 import {
   DEFAULT_LIMITS,
   createDefaultRegistry,
+  createMigrationRegistry,
   isJsonValue,
   type DataSchema,
+  type JsonObject,
+  type JsonValue,
 } from '../../src/core/index.js';
-import { Designer, createEditor, type Editor } from '../../src/designer/index.js';
+import {
+  Designer,
+  createEditor,
+  createMemoryLibrary,
+  type Editor,
+  type PublishedComponent,
+} from '../../src/designer/index.js';
+
+interface BootMigration {
+  readonly from: string;
+  readonly to: string;
+  readonly add: Record<string, JsonValue>;
+}
 
 interface Boot {
   readonly template: unknown;
@@ -14,12 +29,17 @@ interface Boot {
   readonly maxTemplateNodes?: number;
   readonly dataSchema?: DataSchema;
   readonly previewRows?: number;
+  readonly library?: PublishedComponent[];
+  readonly mode?: 'template' | 'component';
+  readonly sampleProps?: JsonValue;
+  readonly migrations?: BootMigration[];
 }
 
 declare global {
   var __boot: Boot | undefined;
   var __editor: Editor | undefined;
   var __sampleChanges: unknown[] | undefined;
+  var __published: PublishedComponent[] | undefined;
   var __setNodeValue: ((id: string, key: string, text: string) => boolean) | undefined;
 }
 
@@ -31,12 +51,14 @@ const registry = createDefaultRegistry();
 const editor = createEditor({
   template: boot.template,
   registry,
+  ...(boot.mode === 'component' ? { component: true } : {}),
   ...(boot.maxTemplateNodes === undefined
     ? {}
     : { limits: { ...DEFAULT_LIMITS, maxTemplateNodes: boot.maxTemplateNodes } }),
 });
 globalThis.__editor = editor;
 globalThis.__sampleChanges = [];
+globalThis.__published = [];
 globalThis.__setNodeValue = (id, key, text) => {
   const parsed: unknown = JSON.parse(text);
   if (!isJsonValue(parsed)) return false;
@@ -48,6 +70,18 @@ globalThis.__setNodeValue = (id, key, text) => {
   }).ok;
 };
 
+const library = boot.library === undefined ? undefined : createMemoryLibrary(boot.library);
+const migrations =
+  boot.migrations === undefined
+    ? undefined
+    : createMigrationRegistry(
+        boot.migrations.map((entry) => ({
+          from: entry.from,
+          to: entry.to,
+          apply: (input: JsonObject): JsonObject => ({ ...input, ...entry.add }),
+        })),
+      );
+
 createRoot(mountPoint).render(
   <Designer
     editor={editor}
@@ -56,8 +90,14 @@ createRoot(mountPoint).render(
     direction={boot.direction}
     {...(boot.dataSchema === undefined ? {} : { dataSchema: boot.dataSchema })}
     {...(boot.previewRows === undefined ? {} : { previewRows: boot.previewRows })}
+    {...(library === undefined ? {} : { library })}
+    {...(migrations === undefined ? {} : { migrations })}
+    {...(boot.sampleProps === undefined ? {} : { sampleProps: boot.sampleProps })}
     onSampleDataChange={(value) => {
       globalThis.__sampleChanges?.push(value);
+    }}
+    onPublish={(published) => {
+      globalThis.__published?.push(published);
     }}
   />,
 );

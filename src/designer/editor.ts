@@ -20,6 +20,7 @@ export interface EditorOptions {
   readonly registry?: Registry;
   readonly formatters?: FormatterRegistry;
   readonly limits?: Limits;
+  readonly component?: boolean;
   readonly factories?: NodeDefaults;
   readonly maxHistory?: number;
   readonly maxOps?: number;
@@ -51,6 +52,7 @@ export type ExecuteResult =
 
 export interface Editor {
   readonly limits: Limits;
+  readonly component: boolean;
   getState(): EditorState;
   subscribe(listener: (state: EditorState, patch: Patch) => void): () => void;
   execute(command: Command, options?: ExecuteOptions): ExecuteResult;
@@ -88,6 +90,7 @@ export function createEditor(options: EditorOptions): Editor {
     ...(options.registry === undefined ? {} : { registry: options.registry }),
     ...(options.formatters === undefined ? {} : { formatters: options.formatters }),
     ...(options.limits === undefined ? {} : { limits: options.limits }),
+    ...(options.component === true ? { allowProps: true, allowSlots: true } : {}),
   };
   const evaluate = (doc: JsonValue) => validateTemplate(doc, validationOptions);
 
@@ -144,6 +147,7 @@ export function createEditor(options: EditorOptions): Editor {
 
   return {
     limits: options.limits ?? DEFAULT_LIMITS,
+    component: options.component === true,
     getState: state,
     subscribe(listener) {
       listeners.add(listener);

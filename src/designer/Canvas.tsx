@@ -15,6 +15,7 @@ import {
   type Measured,
 } from './measure.js';
 import { scopeFor } from './data-context.js';
+import { libraryStore } from './library.js';
 import { visibleColumns } from './table-map.js';
 import { isJsonObject, mapRdtId } from './model.js';
 
@@ -80,9 +81,20 @@ export function Canvas(): React.JSX.Element {
         target,
         registry: ctx.registry,
         limits: editor.limits,
+        ...(ctx.library === undefined ? {} : { components: libraryStore(ctx.library) }),
+        ...(ctx.migrations === undefined ? {} : { migrations: ctx.migrations }),
         ...(ctx.formatters === undefined ? {} : { formatters: ctx.formatters }),
       }),
-    [deferred, ctx.canvasData, target, ctx.registry, ctx.formatters, editor.limits],
+    [
+      deferred,
+      ctx.canvasData,
+      target,
+      ctx.registry,
+      ctx.formatters,
+      editor.limits,
+      ctx.library,
+      ctx.migrations,
+    ],
   );
   const hostRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);

@@ -13,6 +13,7 @@ import {
   createDefaultRegistry,
   type DataSchema,
   type Diagnostic,
+  type MigrationRegistry,
   type FormatterRegistry,
   type JsonValue,
   type Registry,
@@ -28,6 +29,9 @@ import {
 } from './context.js';
 import { capSample, createDataContext, scopeFor } from './data-context.js';
 import { DataPanel } from './DataPanel.js';
+import { LibraryPanel } from './LibraryPanel.js';
+import type { ComponentLibrary, PublishedComponent } from './library.js';
+import type { Catalog } from './references.js';
 import { DESIGNER_CSS } from './designer-css.js';
 import type { FormatterDescriptor } from './descriptors.js';
 import { createEditor, type Editor } from './editor.js';
@@ -61,13 +65,19 @@ export interface DesignerProps {
   readonly direction?: 'ltr' | 'rtl';
   readonly readOnly?: boolean;
   readonly target?: RenderTarget;
+  readonly library?: ComponentLibrary;
+  readonly catalog?: Catalog;
+  readonly migrations?: MigrationRegistry;
+  readonly mode?: 'template' | 'component';
+  readonly sampleProps?: JsonValue;
+  readonly onPublish?: (published: PublishedComponent) => void;
 }
 
 const EMPTY_TEMPLATE: JsonValue = { schemaVersion: '1.0.0', body: [] };
 const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const START_PANEL = { initial: 240, min: 180, max: 480 } as const;
 const END_PANEL = { initial: 320, min: 240, max: 560 } as const;
-type Tab = 'inspector' | 'data' | 'json' | 'problems';
+type Tab = 'inspector' | 'data' | 'library' | 'json' | 'problems';
 const DEFAULT_PREVIEW_ROWS = 50;
 const NO_DESCRIPTORS: readonly FormatterDescriptor[] = [];
 
@@ -95,12 +105,19 @@ function rowId(data: unknown): string | undefined {
   return typeof id === 'string' ? id : undefined;
 }
 
-function regionOwner(data: unknown): string | undefined {
+function regionTarget(
+  data: unknown,
+): { readonly container: ContainerRef; readonly layerId: string } | undefined {
   if (typeof data !== 'object' || data === null || Reflect.get(data, 'kind') !== 'region') {
     return undefined;
   }
   const owner: unknown = Reflect.get(data, 'owner');
-  return typeof owner === 'string' ? owner : undefined;
+  const layerId: unknown = Reflect.get(data, 'layerId');
+  const slot: unknown = Reflect.get(data, 'slot');
+  if (typeof owner !== 'string' || typeof layerId !== 'string') return undefined;
+  return typeof slot === 'string'
+    ? { container: { kind: 'slot', id: owner, name: slot }, layerId }
+    : { container: { kind: 'node', id: owner, list: 'empty' }, layerId };
 }
 
 function pointerOf(event: DragMoveEvent | DragEndEvent): { x: number; y: number } | undefined {
@@ -126,6 +143,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
       createEditor({
         template: props.defaultTemplate ?? EMPTY_TEMPLATE,
         registry,
+        component: props.mode === 'component',
         ...(props.formatters === undefined ? {} : { formatters: props.formatters }),
         ...(props.factories === undefined ? {} : { factories: props.factories }),
       }),
@@ -227,18 +245,18 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     if (source === undefined || pointer === undefined || event.over === null) return undefined;
     const dragged: Dragged =
       source.kind === 'tool' ? { kind: 'new', type: source.type } : { kind: 'move', id: source.id };
-    const region = regionOwner(event.over.data.current);
+    const region = regionTarget(event.over.data.current);
     if (region !== undefined) {
       return {
         drop: {
           ok: true,
-          container: { kind: 'node', id: region, list: 'empty' },
+          container: region.container,
           index: Number.MAX_SAFE_INTEGER,
           indicator: { x: 0, y: 0, w: 0, h: 0 },
           fixedAt: undefined,
         },
         fromCanvas: false,
-        layer: { id: `${region}::empty`, zone: 'inside' },
+        layer: { id: region.layerId, zone: 'inside' },
       };
     }
     const row = rowId(event.over.data.current);
@@ -371,6 +389,11 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     formatters: props.formatters,
     factories,
     data,
+    library: props.library,
+    catalog: props.catalog,
+    migrations: props.migrations,
+    mode: editor.component ? 'component' : 'template',
+    sampleProps: props.sampleProps,
     columnSelection,
     selectColumn: setColumnSelection,
     selectCell,
@@ -403,6 +426,9 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   const tabs: readonly { id: Tab; label: string }[] = [
     { id: 'inspector', label: messages.inspector },
     { id: 'data', label: messages.data },
+    ...(props.library === undefined
+      ? []
+      : [{ id: 'library' as const, label: messages.library.tab }]),
     { id: 'json', label: messages.json },
     {
       id: 'problems',
@@ -522,6 +548,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
               </div>
               {tab === 'inspector' ? <Inspector /> : null}
               {tab === 'data' ? <DataPanel /> : null}
+              {tab === 'library' ? <LibraryPanel /> : null}
               {tab === 'json' ? <JsonView /> : null}
               {tab === 'problems' ? <Problems /> : null}
             </div>

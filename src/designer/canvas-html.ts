@@ -1,8 +1,11 @@
 import {
   compile,
   type Diagnostic,
+  type ComponentStore,
   type FormatterRegistry,
+  type JsonValue,
   type Limits,
+  type MigrationRegistry,
   type Registry,
   type Template,
 } from '../core/index.js';
@@ -15,6 +18,9 @@ export interface CanvasInput {
   readonly registry?: Registry;
   readonly formatters?: FormatterRegistry;
   readonly limits?: Limits;
+  readonly components?: ComponentStore;
+  readonly migrations?: MigrationRegistry;
+  readonly sampleProps?: JsonValue;
   readonly lang?: string;
 }
 
@@ -35,6 +41,8 @@ export function buildCanvasHtml(input: CanvasInput): CanvasOutput {
     ...(input.registry === undefined ? {} : { registry: input.registry }),
     ...(input.formatters === undefined ? {} : { formatters: input.formatters }),
     ...(input.limits === undefined ? {} : { limits: input.limits }),
+    ...(input.components === undefined ? {} : { components: input.components }),
+    ...(input.migrations === undefined ? {} : { migrations: input.migrations }),
   });
   if (compiled.tree === undefined) {
     return { html: EMPTY_PAGE, ok: false, diagnostics: compiled.diagnostics };

@@ -1,6 +1,14 @@
 import { createContext, useContext, useSyncExternalStore } from 'react';
-import type { Diagnostic, FormatterRegistry, JsonValue, Registry } from '../core/index.js';
+import type {
+  Diagnostic,
+  FormatterRegistry,
+  JsonValue,
+  MigrationRegistry,
+  Registry,
+} from '../core/index.js';
 import type { DataContext, Truncation } from './data-context.js';
+import type { ComponentLibrary } from './library.js';
+import type { Catalog } from './references.js';
 import type { FormatterDescriptor } from './descriptors.js';
 import type { RenderTarget } from '../render/index.js';
 import type { Editor, EditorState } from './editor.js';
@@ -24,6 +32,11 @@ export interface DesignerContextValue {
   readonly formatters: FormatterRegistry | undefined;
   readonly factories: NodeDefaults;
   readonly data: DataContext;
+  readonly library: ComponentLibrary | undefined;
+  readonly catalog: Catalog | undefined;
+  readonly migrations: MigrationRegistry | undefined;
+  readonly mode: 'template' | 'component';
+  readonly sampleProps: JsonValue | undefined;
   readonly columnSelection: ColumnSelection | undefined;
   readonly selectColumn: (selection: ColumnSelection | undefined) => void;
   readonly selectCell: (tableId: string, position: number) => void;

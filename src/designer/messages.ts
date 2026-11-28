@@ -78,6 +78,26 @@ export interface TableMessages {
   readonly style: string;
 }
 
+export interface LibraryMessages {
+  readonly tab: string;
+  readonly search: string;
+  readonly empty: string;
+  readonly version: string;
+  readonly insert: string;
+  readonly notes: string;
+  readonly hash: string;
+  readonly published: string;
+  readonly instance: string;
+  readonly props: string;
+  readonly addProp: string;
+  readonly removeProp: string;
+  readonly propName: string;
+  readonly noProps: string;
+  readonly slot: string;
+  readonly used: string;
+  readonly pinned: string;
+}
+
 export interface ContentMessages {
   readonly segments: string;
   readonly segment: string;
@@ -103,6 +123,7 @@ export interface ContentMessages {
 
 export interface Messages {
   readonly content: ContentMessages;
+  readonly library: LibraryMessages;
   readonly table: TableMessages;
   readonly expression: ExpressionMessages;
   readonly undo: string;
@@ -273,8 +294,29 @@ export const DEFAULT_TABLE_MESSAGES: TableMessages = {
   style: 'Style',
 };
 
+export const DEFAULT_LIBRARY_MESSAGES: LibraryMessages = {
+  tab: 'Library',
+  search: 'Search components',
+  empty: 'No components in the library',
+  version: 'Version',
+  insert: 'Insert',
+  notes: 'Notes',
+  hash: 'Hash',
+  published: 'Published',
+  instance: 'Component instance',
+  props: 'Properties',
+  addProp: 'Add property',
+  removeProp: 'Remove property',
+  propName: 'Property name',
+  noProps: 'This component reads no properties',
+  slot: 'Slot',
+  used: 'Used properties',
+  pinned: 'Pinned to',
+};
+
 export const DEFAULT_MESSAGES: Messages = {
   content: DEFAULT_CONTENT_MESSAGES,
+  library: DEFAULT_LIBRARY_MESSAGES,
   table: DEFAULT_TABLE_MESSAGES,
   expression: DEFAULT_EXPRESSION_MESSAGES,
   undo: 'Undo',

@@ -1,6 +1,7 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import type { JsonValue } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
+import { declaredSlots } from './component-info.js';
 import { scopeFor } from './data-context.js';
 import { isExpr } from './expression-edit.js';
 import { previewExpression } from './expression-preview.js';
@@ -12,36 +13,57 @@ export interface LayerNode {
   readonly type: string;
   readonly name: string | undefined;
   readonly children: readonly LayerNode[];
-  readonly region?: { readonly owner: string };
+  readonly region?:
+    | { readonly owner: string; readonly kind: 'empty' }
+    | { readonly owner: string; readonly kind: 'slot'; readonly name: string };
 }
 
-function layerList(list: JsonValue | undefined, depth: number): LayerNode[] {
+function layerList(
+  list: JsonValue | undefined,
+  depth: number,
+  slotsOf: (ref: unknown) => readonly string[] = () => [],
+): LayerNode[] {
   if (!Array.isArray(list) || depth > 64) return [];
   const result: LayerNode[] = [];
   for (const node of list) {
     if (!isJsonObject(node) || typeof node['id'] !== 'string' || typeof node['type'] !== 'string')
       continue;
+    const id = node['id'];
     const slots = node['slots'];
-    const slotChildren = isJsonObject(slots)
-      ? Object.values(slots).flatMap((value) => layerList(value, depth + 1))
-      : [];
+    const slotRegions: LayerNode[] = [];
+    if (node['type'] === 'component') {
+      const present = isJsonObject(slots) ? Object.keys(slots) : [];
+      for (const name of [...new Set([...slotsOf(node['ref']), ...present])].sort()) {
+        slotRegions.push({
+          id: `${id}::slot:${name}`,
+          type: 'slotRegion',
+          name,
+          region: { owner: id, kind: 'slot', name },
+          children: isJsonObject(slots) ? layerList(slots[name], depth + 1, slotsOf) : [],
+        });
+      }
+    }
     const emptyRegion: LayerNode[] =
       node['type'] === 'repeater'
         ? [
             {
-              id: `${node['id']}::empty`,
+              id: `${id}::empty`,
               type: 'emptyState',
               name: undefined,
-              region: { owner: node['id'] },
-              children: layerList(node['empty'], depth + 1),
+              region: { owner: id, kind: 'empty' },
+              children: layerList(node['empty'], depth + 1, slotsOf),
             },
           ]
-        : layerList(node['empty'], depth + 1);
+        : layerList(node['empty'], depth + 1, slotsOf);
     result.push({
-      id: node['id'],
+      id,
       type: node['type'],
       name: typeof node['name'] === 'string' ? node['name'] : undefined,
-      children: [...layerList(node['children'], depth + 1), ...emptyRegion, ...slotChildren],
+      children: [
+        ...layerList(node['children'], depth + 1, slotsOf),
+        ...emptyRegion,
+        ...slotRegions,
+      ],
     });
   }
   return result;
@@ -52,14 +74,19 @@ export interface LayerGroup {
   readonly nodes: readonly LayerNode[];
 }
 
-export function layerGroups(document: JsonValue): LayerGroup[] {
+export function layerGroups(
+  document: JsonValue,
+  slotsOf: (ref: unknown) => readonly string[] = () => [],
+): LayerGroup[] {
   if (!isJsonObject(document)) return [];
   const page = document['page'];
   const region = (key: 'header' | 'footer'): LayerNode[] =>
-    isJsonObject(page) && isJsonObject(page[key]) ? layerList(page[key]['children'], 0) : [];
+    isJsonObject(page) && isJsonObject(page[key])
+      ? layerList(page[key]['children'], 0, slotsOf)
+      : [];
   return [
     { key: 'header', nodes: region('header') },
-    { key: 'body', nodes: layerList(document['body'], 0) },
+    { key: 'body', nodes: layerList(document['body'], 0, slotsOf) },
     { key: 'footer', nodes: region('footer') },
   ];
 }
@@ -108,7 +135,12 @@ function LayerRow(props: {
     data:
       region === undefined
         ? { kind: 'row', id: node.id }
-        : { kind: 'region', owner: region.owner, list: 'empty' },
+        : {
+            kind: 'region',
+            owner: region.owner,
+            ...(region.kind === 'slot' ? { slot: region.name } : { list: 'empty' }),
+            layerId: node.id,
+          },
   });
   const selected = state.selection.includes(node.id);
   const when = entry?.node['when'];
@@ -127,7 +159,9 @@ function LayerRow(props: {
   const label =
     region === undefined
       ? `${typeLabel(ctx.messages, node.type)}${node.name === undefined ? '' : `: ${node.name}`} (${node.id})`
-      : ctx.messages.content.emptyState;
+      : region.kind === 'slot'
+        ? `${ctx.messages.library.slot}: ${region.name}`
+        : ctx.messages.content.emptyState;
   const move = (direction: -1 | 1): void => {
     if (entry === undefined) return;
     const result = ctx.editor.execute({
@@ -208,7 +242,7 @@ function LayerRow(props: {
         aria-selected={selected}
         data-layer={node.id}
         data-condition={hiddenByCondition ? 'hidden' : undefined}
-        data-region={region === undefined ? undefined : 'empty'}
+        data-region={region?.kind}
         onClick={() => {
           if (region === undefined) ctx.editor.select([node.id]);
         }}
@@ -265,7 +299,7 @@ export function Layers(props: {
 }): React.JSX.Element {
   const ctx = useDesigner();
   const state = useEditorState(ctx.editor);
-  const groups = layerGroups(state.document);
+  const groups = layerGroups(state.document, (ref) => declaredSlots(ctx.library, ref));
   const pointers = [...state.diagnostics, ...ctx.compileDiagnostics, ...ctx.bindingDiagnostics]
     .filter((d) => d.severity === 'error' || d.severity === 'warning')
     .map((d) => d.path);
