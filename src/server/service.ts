@@ -1,6 +1,6 @@
 import { createDiagnostic, type Diagnostic, type DiagnosticCode } from '../core/index.js';
 import { validatePdfRequest } from '../pdf/index.js';
-import { render } from '../render/index.js';
+import { render, type AssetResolver } from '../render/index.js';
 import { prepareAssets } from './assets.js';
 import { createNodeNetwork } from './node-network.js';
 import { countPages, isPdf } from './pdf-info.js';
@@ -114,8 +114,14 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
     rdt: unknown,
     jobOptions: { title?: string; lang?: string },
     timeoutMs: number,
+    requestAssets: AssetResolver | undefined,
   ): Promise<ServiceResult> => {
-    const assets = await prepareAssets(rdt, options.assets, network, limits.maxRemoteImageBytes);
+    const assets = await prepareAssets(
+      rdt,
+      requestAssets ?? options.assets,
+      network,
+      limits.maxRemoteImageBytes,
+    );
     const rendered = render(rdt, {
       target: 'pdf',
       ...(jobOptions.title === undefined ? {} : { title: jobOptions.title }),
@@ -199,7 +205,7 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
   };
 
   return {
-    async render(input): Promise<ServiceResult> {
+    async render(input, requestAssets): Promise<ServiceResult> {
       const started = performance.now();
       const id = nextId;
       nextId += 1;
@@ -241,9 +247,13 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
           jobOptions.timeoutMs ?? limits.jobTimeoutMs,
           limits.jobTimeoutMs,
         );
-        const result = await runInBrowser(validation.request.rdt, jobOptions, timeoutMs).catch(
-          (): ServiceResult =>
-            failure(500, 'PDF_RENDER_FAILED', 'the document could not be rendered'),
+        const result = await runInBrowser(
+          validation.request.rdt,
+          jobOptions,
+          timeoutMs,
+          requestAssets,
+        ).catch((): ServiceResult =>
+          failure(500, 'PDF_RENDER_FAILED', 'the document could not be rendered'),
         );
         jobsSinceLaunch += 1;
         completed += 1;

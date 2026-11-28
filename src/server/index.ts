@@ -68,3 +68,5 @@ export type {
 } from './storage.js';
 export { createFileStorage } from './file-storage.js';
 export type { FileOperations, FileStorageOptions } from './file-storage.js';
+export { createHostHandler, DEFAULT_HOST_LIMITS } from './host.js';
+export type { HostHandler, HostLimits, HostOptions, HostRequestLike } from './host.js';

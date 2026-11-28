@@ -59,25 +59,40 @@ function concat(chunks: readonly Uint8Array[], size: number): Uint8Array {
   return all;
 }
 
-function readBody(request: HttpRequestLike, maxBytes: number): Promise<string | undefined> {
+export function readBytes(
+  request: HttpRequestLike,
+  maxBytes: number,
+): Promise<Uint8Array | undefined> {
   return new Promise((resolve) => {
     const chunks: Uint8Array[] = [];
     let size = 0;
+    let done = false;
+    const finish = (value: Uint8Array | undefined): void => {
+      if (done) return;
+      done = true;
+      resolve(value);
+    };
     request.on('data', (chunk) => {
+      if (done) return;
       size += chunk.length;
       if (size > maxBytes) {
-        resolve(undefined);
+        finish(undefined);
         return;
       }
       chunks.push(chunk);
     });
     request.on('end', () => {
-      resolve(new TextDecoder().decode(concat(chunks, size)));
+      finish(concat(chunks, size));
     });
     request.on('error', () => {
-      resolve(undefined);
+      finish(undefined);
     });
   });
+}
+
+async function readBody(request: HttpRequestLike, maxBytes: number): Promise<string | undefined> {
+  const bytes = await readBytes(request, maxBytes);
+  return bytes === undefined ? undefined : new TextDecoder().decode(bytes);
 }
 
 export function createPdfHandler(

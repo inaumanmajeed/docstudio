@@ -99,7 +99,7 @@ export interface ServiceStats {
 }
 
 export interface PdfService {
-  render(request: unknown): Promise<ServiceResult>;
+  render(request: unknown, assets?: AssetResolver): Promise<ServiceResult>;
   stats(): ServiceStats;
   close(): Promise<void>;
 }
