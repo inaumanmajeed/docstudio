@@ -50,10 +50,13 @@ function children(env: Env, node: Record2, pointer: string, kind: string, depth:
   return html;
 }
 
-function symbolBox(node: Record2, defaultSize: string): string[] {
+function symbolBox(node: Record2, defaultSize: string, existing: readonly string[]): string[] {
   const css: string[] = ['display:block'];
   const size = length(node['size'], 'mm', 1, 1000);
-  css.push(`width:${size ?? defaultSize}`, `height:${size ?? defaultSize}`);
+  const sized = (property: string): boolean =>
+    existing.some((part) => part.split(';').some((entry) => entry.startsWith(`${property}:`)));
+  if (!sized('width')) css.push(`width:${size ?? defaultSize}`);
+  if (!sized('height')) css.push(`height:${size ?? defaultSize}`);
   return css;
 }
 
@@ -108,13 +111,13 @@ export function renderNode(
                 : escapeText(part),
           )
           .join('');
-        return `<span ${classAttr(env, 'ds-pagenumber', css)}${id}>${html}</span>`;
+        return `<div ${classAttr(env, 'ds-pagenumber', css)}${id}>${html}</div>`;
       }
       if (env.region !== undefined && env.target === 'print') {
         env.pageNumbers.push(format);
         return '';
       }
-      return `<span ${classAttr(env, 'ds-pagenumber', css)}${id}>${escapeText(format.replaceAll('{n}', '1').replaceAll('{total}', '1'))}</span>`;
+      return `<div ${classAttr(env, 'ds-pagenumber', css)}${id}>${escapeText(format.replaceAll('{n}', '1').replaceAll('{total}', '1'))}</div>`;
     }
     case 'qr': {
       const value = textOf(input['value']);
@@ -123,7 +126,7 @@ export function renderNode(
         warn(env, 'INVALID_RDT', 'the QR value is empty or too long to encode', `${pointer}/value`);
         return '';
       }
-      return `<div ${classAttr(env, 'ds-qr', [...css, ...symbolBox(input, '25mm')])}${id}>${qrSvg(symbol, escapeHtml(value.slice(0, 64)))}</div>`;
+      return `<div ${classAttr(env, 'ds-qr', [...css, ...symbolBox(input, '25mm', css)])}${id}>${qrSvg(symbol, escapeHtml(value.slice(0, 64)))}</div>`;
     }
     case 'barcode': {
       const value = textOf(input['value']);

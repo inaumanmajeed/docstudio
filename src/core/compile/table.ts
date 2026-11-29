@@ -10,7 +10,7 @@ import type {
   RdtTable,
   RdtTableRow,
 } from '../rdt/types.js';
-import type { TableColumn } from '../template/types.js';
+import type { TableCell, TableColumn } from '../template/types.js';
 import type { Env } from './env.js';
 import type { Ctx } from './context.js';
 
@@ -64,12 +64,13 @@ export function renderTable(
   id: string,
 ): RdtTable | undefined {
   const origin = node.origin;
-  const collection = env.binder.bindCollection(
-    env.expression(node.source, `${origin}/source`),
-    ctx.scope,
-  );
-  const rows = collection.items;
-  if (rows.length === 0 && node.emptyState?.mode === 'hide') return undefined;
+  const rows =
+    node.source === undefined
+      ? []
+      : env.binder.bindCollection(env.expression(node.source, `${origin}/source`), ctx.scope).items;
+  const staticRows = node.rows ?? [];
+  const hasContent = rows.length > 0 || staticRows.length > 0;
+  if (!hasContent && node.emptyState?.mode === 'hide') return undefined;
   const tableScope: Scope = {
     root: ctx.scope.root,
     current: ctx.scope.current,
@@ -79,7 +80,10 @@ export function renderTable(
     props: ctx.scope.props,
   };
   const visible = visibleColumns(env, node, tableScope);
-  if (!env.spend(rows.length * Math.max(1, visible.length) + 1, origin)) return undefined;
+  const staticCells = staticRows.reduce((total, row) => total + row.cells.length, 0);
+  if (!env.spend(rows.length * Math.max(1, visible.length) + staticCells + 1, origin)) {
+    return undefined;
+  }
 
   const columns: RdtColumn[] = visible.map(({ index, column }) => {
     const resolved = ctx.resolver.resolve(
@@ -88,14 +92,67 @@ export function renderTable(
       NEVER,
     );
     env.forward(resolved.diagnostics);
+    const header =
+      column.headerStyle === undefined
+        ? undefined
+        : ctx.resolver.resolve(
+            { style: column.headerStyle },
+            `${origin}/columns/${String(index)}/headerStyle`,
+            NEVER,
+          );
+    if (header !== undefined) env.forward(header.diagnostics);
     return {
       id: column.id,
       header: column.header,
       ...(column.width === undefined ? {} : { width: column.width }),
       ...(column.align === undefined ? {} : { align: column.align }),
       style: resolved.style,
+      ...(header === undefined ? {} : { headerStyle: header.style }),
     };
   });
+  const headerStyle =
+    node.headerStyle === undefined
+      ? undefined
+      : ctx.resolver.resolve({ style: node.headerStyle }, `${origin}/headerStyle`, NEVER);
+  if (headerStyle !== undefined) env.forward(headerStyle.diagnostics);
+
+  const staticCell = (cell: TableCell, pointer: string, scope: Scope): RdtFooterCell => {
+    const span = cell.span ?? 1;
+    const style =
+      cell.style === undefined
+        ? undefined
+        : ctx.resolver.resolve({ style: cell.style }, `${pointer}/style`, NEVER);
+    if (style !== undefined) env.forward(style.diagnostics);
+    const extras = {
+      span,
+      ...(cell.align === undefined ? {} : { align: cell.align }),
+      ...(style === undefined ? {} : { style: style.style }),
+    };
+    if (cell.expr !== undefined) {
+      const text = env.binder.bindText(env.expression(cell.expr, `${pointer}/expr`), scope);
+      return { text: text.text, bound: true, ...extras };
+    }
+    return { text: cell.text ?? '', bound: false, ...extras };
+  };
+  const staticRow = (
+    row: { readonly cells: readonly TableCell[]; readonly style?: TableCell['style'] },
+    pointer: string,
+  ): { cells: readonly RdtFooterCell[]; style?: ResolvedStyle } => {
+    const style =
+      row.style === undefined
+        ? undefined
+        : ctx.resolver.resolve({ style: row.style }, `${pointer}/style`, NEVER);
+    if (style !== undefined) env.forward(style.diagnostics);
+    return {
+      cells: fitFooterRow(
+        row.cells.map((cell, cellIndex) =>
+          staticCell(cell, `${pointer}/cells/${String(cellIndex)}`, tableScope),
+        ),
+        columns.length,
+      ),
+      ...(style === undefined ? {} : { style: style.style }),
+    };
+  };
 
   const cellExpressions = visible.map(({ index, column }) =>
     column.cell === undefined
@@ -103,7 +160,9 @@ export function renderTable(
       : env.expression(column.cell, `${origin}/columns/${String(index)}/cell`),
   );
   const cellBound = visible.map(({ column }) => typeof column.cell !== 'string');
-  const bodyRows: RdtTableRow[] = [];
+  const bodyRows: RdtTableRow[] = staticRows.map((row, rowIndex) =>
+    staticRow(row, `${origin}/rows/${String(rowIndex)}`),
+  );
   const cursor = createItemCursor(ctx.scope, rows);
   for (let r = 0; r < rows.length; r += 1) {
     const scope = cursor.at(r);
@@ -119,25 +178,12 @@ export function renderTable(
     bodyRows.push({ cells });
   }
 
-  const footer: RdtFooterRow[] = [];
-  (node.footer ?? []).forEach((row, rowIndex) => {
-    const cells: RdtFooterCell[] = row.cells.map((cell, cellIndex) => {
-      const pointer = `${origin}/footer/${String(rowIndex)}/cells/${String(cellIndex)}`;
-      const span = cell.span ?? 1;
-      const align = cell.align === undefined ? {} : { align: cell.align };
-      if (cell.expr !== undefined) {
-        const text = env.binder.bindText(env.expression(cell.expr, `${pointer}/expr`), tableScope);
-        return { text: text.text, bound: true, span, ...align };
-      }
-      return { text: cell.text ?? '', bound: false, span, ...align };
-    });
-    footer.push({ cells: fitFooterRow(cells, columns.length) });
-  });
+  const footer: RdtFooterRow[] = (node.footer ?? []).map((row, rowIndex) =>
+    staticRow(row, `${origin}/footer/${String(rowIndex)}`),
+  );
 
   const emptyText =
-    rows.length === 0 && node.emptyState?.mode === 'message'
-      ? (node.emptyState.text ?? '')
-      : undefined;
+    !hasContent && node.emptyState?.mode === 'message' ? (node.emptyState.text ?? '') : undefined;
   return {
     kind: 'table',
     id,
@@ -148,6 +194,7 @@ export function renderTable(
     ...(node.frame === undefined ? {} : { frame: node.frame }),
     ...(node.break === undefined ? {} : { break: node.break }),
     columns,
+    ...(headerStyle === undefined ? {} : { headerStyle: headerStyle.style }),
     rows: bodyRows,
     footer,
     repeatHeader: node.repeatHeader ?? true,

@@ -1,3 +1,4 @@
+import { EmptyState } from './ui/primitives.js';
 import { useMemo, useState } from 'react';
 import { useDesigner, useEditorState } from './context.js';
 import { importsOf, planInstance, propNames } from './component-info.js';
@@ -13,6 +14,7 @@ import { PinsPanel } from './PinsPanel.js';
 import { executePublish, planPublish, type PlanResult } from './publish-plan.js';
 import { findDependents, type Dependent } from './references.js';
 import { libraryEntries } from './upgrade.js';
+import { Select } from './ui/Select.js';
 
 function shortHash(hash: string): string {
   return hash.replace(/^[a-z0-9]+:/, '').slice(0, 12);
@@ -147,7 +149,7 @@ export function LibraryPanel(props: {
           }}
         />
       </label>
-      {shown.length === 0 ? <p>{t.empty}</p> : null}
+      {shown.length === 0 ? <EmptyState icon="component" title={t.empty} /> : null}
       <ul className="dsd-library" aria-label={t.tab}>
         {shown.map((entry) => {
           const versions = sortVersions(entry.versions.map((item) => item.version));
@@ -158,19 +160,14 @@ export function LibraryPanel(props: {
               <strong>{entry.name}</strong>
               <label>
                 {t.version}
-                <select
-                  aria-label={`${entry.name} ${t.version}`}
+                <Select
+                  label={`${entry.name} ${t.version}`}
                   value={version}
-                  onChange={(event) => {
-                    setChosen({ ...chosen, [entry.name]: event.target.value });
+                  options={[...versions].reverse().map((item) => ({ value: item, label: item }))}
+                  onChange={(next) => {
+                    setChosen({ ...chosen, [entry.name]: next });
                   }}
-                >
-                  {[...versions].reverse().map((item) => (
-                    <option key={item} value={item}>
-                      {item}
-                    </option>
-                  ))}
-                </select>
+                />
               </label>
               <button
                 type="button"
@@ -288,19 +285,20 @@ export function LibraryPanel(props: {
         </label>
         <label>
           {t.bump}
-          <select
-            aria-label={t.bump}
+          <Select
+            label={t.bump}
             value={bump}
             disabled={!canPublish}
-            onChange={(event) => {
-              if (isBump(event.target.value)) setBump(event.target.value);
+            options={[
+              { value: 'major', label: t.major },
+              { value: 'minor', label: t.minor },
+              { value: 'patch', label: t.patch },
+            ]}
+            onChange={(next) => {
+              if (isBump(next)) setBump(next);
               setPlan(undefined);
             }}
-          >
-            <option value="major">{t.major}</option>
-            <option value="minor">{t.minor}</option>
-            <option value="patch">{t.patch}</option>
-          </select>
+          />
         </label>
         <label>
           {t.notesLabel}

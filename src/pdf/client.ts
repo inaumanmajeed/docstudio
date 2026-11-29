@@ -5,7 +5,7 @@ import {
   type DiagnosticCode,
 } from '../core/index.js';
 import { validatePdfRequest } from './request.js';
-import type { PdfClient, PdfClientOptions, PdfResult, ResponseLike } from './types.js';
+import type { FetchLike, PdfClient, PdfClientOptions, PdfResult, ResponseLike } from './types.js';
 
 const DEFAULT_TIMEOUT_MS = 60_000;
 const DEFAULT_MAX_REQUEST_CHARS = 20 * 1024 * 1024;
@@ -69,7 +69,30 @@ async function readFailure(response: ResponseLike): Promise<PdfResult> {
   );
 }
 
+function isResponseLike(value: unknown): value is ResponseLike {
+  return (
+    isRecord(value) &&
+    typeof value['ok'] === 'boolean' &&
+    typeof value['status'] === 'number' &&
+    typeof value['arrayBuffer'] === 'function' &&
+    typeof value['text'] === 'function' &&
+    isRecord(value['headers']) &&
+    typeof value['headers']['get'] === 'function'
+  );
+}
+
+function globalFetch(): FetchLike | undefined {
+  const candidate: unknown = Reflect.get(globalThis, 'fetch');
+  if (typeof candidate !== 'function') return undefined;
+  return async (url, init) => {
+    const response: unknown = await Reflect.apply(candidate, globalThis, [url, init]);
+    if (!isResponseLike(response)) throw new TypeError('fetch did not return a response');
+    return response;
+  };
+}
+
 export function createPdfClient(options: PdfClientOptions): PdfClient {
+  const send = options.fetch ?? globalFetch();
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
   const maxRequestChars = options.maxRequestChars ?? DEFAULT_MAX_REQUEST_CHARS;
   const maxResponseBytes = options.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
@@ -100,12 +123,18 @@ export function createPdfClient(options: PdfClientOptions): PdfClient {
           `the request is larger than ${String(maxRequestChars)} characters`,
         );
       }
+      if (send === undefined) {
+        return single(
+          'INVALID_PDF_REQUEST',
+          'no fetch function is available, pass the fetch option',
+        );
+      }
       const controller = typeof AbortController === 'undefined' ? undefined : new AbortController();
       const timer = setTimeout(() => {
         controller?.abort();
       }, validation.request.options?.timeoutMs ?? timeoutMs);
       try {
-        const response = await options.fetch(options.endpoint, {
+        const response = await send(options.endpoint, {
           method: 'POST',
           headers: {
             ...extraHeaders,

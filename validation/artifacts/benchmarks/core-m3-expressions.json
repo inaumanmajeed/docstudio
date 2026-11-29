@@ -6,79 +6,79 @@
       "label": "per-row line total",
       "name": "compiled evaluator",
       "rows": 10000,
-      "medianMs": 3.088520000000017
+      "medianMs": 3.6070700000000215
     },
     {
       "label": "per-row line total",
       "name": "G6 engine",
       "rows": 10000,
-      "medianMs": 70.34092299999975
+      "medianMs": 82.04377900000009
     },
     {
       "label": "per-row line total",
       "name": "native JavaScript",
       "rows": 10000,
-      "medianMs": 0.7024499999997715
+      "medianMs": 0.959168000000318
     },
     {
       "label": "per-row conditional style",
       "name": "compiled evaluator",
       "rows": 10000,
-      "medianMs": 1.3151889999999185
+      "medianMs": 1.4312149999996109
     },
     {
       "label": "footer sum over rows",
       "name": "compiled evaluator",
       "rows": 10000,
-      "medianMs": 2.99521999999979
+      "medianMs": 3.5574710000000778
     },
     {
       "label": "footer sum over rows",
       "name": "G6 engine",
       "rows": 10000,
-      "medianMs": 33.271026999999776
+      "medianMs": 38.609574000000066
     },
     {
       "label": "per-row line total",
       "name": "compiled evaluator",
       "rows": 100000,
-      "medianMs": 34.03121800000008
+      "medianMs": 39.348801000000094
     },
     {
       "label": "per-row line total",
       "name": "G6 engine",
       "rows": 100000,
-      "medianMs": 686.634884000001
+      "medianMs": 889.0944490000002
     },
     {
       "label": "per-row line total",
       "name": "native JavaScript",
       "rows": 100000,
-      "medianMs": 7.765161999999691
+      "medianMs": 12.061776999998983
     },
     {
       "label": "per-row conditional style",
       "name": "compiled evaluator",
       "rows": 100000,
-      "medianMs": 13.92370099999971
+      "medianMs": 19.128786000001128
     },
     {
       "label": "footer sum over rows",
       "name": "compiled evaluator",
       "rows": 100000,
-      "medianMs": 28.97841999999946
+      "medianMs": 40.02562899999975
     },
     {
       "label": "footer sum over rows",
       "name": "G6 engine",
       "rows": 100000,
-      "medianMs": 314.4615109999977
+      "medianMs": 433.0881679999984
     },
     {
       "label": "parse",
       "name": "invoice-sized expression, 10,000 parses",
       "rows": 10000,
-      "medianMs": 53.84153300000253
+      "medianMs": 70.70477699999901
     }
   ]
 }

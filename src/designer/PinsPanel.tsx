@@ -10,6 +10,7 @@ import {
   type Impact,
   type PinStatus,
 } from './upgrade.js';
+import { Select } from './ui/Select.js';
 
 function describe(entry: Diagnostic): string {
   return `${entry.code} ${entry.path}`;
@@ -105,22 +106,17 @@ export function PinsPanel(): React.JSX.Element | null {
                 <>
                   <label>
                     {t.targetVersion}
-                    <select
-                      aria-label={`${status.name} ${t.targetVersion}`}
+                    <Select
+                      label={`${status.name} ${t.targetVersion}`}
                       value={target}
-                      onChange={(event) => {
-                        setTargets({ ...targets, [status.ref]: event.target.value });
+                      options={sortVersions(others)
+                        .reverse()
+                        .map((version) => ({ value: version, label: version }))}
+                      onChange={(next) => {
+                        setTargets({ ...targets, [status.ref]: next });
                         setShown(undefined);
                       }}
-                    >
-                      {sortVersions(others)
-                        .reverse()
-                        .map((version) => (
-                          <option key={version} value={version}>
-                            {version}
-                          </option>
-                        ))}
-                    </select>
+                    />
                   </label>
                   <button
                     type="button"

@@ -125,15 +125,15 @@ export function DataPanel(): React.JSX.Element {
           }}
         />
       </label>
-      <div>
+      <div className="dsd-btnrow">
         <button
           type="button"
-          className="dsd-btn"
+          className="dsd-btn dsd-primary"
           disabled={ctx.readOnly || draft === formatted}
           onClick={apply}
         >
           {messages.apply}
-        </button>{' '}
+        </button>
         <label className="dsd-btn">
           {messages.loadFile}
           <input
@@ -162,7 +162,8 @@ export function DataPanel(): React.JSX.Element {
       <ul className="dsd-paths" aria-label={messages.bindingPaths}>
         {paths.map((entry) => (
           <li key={entry.path}>
-            <code>{entry.path}</code> <span>{entry.type}</span>
+            <code>{entry.path}</code>
+            <span className="dsd-muted">{entry.type}</span>
           </li>
         ))}
       </ul>

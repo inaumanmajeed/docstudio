@@ -5,27 +5,27 @@
     {
       "name": "resolveConfig, 20 tokens and 10 styles",
       "count": 1,
-      "medianMs": 0.06612599999999702
+      "medianMs": 0.09026899999997795
     },
     {
       "name": "resolveConfig, 1,000 tokens and 500 styles",
       "count": 1,
-      "medianMs": 2.217732999999953
+      "medianMs": 2.990382000000068
     },
     {
       "name": "style resolution, shared named style",
       "count": 20000,
-      "medianMs": 2.005243000000064
+      "medianMs": 2.660851999999977
     },
     {
       "name": "style resolution, own style per node",
       "count": 20000,
-      "medianMs": 43.47806600000058
+      "medianMs": 53.469896999999946
     },
     {
       "name": "style resolution, named style plus two conditions",
       "count": 20000,
-      "medianMs": 58.907955000000584
+      "medianMs": 76.41576300000088
     }
   ]
 }

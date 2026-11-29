@@ -1,0 +1,1161 @@
+{
+  "sections": [
+    {
+      "id": "ui-architecture",
+      "title": "UI Architecture",
+      "summary": "What every region of the designer is, how the regions relate and how they behave.",
+      "groups": [
+        {
+          "id": "overview",
+          "title": "Overview",
+          "articles": [
+            {
+              "id": "ui-overview",
+              "title": "Designer architecture overview",
+              "summary": "A map of the whole designer with every region numbered and linked to its article.",
+              "keywords": ["layout", "regions", "overview", "map", "interface"],
+              "source": "docs/center/ui-architecture/ui-overview.md"
+            },
+            {
+              "id": "ui-header-toolbar",
+              "title": "Application header and editor toolbar",
+              "summary": "The host bar, panel toggles, undo and redo, zoom, fit, view modes and the save status.",
+              "keywords": [
+                "toolbar",
+                "header",
+                "save",
+                "undo",
+                "redo",
+                "zoom",
+                "status",
+                "view modes"
+              ],
+              "source": "docs/center/ui-architecture/ui-header-toolbar.md"
+            }
+          ]
+        },
+        {
+          "id": "left-panel",
+          "title": "Left panel",
+          "articles": [
+            {
+              "id": "ui-toolbox",
+              "title": "Toolbox",
+              "summary": "How the toolbox is organized and the three ways to insert a component.",
+              "keywords": ["toolbox", "insert", "drag", "click", "categories"],
+              "source": "docs/center/ui-architecture/ui-toolbox.md"
+            },
+            {
+              "id": "ui-components",
+              "title": "Toolbox component reference",
+              "summary": "Every toolbox component with its purpose, settings, data binding and limits.",
+              "keywords": [
+                "text",
+                "image",
+                "barcode",
+                "qr",
+                "shape",
+                "divider",
+                "page number",
+                "fixed region",
+                "grid",
+                "row",
+                "section",
+                "stack",
+                "repeater",
+                "table",
+                "components"
+              ],
+              "source": "docs/center/ui-architecture/ui-components.md"
+            },
+            {
+              "id": "ui-layers",
+              "title": "Layers panel",
+              "summary": "The document tree: regions, nesting, selection, visibility, reordering and indicators.",
+              "keywords": [
+                "layers",
+                "tree",
+                "header",
+                "body",
+                "footer",
+                "visibility",
+                "reorder",
+                "hierarchy"
+              ],
+              "source": "docs/center/ui-architecture/ui-layers.md"
+            }
+          ]
+        },
+        {
+          "id": "canvas",
+          "title": "Canvas and workspace",
+          "articles": [
+            {
+              "id": "ui-canvas",
+              "title": "Canvas workspace and document page",
+              "summary": "The workspace, the page, the preview frame, scrolling and how selection overlays work.",
+              "keywords": ["canvas", "workspace", "page", "iframe", "scroll", "shadow"],
+              "source": "docs/center/ui-architecture/ui-canvas.md"
+            },
+            {
+              "id": "ui-zoom",
+              "title": "Zoom, Fit width and Fit page",
+              "summary": "Zoom levels, the fit modes and how the editor decides when to refit.",
+              "keywords": ["zoom", "fit width", "fit page", "initial fit", "wheel", "pinch"],
+              "source": "docs/center/ui-architecture/ui-zoom.md"
+            },
+            {
+              "id": "ui-rulers",
+              "title": "Rulers",
+              "summary": "The horizontal and vertical millimetre rulers, their origin, ticks and live markers.",
+              "keywords": ["ruler", "millimetre", "units", "origin", "marker", "ticks"],
+              "source": "docs/center/ui-architecture/ui-rulers.md"
+            },
+            {
+              "id": "ui-selection",
+              "title": "Selection, resize handles and dragging",
+              "summary": "How selection works on the canvas, and how frames are moved, resized and rotated.",
+              "keywords": [
+                "selection",
+                "resize",
+                "handles",
+                "drag",
+                "rotate",
+                "multi-selection",
+                "frame"
+              ],
+              "source": "docs/center/ui-architecture/ui-selection.md"
+            },
+            {
+              "id": "ui-guides",
+              "title": "Smart guides and snapping",
+              "summary": "The red alignment guides, what they snap to and how to turn snapping off.",
+              "keywords": ["guides", "snapping", "alignment", "snap", "red lines", "tolerance"],
+              "source": "docs/center/ui-architecture/ui-guides.md"
+            },
+            {
+              "id": "ui-layout-modes",
+              "title": "Fixed layout, flow layout and regions",
+              "summary": "The two layout models and the header, body and footer regions.",
+              "keywords": ["fixed", "flow", "layout", "regions", "header", "footer", "body"],
+              "source": "docs/center/ui-architecture/ui-layout-modes.md"
+            },
+            {
+              "id": "ui-page-model",
+              "title": "Page size, orientation, margins and direction",
+              "summary": "How the page model maps to the canvas and to the output.",
+              "keywords": [
+                "page size",
+                "orientation",
+                "margins",
+                "rtl",
+                "direction",
+                "a4",
+                "letter"
+              ],
+              "source": "docs/center/ui-architecture/ui-page-model.md"
+            },
+            {
+              "id": "ui-responsive",
+              "title": "Responsive layout and panels",
+              "summary": "Breakpoints, drawers, panel sizes and how the canvas adapts.",
+              "keywords": [
+                "responsive",
+                "drawer",
+                "panel",
+                "resize",
+                "breakpoint",
+                "mobile",
+                "tablet"
+              ],
+              "source": "docs/center/ui-architecture/ui-responsive.md"
+            }
+          ]
+        },
+        {
+          "id": "right-panel",
+          "title": "Right panel",
+          "articles": [
+            {
+              "id": "ui-inspector",
+              "title": "Inspector",
+              "summary": "Page settings and element settings, grouped in accordions.",
+              "keywords": [
+                "inspector",
+                "properties",
+                "style",
+                "layout",
+                "logic",
+                "content",
+                "accordion",
+                "page settings"
+              ],
+              "source": "docs/center/ui-architecture/ui-inspector.md"
+            },
+            {
+              "id": "ui-data-panel",
+              "title": "Data panel",
+              "summary": "The sample data editor, binding paths, schema and missing-data preview.",
+              "keywords": [
+                "data",
+                "sample data",
+                "json",
+                "binding paths",
+                "schema",
+                "missing data",
+                "null",
+                "wrong type"
+              ],
+              "source": "docs/center/ui-architecture/ui-data-panel.md"
+            },
+            {
+              "id": "ui-library-panel",
+              "title": "Library panel",
+              "summary": "Reusable components: browse, insert, view, publish, version, upgrade and roll back.",
+              "keywords": [
+                "library",
+                "component",
+                "publish",
+                "version",
+                "rollback",
+                "upgrade",
+                "pins",
+                "dependents"
+              ],
+              "source": "docs/center/ui-architecture/ui-library-panel.md"
+            },
+            {
+              "id": "ui-json-panel",
+              "title": "JSON panel",
+              "summary": "The template as JSON, validated before it is applied.",
+              "keywords": ["json", "template", "apply", "revert", "validation", "editing"],
+              "source": "docs/center/ui-architecture/ui-json-panel.md"
+            },
+            {
+              "id": "ui-problems-panel",
+              "title": "Problems panel",
+              "summary": "Diagnostics, severities and how to navigate to the affected element.",
+              "keywords": ["problems", "diagnostics", "errors", "warnings", "badges", "validation"],
+              "source": "docs/center/ui-architecture/ui-problems-panel.md"
+            }
+          ]
+        },
+        {
+          "id": "internals",
+          "title": "How it works",
+          "articles": [
+            {
+              "id": "ui-state-model",
+              "title": "Editor state, commands and history",
+              "summary": "The command model, patches, validation and undo history behind every edit.",
+              "keywords": ["commands", "patch", "history", "undo", "state", "immutable"],
+              "source": "docs/center/ui-architecture/ui-state-model.md"
+            },
+            {
+              "id": "ui-canvas-pipeline",
+              "title": "How the canvas renders",
+              "summary": "From template and sample data to the sandboxed preview frame.",
+              "keywords": ["pipeline", "render", "sandbox", "iframe", "csp", "compile"],
+              "source": "docs/center/ui-architecture/ui-canvas-pipeline.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "user-guide",
+      "title": "User Guide",
+      "summary": "Step-by-step workflows for building documents.",
+      "groups": [
+        {
+          "id": "getting-started",
+          "title": "Getting started",
+          "articles": [
+            {
+              "id": "guide-intro",
+              "title": "What DocStudio is",
+              "summary": "Core concepts: templates, data, components and output.",
+              "keywords": ["introduction", "concepts", "template", "data", "what is"],
+              "source": "docs/center/user-guide/guide-intro.md"
+            },
+            {
+              "id": "guide-first-document",
+              "title": "Build your first document",
+              "summary": "Create a certificate with text, a barcode and a QR code in a few minutes.",
+              "keywords": ["first document", "tutorial", "certificate", "start"],
+              "source": "docs/center/user-guide/guide-first-document.md"
+            },
+            {
+              "id": "guide-save-export",
+              "title": "Save, preview and export",
+              "summary": "Saving to the server, the three previews and downloading a PDF.",
+              "keywords": ["save", "export", "pdf", "preview", "download"],
+              "source": "docs/center/user-guide/guide-save-export.md"
+            }
+          ]
+        },
+        {
+          "id": "canvas-guide",
+          "title": "Working with the canvas",
+          "articles": [
+            {
+              "id": "guide-navigate",
+              "title": "Navigate the workspace",
+              "summary": "Zoom, fit, scroll and read the rulers.",
+              "keywords": ["zoom", "scroll", "navigate", "rulers", "fit"],
+              "source": "docs/center/user-guide/guide-navigate.md"
+            },
+            {
+              "id": "guide-move-resize",
+              "title": "Select, move and resize",
+              "summary": "Selecting elements and positioning them precisely.",
+              "keywords": ["move", "resize", "select", "frame", "nudge", "precision"],
+              "source": "docs/center/user-guide/guide-move-resize.md"
+            },
+            {
+              "id": "guide-snapping",
+              "title": "Align with guides and snapping",
+              "summary": "Use the red guides to line elements up.",
+              "keywords": ["guides", "snapping", "alignment", "align"],
+              "source": "docs/center/user-guide/guide-snapping.md"
+            },
+            {
+              "id": "guide-shortcuts",
+              "title": "Keyboard shortcuts",
+              "summary": "Every keyboard shortcut, grouped by area.",
+              "keywords": [
+                "keyboard",
+                "shortcuts",
+                "undo",
+                "redo",
+                "delete",
+                "duplicate",
+                "accessibility"
+              ],
+              "source": "docs/center/user-guide/guide-shortcuts.md"
+            }
+          ]
+        },
+        {
+          "id": "component-guides",
+          "title": "Components",
+          "articles": [
+            {
+              "id": "guide-text",
+              "title": "Text",
+              "summary": "Write static text and bind data into it.",
+              "keywords": ["text", "content", "segments", "binding"],
+              "source": "docs/center/user-guide/guide-text.md"
+            },
+            {
+              "id": "guide-image",
+              "title": "Image",
+              "summary": "Add images from assets or https addresses.",
+              "keywords": ["image", "asset", "src", "fit", "alt"],
+              "source": "docs/center/user-guide/guide-image.md"
+            },
+            {
+              "id": "guide-shape",
+              "title": "Shape",
+              "summary": "Rectangles, ellipses and lines.",
+              "keywords": ["shape", "rect", "ellipse", "line", "fill", "stroke"],
+              "source": "docs/center/user-guide/guide-shape.md"
+            },
+            {
+              "id": "guide-divider",
+              "title": "Divider",
+              "summary": "A horizontal rule between sections.",
+              "keywords": ["divider", "rule", "line", "thickness"],
+              "source": "docs/center/user-guide/guide-divider.md"
+            },
+            {
+              "id": "guide-barcode",
+              "title": "Barcode",
+              "summary": "Code 128, Code 39 and EAN-13 barcodes from data.",
+              "keywords": ["barcode", "code128", "code39", "ean13"],
+              "source": "docs/center/user-guide/guide-barcode.md"
+            },
+            {
+              "id": "guide-qr",
+              "title": "QR code",
+              "summary": "Generate QR codes from fixed or bound values.",
+              "keywords": ["qr", "qr code", "value", "size"],
+              "source": "docs/center/user-guide/guide-qr.md"
+            },
+            {
+              "id": "guide-page-number",
+              "title": "Page number",
+              "summary": "Page numbers and totals in headers and footers.",
+              "keywords": ["page number", "pagination", "footer", "format"],
+              "source": "docs/center/user-guide/guide-page-number.md"
+            }
+          ]
+        },
+        {
+          "id": "layout-guides",
+          "title": "Layout",
+          "articles": [
+            {
+              "id": "guide-fixed-vs-flow",
+              "title": "Fixed layout versus flow layout",
+              "summary": "Choose the right layout model.",
+              "keywords": ["fixed", "flow", "layout", "positioning", "difference"],
+              "source": "docs/center/user-guide/guide-fixed-vs-flow.md"
+            },
+            {
+              "id": "guide-stack-row",
+              "title": "Stack and row",
+              "summary": "Arrange elements in a column or a line.",
+              "keywords": ["stack", "row", "gap", "align", "justify"],
+              "source": "docs/center/user-guide/guide-stack-row.md"
+            },
+            {
+              "id": "guide-grid",
+              "title": "Grid",
+              "summary": "Columns with fixed, percent and fractional tracks.",
+              "keywords": ["grid", "columns", "tracks", "gap"],
+              "source": "docs/center/user-guide/guide-grid.md"
+            },
+            {
+              "id": "guide-section",
+              "title": "Section",
+              "summary": "Group content and override direction or tokens.",
+              "keywords": ["section", "direction", "tokens", "group"],
+              "source": "docs/center/user-guide/guide-section.md"
+            },
+            {
+              "id": "guide-fixed-region",
+              "title": "Fixed region",
+              "summary": "Place elements at exact millimetre positions.",
+              "keywords": ["fixed region", "frame", "certificate", "label", "absolute"],
+              "source": "docs/center/user-guide/guide-fixed-region.md"
+            },
+            {
+              "id": "guide-header-footer",
+              "title": "Header and footer",
+              "summary": "Add content to the page header and footer.",
+              "keywords": ["header", "footer", "page furniture", "regions"],
+              "source": "docs/center/user-guide/guide-header-footer.md"
+            },
+            {
+              "id": "guide-nesting",
+              "title": "Nested and repeating layouts",
+              "summary": "Combine containers and repeaters.",
+              "keywords": ["nesting", "nested", "wrap", "unwrap", "repeat"],
+              "source": "docs/center/user-guide/guide-nesting.md"
+            }
+          ]
+        },
+        {
+          "id": "data-guides",
+          "title": "Data and expressions",
+          "articles": [
+            {
+              "id": "guide-sample-data",
+              "title": "Sample data and binding",
+              "summary": "Provide data and bind it into elements.",
+              "keywords": ["sample data", "binding", "json", "paths"],
+              "source": "docs/center/user-guide/guide-sample-data.md"
+            },
+            {
+              "id": "guide-expressions",
+              "title": "Expressions",
+              "summary": "Calculate, compare and format with the expression editor.",
+              "keywords": ["expression", "calculation", "function", "sum", "format", "if"],
+              "source": "docs/center/user-guide/guide-expressions.md"
+            },
+            {
+              "id": "guide-conditions",
+              "title": "Conditions and conditional styles",
+              "summary": "Hide elements and change styles from data.",
+              "keywords": ["condition", "when", "conditional style", "visibility"],
+              "source": "docs/center/user-guide/guide-conditions.md"
+            },
+            {
+              "id": "guide-missing-data",
+              "title": "Missing, null and wrong-type data",
+              "summary": "What the document shows when data is absent.",
+              "keywords": [
+                "missing data",
+                "null",
+                "placeholder",
+                "policy",
+                "blank",
+                "warn",
+                "error"
+              ],
+              "source": "docs/center/user-guide/guide-missing-data.md"
+            },
+            {
+              "id": "guide-repeater",
+              "title": "Repeater",
+              "summary": "Repeat a group of elements for every item.",
+              "keywords": ["repeater", "loop", "source", "alias", "empty", "index"],
+              "source": "docs/center/user-guide/guide-repeater.md"
+            },
+            {
+              "id": "guide-formatting",
+              "title": "Formatting values",
+              "summary": "Dates, numbers, currency, percent and yes or no.",
+              "keywords": ["format", "date", "number", "currency", "percent", "boolean", "locale"],
+              "source": "docs/center/user-guide/guide-formatting.md"
+            }
+          ]
+        },
+        {
+          "id": "table-guides",
+          "title": "Tables",
+          "articles": [
+            {
+              "id": "guide-table-create",
+              "title": "Create a table",
+              "summary": "Add a table, bind rows and see them on the canvas.",
+              "keywords": ["table", "rows", "source", "create"],
+              "source": "docs/center/user-guide/guide-table-create.md"
+            },
+            {
+              "id": "guide-table-templates",
+              "title": "Table templates and size",
+              "summary": "Start from a ready made look and set the number of rows and columns.",
+              "keywords": ["table", "template", "rows", "columns", "size", "quick setup"],
+              "source": "docs/center/user-guide/guide-table-templates.md"
+            },
+            {
+              "id": "guide-table-rows",
+              "title": "Fixed rows and cells",
+              "summary": "Type rows into a table, span columns and calculate cells.",
+              "keywords": ["table", "fixed rows", "cells", "span", "insert row"],
+              "source": "docs/center/user-guide/guide-table-rows.md"
+            },
+            {
+              "id": "guide-table-format",
+              "title": "Format a table",
+              "summary": "Format the header, a column, a row or a single cell.",
+              "keywords": ["table", "format", "header", "cell", "background", "bold", "color"],
+              "source": "docs/center/user-guide/guide-table-format.md"
+            },
+            {
+              "id": "guide-table-columns",
+              "title": "Columns, widths and alignment",
+              "summary": "Configure each column.",
+              "keywords": ["columns", "width", "align", "visible", "header"],
+              "source": "docs/center/user-guide/guide-table-columns.md"
+            },
+            {
+              "id": "guide-table-footer",
+              "title": "Footer rows and totals",
+              "summary": "Totals and aggregates under the table.",
+              "keywords": ["footer", "total", "aggregate", "span", "sum"],
+              "source": "docs/center/user-guide/guide-table-footer.md"
+            },
+            {
+              "id": "guide-table-pagination",
+              "title": "Pagination, header repeat and large tables",
+              "summary": "How tables break across pages and where they stop.",
+              "keywords": [
+                "pagination",
+                "repeat header",
+                "rowBreak",
+                "large",
+                "empty state",
+                "zebra",
+                "overflow"
+              ],
+              "source": "docs/center/user-guide/guide-table-pagination.md"
+            }
+          ]
+        },
+        {
+          "id": "page-guides",
+          "title": "Page configuration",
+          "articles": [
+            {
+              "id": "guide-page-setup",
+              "title": "Page size, orientation and margins",
+              "summary": "Set up the page.",
+              "keywords": [
+                "page",
+                "size",
+                "orientation",
+                "margins",
+                "background",
+                "locale",
+                "theme",
+                "custom size"
+              ],
+              "source": "docs/center/user-guide/guide-page-setup.md"
+            },
+            {
+              "id": "guide-pagination",
+              "title": "Page numbers, breaks and multi-page documents",
+              "summary": "Page furniture and break controls.",
+              "keywords": ["pagination", "breaks", "multi-page", "page numbers", "break"],
+              "source": "docs/center/user-guide/guide-pagination.md"
+            },
+            {
+              "id": "guide-rtl",
+              "title": "Right-to-left documents",
+              "summary": "Arabic and Urdu documents.",
+              "keywords": ["rtl", "arabic", "urdu", "direction", "bidi"],
+              "source": "docs/center/user-guide/guide-rtl.md"
+            }
+          ]
+        },
+        {
+          "id": "library-guides",
+          "title": "Reusable components",
+          "articles": [
+            {
+              "id": "guide-library-publish",
+              "title": "Create and publish a reusable component",
+              "summary": "From a template to a versioned component.",
+              "keywords": ["publish", "component", "version", "authoring mode", "slot", "props"],
+              "source": "docs/center/user-guide/guide-library-publish.md"
+            },
+            {
+              "id": "guide-library-use",
+              "title": "Use a component in a document",
+              "summary": "Insert instances, set props and fill slots.",
+              "keywords": ["instance", "insert", "props", "slots", "pin"],
+              "source": "docs/center/user-guide/guide-library-use.md"
+            },
+            {
+              "id": "guide-library-upgrade",
+              "title": "Upgrade, roll back and migrate",
+              "summary": "Move between versions safely.",
+              "keywords": ["upgrade", "rollback", "migration", "impact", "used by"],
+              "source": "docs/center/user-guide/guide-library-upgrade.md"
+            }
+          ]
+        },
+        {
+          "id": "export-guides",
+          "title": "Export and rendering",
+          "articles": [
+            {
+              "id": "guide-preview-modes",
+              "title": "Screen, Print and PDF views",
+              "summary": "What each view shows and why they differ.",
+              "keywords": ["screen", "print", "pdf", "preview", "differences", "header footer"],
+              "source": "docs/center/user-guide/guide-preview-modes.md"
+            },
+            {
+              "id": "guide-pdf",
+              "title": "Download a PDF",
+              "summary": "Produce a PDF from the host example.",
+              "keywords": ["pdf", "download", "chromium", "fonts"],
+              "source": "docs/center/user-guide/guide-pdf.md"
+            }
+          ]
+        },
+        {
+          "id": "troubleshooting",
+          "title": "Troubleshooting",
+          "articles": [
+            {
+              "id": "ts-not-appearing",
+              "title": "An element does not appear",
+              "summary": "Hidden, empty or out of bounds elements.",
+              "keywords": ["not appearing", "hidden", "missing", "visible"],
+              "source": "docs/center/user-guide/ts-not-appearing.md"
+            },
+            {
+              "id": "ts-missing-data",
+              "title": "Data shows a dash or nothing",
+              "summary": "Missing data and placeholders.",
+              "keywords": ["missing data", "dash", "placeholder", "blank"],
+              "source": "docs/center/user-guide/ts-missing-data.md"
+            },
+            {
+              "id": "ts-binding-errors",
+              "title": "Binding errors and unknown paths",
+              "summary": "UNKNOWN_BINDING, WRONG_TYPE and path problems.",
+              "keywords": ["binding", "unknown binding", "wrong type", "path"],
+              "source": "docs/center/user-guide/ts-binding-errors.md"
+            },
+            {
+              "id": "ts-qr-barcode",
+              "title": "QR code or barcode does not display",
+              "summary": "Encoding limits and invalid values.",
+              "keywords": ["qr", "barcode", "encode", "invalid", "ean13"],
+              "source": "docs/center/user-guide/ts-qr-barcode.md"
+            },
+            {
+              "id": "ts-resize",
+              "title": "An element cannot be resized",
+              "summary": "Fixed regions and flow elements.",
+              "keywords": ["resize", "frame", "flow", "fixed"],
+              "source": "docs/center/user-guide/ts-resize.md"
+            },
+            {
+              "id": "ts-scrolling",
+              "title": "Unexpected scrolling",
+              "summary": "Canvas, panel and page scrolling.",
+              "keywords": ["scroll", "scrollbar", "overflow", "canvas"],
+              "source": "docs/center/user-guide/ts-scrolling.md"
+            },
+            {
+              "id": "ts-fit",
+              "title": "The document does not fit",
+              "summary": "Fit modes and panel sizes.",
+              "keywords": ["fit", "zoom", "does not fit", "panel"],
+              "source": "docs/center/user-guide/ts-fit.md"
+            },
+            {
+              "id": "ts-pdf-differs",
+              "title": "The PDF looks different from the preview",
+              "summary": "Preview versus PDF output.",
+              "keywords": ["pdf", "preview", "differences", "fonts", "pagination"],
+              "source": "docs/center/user-guide/ts-pdf-differs.md"
+            },
+            {
+              "id": "ts-fonts",
+              "title": "Font problems",
+              "summary": "Fallback and embedded fonts.",
+              "keywords": ["fonts", "fallback", "embedded", "family"],
+              "source": "docs/center/user-guide/ts-fonts.md"
+            },
+            {
+              "id": "ts-rtl",
+              "title": "Right-to-left problems",
+              "summary": "Direction, alignment and numbers.",
+              "keywords": ["rtl", "direction", "alignment", "bidi"],
+              "source": "docs/center/user-guide/ts-rtl.md"
+            },
+            {
+              "id": "ts-table-overflow",
+              "title": "A table overflows or looks cramped",
+              "summary": "Widths, long text and columns.",
+              "keywords": ["table", "overflow", "width", "long text"],
+              "source": "docs/center/user-guide/ts-table-overflow.md"
+            },
+            {
+              "id": "ts-pagination",
+              "title": "Pagination problems",
+              "summary": "Page breaks, orphaned rows and headers.",
+              "keywords": ["pagination", "page break", "orphan", "header repeat"],
+              "source": "docs/center/user-guide/ts-pagination.md"
+            },
+            {
+              "id": "ts-library",
+              "title": "Library component problems",
+              "summary": "Publish refusals, missing versions and slots.",
+              "keywords": ["library", "publish", "version", "refused", "component"],
+              "source": "docs/center/user-guide/ts-library.md"
+            },
+            {
+              "id": "ts-validation",
+              "title": "Validation errors",
+              "summary": "Reading SCHEMA_VIOLATION and semantic errors.",
+              "keywords": ["validation", "schema violation", "errors", "json"],
+              "source": "docs/center/user-guide/ts-validation.md"
+            },
+            {
+              "id": "ts-save",
+              "title": "Save errors",
+              "summary": "Conflicts, size limits and authorization.",
+              "keywords": ["save", "conflict", "revision", "401", "413"],
+              "source": "docs/center/user-guide/ts-save.md"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "developer",
+      "title": "Developer Docs & API",
+      "summary": "Install, integrate and extend DocStudio.",
+      "groups": [
+        {
+          "id": "dev-start",
+          "title": "Getting started",
+          "articles": [
+            {
+              "id": "dev-install",
+              "title": "Installation and requirements",
+              "summary": "Packages, peers, Node and browser requirements.",
+              "keywords": [
+                "install",
+                "requirements",
+                "node",
+                "browser",
+                "peer dependencies",
+                "npm"
+              ],
+              "source": "docs/center/developer/dev-install.md"
+            },
+            {
+              "id": "dev-quick-start",
+              "title": "Quick start",
+              "summary": "Compile and render your first template.",
+              "keywords": ["quick start", "compile", "render", "hello"],
+              "source": "docs/center/developer/dev-quick-start.md"
+            },
+            {
+              "id": "dev-environments",
+              "title": "Supported environments and integration styles",
+              "summary": "Core-only, designer and server usage.",
+              "keywords": ["environments", "framework", "react", "node", "core only"],
+              "source": "docs/center/developer/dev-environments.md"
+            }
+          ]
+        },
+        {
+          "id": "dev-architecture",
+          "title": "Package architecture",
+          "articles": [
+            {
+              "id": "dev-packages",
+              "title": "Packages and public exports",
+              "summary": "The six entry points and what each contains.",
+              "keywords": [
+                "packages",
+                "exports",
+                "subpath",
+                "core",
+                "render",
+                "designer",
+                "pdf",
+                "server"
+              ],
+              "source": "docs/center/developer/dev-packages.md"
+            },
+            {
+              "id": "dev-dependencies",
+              "title": "Dependency model and tree shaking",
+              "summary": "Which module may import which, and what that means for bundles.",
+              "keywords": ["dependencies", "tree shaking", "bundle", "size", "boundaries"],
+              "source": "docs/center/developer/dev-dependencies.md"
+            },
+            {
+              "id": "dev-pipeline",
+              "title": "The rendering pipeline",
+              "summary": "Migrate, validate, configure, expand, bind, render.",
+              "keywords": ["pipeline", "rdt", "compile", "render"],
+              "source": "docs/architecture/rendering-pipeline.md"
+            },
+            {
+              "id": "dev-packaging",
+              "title": "Packaging rules",
+              "summary": "One package, subpath exports, ESM only.",
+              "keywords": ["packaging", "esm", "exports", "peer"],
+              "source": "docs/architecture/packaging.md"
+            }
+          ]
+        },
+        {
+          "id": "dev-api",
+          "title": "API reference",
+          "articles": [
+            {
+              "id": "api-core",
+              "title": "docstudio/core",
+              "summary": "Schema, validation, configuration, expressions, binding, registry and compile.",
+              "keywords": ["core", "compile", "validate", "expression", "binder", "registry"],
+              "module": "core",
+              "source": "docs/center/developer/api-core.md"
+            },
+            {
+              "id": "api-render",
+              "title": "docstudio/render",
+              "summary": "Resolved tree to HTML and CSS.",
+              "keywords": ["render", "html", "css", "qr", "barcode", "fonts"],
+              "module": "render",
+              "source": "docs/center/developer/api-render.md"
+            },
+            {
+              "id": "api-designer",
+              "title": "docstudio/designer",
+              "summary": "The React designer, headless editor and editing helpers.",
+              "keywords": ["designer", "editor", "react", "commands", "library"],
+              "module": "designer",
+              "source": "docs/center/developer/api-designer.md"
+            },
+            {
+              "id": "api-pdf",
+              "title": "docstudio/pdf",
+              "summary": "Browser-safe PDF client.",
+              "keywords": ["pdf", "client", "request", "fetch"],
+              "module": "pdf",
+              "source": "docs/center/developer/api-pdf.md"
+            },
+            {
+              "id": "api-server",
+              "title": "docstudio/server",
+              "summary": "PDF service, storage and the host handler.",
+              "keywords": ["server", "pdf service", "storage", "host handler", "playwright"],
+              "module": "server",
+              "source": "docs/center/developer/api-server.md"
+            }
+          ]
+        },
+        {
+          "id": "dev-template",
+          "title": "Template reference",
+          "articles": [
+            {
+              "id": "ref-template",
+              "title": "Template schema",
+              "summary": "Every template and node property.",
+              "keywords": ["template", "schema", "nodes", "properties", "style"],
+              "source": "docs/reference/template-schema.md"
+            },
+            {
+              "id": "ref-annotated",
+              "title": "Annotated template",
+              "summary": "A complete template explained line by line.",
+              "keywords": ["annotated", "example", "template", "walkthrough"],
+              "source": "docs/center/developer/ref-annotated.md"
+            },
+            {
+              "id": "ref-configuration",
+              "title": "Configuration",
+              "summary": "The configuration cascade, locks, tokens and themes.",
+              "keywords": ["configuration", "cascade", "locks", "tokens", "theme"],
+              "source": "docs/reference/configuration.md"
+            },
+            {
+              "id": "ref-expressions",
+              "title": "Expressions",
+              "summary": "The expression language and its function set.",
+              "keywords": ["expressions", "functions", "paths", "scopes"],
+              "source": "docs/reference/expressions.md"
+            },
+            {
+              "id": "ref-binding",
+              "title": "Data binding",
+              "summary": "Scopes, missing-data policies and collections.",
+              "keywords": ["binding", "scopes", "policy", "fallback"],
+              "source": "docs/reference/binding.md"
+            },
+            {
+              "id": "ref-registry",
+              "title": "Registry and formatters",
+              "summary": "Component definitions and built-in formatters.",
+              "keywords": ["registry", "formatters", "components", "categories"],
+              "source": "docs/reference/registry.md"
+            },
+            {
+              "id": "ref-composites",
+              "title": "Reusable components",
+              "summary": "Pinned components, slots, locks and expansion.",
+              "keywords": ["composites", "components", "slots", "props", "imports"],
+              "source": "docs/reference/composites.md"
+            },
+            {
+              "id": "ref-migrations",
+              "title": "Migrations",
+              "summary": "Versioned migration of stored templates.",
+              "keywords": ["migrations", "versions", "schemaVersion"],
+              "source": "docs/reference/migrations.md"
+            },
+            {
+              "id": "ref-semantic",
+              "title": "Semantic validation",
+              "summary": "Rules beyond the schema.",
+              "keywords": ["semantic", "validation", "rules", "scope"],
+              "source": "docs/reference/semantic-validation.md"
+            },
+            {
+              "id": "ref-diagnostics",
+              "title": "Diagnostics",
+              "summary": "Every diagnostic code and its meaning.",
+              "keywords": ["diagnostics", "codes", "severity", "errors"],
+              "source": "docs/reference/diagnostics.md"
+            },
+            {
+              "id": "ref-rdt",
+              "title": "Resolved document tree and compile",
+              "summary": "The contract between compile and render.",
+              "keywords": ["rdt", "compile", "tree", "trace", "hash"],
+              "source": "docs/reference/rdt-and-compile.md"
+            },
+            {
+              "id": "ref-schema-assist",
+              "title": "Data schema assistance",
+              "summary": "Inferring and checking data schemas.",
+              "keywords": ["schema", "infer", "binding paths", "data schema"],
+              "source": "docs/reference/schema-assist.md"
+            },
+            {
+              "id": "ref-foundations",
+              "title": "Limits, hashing and JSON helpers",
+              "summary": "Resource limits, canonical JSON and hashes.",
+              "keywords": ["limits", "hash", "canonical", "json"],
+              "source": "docs/reference/core-foundations.md"
+            }
+          ]
+        },
+        {
+          "id": "dev-render",
+          "title": "Rendering and PDF",
+          "articles": [
+            {
+              "id": "ref-render",
+              "title": "Renderer",
+              "summary": "HTML and CSS output for screen, print and pdf.",
+              "keywords": ["render", "html", "targets", "fonts", "images"],
+              "source": "docs/reference/render.md"
+            },
+            {
+              "id": "ref-pdf",
+              "title": "PDF client",
+              "summary": "The browser-safe client and the wire contract.",
+              "keywords": ["pdf", "client", "contract"],
+              "source": "docs/reference/pdf.md"
+            },
+            {
+              "id": "ref-server",
+              "title": "PDF service",
+              "summary": "Chromium service, isolation and limits.",
+              "keywords": ["pdf service", "chromium", "playwright", "limits", "isolation"],
+              "source": "docs/reference/server.md"
+            }
+          ]
+        },
+        {
+          "id": "dev-host",
+          "title": "Server and host integration",
+          "articles": [
+            {
+              "id": "dev-host-overview",
+              "title": "Host integration overview",
+              "summary": "What the package provides and what the example host adds.",
+              "keywords": ["host", "integration", "example", "authentication", "authorization"],
+              "source": "docs/center/developer/dev-host-overview.md"
+            },
+            {
+              "id": "ref-host",
+              "title": "Storage and host handler",
+              "summary": "Storage ports, adapters and the HTTP routes.",
+              "keywords": ["storage", "host handler", "routes", "api"],
+              "source": "docs/reference/host.md"
+            },
+            {
+              "id": "ref-deployment",
+              "title": "Deployment",
+              "summary": "Containers, environment configuration and health checks.",
+              "keywords": ["deployment", "docker", "environment", "health"],
+              "source": "docs/reference/deployment.md"
+            }
+          ]
+        },
+        {
+          "id": "dev-designer",
+          "title": "Designer integration",
+          "articles": [
+            {
+              "id": "ref-designer",
+              "title": "Designer reference",
+              "summary": "Props, headless editor, canvas, keyboard and library.",
+              "keywords": ["designer", "props", "editor", "canvas", "keyboard", "library"],
+              "source": "docs/reference/designer.md"
+            }
+          ]
+        },
+        {
+          "id": "dev-examples",
+          "title": "Code examples",
+          "articles": [
+            {
+              "id": "ex-setup",
+              "title": "Setup, templates and components",
+              "summary": "Minimal setup, page settings and components.",
+              "keywords": ["examples", "setup", "template", "components"],
+              "source": "docs/center/developer/ex-setup.md"
+            },
+            {
+              "id": "ex-layout-data",
+              "title": "Layout, binding and validation",
+              "summary": "Layouts, arbitrary JSON, schema validation and configuration.",
+              "keywords": ["examples", "layout", "binding", "schema", "configuration"],
+              "source": "docs/center/developer/ex-layout-data.md"
+            },
+            {
+              "id": "ex-expressions",
+              "title": "Expressions, conditions, repeaters and tables",
+              "summary": "Calculations, conditional rendering, repeating groups and tables.",
+              "keywords": ["examples", "expressions", "conditions", "repeater", "table"],
+              "source": "docs/center/developer/ex-expressions.md"
+            },
+            {
+              "id": "ex-registry",
+              "title": "Registry, reusable components, formatters and migrations",
+              "summary": "Extending the engine.",
+              "keywords": ["examples", "registry", "components", "formatters", "migrations"],
+              "source": "docs/center/developer/ex-registry.md"
+            },
+            {
+              "id": "ex-render",
+              "title": "Rendering, RTL, PDF and printing",
+              "summary": "HTML, right-to-left, PDF service, client and browser printing.",
+              "keywords": ["examples", "render", "rtl", "pdf", "print"],
+              "source": "docs/center/developer/ex-render.md"
+            },
+            {
+              "id": "ex-designer-host",
+              "title": "Designer, library and host",
+              "summary": "Embed the designer, use the headless editor and library, run a host.",
+              "keywords": ["examples", "designer", "library", "host", "storage"],
+              "source": "docs/center/developer/ex-designer-host.md"
+            },
+            {
+              "id": "ex-errors",
+              "title": "Error handling and diagnostics",
+              "summary": "Read diagnostics and handle failures.",
+              "keywords": ["examples", "errors", "diagnostics", "handling"],
+              "source": "docs/center/developer/ex-errors.md"
+            }
+          ]
+        },
+        {
+          "id": "dev-advanced",
+          "title": "Advanced topics",
+          "articles": [
+            {
+              "id": "adv-performance",
+              "title": "Performance and resource limits",
+              "summary": "Budgets, limits and large templates.",
+              "keywords": ["performance", "limits", "large templates", "budgets"],
+              "source": "docs/center/developer/adv-performance.md"
+            },
+            {
+              "id": "adv-security",
+              "title": "Security",
+              "summary": "Untrusted templates and data, expressions, rendering and the PDF service.",
+              "keywords": ["security", "untrusted", "csp", "ssrf", "expressions"],
+              "source": "docs/architecture/security.md"
+            },
+            {
+              "id": "adv-extension",
+              "title": "Extension points",
+              "summary": "Custom components, registries, formatters and the library port.",
+              "keywords": [
+                "extension",
+                "custom components",
+                "registry",
+                "formatters",
+                "library port"
+              ],
+              "source": "docs/center/developer/adv-extension.md"
+            },
+            {
+              "id": "adv-rtl-fonts",
+              "title": "RTL and fonts",
+              "summary": "Direction, bidi and font handling.",
+              "keywords": ["rtl", "fonts", "bidi", "arabic", "urdu"],
+              "source": "docs/center/developer/adv-rtl-fonts.md"
+            },
+            {
+              "id": "adv-compat",
+              "title": "Migration and compatibility",
+              "summary": "Schema versions, pinned components and upgrades.",
+              "keywords": ["migration", "compatibility", "versions", "pinning"],
+              "source": "docs/center/developer/adv-compat.md"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

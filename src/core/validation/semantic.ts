@@ -3,7 +3,7 @@ import { createDefaultRegistry } from '../registry/builtins.js';
 import type { Registry } from '../registry/types.js';
 import { DEFAULT_LIMITS, type Limits } from '../limits.js';
 import { appendPointer } from '../pointer.js';
-import type { TableNode, Template, TemplateNode } from '../template/types.js';
+import type { TableCell, TableNode, Template, TemplateNode } from '../template/types.js';
 import {
   checkExpression,
   deeper,
@@ -180,7 +180,9 @@ export function validateTemplateSemantics(
         pushAll(node.empty ?? [], appendPointer(pointer, 'empty'), context, 'repeater');
         break;
       case 'table':
-        checkExpression(check, node.source, appendPointer(pointer, 'source'), context);
+        if (node.source !== undefined) {
+          checkExpression(check, node.source, appendPointer(pointer, 'source'), context);
+        }
         checkTable(node, pointer, context, check, addError);
         break;
       case 'qr':
@@ -275,35 +277,42 @@ function checkTable(
       columnsPointer,
     );
   }
-  const footerContext: ScopeContext = { ...context, rows: true };
-  (node.footer ?? []).forEach((footerRow, rowIndex) => {
-    const rowPointer = appendPointer(
-      appendPointer(appendPointer(pointer, 'footer'), rowIndex),
-      'cells',
-    );
-    let span = 0;
-    footerRow.cells.forEach((cell, cellIndex) => {
-      const at = appendPointer(rowPointer, cellIndex);
-      span += cell.span ?? 1;
-      if (cell.text === undefined && cell.expr === undefined) {
-        check.collector.add(
-          createDiagnostic(
-            'INVALID_TABLE',
-            'warning',
-            'footer cell has neither text nor expression',
-            at,
-          ),
+  const staticContext: ScopeContext = { ...context, rows: true };
+  const checkStaticRows = (
+    key: 'rows' | 'footer',
+    rows: readonly { readonly cells: readonly TableCell[] }[],
+  ): void => {
+    rows.forEach((staticRow, rowIndex) => {
+      const rowPointer = appendPointer(
+        appendPointer(appendPointer(pointer, key), rowIndex),
+        'cells',
+      );
+      let span = 0;
+      staticRow.cells.forEach((cell, cellIndex) => {
+        const at = appendPointer(rowPointer, cellIndex);
+        span += cell.span ?? 1;
+        if (cell.text === undefined && cell.expr === undefined) {
+          check.collector.add(
+            createDiagnostic(
+              'INVALID_TABLE',
+              'warning',
+              `${key === 'rows' ? 'row' : 'footer'} cell has neither text nor expression`,
+              at,
+            ),
+          );
+        }
+        if (cell.expr !== undefined)
+          checkExpression(check, cell.expr, appendPointer(at, 'expr'), staticContext);
+      });
+      if (span > node.columns.length) {
+        addError(
+          'INVALID_TABLE',
+          `${key === 'rows' ? 'row' : 'footer row'} spans ${String(span)} columns, the table has ${String(node.columns.length)}`,
+          rowPointer,
         );
       }
-      if (cell.expr !== undefined)
-        checkExpression(check, cell.expr, appendPointer(at, 'expr'), footerContext);
     });
-    if (span > node.columns.length) {
-      addError(
-        'INVALID_TABLE',
-        `footer row spans ${String(span)} columns, the table has ${String(node.columns.length)}`,
-        rowPointer,
-      );
-    }
-  });
+  };
+  checkStaticRows('rows', node.rows ?? []);
+  checkStaticRows('footer', node.footer ?? []);
 }

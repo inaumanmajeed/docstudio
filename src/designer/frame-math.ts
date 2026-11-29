@@ -13,6 +13,13 @@ export const HANDLES: readonly Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw'
 export const FRAME_PRECISION = 0.1;
 export const SNAP_TOLERANCE_MM = 1.5;
 export const MIN_FRAME_MM = 1;
+export const SNAP_TOLERANCE_PX = 6;
+const ALIGN_EPSILON_MM = 0.05;
+
+export function snapToleranceMm(pxPerMm: number, zoom: number): number {
+  const screenPxPerMm = pxPerMm * zoom;
+  return screenPxPerMm > 0 ? SNAP_TOLERANCE_PX / screenPxPerMm : SNAP_TOLERANCE_MM;
+}
 
 export interface Guide {
   readonly axis: 'x' | 'y';
@@ -67,6 +74,23 @@ function nearest(
   return best;
 }
 
+function alignedAt(
+  targets: readonly number[],
+  features: readonly number[],
+  axis: 'x' | 'y',
+): Guide[] {
+  const seen = new Set<number>();
+  const guides: Guide[] = [];
+  for (const target of targets) {
+    if (seen.has(target)) continue;
+    if (features.some((value) => Math.abs(value - target) <= ALIGN_EPSILON_MM)) {
+      seen.add(target);
+      guides.push({ axis, at: target });
+    }
+  }
+  return guides;
+}
+
 export function snapMove(
   frame: FrameValue,
   targets: SnapTargets,
@@ -74,17 +98,13 @@ export function snapMove(
 ): SnapResult {
   const sx = nearest(targets.xs, [frame.x, frame.x + frame.w / 2, frame.x + frame.w], tolerance);
   const sy = nearest(targets.ys, [frame.y, frame.y + frame.h / 2, frame.y + frame.h], tolerance);
-  const guides: Guide[] = [];
-  if (sx !== undefined) guides.push({ axis: 'x', at: sx.at });
-  if (sy !== undefined) guides.push({ axis: 'y', at: sy.at });
-  return {
-    frame: {
-      ...frame,
-      x: roundMm(frame.x + (sx?.delta ?? 0)),
-      y: roundMm(frame.y + (sy?.delta ?? 0)),
-    },
-    guides,
-  };
+  const x = roundMm(frame.x + (sx?.delta ?? 0));
+  const y = roundMm(frame.y + (sy?.delta ?? 0));
+  const guides: Guide[] = [
+    ...(sx === undefined ? [] : alignedAt(targets.xs, [x, x + frame.w / 2, x + frame.w], 'x')),
+    ...(sy === undefined ? [] : alignedAt(targets.ys, [y, y + frame.h / 2, y + frame.h], 'y')),
+  ];
+  return { frame: { ...frame, x, y }, guides };
 }
 
 export function moveFrame(
@@ -93,12 +113,13 @@ export function moveFrame(
   dy: number,
   targets: SnapTargets | undefined,
   snap: boolean,
+  tolerance: number = SNAP_TOLERANCE_MM,
 ): SnapResult {
   const moved = { ...start, x: start.x + dx, y: start.y + dy };
   if (!snap || targets === undefined) {
     return { frame: { ...moved, x: roundMm(moved.x), y: roundMm(moved.y) }, guides: [] };
   }
-  return snapMove(moved, targets);
+  return snapMove(moved, targets, tolerance);
 }
 
 export function resizeFrame(
@@ -108,6 +129,7 @@ export function resizeFrame(
   dy: number,
   targets: SnapTargets | undefined,
   snap: boolean,
+  tolerance: number = SNAP_TOLERANCE_MM,
 ): SnapResult {
   let left = start.x;
   let top = start.y;
@@ -120,28 +142,28 @@ export function resizeFrame(
   const guides: Guide[] = [];
   if (snap && targets !== undefined) {
     if (handle.includes('w')) {
-      const hit = nearest(targets.xs, [left], SNAP_TOLERANCE_MM);
+      const hit = nearest(targets.xs, [left], tolerance);
       if (hit !== undefined) {
         left += hit.delta;
         guides.push({ axis: 'x', at: hit.at });
       }
     }
     if (handle.includes('e')) {
-      const hit = nearest(targets.xs, [right], SNAP_TOLERANCE_MM);
+      const hit = nearest(targets.xs, [right], tolerance);
       if (hit !== undefined) {
         right += hit.delta;
         guides.push({ axis: 'x', at: hit.at });
       }
     }
     if (handle.includes('n')) {
-      const hit = nearest(targets.ys, [top], SNAP_TOLERANCE_MM);
+      const hit = nearest(targets.ys, [top], tolerance);
       if (hit !== undefined) {
         top += hit.delta;
         guides.push({ axis: 'y', at: hit.at });
       }
     }
     if (handle.includes('s')) {
-      const hit = nearest(targets.ys, [bottom], SNAP_TOLERANCE_MM);
+      const hit = nearest(targets.ys, [bottom], tolerance);
       if (hit !== undefined) {
         bottom += hit.delta;
         guides.push({ axis: 'y', at: hit.at });

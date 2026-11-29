@@ -6,6 +6,7 @@ import type { NodeScope } from './data-context.js';
 import { ExpressionEditor } from './ExpressionEditor.js';
 import { isExpr } from './expression-edit.js';
 import { isJsonObject, type NodeEntry } from './model.js';
+import { Select } from './ui/Select.js';
 
 const PROP_NAME = /^[A-Za-z_][A-Za-z0-9_-]{0,63}$/;
 const BLOCKED = new Set(['__proto__', 'constructor', 'prototype']);
@@ -96,21 +97,16 @@ export function InstanceTools(props: {
         );
       })}
       {suggestions.length > 0 ? (
-        <select
-          aria-label={`${t.addProp}: ${t.used}`}
+        <Select
+          label={`${t.addProp}: ${t.used}`}
           value=""
+          placeholder={t.used}
           disabled={ctx.readOnly}
-          onChange={(event) => {
-            if (event.target.value !== '') add(event.target.value);
+          options={suggestions.map((name) => ({ value: name, label: name }))}
+          onChange={(next) => {
+            if (next !== '') add(next);
           }}
-        >
-          <option value="">{t.used}</option>
-          {suggestions.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
+        />
       ) : null}
       <label>
         {t.propName}

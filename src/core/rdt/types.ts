@@ -115,29 +115,35 @@ export interface RdtColumn {
   readonly width?: ColumnWidth;
   readonly align?: Alignment;
   readonly style: ResolvedStyle;
+  readonly headerStyle?: ResolvedStyle;
 }
 
 export interface RdtCell {
   readonly text: string;
   readonly bound: boolean;
+  readonly span?: number;
+  readonly align?: Alignment;
+  readonly style?: ResolvedStyle;
 }
 
 export interface RdtTableRow {
   readonly cells: readonly RdtCell[];
+  readonly style?: ResolvedStyle;
 }
 
 export interface RdtFooterCell extends RdtCell {
   readonly span: number;
-  readonly align?: Alignment;
 }
 
 export interface RdtFooterRow {
   readonly cells: readonly RdtFooterCell[];
+  readonly style?: ResolvedStyle;
 }
 
 export interface RdtTable extends RdtBase {
   readonly kind: 'table';
   readonly columns: readonly RdtColumn[];
+  readonly headerStyle?: ResolvedStyle;
   readonly rows: readonly RdtTableRow[];
   readonly footer: readonly RdtFooterRow[];
   readonly repeatHeader: boolean;

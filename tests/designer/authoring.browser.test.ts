@@ -130,7 +130,7 @@ describe('component authoring mode', () => {
         JSON.stringify(globalThis.__editor?.getState().index.entries.get('slot-1')?.node),
       );
       expect(node).toContain('"slot":"main"');
-      await page.getByLabel('slot', { exact: true }).fill('footer');
+      await page.getByLabel('Slot', { exact: true }).fill('footer');
       const renamed = await page.evaluate(() =>
         JSON.stringify(globalThis.__editor?.getState().index.entries.get('slot-1')?.node),
       );

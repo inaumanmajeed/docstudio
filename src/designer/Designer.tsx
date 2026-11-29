@@ -1,10 +1,12 @@
 import {
   DndContext,
+  DragOverlay,
   PointerSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
   type DragMoveEvent,
+  type DragStartEvent,
 } from '@dnd-kit/core';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
@@ -49,10 +51,21 @@ import { moveCommandIndex, type Dragged, type DropTarget } from './geometry.js';
 import { Inspector } from './Inspector.js';
 import { JsonView } from './JsonView.js';
 import { Layers, canContain, dropZone } from './Layers.js';
-import { DEFAULT_MESSAGES, type Messages } from './messages.js';
+import { DEFAULT_MESSAGES, typeLabel, type Messages } from './messages.js';
+import { Icon, typeIcon } from './ui/icons.js';
+import { Select } from './ui/Select.js';
+import { IconButton, Segmented } from './ui/primitives.js';
 import { isJsonObject, type ContainerRef } from './model.js';
 import type { Patch } from './json-patch.js';
 import { Problems } from './Problems.js';
+import {
+  END_LIMITS,
+  NARROW_QUERY,
+  START_LIMITS,
+  fitPanels,
+  maxFor,
+  panelDefaults,
+} from './panel-layout.js';
 import { Splitter } from './Splitter.js';
 import { visibleColumns } from './table-map.js';
 import { Toolbox } from './Toolbox.js';
@@ -73,6 +86,7 @@ export interface DesignerProps {
   readonly messages?: Partial<Messages>;
   readonly direction?: 'ltr' | 'rtl';
   readonly readOnly?: boolean;
+  readonly initialFit?: 'width' | 'page';
   readonly target?: RenderTarget;
   readonly library?: ComponentLibrary;
   readonly catalog?: Catalog;
@@ -85,9 +99,7 @@ export interface DesignerProps {
 }
 
 const EMPTY_TEMPLATE: JsonValue = { schemaVersion: '1.0.0', body: [] };
-const ZOOMS = [0.5, 0.75, 1, 1.25, 1.5, 2];
-const START_PANEL = { initial: 240, min: 180, max: 480 } as const;
-const END_PANEL = { initial: 320, min: 240, max: 560 } as const;
+const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 type Tab = 'inspector' | 'data' | 'library' | 'json' | 'problems';
 const DEFAULT_PREVIEW_ROWS = 50;
 const NO_DESCRIPTORS: readonly FormatterDescriptor[] = [];
@@ -124,6 +136,10 @@ function regionTarget(
   }
   const owner: unknown = Reflect.get(data, 'owner');
   const layerId: unknown = Reflect.get(data, 'layerId');
+  const zone: unknown = Reflect.get(data, 'zone');
+  if (typeof layerId === 'string' && (zone === 'header' || zone === 'footer' || zone === 'body')) {
+    return { container: { kind: zone }, layerId };
+  }
   const slot: unknown = Reflect.get(data, 'slot');
   if (typeof owner !== 'string' || typeof layerId !== 'string') return undefined;
   return typeof slot === 'string'
@@ -144,6 +160,18 @@ interface Resolved {
   readonly drop: DropTarget;
   readonly fromCanvas: boolean;
   readonly layer: { readonly id: string; readonly zone: 'before' | 'inside' | 'after' } | undefined;
+}
+
+function isCompact(): boolean {
+  return typeof window !== 'undefined' && window.innerWidth < 1100;
+}
+
+function isNarrow(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia(NARROW_QUERY).matches
+  );
 }
 
 export function Designer(props: DesignerProps): React.JSX.Element {
@@ -174,15 +202,27 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     props.factories ?? (editor.component ? COMPONENT_NODE_FACTORIES : DEFAULT_NODE_FACTORIES);
   const [target, setTarget] = useState<RenderTarget>(props.target ?? 'screen');
   const [zoom, setZoom] = useState(1);
+  const [startOpen, setStartOpen] = useState(() => !isNarrow() && !isCompact());
+  const [endOpen, setEndOpen] = useState(() => !isNarrow());
   const [tab, setTab] = useState<Tab>('inspector');
   const [announcement, setAnnouncement] = useState('');
   const [compileDiagnostics, setCompileDiagnostics] = useState<readonly Diagnostic[]>([]);
   const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(new Set());
   const [resolved, setResolved] = useState<Resolved | undefined>(undefined);
   const [dragging, setDragging] = useState(false);
+  const [activeSource, setActiveSource] = useState<DragSource | undefined>(undefined);
   const [sampleData, setSampleDataState] = useState<unknown>(props.sampleData);
-  const [startWidth, setStartWidth] = useState<number>(START_PANEL.initial);
-  const [endWidth, setEndWidth] = useState<number>(END_PANEL.initial);
+  const [viewport, setViewport] = useState(() =>
+    typeof window === 'undefined' ? 1440 : window.innerWidth,
+  );
+  const defaults = panelDefaults(viewport);
+  const [startWidth, setStartWidth] = useState<number>(defaults.start);
+  const [endWidth, setEndWidth] = useState<number>(defaults.end);
+  const [narrow, setNarrow] = useState(() => isNarrow());
+  const userSized = useRef(false);
+  const [targetRegion, setTargetRegion] = useState<'header' | 'body' | 'footer' | undefined>(
+    undefined,
+  );
   const canvasApi = useRef<CanvasApi | undefined>(undefined);
   const lastResolved = useRef<Resolved | undefined>(undefined);
   const migration = props.migration ?? prepared;
@@ -344,6 +384,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
 
   const onDragEnd = (event: DragEndEvent): void => {
     setDragging(false);
+    setActiveSource(undefined);
     const source = dragSource(event.active.data.current);
     const next = resolve(event) ?? lastResolved.current;
     lastResolved.current = undefined;
@@ -388,7 +429,8 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     const typing =
       element instanceof HTMLInputElement ||
       element instanceof HTMLTextAreaElement ||
-      element instanceof HTMLSelectElement;
+      element instanceof HTMLSelectElement ||
+      (element instanceof HTMLElement && element.getAttribute('role') === 'combobox');
     const modifier = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
     if (modifier && key === 'z' && !typing) {
@@ -460,6 +502,14 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     hiddenIds,
     announce,
     canvasApi,
+    initialFit: props.initialFit,
+    targetRegion,
+    setTargetRegion,
+    closeDrawers: () => {
+      if (!narrow) return;
+      setStartOpen(false);
+      setEndOpen(false);
+    },
     dragging,
     drop: resolved?.fromCanvas === true ? resolved.drop : undefined,
     layerDrop: resolved?.layer,
@@ -471,6 +521,59 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     state.diagnostics.filter((d) => d.severity === 'error').length +
     compileDiagnostics.filter((d) => d.severity === 'error').length;
   const problemCount = errors + bindingDiagnostics.length;
+  const ui = messages.ui;
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    const query = window.matchMedia(NARROW_QUERY);
+    const onChange = (event: MediaQueryListEvent): void => {
+      setNarrow(event.matches);
+      setStartOpen(!event.matches);
+      setEndOpen(!event.matches);
+    };
+    query.addEventListener('change', onChange);
+    return () => {
+      query.removeEventListener('change', onChange);
+    };
+  }, []);
+  useEffect(() => {
+    let frame = 0;
+    const onResize = (): void => {
+      if (frame !== 0) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        setViewport(window.innerWidth);
+      });
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      if (frame !== 0) cancelAnimationFrame(frame);
+    };
+  }, []);
+  useEffect(() => {
+    if (state.selection.length > 0) setTargetRegion(undefined);
+  }, [state.selection]);
+  const bucketStart = defaults.start;
+  const bucketEnd = defaults.end;
+  useEffect(() => {
+    if (userSized.current) return;
+    setStartWidth(bucketStart);
+    setEndWidth(bucketEnd);
+  }, [bucketStart, bucketEnd]);
+  useEffect(() => {
+    if (!narrow || (!startOpen && !endOpen)) return undefined;
+    const onKey = (event: globalThis.KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      setStartOpen(false);
+      setEndOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [narrow, startOpen, endOpen]);
+  const fitted = fitPanels(viewport, startWidth, endWidth, startOpen, endOpen);
+  const columns = `${startOpen ? `${String(fitted.start)}px 6px` : '0 0'} minmax(0, 1fr) ${endOpen ? `6px ${String(fitted.end)}px` : '0 0'}`;
   const tabs: readonly { id: Tab; label: string }[] = [
     { id: 'inspector', label: messages.inspector },
     { id: 'data', label: messages.data },
@@ -487,98 +590,184 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   return (
     <DesignerContext.Provider value={value}>
       <style>{DESIGNER_CSS}</style>
-      <div className="dsd-root" dir={props.direction} onKeyDown={onKeyDown} data-testid="designer">
+      <div
+        className={`dsd-root${dragging ? ' dsd-dragging' : ''}`}
+        dir={props.direction}
+        onKeyDown={onKeyDown}
+        data-testid="designer"
+      >
         <div className="dsd-top">
           <MigrationBanner />
           <div className="dsd-toolbar" role="toolbar" aria-label="Designer">
-            <button
-              type="button"
-              className="dsd-btn"
-              disabled={!state.canUndo || readOnly}
-              onClick={() => {
-                if (editor.undo()) announce(messages.undone);
-              }}
-            >
-              {messages.undo}
-            </button>
-            <button
-              type="button"
-              className="dsd-btn"
-              disabled={!state.canRedo || readOnly}
-              onClick={() => {
-                if (editor.redo()) announce(messages.redone);
-              }}
-            >
-              {messages.redo}
-            </button>
-            <label>
-              {messages.zoom}
-              <select
+            <div className="dsd-tgroup">
+              <IconButton
+                icon="panelLeft"
+                label={ui.togglePanelStart}
+                pressed={startOpen}
+                onClick={() => {
+                  if (!startOpen && isNarrow()) setEndOpen(false);
+                  setStartOpen((value) => !value);
+                }}
+              />
+            </div>
+            <span className="dsd-sep" />
+            <div className="dsd-tgroup">
+              <button
+                type="button"
+                className="dsd-ibtn"
+                aria-label={messages.undo}
+                title={messages.undo}
+                disabled={!state.canUndo || readOnly}
+                onClick={() => {
+                  if (editor.undo()) announce(messages.undone);
+                }}
+              >
+                <Icon name="undo" />
+              </button>
+              <button
+                type="button"
+                className="dsd-ibtn"
+                aria-label={messages.redo}
+                title={messages.redo}
+                disabled={!state.canRedo || readOnly}
+                onClick={() => {
+                  if (editor.redo()) announce(messages.redone);
+                }}
+              >
+                <Icon name="redo" />
+              </button>
+            </div>
+            <span className="dsd-sep" />
+            <div className="dsd-tgroup">
+              <IconButton
+                icon="zoomOut"
+                label={ui.zoomOut}
+                disabled={zoom <= (ZOOMS[0] ?? 0.5)}
+                onClick={() => {
+                  setZoom(ZOOMS.filter((z) => z < zoom).pop() ?? zoom);
+                }}
+              />
+              <Select
+                className="dsd-zoom"
+                label={messages.zoom}
                 value={String(zoom)}
-                onChange={(event) => {
-                  setZoom(Number(event.target.value));
+                options={(ZOOMS.includes(zoom)
+                  ? ZOOMS
+                  : [...ZOOMS, zoom].sort((a, b) => a - b)
+                ).map((z) => ({ value: String(z), label: `${String(Math.round(z * 100))}%` }))}
+                onChange={(next) => {
+                  setZoom(Number(next));
                 }}
-              >
-                {ZOOMS.map((z) => (
-                  <option key={z} value={String(z)}>{`${String(Math.round(z * 100))}%`}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              {messages.target}
-              <select
-                value={target}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  if (next === 'screen' || next === 'print' || next === 'pdf') setTarget(next);
+              />
+              <IconButton
+                icon="zoomIn"
+                label={ui.zoomIn}
+                disabled={zoom >= (ZOOMS[ZOOMS.length - 1] ?? 4)}
+                onClick={() => {
+                  setZoom(ZOOMS.find((z) => z > zoom) ?? zoom);
                 }}
-              >
-                <option value="screen">screen</option>
-                <option value="print">print</option>
-                <option value="pdf">pdf</option>
-              </select>
-            </label>
-            {state.dirty ? <span aria-label="unsaved changes">*</span> : null}
+              />
+              <IconButton
+                icon="fitWidth"
+                label={ui.fitWidth}
+                onClick={() => {
+                  canvasApi.current?.fit('width');
+                }}
+              />
+              <IconButton
+                icon="fitPage"
+                label={ui.fitPage}
+                onClick={() => {
+                  canvasApi.current?.fit('page');
+                }}
+              />
+            </div>
+            <span className="dsd-spacer" />
+            <Segmented
+              label={messages.target}
+              value={target}
+              options={[
+                { value: 'screen', label: ui.viewScreen, icon: 'monitor', tip: ui.tipScreen },
+                { value: 'print', label: ui.viewPrint, icon: 'print', tip: ui.tipPrint },
+                { value: 'pdf', label: ui.viewPdf, icon: 'pdf', tip: ui.tipPdf },
+              ]}
+              onChange={setTarget}
+            />
+            <span className="dsd-spacer" />
+            <span
+              className="dsd-status"
+              data-state={state.dirty ? 'unsaved' : 'saved'}
+              aria-label={state.dirty ? 'unsaved changes' : undefined}
+            >
+              {state.dirty ? ui.unsaved : ui.saved}
+            </span>
+            <IconButton
+              icon="panelRight"
+              label={ui.togglePanelEnd}
+              pressed={endOpen}
+              onClick={() => {
+                if (!endOpen && isNarrow()) setStartOpen(false);
+                setEndOpen((value) => !value);
+              }}
+            />
           </div>
         </div>
         <DndContext
           sensors={sensors}
-          onDragStart={() => {
+          onDragStart={(event: DragStartEvent) => {
             setDragging(true);
+            setActiveSource(dragSource(event.active.data.current));
           }}
           onDragMove={onDragMove}
           onDragEnd={onDragEnd}
           onDragCancel={() => {
             setDragging(false);
+            setActiveSource(undefined);
             setResolved(undefined);
           }}
         >
           <div
             className="dsd-main"
-            style={{
-              gridTemplateColumns: `${String(startWidth)}px 6px minmax(0, 1fr) 6px ${String(endWidth)}px`,
-            }}
+            data-start={startOpen ? 'open' : 'closed'}
+            data-end={endOpen ? 'open' : 'closed'}
+            style={{ gridTemplateColumns: columns }}
           >
+            {narrow && (startOpen || endOpen) ? (
+              <div
+                className="dsd-scrim"
+                aria-hidden="true"
+                onClick={() => {
+                  setStartOpen(false);
+                  setEndOpen(false);
+                }}
+              />
+            ) : null}
             <div className="dsd-side">
               <Toolbox />
               <Layers hidden={hiddenIds} toggleHidden={toggleHidden} />
             </div>
             <Splitter
               label={messages.resizeLayers}
-              value={startWidth}
-              min={START_PANEL.min}
-              max={START_PANEL.max}
+              value={fitted.start}
+              min={START_LIMITS.min}
+              max={maxFor(viewport, fitted.end, endOpen, START_LIMITS)}
               growsOnRight={props.direction !== 'rtl'}
-              onChange={setStartWidth}
+              onChange={(value) => {
+                userSized.current = true;
+                setStartWidth(value);
+              }}
             />
             <Canvas />
             <Splitter
               label={messages.resizeInspector}
-              value={endWidth}
-              min={END_PANEL.min}
-              max={END_PANEL.max}
+              value={fitted.end}
+              min={END_LIMITS.min}
+              max={maxFor(viewport, fitted.start, startOpen, END_LIMITS)}
               growsOnRight={props.direction === 'rtl'}
-              onChange={setEndWidth}
+              onChange={(value) => {
+                userSized.current = true;
+                setEndWidth(value);
+              }}
             />
             <div className="dsd-side dsd-right">
               <div className="dsd-tabs" role="tablist">
@@ -606,6 +795,25 @@ export function Designer(props: DesignerProps): React.JSX.Element {
               {tab === 'problems' ? <Problems /> : null}
             </div>
           </div>
+          <DragOverlay dropAnimation={null}>
+            {activeSource === undefined ? null : (
+              <div className="dsd-ghost" data-testid="drag-ghost">
+                <Icon
+                  name={typeIcon(
+                    activeSource.kind === 'tool'
+                      ? activeSource.type
+                      : (state.index.entries.get(activeSource.id)?.type ?? 'component'),
+                  )}
+                  size={16}
+                />
+                <span>
+                  {activeSource.kind === 'tool'
+                    ? typeLabel(messages, activeSource.type)
+                    : `${typeLabel(messages, state.index.entries.get(activeSource.id)?.type ?? '')} ${activeSource.id}`}
+                </span>
+              </div>
+            )}
+          </DragOverlay>
         </DndContext>
         <div className="dsd-live" role="status" aria-live="polite">
           {announcement}

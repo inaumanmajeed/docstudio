@@ -2,7 +2,9 @@ import type { JsonObject, JsonValue } from '../core/index.js';
 import { useDesigner } from './context.js';
 import { Field } from './Field.js';
 import { setStyleProperty } from './list-edit.js';
+import { humanize } from './inspector-model.js';
 import { styleFields } from './schema-fields.js';
+import { Select } from './ui/Select.js';
 
 const STYLE_DEFAULTS: Readonly<Record<string, JsonValue>> = {
   fontSize: 10,
@@ -38,10 +40,12 @@ export function StyleProps(props: {
   readonly ordinal: string;
   readonly coalescePrefix: string;
   readonly onChange: (next: JsonObject, coalesce?: string) => void;
+  readonly hide?: ReadonlySet<string>;
 }): React.JSX.Element {
   const ctx = useDesigner();
   const t = ctx.messages.content;
-  const fields = styleFields();
+  const hidden = props.hide ?? new Set<string>();
+  const fields = styleFields().filter((field) => !hidden.has(field.key));
   const used = new Set(Object.keys(props.style));
   const free = fields.filter((field) => !used.has(field.key));
   return (
@@ -77,25 +81,20 @@ export function StyleProps(props: {
           </div>
         );
       })}
-      <select
-        aria-label={`${t.addProperty} ${props.ordinal}`}
+      <Select
+        label={`${t.addProperty} ${props.ordinal}`}
         value=""
+        placeholder={t.addProperty}
         disabled={ctx.readOnly || free.length === 0}
-        onChange={(event) => {
-          const spec = fields.find((field) => field.key === event.target.value);
+        options={free.map((field) => ({ value: field.key, label: humanize(field.key) }))}
+        onChange={(next) => {
+          const spec = fields.find((field) => field.key === next);
           if (spec === undefined) return;
           props.onChange(
             setStyleProperty(props.style, spec.key, defaultFor(spec.key, spec.kind, spec.options)),
           );
         }}
-      >
-        <option value="">{t.addProperty}</option>
-        {free.map((field) => (
-          <option key={field.key} value={field.key}>
-            {field.key}
-          </option>
-        ))}
-      </select>
+      />
     </>
   );
 }

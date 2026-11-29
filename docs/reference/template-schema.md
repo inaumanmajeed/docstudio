@@ -24,24 +24,24 @@ Every object is closed except open maps (`tokens`, `styles`, component `props` a
 
 All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `styleWhen` (array of `{ when, style }`), `when`, `frame`, `width`, `height` and `break`. `type` selects the node:
 
-| Type         | Required              | Own properties                                                                           |
-| ------------ | --------------------- | ---------------------------------------------------------------------------------------- |
-| `text`       | `content`             | `content`: array of expressions (strings or expressions)                                 |
-| `image`      | `src`                 | `alt`, `fit`                                                                             |
-| `divider`    |                       | `thickness`, `color`                                                                     |
-| `shape`      | `shape`               | `fill`, `stroke`, `strokeWidth`, `radius`                                                |
-| `stack`      | `children`            | `gap`, `align`                                                                           |
-| `row`        | `children`            | `gap`, `align`, `justify`                                                                |
-| `grid`       | `columns`, `children` | `gap`                                                                                    |
-| `fixed`      | `size`, `children`    | `size`: `{ w, h }`                                                                       |
-| `section`    | `children`            | `config`: `direction`, `tokens`, `style`                                                 |
-| `table`      | `source`, `columns`   | `footer`, `repeatHeader`, `zebra`, `emptyState`, `rowBreak`                              |
-| `repeater`   | `source`, `children`  | `as`, `empty`                                                                            |
-| `pageNumber` |                       | `format`                                                                                 |
-| `qr`         | `value`               | `size`                                                                                   |
-| `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height`            |
-| `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                                      |
-| `slot`       | `slot`                | Placeholder for caller content inside a component template; invalid elsewhere (ADR 0015) |
+| Type         | Required              | Own properties                                                                               |
+| ------------ | --------------------- | -------------------------------------------------------------------------------------------- |
+| `text`       | `content`             | `content`: array of expressions (strings or expressions)                                     |
+| `image`      | `src`                 | `alt`, `fit`                                                                                 |
+| `divider`    |                       | `thickness`, `color`                                                                         |
+| `shape`      | `shape`               | `fill`, `stroke`, `strokeWidth`, `radius`                                                    |
+| `stack`      | `children`            | `gap`, `align`                                                                               |
+| `row`        | `children`            | `gap`, `align`, `justify`                                                                    |
+| `grid`       | `columns`, `children` | `gap`                                                                                        |
+| `fixed`      | `size`, `children`    | `size`: `{ w, h }`                                                                           |
+| `section`    | `children`            | `config`: `direction`, `tokens`, `style`                                                     |
+| `table`      | `columns`             | `source`, `rows`, `headerStyle`, `footer`, `repeatHeader`, `zebra`, `emptyState`, `rowBreak` |
+| `repeater`   | `source`, `children`  | `as`, `empty`                                                                                |
+| `pageNumber` |                       | `format`                                                                                     |
+| `qr`         | `value`               | `size`                                                                                       |
+| `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height`                |
+| `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                                          |
+| `slot`       | `slot`                | Placeholder for caller content inside a component template; invalid elsewhere (ADR 0015)     |
 
 `image.src` must be an asset reference (`asset:` followed by an identifier) or an `https` URL without whitespace, quotes or angle brackets. Other schemes (`javascript:`, `data:`, `file:`, `http:`) are rejected structurally. Resolving assets is a host concern.
 
@@ -84,3 +84,15 @@ Only approved keywords are used (enforced by a test); node types are discriminat
 ## Performance
 
 Median validation time on macOS (Node 24) for generated templates: 259 nodes 9 ms, 1,555 nodes 54 ms, 9,331 nodes 320 ms. An invalid 1,555-node template with one error takes 45 ms. See `validation/artifacts/benchmarks/core-m2-validation.json` and `pnpm run bench`.
+
+## Table rows and formatting
+
+A table can hold fixed rows next to or instead of data rows. `source` is optional: a table without it shows only `rows`.
+
+- `rows`: fixed body rows, shown before the data rows. A row is `{ cells, style? }`. A cell is `{ text?, expr?, span?, align?, style? }`: literal text or an expression, the number of columns it covers, an alignment and a style. Rows may not span more columns than the table has (diagnostic `INVALID_TABLE`).
+- `footer`: the same row and cell shape, evaluated with `$rows` available.
+- `headerStyle`: a style applied to every header cell. A column may add `headerStyle` for its own header cell.
+- Resolved tree: `rows` contain the fixed rows first, then the data rows. Cells carry `span`, `align` and `style` when set. Columns carry `headerStyle`, and the table carries `headerStyle`.
+- Styles go through the same whitelist as every other style. An empty fixed cell renders a non breaking space so the row keeps its height.
+
+The change is additive: templates written before it remain valid. See ADR 0039.

@@ -57,7 +57,7 @@ describe('Designer component', () => {
   it('shows locked page settings as disabled', () => {
     const mounted = mount(<Designer locks={['page.size']} />);
     const label = [...mounted.container.querySelectorAll('label')].find(
-      (candidate) => candidate.textContent === 'size',
+      (candidate) => candidate.textContent === 'Paper size',
     );
     const select = label === undefined ? null : document.getElementById(label.htmlFor);
     expect(select).not.toBeNull();

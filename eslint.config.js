@@ -10,6 +10,7 @@ export default tseslint.config(
       '**/node_modules/**',
       'validation/artifacts/**',
       'validation/fonts/**',
+      'examples/integration/**',
     ],
   },
   js.configs.recommended,

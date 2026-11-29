@@ -26,7 +26,7 @@ A single TypeScript build (`tsconfig.build.json`) compiles `src/` to unbundled E
 
 ## Keeping the light entries light
 
-- Runtime `dependencies` are empty. Adding one needs an ADR and an entry in `scripts/policy/packaging-rules.ts`.
+- The only runtime dependency is `@cfworker/json-schema` (ADR 0008). Adding another needs an ADR and an entry in `scripts/policy/packaging-rules.ts`.
 - `react`, `react-dom` and `playwright` are optional peers. Core-only consumers install none of them, and the workspace itself disables implicit peer installation.
 - `docstudio/server` has a `node` target and a `null` default. Any resolution without the `node` condition, including browser bundles, fails with a resolution error, so server code cannot enter a browser bundle by accident.
 - Chromium is never part of the package. Playwright downloads it separately in the server environment.

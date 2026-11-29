@@ -68,6 +68,17 @@ const DESTRUCTIVE: readonly { readonly pattern: RegExp; readonly reason: string 
   },
 ];
 
+const PHASE_BRANCH = /^phase\/[0-9]+-[a-z0-9-]+$/;
+
+function optionValue(command: string, names: readonly string[]): string | undefined {
+  for (const name of names) {
+    const escaped = name.replace(/[-]/g, '\\-');
+    const match = new RegExp(`(?:^|\\s)${escaped}(?:\\s+|=)([^\\s;&|]+)`).exec(command);
+    if (match?.[1] !== undefined) return match[1];
+  }
+  return undefined;
+}
+
 export function stripLiteralBodies(command: string): string {
   return command
     .replace(/<<-?\s*['"]?(\w+)['"]?\s*\n[\s\S]*?\n\s*\1\b/g, '<<HEREDOC')
@@ -93,12 +104,25 @@ export function evaluateBash(command: string, ctx: GuardContext): GuardDecision 
     }
   }
 
-  if (/\bgh\s+pr\s+create\b/.test(executable) && !ctx.branch.startsWith('release/')) {
-    return {
-      kind: 'deny',
-      reason:
-        'main receives only the published build; pull requests into main are opened only from release branches',
-    };
+  if (/\bgh\s+pr\s+create\b/.test(executable)) {
+    const base = optionValue(executable, ['--base', '-B']) ?? 'main';
+    const rawHead = optionValue(executable, ['--head', '-H']) ?? ctx.branch;
+    const head = rawHead.includes(':') ? (rawHead.split(':').pop() ?? rawHead) : rawHead;
+    if (base === 'main') {
+      if (!head.startsWith('release/')) {
+        return {
+          kind: 'deny',
+          reason:
+            'main receives only the published build; pull requests into main are opened only from release branches',
+        };
+      }
+    } else if (!PHASE_BRANCH.test(base) || head === 'main') {
+      return {
+        kind: 'deny',
+        reason:
+          'pull requests target a phase branch from a work branch, or main from a release branch',
+      };
+    }
   }
 
   if (/\bgh\s+pr\s+merge\b/.test(executable)) {

@@ -69,15 +69,15 @@ export function JsonView(): React.JSX.Element {
           setDraft(event.target.value);
         }}
       />
-      <div>
+      <div className="dsd-btnrow">
         <button
           type="button"
-          className="dsd-btn"
+          className="dsd-btn dsd-primary"
           disabled={ctx.readOnly || draft === formatted}
           onClick={apply}
         >
           {messages.apply}
-        </button>{' '}
+        </button>
         <button
           type="button"
           className="dsd-btn"
@@ -91,7 +91,7 @@ export function JsonView(): React.JSX.Element {
         </button>
       </div>
       {outcome === undefined || outcome.ok ? null : (
-        <div role="alert">
+        <div role="alert" className="dsd-alert">
           <p>{outcome.message}</p>
           <DiagnosticList
             diagnostics={outcome.diagnostics}

@@ -118,7 +118,7 @@ async function serviceFailure(
 }
 
 function clientDiagnostics(
-  fetch: Parameters<typeof createPdfClient>[0]['fetch'],
+  fetch: NonNullable<Parameters<typeof createPdfClient>[0]['fetch']>,
 ): Promise<readonly Diagnostic[]> {
   return createPdfClient({ endpoint: 'x', fetch })
     .render({ rdt: minimalRdt() })

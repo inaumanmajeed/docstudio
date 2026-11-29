@@ -69,3 +69,7 @@ Nastaliq families (any family name containing "Nastaliq") get a line height of a
 ### Right to left
 
 `html` carries `dir` from the page direction and templates carry `direction`. Padding, margin, alignment and table padding use logical properties; bound values are isolated with `<bdi>`; fixed-region frames use physical left and top (ADR 0004).
+
+## Class names across regions
+
+In the `screen` and `print` targets the body, header and footer share one style sheet, so a class name always means one set of declarations. In the `pdf` target the header and footer templates are separate documents that Chromium evaluates in one style scope, so their classes use the prefixes `ds-h` and `ds-f`. A page number node renders as a block element, so `textAlign` and `width` apply to it in the `screen` and `pdf` targets.

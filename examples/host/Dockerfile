@@ -1,16 +1,17 @@
-FROM node:24.14.1-bookworm-slim AS build
+FROM node:24.20.0-bookworm-slim AS build
 WORKDIR /src
 RUN corepack enable
 COPY . .
 RUN pnpm install --frozen-lockfile && pnpm run host:build
 
-FROM node:24.14.1-bookworm-slim
+FROM node:24.20.0-bookworm-slim
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=8080 \
     DATA_DIR=/data \
     APP_BUNDLE=/app/app.js \
-    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
+    XDG_CACHE_HOME=/tmp/cache
 WORKDIR /app
 COPY --from=build /src/host-dist/ ./
 RUN npm install --no-save --omit=dev --ignore-scripts --no-audit --no-fund playwright@1.65.1 \

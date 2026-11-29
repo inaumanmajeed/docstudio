@@ -31,7 +31,7 @@ Approved architecture (settled, do not reopen without a concrete technical block
 - Right-to-left (Arabic, Urdu) is supported architecturally from the start. Launch languages: English, Arabic, Urdu.
 - Designer: React, custom canvas, built on the shared renderer, with `@dnd-kit/core` for insert and reorder (ADR 0005).
 - Templates are versioned. Published versions are immutable. Reusable components are pinned by version.
-- Distribution: one npm package, subpath exports, ESM only, no runtime dependencies in the base package, optional peers for React and Playwright.
+- Distribution: one npm package, subpath exports, ESM only, one pinned runtime dependency (`@cfworker/json-schema`, ADR 0008), optional peers for React and Playwright.
 
 ## Current phase
 
@@ -89,13 +89,17 @@ pnpm run audit:deps              dependency vulnerability audit
 - Treat templates and data as untrusted. No `eval`, no `new Function`, no raw HTML, whitelisted CSS only, no uncontrolled network access, bounded recursion and size. See `.claude/rules/security.md`.
 - Tests accompany every change. Never weaken a test to make it pass. See `.claude/rules/testing.md`.
 - Conventional Commits, phase and development branches, `main` reserved for the published build. See `.claude/rules/git-workflow.md`.
-- Pin and lock dependencies; permissive licenses only (MIT, Apache-2.0, BSD, ISC, OFL for fonts). The published package has no runtime dependencies without an ADR.
+- Pin and lock dependencies; permissive licenses only (MIT, Apache-2.0, BSD, ISC, OFL for fonts). The published package has one runtime dependency (`@cfworker/json-schema`); any other needs an ADR.
+
+## Documentation center
+
+The product documentation lives in `docs/center/` and is served at `/docs` by the example host. Every change to a feature, a setting, a public API or the UI updates it in the same commit. Rules and checks: `.claude/rules/docs-center.md`, `pnpm run docs:check`.
 
 ## Workflow
 
 Before implementing: read the phase scope, inspect existing code, confirm the branch, review module contracts, identify tests, then make the smallest correct change.
 
-After implementing: run `pnpm run verify`, review the diff, check for unrelated changes, and commit with a Conventional Commit message.
+After implementing: update the documentation center, run `pnpm run verify`, review the diff, check for unrelated changes, and commit with a Conventional Commit message.
 
 ## Phase discipline
 

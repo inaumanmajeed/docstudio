@@ -87,7 +87,7 @@ describe('repeater designer', () => {
       await expect(page.getByTestId('expr-preview-text').first().textContent()).resolves.toBe(
         '3 rows',
       );
-      await page.getByLabel('as', { exact: true }).fill('order');
+      await page.getByLabel('Item name', { exact: true }).fill('order');
       expect((await nodeOf(page, 'repeater-1'))['as']).toBe('order');
     } finally {
       await page.close();

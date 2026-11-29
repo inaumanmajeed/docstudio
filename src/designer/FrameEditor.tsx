@@ -1,4 +1,4 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { JsonObject } from '../core/index.js';
 import {
   HANDLES,
@@ -7,6 +7,8 @@ import {
   nudgeFrame,
   resizeFrame,
   rotateFrame,
+  roundMm,
+  snapToleranceMm,
   snapTargetsFor,
   type FrameValue,
   type Guide,
@@ -42,11 +44,17 @@ export interface FrameEditorProps {
   readonly siblings: readonly FrameValue[];
   readonly zoom: number;
   readonly label: string;
+  readonly onPreview?: (frame: FrameValue | undefined) => void;
   readonly onCommit: (value: JsonObject, coalesceKey: string | undefined) => void;
 }
 
 export function frameToJson(frame: FrameValue, z: number | undefined): JsonObject {
-  const value: JsonObject = { x: frame.x, y: frame.y, w: frame.w, h: frame.h };
+  const value: JsonObject = {
+    x: roundMm(frame.x),
+    y: roundMm(frame.y),
+    w: roundMm(frame.w),
+    h: roundMm(frame.h),
+  };
   if (frame.rotate !== undefined && frame.rotate !== 0) value['rotate'] = frame.rotate;
   if (z !== undefined) value['z'] = z;
   return value;
@@ -55,11 +63,37 @@ export function frameToJson(frame: FrameValue, z: number | undefined): JsonObjec
 export function FrameEditor(props: FrameEditorProps): React.JSX.Element {
   const { container, containerMm, zoom } = props;
   const pxPerMm = container.w / containerMm.w;
+  const tolerance = snapToleranceMm(pxPerMm, zoom);
   const [preview, setPreview] = useState<FrameValue | undefined>(undefined);
   const [guides, setGuides] = useState<readonly Guide[]>([]);
   const gesture = useRef<Gesture | undefined>(undefined);
   const targets = useRef<SnapTargets | undefined>(undefined);
   const current = preview ?? props.frame;
+  const previewSink = useRef(props.onPreview);
+  previewSink.current = props.onPreview;
+  useEffect(() => {
+    previewSink.current?.(preview);
+  }, [preview]);
+  useEffect(
+    () => () => {
+      previewSink.current?.(undefined);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent): void => {
+      if (event.key !== 'Escape' || gesture.current === undefined) return;
+      event.preventDefault();
+      gesture.current = undefined;
+      setPreview(undefined);
+      setGuides([]);
+    };
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, []);
 
   const begin = (event: PointerEvent<HTMLDivElement>, next: Gesture): void => {
     event.preventDefault();
@@ -88,8 +122,8 @@ export function FrameEditor(props: FrameEditorProps): React.JSX.Element {
     const dy = (event.clientY - active.startY) / zoom / pxPerMm;
     const result =
       active.kind === 'move'
-        ? moveFrame(active.start, dx, dy, targets.current, snap)
-        : resizeFrame(active.start, active.handle, dx, dy, targets.current, snap);
+        ? moveFrame(active.start, dx, dy, targets.current, snap, tolerance)
+        : resizeFrame(active.start, active.handle, dx, dy, targets.current, snap, tolerance);
     setPreview(clampFrame(result.frame, containerMm, OVERSHOOT_MM));
     setGuides(result.guides);
   };
@@ -104,6 +138,15 @@ export function FrameEditor(props: FrameEditorProps): React.JSX.Element {
     setPreview(undefined);
     setGuides([]);
     if (final !== undefined) props.onCommit(frameToJson(final, props.z), undefined);
+  };
+
+  const cancel = (event: PointerEvent<HTMLDivElement>): void => {
+    gesture.current = undefined;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+    setPreview(undefined);
+    setGuides([]);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -147,7 +190,7 @@ export function FrameEditor(props: FrameEditorProps): React.JSX.Element {
         }}
         onPointerMove={track}
         onPointerUp={finish}
-        onPointerCancel={finish}
+        onPointerCancel={cancel}
         onKeyDown={onKeyDown}
         data-testid="frame-editor"
       >
@@ -168,7 +211,7 @@ export function FrameEditor(props: FrameEditorProps): React.JSX.Element {
             }}
             onPointerMove={track}
             onPointerUp={finish}
-            onPointerCancel={finish}
+            onPointerCancel={cancel}
           />
         ))}
         <div
@@ -179,7 +222,7 @@ export function FrameEditor(props: FrameEditorProps): React.JSX.Element {
           }}
           onPointerMove={track}
           onPointerUp={finish}
-          onPointerCancel={finish}
+          onPointerCancel={cancel}
         />
       </div>
       {guides.map((guide) =>

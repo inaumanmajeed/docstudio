@@ -36,6 +36,74 @@ describe('bash guard', () => {
       'allow',
     );
   });
+  it('allows work branches to open pull requests into phase branches', () => {
+    for (const branch of ['feat/designer-ui-overhaul', 'fix/table-header-repeat', 'chore/docs']) {
+      const work: GuardContext = { ...ctx, branch };
+      expect(
+        evaluateBash(
+          'gh pr create --base phase/6-integration-and-production --title "feat: x" --body "ok"',
+          work,
+        ).kind,
+        branch,
+      ).toBe('allow');
+    }
+    for (const base of [
+      'phase/0-validation',
+      'phase/1-core',
+      'phase/2-renderer-pdf',
+      'phase/3-designer',
+      'phase/4-data-and-tables',
+      'phase/5-components-and-lifecycle',
+    ]) {
+      expect(
+        evaluateBash(`gh pr create -B ${base} --head feat/x --title "feat: x" --body "ok"`, ctx)
+          .kind,
+        base,
+      ).toBe('allow');
+    }
+  });
+  it('keeps pull requests into main restricted to release branches', () => {
+    const feature: GuardContext = { ...ctx, branch: 'feat/designer-ui-overhaul' };
+    const phase: GuardContext = { ...ctx, branch: 'phase/6-integration-and-production' };
+    const release: GuardContext = { ...ctx, branch: 'release/0.1.0' };
+    expect(evaluateBash('gh pr create --base main --title "x" --body "ok"', feature).kind).toBe(
+      'deny',
+    );
+    expect(evaluateBash('gh pr create --title "x" --body "ok"', feature).kind).toBe('deny');
+    expect(evaluateBash('gh pr create --base main --title "x" --body "ok"', phase).kind).toBe(
+      'deny',
+    );
+    expect(
+      evaluateBash('gh pr create --base main --head feat/x --title "x" --body "ok"', release).kind,
+    ).toBe('deny');
+    expect(
+      evaluateBash('gh pr create --base=main --head=inaumanmajeed:feat/x --title "x"', release)
+        .kind,
+    ).toBe('deny');
+    expect(evaluateBash('gh pr create --base main --title "x" --body "ok"', release).kind).toBe(
+      'allow',
+    );
+    expect(
+      evaluateBash('gh pr create --base main --head release/0.1.0 --title "x" --body "ok"', feature)
+        .kind,
+    ).toBe('allow');
+  });
+  it('refuses pull requests into unknown bases and from main', () => {
+    const feature: GuardContext = { ...ctx, branch: 'feat/x' };
+    expect(evaluateBash('gh pr create --base develop --title "x" --body "ok"', feature).kind).toBe(
+      'deny',
+    );
+    expect(
+      evaluateBash('gh pr create --base phase/6-integration-and-production --title "x"', onMain)
+        .kind,
+    ).toBe('deny');
+    expect(
+      evaluateBash(
+        'gh pr create --base phase/6-integration-and-production --head main --title "x"',
+        feature,
+      ).kind,
+    ).toBe('deny');
+  });
   it('permits main work when bootstrap override is set', () => {
     expect(evaluateBash('git commit -m "docs: x"', { ...onMain, allowMain: true }).kind).toBe(
       'allow',

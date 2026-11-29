@@ -22,7 +22,7 @@ import {
   screenCss,
   type PageBox,
 } from './page.js';
-import { createStyleSheet } from './stylesheet.js';
+import { createStyleSheet, type StyleSheet } from './stylesheet.js';
 import type { PdfLayout, RenderOptions, RenderResult } from './types.js';
 
 const LANG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$/;
@@ -71,8 +71,12 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
   const target = options.target;
   const page = isRecord(rdt.page) ? rdt.page : {};
   const box = pageBoxOf(page);
-  const makeEnv = (region: 'header' | 'footer' | undefined, pageNumbers: string[]): Env => ({
-    sheet: createStyleSheet(),
+  const makeEnv = (
+    region: 'header' | 'footer' | undefined,
+    pageNumbers: string[],
+    sheet: StyleSheet = createStyleSheet(),
+  ): Env => ({
+    sheet,
     collector,
     target,
     assets: options.assets,
@@ -102,8 +106,8 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
   const title = options.title ?? '';
 
   if (target === 'screen') {
-    const headerEnv = makeEnv('header', []);
-    const footerEnv = makeEnv('footer', []);
+    const headerEnv = makeEnv('header', [], bodyEnv.sheet);
+    const footerEnv = makeEnv('footer', [], bodyEnv.sheet);
     const headerHtml =
       header === undefined
         ? ''
@@ -127,8 +131,8 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
   }
 
   if (target === 'print') {
-    const headerEnv = makeEnv('header', []);
-    const footerEnv = makeEnv('footer', []);
+    const headerEnv = makeEnv('header', [], bodyEnv.sheet);
+    const footerEnv = makeEnv('footer', [], bodyEnv.sheet);
     const headerHtml =
       header === undefined
         ? undefined
@@ -157,8 +161,8 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
     };
   }
 
-  const headerEnv = makeEnv('header', []);
-  const footerEnv = makeEnv('footer', []);
+  const headerEnv = makeEnv('header', [], createStyleSheet('ds-h'));
+  const footerEnv = makeEnv('footer', [], createStyleSheet('ds-f'));
   const headerHtml =
     header === undefined
       ? undefined
@@ -224,7 +228,7 @@ function renderCss(
   base: string,
   extraFamilies: ReadonlySet<string> = new Set<string>(),
 ): string {
-  const sheets = envs.map((env) => env.sheet.css()).join('');
+  const sheets = [...new Set(envs.map((env) => env.sheet))].map((sheet) => sheet.css()).join('');
   const families = new Set<string>(extraFamilies);
   for (const env of envs) for (const family of env.families) families.add(family);
   return base + sheets + fontFaceCss(options.fonts, families);

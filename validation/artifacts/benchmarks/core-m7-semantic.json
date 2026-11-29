@@ -5,20 +5,20 @@
     {
       "label": "small template",
       "nodeCount": 259,
-      "medianMs": 0.6639119999999821,
-      "p95Ms": 0.8979990000000271
+      "medianMs": 0.9360870000000432,
+      "p95Ms": 1.5409539999999993
     },
     {
       "label": "realistic template",
       "nodeCount": 1555,
-      "medianMs": 4.123043000000052,
-      "p95Ms": 4.671154999999999
+      "medianMs": 5.786155000000008,
+      "p95Ms": 10.490095999999994
     },
     {
       "label": "large template",
       "nodeCount": 9331,
-      "medianMs": 26.374771000000237,
-      "p95Ms": 35.77953200000002
+      "medianMs": 37.510977000000366,
+      "p95Ms": 52.93044899999995
     }
   ]
 }

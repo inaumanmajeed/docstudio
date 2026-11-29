@@ -1,0 +1,30 @@
+{
+  "name": "medical-report-studio",
+  "private": true,
+  "version": "0.0.0",
+  "description": "External React consumer of the docstudio package that designs and exports a medical report.",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "dev": "tsx server/index.ts",
+    "e2e": "tsx e2e/run.ts"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "6.3.1",
+    "docstudio": "file:.vendor/docstudio.tgz",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@fontsource/noto-sans": "5.3.0",
+    "@napi-rs/canvas": "1.2.1",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
+    "pdfjs-dist": "6.5.438",
+    "playwright": "1.65.1",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
+  }
+}

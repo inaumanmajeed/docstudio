@@ -68,13 +68,14 @@ async function start(root: HTMLElement): Promise<void> {
       report(`pdf ready, ${String(pdf.size)} bytes`);
     };
     return (
-      <div role="toolbar" aria-label="Host actions" style={{ display: 'flex', gap: 8, padding: 8 }}>
+      <div role="toolbar" aria-label="Host actions" className="host-bar">
         <button type="button" onClick={() => void save()}>
           Save to server
         </button>
         <button type="button" onClick={() => void download()}>
           Download PDF
         </button>
+        <a href="/docs">Documentation</a>
         <span role="status" aria-live="polite">
           {status}
         </span>
@@ -92,6 +93,7 @@ async function start(root: HTMLElement): Promise<void> {
 
   createRoot(root).render(
     <Designer
+      initialFit="page"
       editor={editor}
       registry={registry}
       library={library}

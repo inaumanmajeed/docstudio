@@ -76,6 +76,39 @@ export interface TableMessages {
   readonly moveUp: string;
   readonly moveDown: string;
   readonly style: string;
+  readonly quickSetup: string;
+  readonly templates: string;
+  readonly templateApply: string;
+  readonly rowCount: string;
+  readonly columnCount: string;
+  readonly applySize: string;
+  readonly headerRow: string;
+  readonly bodyRows: string;
+  readonly bodyRow: string;
+  readonly addBodyRow: string;
+  readonly insertBodyRow: string;
+  readonly removeBodyRow: string;
+  readonly duplicateBodyRow: string;
+  readonly moveBodyRowUp: string;
+  readonly moveBodyRowDown: string;
+  readonly formatRow: string;
+  readonly formatCell: string;
+  readonly format: string;
+  readonly noBodyRows: string;
+  readonly showMoreRows: string;
+  readonly cellContent: string;
+  readonly moreOptions: string;
+  readonly bold: string;
+  readonly italic: string;
+  readonly textColor: string;
+  readonly background: string;
+  readonly fontSize: string;
+  readonly clearFormat: string;
+  readonly allStyleProperties: string;
+  readonly rowFormat: string;
+  readonly cellFormat: string;
+  readonly templateNames: Readonly<Record<string, string>>;
+  readonly templateHints: Readonly<Record<string, string>>;
 }
 
 export interface LibraryMessages {
@@ -176,7 +209,40 @@ export interface ContentMessages {
   readonly repeaterRows: string;
 }
 
+export interface UiMessages {
+  readonly togglePanelStart: string;
+  readonly togglePanelEnd: string;
+  readonly zoomIn: string;
+  readonly zoomOut: string;
+  readonly viewScreen: string;
+  readonly viewPrint: string;
+  readonly viewPdf: string;
+  readonly saved: string;
+  readonly unsaved: string;
+  readonly categoryData: string;
+  readonly categoryOther: string;
+  readonly emptyCanvasTitle: string;
+  readonly emptyCanvasHint: string;
+  readonly rulerHorizontal: string;
+  readonly rulerVertical: string;
+  readonly fitWidth: string;
+  readonly fitPage: string;
+  readonly dropInside: string;
+  readonly tipScreen: string;
+  readonly tipPrint: string;
+  readonly tipPdf: string;
+  readonly addTo: string;
+  readonly marginNote: string;
+  readonly groupContent: string;
+  readonly groupLayout: string;
+  readonly groupLogic: string;
+  readonly fixedPosition: string;
+  readonly flowPosition: string;
+}
+
 export interface Messages {
+  readonly insp: Readonly<Record<string, string>>;
+  readonly ui: UiMessages;
   readonly content: ContentMessages;
   readonly migration: MigrationMessages;
   readonly library: LibraryMessages;
@@ -348,6 +414,57 @@ export const DEFAULT_TABLE_MESSAGES: TableMessages = {
   moveUp: 'Move up',
   moveDown: 'Move down',
   style: 'Style',
+  quickSetup: 'Quick setup',
+  templates: 'Table templates',
+  templateApply: 'Apply template',
+  rowCount: 'Number of rows',
+  columnCount: 'Number of columns',
+  applySize: 'Apply size',
+  headerRow: 'Header row',
+  bodyRows: 'Body rows',
+  bodyRow: 'Row',
+  addBodyRow: 'Add row',
+  insertBodyRow: 'Insert row below',
+  removeBodyRow: 'Remove row',
+  duplicateBodyRow: 'Duplicate row',
+  moveBodyRowUp: 'Move row up',
+  moveBodyRowDown: 'Move row down',
+  formatRow: 'Format row',
+  formatCell: 'Format cell',
+  format: 'Format',
+  showMoreRows: 'Show more rows',
+  noBodyRows: 'No fixed rows. Rows from the data source are shown below the header.',
+  cellContent: 'Cell',
+  moreOptions: 'More options',
+  bold: 'Bold',
+  italic: 'Italic',
+  textColor: 'Text color',
+  background: 'Background',
+  fontSize: 'Font size',
+  clearFormat: 'Clear formatting',
+  allStyleProperties: 'All style properties',
+  rowFormat: 'Row formatting',
+  cellFormat: 'Cell formatting',
+  templateNames: {
+    blank: 'Blank',
+    grid: 'Grid',
+    striped: 'Striped',
+    dark: 'Dark header',
+    accent: 'Accent',
+    minimal: 'Minimal',
+    totals: 'With totals',
+    data: 'Data list',
+  },
+  templateHints: {
+    blank: 'Empty rows and columns without lines',
+    grid: 'Lines around every cell and a gray header',
+    striped: 'Alternating row shading',
+    dark: 'Dark header with light lines',
+    accent: 'Blue header with soft lines',
+    minimal: 'Bold header, no lines',
+    totals: 'Grid with a total row',
+    data: 'Rows come from the data',
+  },
 };
 
 export const DEFAULT_LIBRARY_MESSAGES: LibraryMessages = {
@@ -425,7 +542,145 @@ export const DEFAULT_MIGRATION_MESSAGES: MigrationMessages = {
   pendingNote: 'The template is read only until you accept the migration',
 };
 
+export const DEFAULT_UI_MESSAGES: UiMessages = {
+  togglePanelStart: 'Tools panel',
+  togglePanelEnd: 'Properties panel',
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  viewScreen: 'Screen',
+  viewPrint: 'Print',
+  viewPdf: 'PDF',
+  saved: 'Saved',
+  unsaved: 'Unsaved',
+  categoryData: 'Data',
+  categoryOther: 'Other',
+  emptyCanvasTitle: 'Start designing',
+  emptyCanvasHint: 'Drag a component here.',
+  rulerHorizontal: 'Horizontal ruler',
+  rulerVertical: 'Vertical ruler',
+  fitWidth: 'Fit width',
+  fitPage: 'Fit page',
+  dropInside: 'Drop inside the page',
+  tipScreen: 'Screen: on-screen preview',
+  tipPrint: 'Print: browser print layout',
+  tipPdf: 'PDF: header and footer print in the margins',
+  addTo: 'Insert into',
+  marginNote: 'Header and footer print in the page margins and are not shown in this preview.',
+  groupContent: 'Content',
+  groupLayout: 'Layout',
+  groupLogic: 'Logic',
+  fixedPosition: 'Fixed',
+  flowPosition: 'Flow',
+};
+
+export const DEFAULT_INSPECTOR_MESSAGES: Readonly<Record<string, string>> = {
+  secContent: 'Content',
+  secPosition: 'Position and size',
+  secLayout: 'Layout',
+  secData: 'Data',
+  secTypography: 'Typography',
+  secAppearance: 'Appearance',
+  secBorder: 'Border',
+  secSpacing: 'Spacing',
+  secConditions: 'Conditions',
+  secAdvanced: 'Advanced',
+  secPage: 'Page',
+  secLanguage: 'Language and data',
+  secDocument: 'Document',
+  secRegions: 'Header and footer',
+  noSelectionTitle: 'No element selected',
+  pageTitle: 'Page',
+  documentUntitled: 'Untitled document',
+  flow: 'Flow',
+  fixed: 'Fixed',
+  alignStart: 'Align start',
+  alignCenter: 'Align center',
+  alignEnd: 'Align end',
+  alignJustify: 'Justify',
+  sides: 'Individual sides',
+  allSides: 'All sides',
+  top: 'Top',
+  right: 'Right',
+  bottom: 'Bottom',
+  left: 'Left',
+  all: 'All',
+  borderWidth: 'Border width',
+  borderStyle: 'Border style',
+  borderColor: 'Border color',
+  borderRadius: 'Border radius',
+  allStyleProperties: 'More style properties',
+  swatch: 'Pick a color',
+  mixed: 'Mixed',
+  x: 'X',
+  y: 'Y',
+  w: 'W',
+  h: 'H',
+  rotate: 'Rotation',
+  z: 'Layer order',
+  width: 'Width',
+  height: 'Height',
+  fontFamily: 'Font',
+  fontSize: 'Size',
+  fontWeight: 'Weight',
+  fontStyle: 'Slant',
+  lineHeight: 'Line height',
+  letterSpacing: 'Letter spacing',
+  textAlign: 'Text alignment',
+  textDecoration: 'Decoration',
+  direction: 'Direction',
+  color: 'Text color',
+  background: 'Fill',
+  opacity: 'Opacity',
+  src: 'Image source',
+  alt: 'Alternative text',
+  fit: 'Fit',
+  value: 'Value',
+  format: 'Format',
+  shape: 'Shape',
+  fill: 'Fill',
+  stroke: 'Stroke',
+  strokeWidth: 'Stroke width',
+  radius: 'Corner radius',
+  thickness: 'Thickness',
+  gap: 'Gap',
+  align: 'Align items',
+  justify: 'Justify',
+  columns: 'Column tracks',
+  size: 'Size',
+  source: 'Source',
+  as: 'Item name',
+  name: 'Name',
+  description: 'Description',
+  locale: 'Locale',
+  missingData: 'When data is missing',
+  theme: 'Theme',
+  orientation: 'Orientation',
+  margins: 'Margins',
+  mode: 'Mode',
+  pageSize: 'Paper size',
+  headerHeight: 'Header height',
+  footerHeight: 'Footer height',
+  config: 'Section settings',
+  regionWidth: 'Region width',
+  regionHeight: 'Region height',
+  multiTitle: 'elements selected',
+  alignGroup: 'Align',
+  alignLeftEdges: 'Align left edges',
+  alignHCenter: 'Align horizontal centers',
+  alignRightEdges: 'Align right edges',
+  alignTopEdges: 'Align top edges',
+  alignVCenter: 'Align vertical centers',
+  alignBottomEdges: 'Align bottom edges',
+  alignNeedsSize: 'Alignment needs elements with a set width and height in the same fixed region',
+  secAlign: 'Align',
+  mixedPositions: 'Selected elements have different position types',
+  pageBackground: 'Background',
+  columnsHint: 'Tracks: a number in mm, auto, N% or Nfr',
+};
+
 export const DEFAULT_MESSAGES: Messages = {
+  insp: DEFAULT_INSPECTOR_MESSAGES,
+  ui: DEFAULT_UI_MESSAGES,
   content: DEFAULT_CONTENT_MESSAGES,
   migration: DEFAULT_MIGRATION_MESSAGES,
   library: DEFAULT_LIBRARY_MESSAGES,
@@ -485,7 +740,22 @@ export const DEFAULT_MESSAGES: Messages = {
   sampleInvalid: 'The sample data is not valid',
   resizeLayers: 'Resize layers panel',
   resizeInspector: 'Resize inspector panel',
-  nodeTypes: {},
+  nodeTypes: {
+    text: 'Text',
+    image: 'Image',
+    divider: 'Divider',
+    shape: 'Shape',
+    stack: 'Stack',
+    row: 'Row',
+    grid: 'Grid',
+    fixed: 'Fixed region',
+    section: 'Section',
+    table: 'Table',
+    repeater: 'Repeater',
+    pageNumber: 'Page number',
+    qr: 'QR code',
+    barcode: 'Barcode',
+  },
 };
 
 export function typeLabel(messages: Messages, type: string): string {

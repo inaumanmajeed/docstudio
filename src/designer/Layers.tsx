@@ -7,6 +7,7 @@ import { isExpr } from './expression-edit.js';
 import { previewExpression } from './expression-preview.js';
 import { isJsonObject, type NodeEntry } from './model.js';
 import { typeLabel } from './messages.js';
+import { Icon, typeIcon } from './ui/icons.js';
 
 export interface LayerNode {
   readonly id: string;
@@ -243,24 +244,42 @@ function LayerRow(props: {
         data-layer={node.id}
         data-condition={hiddenByCondition ? 'hidden' : undefined}
         data-region={region?.kind}
-        onClick={() => {
-          if (region === undefined) ctx.editor.select([node.id]);
+        onClick={(event) => {
+          if (region !== undefined) return;
+          if (event.shiftKey || event.metaKey || event.ctrlKey) {
+            const current = ctx.editor.getState().selection;
+            ctx.editor.select(
+              current.includes(node.id)
+                ? current.filter((item) => item !== node.id)
+                : [...current, node.id],
+            );
+          } else {
+            ctx.editor.select([node.id]);
+          }
         }}
         onKeyDown={onKeyDown}
         {...draggable.attributes}
         {...draggable.listeners}
       >
         <span className="dsd-grip" aria-hidden="true">
-          ::
+          <Icon name="grip" size={14} />
         </span>
-        <span>{label}</span>
+        <span className="dsd-row-icon" aria-hidden="true">
+          <Icon name={typeIcon(node.type === 'slotRegion' ? 'slot' : node.type)} size={14} />
+        </span>
+        <span className="dsd-row-name" title={label}>
+          {label}
+        </span>
         {hiddenByCondition ? (
-          <span className="dsd-muted">{`(${ctx.messages.content.hiddenByCondition})`}</span>
+          <span className="dsd-cond" title={ctx.messages.content.hiddenByCondition}>
+            <Icon name="eyeOff" size={12} />
+            <span className="dsd-sr">{`(${ctx.messages.content.hiddenByCondition})`}</span>
+          </span>
         ) : null}
         {region === undefined ? (
           <button
             type="button"
-            className="dsd-btn"
+            className="dsd-ibtn dsd-row-act"
             aria-pressed={hidden}
             aria-label={`Hide ${node.id}`}
             onPointerDown={(event) => {
@@ -271,7 +290,7 @@ function LayerRow(props: {
               props.toggleHidden(node.id);
             }}
           >
-            {hidden ? 'Show' : 'Hide'}
+            <Icon name={hidden ? 'eyeOff' : 'eye'} size={14} />
           </button>
         ) : null}
         {count > 0 ? <span className="dsd-badge">{count}</span> : null}
@@ -293,6 +312,38 @@ function LayerRow(props: {
   );
 }
 
+function RegionHeading(props: {
+  readonly region: 'header' | 'body' | 'footer';
+  readonly label: string;
+}): React.JSX.Element {
+  const ctx = useDesigner();
+  const id = `region:${props.region}`;
+  const droppable = useDroppable({
+    id: `row:${id}`,
+    data: { kind: 'region', zone: props.region, layerId: id },
+  });
+  const active = ctx.targetRegion === props.region;
+  const over = ctx.layerDrop?.id === id;
+  return (
+    <h3 className="dsd-region">
+      <button
+        type="button"
+        ref={droppable.setNodeRef}
+        className={`dsd-btn dsd-regionbtn${over ? ' dsd-drop-inside' : ''}`}
+        aria-pressed={active}
+        title={`${ctx.messages.ui.addTo}: ${props.label}`}
+        disabled={ctx.readOnly}
+        onClick={() => {
+          ctx.editor.select([]);
+          ctx.setTargetRegion(active ? undefined : props.region);
+        }}
+      >
+        {props.label}
+      </button>
+    </h3>
+  );
+}
+
 export function Layers(props: {
   readonly hidden: ReadonlySet<string>;
   readonly toggleHidden: (id: string) => void;
@@ -309,11 +360,11 @@ export function Layers(props: {
     footer: ctx.messages.footer,
   };
   return (
-    <section className="dsd-panel" aria-label={ctx.messages.layers}>
+    <section className="dsd-panel dsd-layers" aria-label={ctx.messages.layers}>
       <h2>{ctx.messages.layers}</h2>
       {groups.map((group) => (
         <div key={group.key}>
-          <h3>{labels[group.key]}</h3>
+          <RegionHeading region={group.key} label={labels[group.key]} />
           <ul role="tree" className="dsd-tree" aria-label={labels[group.key]}>
             {group.nodes.map((node) => (
               <LayerRow

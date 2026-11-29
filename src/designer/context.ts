@@ -25,6 +25,7 @@ export interface ColumnSelection {
 
 export interface CanvasApi {
   resolveAt(clientX: number, clientY: number, dragged: Dragged): DropTarget;
+  fit(mode: 'width' | 'page'): void;
 }
 
 export interface DesignerContextValue {
@@ -62,6 +63,10 @@ export interface DesignerContextValue {
   readonly locks: { readonly isLocked: (path: readonly string[]) => boolean };
   readonly hiddenIds: ReadonlySet<string>;
   readonly announce: (message: string) => void;
+  readonly closeDrawers: () => void;
+  readonly targetRegion: 'header' | 'body' | 'footer' | undefined;
+  readonly setTargetRegion: (region: 'header' | 'body' | 'footer' | undefined) => void;
+  readonly initialFit: 'width' | 'page' | undefined;
   readonly canvasApi: { current: CanvasApi | undefined };
   readonly dragging: boolean;
   readonly drop: DropTarget | undefined;

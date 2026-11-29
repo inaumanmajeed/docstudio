@@ -63,6 +63,14 @@ function previewStore(document: JsonValue, inner: ComponentStore | undefined): C
   };
 }
 
+const CANVAS_CHROME =
+  '<style data-designer-canvas>html{background:none!important;overflow:hidden!important}body{padding:0!important}.ds-sheet{box-shadow:none!important}</style>';
+
+function withCanvasChrome(html: string): string {
+  const at = html.indexOf('</head>');
+  return at < 0 ? html : `${html.slice(0, at)}${CANVAS_CHROME}${html.slice(at)}`;
+}
+
 export function buildCanvasHtml(input: CanvasInput): CanvasOutput {
   if (input.template === undefined) return { html: EMPTY_PAGE, ok: false, diagnostics: [] };
   const componentDocument = input.componentDocument;
@@ -87,7 +95,7 @@ export function buildCanvasHtml(input: CanvasInput): CanvasOutput {
     ...(input.lang === undefined ? {} : { lang: input.lang }),
   });
   return {
-    html: rendered.html,
+    html: withCanvasChrome(rendered.html),
     ok: compiled.ok,
     diagnostics: [...compiled.diagnostics, ...rendered.diagnostics],
   };

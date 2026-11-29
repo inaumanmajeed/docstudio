@@ -2,7 +2,7 @@ import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { JsonValue } from '../../src/core/index.js';
 import { styleFields } from '../../src/designer/index.js';
-import { launch, openDesigner } from './support.js';
+import { launch, openDesigner, pick } from './support.js';
 
 const SAMPLE: JsonValue = { customer: { name: 'Ada' }, total: 42.5 };
 
@@ -224,17 +224,18 @@ describe('conditional styles', () => {
   it('offers only schema style properties and edits rules as undoable commands', async () => {
     const page = await open('tag');
     try {
-      const options = await page
-        .getByLabel('Add style property 1', { exact: true })
-        .locator('option')
-        .allTextContents();
+      await page.getByRole('combobox', { name: 'Add style property 1', exact: true }).click();
+      const entries = await page
+        .locator('[role="listbox"] [role="option"]')
+        .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('data-value') ?? ''));
+      await page.keyboard.press('Escape');
       const allowed = styleFields().map((field) => field.key);
-      const offered = options.filter((text) => text !== 'Add style property');
+      const offered = entries.filter((value) => value !== '');
       expect(offered.length).toBeGreaterThan(5);
       expect(offered.every((key) => allowed.includes(key))).toBe(true);
       expect(offered).not.toContain('color');
       const before = await documentOf(page);
-      await page.getByLabel('Add style property 1', { exact: true }).selectOption('fontSize');
+      await pick(page, 'Add style property 1', 'fontSize');
       const rules = (await nodeJson(page, 'tag'))['styleWhen'];
       expect(rules).toEqual([
         {

@@ -29,7 +29,7 @@ describe('escaping', () => {
       "'-alert(1)-'",
       '</style><script>x</script>',
       '&lt;',
-      ' <b>',
+      '<b>',
     ];
     for (const payload of payloads) {
       const out = escapeText(payload);
@@ -109,7 +109,7 @@ describe('style serialization', () => {
     });
     expect(css.rejected).toEqual([]);
     expect(css.declarations).toBe(
-      'font-size:12pt;font-weight:bold;font-style:italic;font-family:"Noto Sans",sans-serif;color:#112233;background-color:#ffffff;text-align:end;line-height:1.5;letter-spacing:0.5pt;padding-block-start:1mm;padding-inline-end:2mm;padding-block-end:3mm;padding-inline-start:4mm;margin-block-start:0mm;margin-inline-end:0mm;margin-block-end:0mm;margin-inline-start:5mm;border:0.5mm dashed #000000;border-radius:2mm;opacity:0.5;direction:rtl;white-space:nowrap;overflow-wrap:anywhere;text-decoration:underline',
+      'font-size:12pt;font-weight:bold;font-style:italic;font-family:"Noto Sans",Arial,Helvetica,sans-serif;color:#112233;background-color:#ffffff;text-align:end;line-height:1.5;letter-spacing:0.5pt;padding-block-start:1mm;padding-inline-end:2mm;padding-block-end:3mm;padding-inline-start:4mm;margin-block-start:0mm;margin-inline-end:0mm;margin-block-end:0mm;margin-inline-start:5mm;border:0.5mm dashed #000000;border-radius:2mm;opacity:0.5;direction:rtl;white-space:nowrap;overflow-wrap:anywhere;text-decoration:underline',
     );
   });
   it('drops and reports hostile or malformed values', () => {
@@ -204,4 +204,90 @@ describe('document skeleton', () => {
     for (let i = 0; i < 100; i += 1) outputs.add(render(rdt, { target: 'pdf' }).html);
     expect(outputs.size).toBe(1);
   });
+});
+
+describe('shared class names across body, header and footer', () => {
+  const template = {
+    schemaVersion: '1.0.0',
+    page: {
+      header: {
+        height: 10,
+        children: [{ id: 'h', type: 'text', content: ['H'], style: { color: '#ff0000' } }],
+      },
+      footer: {
+        height: 10,
+        children: [{ id: 'f', type: 'text', content: ['F'], style: { color: '#00ff00' } }],
+      },
+    },
+    body: [
+      { id: 'b', type: 'text', content: ['B'], style: { color: '#0000ff' } },
+      { id: 'b2', type: 'text', content: ['B2'], style: { fontSize: 14 } },
+    ],
+  };
+
+  function ruleFor(html: string, id: string): string {
+    const element = new RegExp(`class="([^"]*)" data-ds-id="${id}"`).exec(html);
+    const classes = (element?.[1] ?? '').split(' ');
+    const rules = classes.flatMap((name) => {
+      const found = new RegExp(`\\.${name}\\{([^}]*)\\}`).exec(html);
+      return found === null ? [] : [found[1] ?? ''];
+    });
+    return rules.join(';');
+  }
+
+  for (const target of ['screen', 'print'] as const) {
+    it(`gives header, body and footer elements their own styles in the ${target} target`, () => {
+      const compiled = compile({ template, data: {} });
+      if (compiled.tree === undefined) throw new Error('did not compile');
+      const html = render(compiled.tree, { target }).html;
+      expect(ruleFor(html, 'h')).toContain('color:#ff0000');
+      expect(ruleFor(html, 'b')).toContain('color:#0000ff');
+      expect(ruleFor(html, 'f')).toContain('color:#00ff00');
+      expect(ruleFor(html, 'b2')).toContain('font-size:14pt');
+      const definitions = [...html.matchAll(/\.(ds-c[0-9a-z]+)\{/g)].map((match) => match[1]);
+      expect(new Set(definitions).size).toBe(definitions.length);
+    });
+  }
+
+  it('keeps header and footer class names apart in the pdf templates', () => {
+    const compiled = compile({ template, data: {} });
+    if (compiled.tree === undefined) throw new Error('did not compile');
+    const layout = render(compiled.tree, { target: 'pdf' }).pdf;
+    const names = (html: string | undefined): string[] =>
+      [...(html ?? '').matchAll(/\.(ds-[a-z]+[0-9a-z]*)\{/g)].map((match) => match[1] ?? '');
+    const header = names(layout?.headerTemplate).filter((name) => name !== 'ds-tpl');
+    const footer = names(layout?.footerTemplate).filter((name) => name !== 'ds-tpl');
+    expect(header.length).toBeGreaterThan(0);
+    expect(footer.length).toBeGreaterThan(0);
+    expect(header.filter((name) => footer.includes(name))).toEqual([]);
+    expect(layout?.headerTemplate).toContain('color:#ff0000');
+    expect(layout?.footerTemplate).toContain('color:#00ff00');
+  });
+});
+
+describe('page number element', () => {
+  for (const target of ['screen', 'pdf'] as const) {
+    it(`is a block element so alignment applies in the ${target} target`, () => {
+      const compiled = compile({
+        template: {
+          schemaVersion: '1.0.0',
+          page: {
+            footer: {
+              height: 10,
+              children: [
+                { id: 'pn', type: 'pageNumber', format: 'Page {n}', style: { textAlign: 'end' } },
+              ],
+            },
+          },
+          body: [{ id: 't', type: 'text', content: ['x'] }],
+        },
+        data: {},
+      });
+      if (compiled.tree === undefined) throw new Error('did not compile');
+      const result = render(compiled.tree, { target });
+      const html = target === 'pdf' ? (result.pdf?.footerTemplate ?? '') : result.html;
+      expect(html).toMatch(/<div class="ds-pagenumber [^"]*" data-ds-id="pn">/);
+      expect(html).toContain('text-align:end');
+    });
+  }
 });

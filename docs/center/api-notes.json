@@ -1,0 +1,744 @@
+{
+  "defaults": {
+    "core": "Never throws for JSON input. Problems are returned as diagnostics with a code, a severity and a JSON Pointer path.",
+    "render": "Never throws. Problems are returned as diagnostics.",
+    "pdf": "Never throws. Failures are returned as diagnostics.",
+    "designer": "Pure functions return result objects with ok, reason and diagnostics instead of throwing.",
+    "server": "Storage and service functions return failure results instead of throwing."
+  },
+  "modules": {
+    "core": {
+      "appendPointer": {
+        "purpose": "Appends one property name or array index to a JSON Pointer, escaping the segment."
+      },
+      "APPLICATION_CONFIG_SCHEMA": {
+        "purpose": "The JSON Schema that validates application configuration passed to resolveConfig."
+      },
+      "BUILTIN_TYPES": {
+        "purpose": "The built-in node type names registered by createDefaultRegistry."
+      },
+      "builtinDefinitions": {
+        "purpose": "Returns a fresh list of the built-in component definitions."
+      },
+      "canonicalize": {
+        "purpose": "Serializes JSON to a stable canonical string with sorted keys, so equal values give equal text."
+      },
+      "canonicalizeTo": {
+        "purpose": "Streams the canonical form of a JSON value into a sink function instead of building one string."
+      },
+      "checkBindings": {
+        "purpose": "Compares the data paths used by a template with a data schema and returns advisory warnings.",
+        "example": "schema-validation"
+      },
+      "checkJsonData": {
+        "purpose": "Checks that data is plain JSON within the size limits and reports problems with JSON Pointers."
+      },
+      "cloneJson": {
+        "purpose": "Deep copies a JSON value."
+      },
+      "closestName": {
+        "purpose": "Finds the candidate name nearest to a misspelled one, used for did-you-mean hints."
+      },
+      "compareVersions": {
+        "purpose": "Orders two parsed schema versions; returns a negative, zero or positive number."
+      },
+      "compile": {
+        "purpose": "Runs the whole pipeline (migrate, validate, configure, expand components, bind data) and returns the resolved document tree with diagnostics.",
+        "example": "quick-start",
+        "errors": "Never throws. A template that cannot be used returns `tree: undefined` and error diagnostics."
+      },
+      "compileLocks": {
+        "purpose": "Compiles lock patterns into a matcher for configuration paths that must stay read only."
+      },
+      "CORE_MODULE_ID": {
+        "purpose": "The identifier of the core module, used by the dependency boundary tests."
+      },
+      "createBinder": {
+        "purpose": "Creates a binder that turns expressions into text, collections and conditions under a missing-data policy.",
+        "example": "binding"
+      },
+      "createCfworkerValidator": {
+        "purpose": "Creates the default JSON Schema validator adapter used by structural validation."
+      },
+      "createCollector": {
+        "purpose": "Creates a bounded diagnostic collector that stops adding entries at the given maximum."
+      },
+      "createDefaultRegistry": {
+        "purpose": "Creates a registry holding all built-in component definitions.",
+        "example": "registry"
+      },
+      "createDiagnostic": {
+        "purpose": "Builds a diagnostic object with a code, severity, message and JSON Pointer path."
+      },
+      "createEvaluator": {
+        "purpose": "Creates a reusable expression evaluator that can be called many times, for example once per table row.",
+        "example": "expressions"
+      },
+      "createFormatterRegistry": {
+        "purpose": "Creates the formatter map with the built-in date, number, currency, percent and boolean formatters for a locale.",
+        "example": "formatters",
+        "errors": "Never throws. An invalid locale makes a formatter return undefined."
+      },
+      "createItemCursor": {
+        "purpose": "Creates a cursor that yields the scope of each row of a collection while reusing one scope object."
+      },
+      "createMigrationRegistry": {
+        "purpose": "Creates a registry of migrations that upgrade templates between schema versions.",
+        "example": "migrations"
+      },
+      "createRegistry": {
+        "purpose": "Creates an empty component registry."
+      },
+      "createStyleResolver": {
+        "purpose": "Creates a resolver that turns template styles, tokens and themes into resolved style values."
+      },
+      "DEFAULT_LIMITS": {
+        "purpose": "The default resource limits applied by every core function."
+      },
+      "DEFAULT_PLACEHOLDER": {
+        "purpose": "The text shown for missing data under the placeholder policy, a single hyphen."
+      },
+      "DIAGNOSTIC_CODES": {
+        "purpose": "The closed list of diagnostic codes the engine can produce."
+      },
+      "EMPTY_LOCKS": {
+        "purpose": "A lock set that locks nothing."
+      },
+      "ENGINE_DEFAULTS": {
+        "purpose": "The engine default configuration values used at the bottom of the configuration cascade."
+      },
+      "enterItem": {
+        "purpose": "Creates an independent scope for one item of a collection."
+      },
+      "enterProps": {
+        "purpose": "Adds the properties passed to a reusable component to a scope."
+      },
+      "enterSection": {
+        "purpose": "Applies a section configuration (direction, tokens, style) to a configuration scope."
+      },
+      "escapePointerSegment": {
+        "purpose": "Escapes a string for use as one JSON Pointer segment."
+      },
+      "evaluateExpression": {
+        "purpose": "Evaluates one expression against a scope in a single call."
+      },
+      "expandComponents": {
+        "purpose": "Replaces component references with their pinned templates, filling slots and applying locks.",
+        "example": "reusable"
+      },
+      "EXPRESSION_FUNCTIONS": {
+        "purpose": "The closed set of expression function names with their minimum and maximum argument counts."
+      },
+      "extractDependencies": {
+        "purpose": "Lists the pinned component references a template depends on."
+      },
+      "formatVersion": {
+        "purpose": "Formats a parsed schema version as text."
+      },
+      "HASH_PREFIX": {
+        "purpose": "The prefix of content hashes, sha256:."
+      },
+      "hashTemplate": {
+        "purpose": "Returns the SHA-256 content hash of a template, or undefined if it cannot be hashed."
+      },
+      "hashValue": {
+        "purpose": "Returns the SHA-256 hash of any JSON value together with diagnostics."
+      },
+      "inferDataSchema": {
+        "purpose": "Infers a JSON Schema from sample data.",
+        "example": "schema-validation"
+      },
+      "isApplicationConfig": {
+        "purpose": "Type guard that checks application configuration against its schema."
+      },
+      "isFunctionName": {
+        "purpose": "Type guard for names in the expression function set."
+      },
+      "isJsonValue": {
+        "purpose": "Type guard for plain JSON values."
+      },
+      "isPlainObject": {
+        "purpose": "Type guard for plain objects, not arrays or class instances."
+      },
+      "isRdt": {
+        "purpose": "Type guard for a resolved document tree."
+      },
+      "isTruthy": {
+        "purpose": "Applies the expression truthiness rules: undefined, null, false, 0, empty text and empty arrays are false."
+      },
+      "isValidTemplate": {
+        "purpose": "Returns true when a value passes structural validation."
+      },
+      "LIMIT_CEILINGS": {
+        "purpose": "The absolute maximum for every limit; hosts cannot raise limits beyond these."
+      },
+      "LIMIT_NAMES": {
+        "purpose": "The names of all configurable limits."
+      },
+      "listBindingPaths": {
+        "purpose": "Lists every data path a schema describes, with its type."
+      },
+      "LOCK_PATTERN": {
+        "purpose": "The regular expression that lock patterns must match."
+      },
+      "mergeResolved": {
+        "purpose": "Merges two resolved styles, the overlay winning."
+      },
+      "mergeSchemas": {
+        "purpose": "Merges two inferred data schemas into one that accepts both."
+      },
+      "migrate": {
+        "purpose": "Upgrades a template through registered migrations to the current schema version.",
+        "example": "migrations"
+      },
+      "NODE_TYPES": {
+        "purpose": "The node type names defined by the template schema."
+      },
+      "normalizeLimits": {
+        "purpose": "Validates limit overrides and returns the effective limits, never above the ceilings.",
+        "example": "configuration"
+      },
+      "normalizeSpacing": {
+        "purpose": "Converts a spacing value (one number or four) into top, right, bottom and left values."
+      },
+      "parseComponentRef": {
+        "purpose": "Parses a component reference of the form name@major.minor.patch."
+      },
+      "parseExpression": {
+        "purpose": "Validates an untrusted expression once and returns the parsed form with diagnostics.",
+        "example": "expressions"
+      },
+      "parsePointer": {
+        "purpose": "Splits a JSON Pointer into segments, or returns undefined when it is malformed."
+      },
+      "parseVersion": {
+        "purpose": "Parses a semantic version string into its parts, or returns undefined."
+      },
+      "RDT_VERSION": {
+        "purpose": "The version of the resolved document tree contract, 1."
+      },
+      "registerComponent": {
+        "purpose": "Adds a component definition to a registry and reports invalid or duplicate registrations.",
+        "example": "registry"
+      },
+      "registerFormatter": {
+        "purpose": "Adds a custom formatter to a formatter map; returns a diagnostic for a bad or duplicate name.",
+        "example": "formatters"
+      },
+      "resolveColorValue": {
+        "purpose": "Resolves a color value, including token references, to a final color string."
+      },
+      "resolveConfig": {
+        "purpose": "Resolves the configuration cascade (engine, application, template, section) into effective values."
+      },
+      "resolvePageDimensions": {
+        "purpose": "Returns the page width and height in millimetres for a size and orientation."
+      },
+      "resolveSchemaPath": {
+        "purpose": "Looks up the schema node for a dotted data path."
+      },
+      "resolveSegments": {
+        "purpose": "Looks up the schema node for a list of path segments."
+      },
+      "resolveStyleLayer": {
+        "purpose": "Resolves one style object into validated style values."
+      },
+      "rootScope": {
+        "purpose": "Creates the top expression scope from data and optional component props."
+      },
+      "Sha256": {
+        "purpose": "Incremental SHA-256 hasher implemented without platform APIs so core runs everywhere."
+      },
+      "sha256Hex": {
+        "purpose": "Returns the SHA-256 digest of a text as lowercase hexadecimal."
+      },
+      "TEMPLATE_SCHEMA": {
+        "purpose": "The JSON Schema (2020-12) for templates."
+      },
+      "TEMPLATE_SCHEMA_VERSION": {
+        "purpose": "The current template schema version, 1.0.0."
+      },
+      "unescapePointerSegment": {
+        "purpose": "Reverses escapePointerSegment."
+      },
+      "validateAgainst": {
+        "purpose": "Runs a validator against input after enforcing the JSON limits."
+      },
+      "validateApplicationConfig": {
+        "purpose": "Validates application configuration against its schema."
+      },
+      "validateTemplate": {
+        "purpose": "Validates a template structurally and then semantically, optionally against a data schema.",
+        "example": "schema-validation"
+      },
+      "validateTemplateSemantics": {
+        "purpose": "Runs only the semantic checks (references, scopes, expression rules) on a structurally valid template."
+      },
+      "validateTemplateStructure": {
+        "purpose": "Runs only the structural check against the template schema."
+      }
+    },
+    "render": {
+      "barcodeBars": {
+        "purpose": "Encodes text as barcode bars for code128, code39 or ean13; returns undefined when the value cannot be encoded."
+      },
+      "barcodeSvg": {
+        "purpose": "Draws barcode bars as an SVG string."
+      },
+      "base64": {
+        "purpose": "Encodes bytes as base64 text."
+      },
+      "createFontRegistry": {
+        "purpose": "Creates a registry of font faces that are embedded into rendered documents."
+      },
+      "createStyleSheet": {
+        "purpose": "Creates a stylesheet builder that turns style declarations into short class names."
+      },
+      "DEFAULT_MAX_IMAGE_BYTES": {
+        "purpose": "The default maximum size of one embedded image."
+      },
+      "encodeQr": {
+        "purpose": "Encodes text as a QR symbol; returns undefined for empty or too long text."
+      },
+      "escapeHtml": {
+        "purpose": "Escapes text for use in an HTML attribute."
+      },
+      "escapeText": {
+        "purpose": "Escapes text for use as HTML content."
+      },
+      "fontFaceCss": {
+        "purpose": "Builds the CSS font-face rules for the families a document uses."
+      },
+      "imageSource": {
+        "purpose": "Resolves an image reference through an asset resolver into a data URI, checking size and type."
+      },
+      "matchesMime": {
+        "purpose": "Checks that image bytes really are the declared media type."
+      },
+      "MAX_FONT_BYTES": {
+        "purpose": "The maximum size of one font file."
+      },
+      "QR_MAX_BYTES": {
+        "purpose": "The maximum number of bytes a QR symbol can hold in this implementation."
+      },
+      "qrSvg": {
+        "purpose": "Draws a QR symbol as an SVG string."
+      },
+      "render": {
+        "purpose": "Renders a resolved document tree to HTML and CSS for the screen, print or pdf target.",
+        "example": "render-html"
+      },
+      "RENDER_DEPENDS_ON": {
+        "purpose": "Declares that render depends only on core."
+      },
+      "RENDER_MODULE_ID": {
+        "purpose": "The identifier of the render module."
+      },
+      "styleCss": {
+        "purpose": "Converts a resolved style into whitelisted CSS declarations."
+      }
+    },
+    "pdf": {
+      "createPdfClient": {
+        "purpose": "Creates a browser-safe client that posts a resolved tree to a PDF service and returns the PDF bytes.",
+        "example": "pdf-client",
+        "errors": "render never throws. Failures are returned as { ok: false, status, diagnostics } and remote error text never reaches the caller."
+      },
+      "MAX_TIMEOUT_MS": {
+        "purpose": "The largest per-request timeout a PDF request may ask for."
+      },
+      "MIN_TIMEOUT_MS": {
+        "purpose": "The smallest per-request timeout a PDF request may ask for."
+      },
+      "PDF_DEPENDS_ON": {
+        "purpose": "Declares that pdf depends only on core."
+      },
+      "PDF_MODULE_ID": {
+        "purpose": "The identifier of the pdf module."
+      },
+      "validatePdfRequest": {
+        "purpose": "Validates a PDF request body and returns the typed request with diagnostics."
+      }
+    },
+    "designer": {
+      "addArg": {
+        "purpose": "Adds an argument to the function call at a position inside an expression and returns the edited expression."
+      },
+      "addImport": {
+        "purpose": "Adds a pinned component import to a document with a unique alias."
+      },
+      "allColumns": {
+        "purpose": "Returns every column of a table node, visible or not."
+      },
+      "applyOp": {
+        "purpose": "Applies one patch operation to a JSON document and returns the new document or an error."
+      },
+      "applyPatch": {
+        "purpose": "Applies a list of patch operations to a JSON document as one unit."
+      },
+      "arityOf": {
+        "purpose": "Returns the minimum and maximum argument count of an expression function."
+      },
+      "buildCanvasHtml": {
+        "purpose": "Compiles a template with sample data and renders it to the HTML shown in the sandboxed canvas frame."
+      },
+      "buildIndex": {
+        "purpose": "Builds the index of nodes (id, type, pointer, container and position) for a document."
+      },
+      "BUILTIN_FORMATTER_DESCRIPTORS": {
+        "purpose": "Descriptors of the built-in formatters that drive the formatting editor."
+      },
+      "bumpVersion": {
+        "purpose": "Computes the next major, minor or patch version from a version text."
+      },
+      "capSample": {
+        "purpose": "Caps every collection in sample data to a number of rows for the canvas preview."
+      },
+      "columnAtPosition": {
+        "purpose": "Finds the mapped column at a position among the visible columns."
+      },
+      "COMPONENT_NAME": {
+        "purpose": "The regular expression a reusable component name must match."
+      },
+      "COMPONENT_NODE_FACTORIES": {
+        "purpose": "Node factories used in component authoring mode, including the slot node."
+      },
+      "containerPointer": {
+        "purpose": "Returns the JSON Pointer of the list a container reference points to."
+      },
+      "contentHash": {
+        "purpose": "Returns the content hash of a template used for published versions."
+      },
+      "createDataContext": {
+        "purpose": "Creates the data context (sample data, schema and diagnostics) used by the data editor and the expression editor."
+      },
+      "createEditor": {
+        "purpose": "Creates a headless editor with immutable state, commands, patch history, selection and undo and redo.",
+        "example": "headless-editor",
+        "errors": "Does not throw for an invalid template. The editor reports diagnostics and refuses commands that would make the document invalid."
+      },
+      "createMemoryLibrary": {
+        "purpose": "Creates an in-memory component library that refuses to overwrite a published version.",
+        "example": "library"
+      },
+      "declaredSlots": {
+        "purpose": "Lists the slot names a library component declares."
+      },
+      "DEFAULT_FRAME": {
+        "purpose": "The default frame (x 10, y 10, width 50, height 12 millimetres) given to a node dropped into a fixed region."
+      },
+      "DEFAULT_MESSAGES": {
+        "purpose": "The default English messages of the designer; override parts through the messages prop."
+      },
+      "DEFAULT_NODE_FACTORIES": {
+        "purpose": "The factories that create a new node for each toolbox item."
+      },
+      "defaultCall": {
+        "purpose": "Creates a function call expression with default arguments for a function name."
+      },
+      "describeFormatter": {
+        "purpose": "Returns the descriptor of a formatter by name, including host descriptors."
+      },
+      "Designer": {
+        "purpose": "The React component that renders the whole visual editor.",
+        "example": "designer-embed",
+        "errors": "Does not throw for an invalid template. A migration that is pending makes the document read only."
+      },
+      "DESIGNER_MODULE_ID": {
+        "purpose": "The identifier of the designer module."
+      },
+      "executePublish": {
+        "purpose": "Publishes a planned component version to a library and returns the outcome.",
+        "example": "library"
+      },
+      "exprAt": {
+        "purpose": "Reads the sub-expression at a position inside an expression."
+      },
+      "filterChoices": {
+        "purpose": "Filters data path suggestions by a query and a limit."
+      },
+      "findDependents": {
+        "purpose": "Lists the templates and components that depend, directly or transitively, on a component reference."
+      },
+      "FUNCTION_DESCRIPTORS": {
+        "purpose": "Descriptions of every expression function used by the expression editor."
+      },
+      "FUNCTION_GROUPS": {
+        "purpose": "The groups the expression editor offers, such as arithmetic, comparison and text."
+      },
+      "functionsIn": {
+        "purpose": "Lists the functions in one group."
+      },
+      "importsOf": {
+        "purpose": "Returns the imports array of a document."
+      },
+      "insertionIndex": {
+        "purpose": "Computes the child index at which a dropped node would be inserted for a pointer position."
+      },
+      "isDescendantOrSelf": {
+        "purpose": "Tells whether a node is the same as or inside another node."
+      },
+      "isExpr": {
+        "purpose": "Type guard for expression values."
+      },
+      "isPending": {
+        "purpose": "Tells whether a migration outcome still waits for the author to accept it."
+      },
+      "isValidExpression": {
+        "purpose": "Checks an expression with the core parser."
+      },
+      "kindOf": {
+        "purpose": "Returns whether an expression is a fixed value, a path or a call."
+      },
+      "latestVersion": {
+        "purpose": "Returns the newest version of a library component summary."
+      },
+      "libraryEntries": {
+        "purpose": "Lists the components of a library as catalog entries."
+      },
+      "libraryStore": {
+        "purpose": "Adapts a component library to the component store the compiler reads."
+      },
+      "mapRdtId": {
+        "purpose": "Maps an id in the resolved tree back to a node id in the template."
+      },
+      "moveCommandIndex": {
+        "purpose": "Adjusts a drop position into the index a move command expects."
+      },
+      "moveFrame": {
+        "purpose": "Moves a fixed-region frame by a delta, snapping to edges and centres within a tolerance in millimetres."
+      },
+      "nodeFields": {
+        "purpose": "Lists the inspector fields of a node type, derived from the template schema."
+      },
+      "nudgeFrame": {
+        "purpose": "Moves a frame one arrow-key step, or returns undefined for other keys."
+      },
+      "OF_FUNCTIONS": {
+        "purpose": "The aggregate functions that accept a per item expression."
+      },
+      "parseFieldValue": {
+        "purpose": "Parses and validates text typed into an inspector field."
+      },
+      "pathChoices": {
+        "purpose": "Lists the data paths available at a node scope for suggestions."
+      },
+      "pinStatuses": {
+        "purpose": "Reports for each pinned component reference whether a newer version exists."
+      },
+      "planCommand": {
+        "purpose": "Plans an editor command as patch operations with inverses without applying it."
+      },
+      "planInstance": {
+        "purpose": "Plans the insertion of a component instance with its props."
+      },
+      "planPublish": {
+        "purpose": "Checks a component for publishing and computes the next version, hash and dependencies.",
+        "example": "library"
+      },
+      "prepareTemplate": {
+        "purpose": "Runs migrations on a stored template before editing and reports their outcome."
+      },
+      "previewExpression": {
+        "purpose": "Evaluates an expression against sample data and returns its value, type, binding state and diagnostics."
+      },
+      "previewRepin": {
+        "purpose": "Compiles a document before and after re-pinning a component and lists new and resolved problems."
+      },
+      "propNames": {
+        "purpose": "Lists the $props names a component template uses."
+      },
+      "referencesOf": {
+        "purpose": "Lists the component references a template contains."
+      },
+      "removeArg": {
+        "purpose": "Removes an argument from the function call at a position inside an expression."
+      },
+      "repin": {
+        "purpose": "Moves one component reference to another version."
+      },
+      "repinAll": {
+        "purpose": "Moves every reference to a component to one version."
+      },
+      "replaceAt": {
+        "purpose": "Replaces the sub-expression at a position inside an expression."
+      },
+      "resizeFrame": {
+        "purpose": "Resizes a frame from a handle with snapping and a minimum size."
+      },
+      "resolveDrop": {
+        "purpose": "Resolves where a dragged node or tool would be inserted for a pointer position over the canvas."
+      },
+      "rewriteReferences": {
+        "purpose": "Rewrites component references through a mapping function."
+      },
+      "rotateFrame": {
+        "purpose": "Rotates a frame towards a pointer in fixed steps."
+      },
+      "scopeFor": {
+        "purpose": "Computes the data scope of a node for suggestions and previews."
+      },
+      "setFallback": {
+        "purpose": "Sets or clears the fallback of a path expression."
+      },
+      "setFunction": {
+        "purpose": "Changes the function of a call expression."
+      },
+      "setLiteral": {
+        "purpose": "Sets a fixed value expression."
+      },
+      "setOf": {
+        "purpose": "Sets or clears the per item expression of an aggregate call."
+      },
+      "setPath": {
+        "purpose": "Sets the data path of a path expression."
+      },
+      "slotNames": {
+        "purpose": "Lists the slot names a component template declares."
+      },
+      "snapMove": {
+        "purpose": "Snaps a moved frame to the nearest edges and centres and returns every aligned guide."
+      },
+      "snapTargetsFor": {
+        "purpose": "Collects the edge and centre coordinates of a region and its sibling frames that frames can snap to."
+      },
+      "sortVersions": {
+        "purpose": "Sorts version texts from oldest to newest."
+      },
+      "styleFields": {
+        "purpose": "Lists the inspector fields for node styles."
+      },
+      "summarize": {
+        "purpose": "Formats an evaluated value as a short text for previews."
+      },
+      "uniqueAlias": {
+        "purpose": "Picks an import alias that is not used yet."
+      },
+      "unknownPathIn": {
+        "purpose": "Tells whether an expression uses a path that is not in the data schema."
+      },
+      "unwrapCall": {
+        "purpose": "Replaces a call expression with one of its arguments."
+      },
+      "upgradeAllToLatest": {
+        "purpose": "Moves every pinned component to its latest version and counts the changes."
+      },
+      "visibleColumns": {
+        "purpose": "Returns the table columns that are visible for the current sample rows."
+      },
+      "wrapInCall": {
+        "purpose": "Wraps an expression in a function call."
+      }
+    },
+    "server": {
+      "ASSET_MIME_TYPES": {
+        "purpose": "The image media types the asset store accepts."
+      },
+      "assetResolverFor": {
+        "purpose": "Creates an asset resolver for a list of asset identifiers loaded from an asset store."
+      },
+      "checkAsset": {
+        "purpose": "Validates an asset against the storage limits and its declared media type."
+      },
+      "checkComponentName": {
+        "purpose": "Validates a reusable component name."
+      },
+      "checkId": {
+        "purpose": "Validates a storage identifier."
+      },
+      "checkPublish": {
+        "purpose": "Validates a component publish request and computes its hash."
+      },
+      "checkTemplate": {
+        "purpose": "Validates that a value is a storable JSON template within the size limit."
+      },
+      "checkVersion": {
+        "purpose": "Validates a component version text."
+      },
+      "collectImageSources": {
+        "purpose": "Lists the image references a resolved tree uses."
+      },
+      "COMPONENT_NAME": {
+        "purpose": "The regular expression a component name must match in storage."
+      },
+      "countPages": {
+        "purpose": "Counts the pages of a PDF."
+      },
+      "createFileStorage": {
+        "purpose": "Creates a storage adapter that keeps templates, components and assets as files in a directory.",
+        "errors": "Rejects when the directory cannot be prepared. Port methods return { ok: false, code, message }."
+      },
+      "createHostHandler": {
+        "purpose": "Creates the HTTP request listener for the template, component, asset and PDF routes.",
+        "example": "host-storage"
+      },
+      "createMemoryStorage": {
+        "purpose": "Creates an in-process storage adapter.",
+        "example": "host-storage"
+      },
+      "createNodeNetwork": {
+        "purpose": "Creates the network adapter the PDF service uses for approved remote images."
+      },
+      "createPdfHandler": {
+        "purpose": "Creates an HTTP request listener that serves PDF render requests."
+      },
+      "createPdfHttpServer": {
+        "purpose": "Creates an HTTP server around the PDF handler."
+      },
+      "createPdfService": {
+        "purpose": "Creates the PDF service: a Chromium-backed renderer with a queue, limits and request isolation.",
+        "example": "pdf-service",
+        "errors": "render never throws. It returns { ok: false, status, diagnostics } with 400, 413, 429, 500, 503 or 504."
+      },
+      "DEFAULT_HOST_LIMITS": {
+        "purpose": "The default limits of the host handler."
+      },
+      "DEFAULT_SERVICE_LIMITS": {
+        "purpose": "The default limits of the PDF service: concurrency, queue, timeouts and sizes."
+      },
+      "DEFAULT_STORAGE_LIMITS": {
+        "purpose": "The default limits of the storage adapters."
+      },
+      "DOCUMENT_CSP": {
+        "purpose": "The content security policy the PDF service applies to every rendered document."
+      },
+      "failure": {
+        "purpose": "Builds a failed storage result with a code and message."
+      },
+      "fetchRemoteImage": {
+        "purpose": "Fetches an https image after checking the address, port, credentials and size."
+      },
+      "isPdf": {
+        "purpose": "Checks that bytes start with the PDF signature."
+      },
+      "isPrivateAddress": {
+        "purpose": "Tells whether an address is loopback, private, link-local or otherwise not public."
+      },
+      "launchPlaywright": {
+        "purpose": "Launches Chromium through Playwright and returns the browser handle the PDF service needs.",
+        "errors": "Rejects when Playwright or Chromium is not installed or cannot start."
+      },
+      "prepareAssets": {
+        "purpose": "Builds the asset resolver for a document, including remote images the network adapter may fetch."
+      },
+      "resolverForDocument": {
+        "purpose": "Builds an asset resolver for the assets a resolved tree references."
+      },
+      "SERVER_DEPENDS_ON": {
+        "purpose": "Declares that server depends on core."
+      },
+      "SERVER_MODULE_ID": {
+        "purpose": "The identifier of the server module."
+      },
+      "sizeOf": {
+        "purpose": "Computes the serialized size of a JSON value."
+      },
+      "STORAGE_ID": {
+        "purpose": "The regular expression a storage identifier must match."
+      },
+      "success": {
+        "purpose": "Builds a successful storage result."
+      }
+    }
+  }
+}

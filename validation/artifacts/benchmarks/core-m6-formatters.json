@@ -5,27 +5,27 @@
     {
       "name": "format currency through the evaluator",
       "count": 100000,
-      "medianMs": 107.43731100000002
+      "medianMs": 135.61966200000006
     },
     {
       "name": "format number through the evaluator",
       "count": 100000,
-      "medianMs": 100.9098670000003
+      "medianMs": 125.88261000000011
     },
     {
       "name": "format percent through the evaluator",
       "count": 100000,
-      "medianMs": 97.90711100000044
+      "medianMs": 129.0919040000008
     },
     {
       "name": "format date through the evaluator",
       "count": 100000,
-      "medianMs": 158.68159100000048
+      "medianMs": 217.8769850000008
     },
     {
       "name": "format boolean through the evaluator",
       "count": 100000,
-      "medianMs": 9.838379000000714
+      "medianMs": 13.05579200000102
     }
   ]
 }

@@ -5,26 +5,26 @@
     {
       "name": "infer, default sampling (1,000 items per array)",
       "size": 100000,
-      "medianMs": 7.065335000000005,
-      "p95Ms": 7.656168999999977
+      "medianMs": 8.653365000000122,
+      "p95Ms": 12.454642999999976
     },
     {
       "name": "infer, full scan (100,000 items)",
       "size": 100000,
-      "medianMs": 708.3017530000006,
-      "p95Ms": 717.493915
+      "medianMs": 848.245774,
+      "p95Ms": 881.8018569999995
     },
     {
       "name": "list binding paths",
       "size": 1000,
-      "medianMs": 0.0028670000001511653,
-      "p95Ms": 0.006104000000050291
+      "medianMs": 0.003418000000237953,
+      "p95Ms": 0.0222860000012588
     },
     {
       "name": "check bindings on a generated template",
       "size": 1555,
-      "medianMs": 6.764291999999841,
-      "p95Ms": 10.562208999999712
+      "medianMs": 8.153394999999364,
+      "p95Ms": 14.16423500000019
     }
   ]
 }

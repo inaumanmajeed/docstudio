@@ -1,6 +1,6 @@
 # PDF client and request contract (Phase 2)
 
-Public from `docstudio/pdf`: `createPdfClient`, `validatePdfRequest`, `MIN_TIMEOUT_MS`, `MAX_TIMEOUT_MS` and the types `PdfRequest`, `PdfJobOptions`, `PdfResult`, `PdfClient`, `PdfClientOptions`, `FetchLike`, `ResponseLike`, `RequestValidation`. The module is browser safe: it imports only core, uses no Node built-ins and no Playwright, and performs network access only through the `fetch` function the host injects.
+Public from `docstudio/pdf`: `createPdfClient`, `validatePdfRequest`, `MIN_TIMEOUT_MS`, `MAX_TIMEOUT_MS` and the types `PdfRequest`, `PdfJobOptions`, `PdfResult`, `PdfClient`, `PdfClientOptions`, `FetchLike`, `ResponseLike`, `RequestValidation`. The module is browser safe: it imports only core, uses no Node built-ins and no Playwright, and performs network access only through a `fetch` function: the one the host injects, or the global `fetch` when the option is omitted.
 
 ## Wire contract
 
@@ -18,7 +18,7 @@ The tree is the output of `compile` (`rdt-and-compile.md`); compilation happens 
 ## createPdfClient
 
 ```ts
-const client = createPdfClient({ endpoint, fetch, headers?, timeoutMs?, maxRequestChars?, maxResponseBytes? });
+const client = createPdfClient({ endpoint, fetch?, headers?, timeoutMs?, maxRequestChars?, maxResponseBytes? });
 const result = await client.render({ rdt, options });
 ```
 

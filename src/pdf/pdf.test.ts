@@ -214,4 +214,35 @@ describe('client', () => {
     }).render({ rdt: rdt() });
     expect(result).toMatchObject({ ok: true, pages: undefined });
   });
+
+  it('uses the global fetch when none is given', async () => {
+    const original: unknown = Reflect.get(globalThis, 'fetch');
+    const seen: string[] = [];
+    Reflect.set(globalThis, 'fetch', (url: string) => {
+      seen.push(url);
+      return Promise.resolve(response(200, PDF, { 'x-docstudio-pages': '2' }));
+    });
+    try {
+      const result = await createPdfClient({ endpoint: 'https://example.com/pdf' }).render({
+        rdt: rdt(),
+      });
+      expect(seen).toEqual(['https://example.com/pdf']);
+      expect(result).toMatchObject({ ok: true, pages: 2 });
+    } finally {
+      Reflect.set(globalThis, 'fetch', original);
+    }
+  });
+
+  it('reports a diagnostic when there is no fetch at all', async () => {
+    const original: unknown = Reflect.get(globalThis, 'fetch');
+    Reflect.set(globalThis, 'fetch', undefined);
+    try {
+      const result = await createPdfClient({ endpoint: 'https://example.com/pdf' }).render({
+        rdt: rdt(),
+      });
+      expect(result.ok).toBe(false);
+    } finally {
+      Reflect.set(globalThis, 'fetch', original);
+    }
+  });
 });

@@ -4,6 +4,16 @@ All notable changes are recorded here. The project is unreleased; entries descri
 
 ## Unreleased
 
+### Release candidate 0.1.0
+
+- Documentation center served by the example host at `/docs`: UI architecture, user guide, developer docs and a generated API reference.
+- Tables: fixed rows, per cell, row and header formatting, table templates and a quick rows and columns setup. The data source is now optional (ADR 0039).
+- Designer: redesigned inspector with context aware sections, themed drop-down lists, switches, multi-selection with shared settings and alignment, consistent right-panel styling (ADR 0040 and 0041 raise the designer size budget).
+- Rendering fixes: class names no longer collide between body, header and footer; page numbers are block level; header and footer fonts fall back to the same sans family as the body.
+- PDF client: `fetch` is optional and defaults to the global `fetch`.
+- Medical Report Studio, an external React consumer of the packed package, with a browser workflow test.
+- MIT license, package metadata, release rehearsal and consumer audit (`pnpm run release:rehearse`).
+
 ### Phase 6: integration and production readiness
 
 - Storage ports for templates, components and assets, with memory and file system adapters and one conformance suite.

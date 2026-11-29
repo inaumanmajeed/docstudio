@@ -9,6 +9,7 @@ import { previewEnvironment, previewExpression } from './expression-preview.js';
 import { insertItem, moveItem, removeItem, replaceItem, summarizeSegment } from './list-edit.js';
 import { isJsonObject, type NodeEntry } from './model.js';
 import { StyleProps } from './StyleProps.js';
+import { IconButton } from './ui/primitives.js';
 
 function useNodeSetter(
   entry: NodeEntry,
@@ -48,51 +49,45 @@ export function SegmentsEditor(props: {
           const summary = isExpr(segment) ? summarizeSegment(segment, describeFunction) : '?';
           return (
             <li key={index} data-segment={index}>
-              <button
-                type="button"
-                className="dsd-btn dsd-chip"
-                aria-expanded={open === index}
-                aria-label={`${t.segment} ${String(index + 1)}: ${summary}`}
-                onClick={() => {
-                  setOpen(open === index ? undefined : index);
-                }}
-              >
-                {summary}
-              </button>
-              <button
-                type="button"
-                className="dsd-btn"
-                aria-label={`${t.moveUp} ${String(index + 1)}`}
-                disabled={ctx.readOnly || index === 0}
-                onClick={() => {
-                  commit(moveItem(content, index, index - 1));
-                }}
-              >
-                {t.moveUp}
-              </button>
-              <button
-                type="button"
-                className="dsd-btn"
-                aria-label={`${t.moveDown} ${String(index + 1)}`}
-                disabled={ctx.readOnly || index === content.length - 1}
-                onClick={() => {
-                  commit(moveItem(content, index, index + 1));
-                }}
-              >
-                {t.moveDown}
-              </button>
-              <button
-                type="button"
-                className="dsd-btn"
-                aria-label={`${t.remove} ${String(index + 1)}`}
-                disabled={ctx.readOnly}
-                onClick={() => {
-                  setOpen(undefined);
-                  commit(removeItem(content, index));
-                }}
-              >
-                {t.remove}
-              </button>
+              <div className="dsd-segment-row">
+                <button
+                  type="button"
+                  className="dsd-btn dsd-chip"
+                  aria-expanded={open === index}
+                  aria-label={`${t.segment} ${String(index + 1)}: ${summary}`}
+                  onClick={() => {
+                    setOpen(open === index ? undefined : index);
+                  }}
+                >
+                  {summary}
+                </button>
+                <IconButton
+                  icon="arrowUp"
+                  label={`${t.moveUp} ${String(index + 1)}`}
+                  disabled={ctx.readOnly || index === 0}
+                  onClick={() => {
+                    commit(moveItem(content, index, index - 1));
+                  }}
+                />
+                <IconButton
+                  icon="arrowDown"
+                  label={`${t.moveDown} ${String(index + 1)}`}
+                  disabled={ctx.readOnly || index === content.length - 1}
+                  onClick={() => {
+                    commit(moveItem(content, index, index + 1));
+                  }}
+                />
+                <IconButton
+                  icon="x"
+                  label={`${t.remove} ${String(index + 1)}`}
+                  tone="danger"
+                  disabled={ctx.readOnly}
+                  onClick={() => {
+                    setOpen(undefined);
+                    commit(removeItem(content, index));
+                  }}
+                />
+              </div>
               {open === index && isExpr(segment) ? (
                 <ExpressionEditor
                   label={`${t.segment} ${String(index + 1)}`}
@@ -114,26 +109,28 @@ export function SegmentsEditor(props: {
           );
         })}
       </ol>
-      <button
-        type="button"
-        className="dsd-btn"
-        disabled={ctx.readOnly}
-        onClick={() => {
-          commit(insertItem(content, 'Text'));
-        }}
-      >
-        {t.addText}
-      </button>{' '}
-      <button
-        type="button"
-        className="dsd-btn"
-        disabled={ctx.readOnly}
-        onClick={() => {
-          commit(insertItem(content, { path: pathChoices(props.scope)[0]?.path ?? 'value' }));
-        }}
-      >
-        {t.addBinding}
-      </button>
+      <div className="dsd-add-row">
+        <button
+          type="button"
+          className="dsd-btn"
+          disabled={ctx.readOnly}
+          onClick={() => {
+            commit(insertItem(content, 'Text'));
+          }}
+        >
+          {t.addText}
+        </button>
+        <button
+          type="button"
+          className="dsd-btn"
+          disabled={ctx.readOnly}
+          onClick={() => {
+            commit(insertItem(content, { path: pathChoices(props.scope)[0]?.path ?? 'value' }));
+          }}
+        >
+          {t.addBinding}
+        </button>
+      </div>
     </div>
   );
 }
