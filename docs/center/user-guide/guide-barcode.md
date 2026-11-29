@@ -14,7 +14,7 @@ Click **Barcode** in the toolbox.
 
 ## Configure
 
-In **Properties**:
+In the **Data** section (the value) and the **Barcode** section (the format):
 
 | Setting | Meaning                                                                                                                                                   |
 | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,7 +26,7 @@ Resize in a fixed region by dragging handles: the bars scale with the frame. In 
 
 ## Data binding
 
-Bind **value** to a path, for example `order.number`. The preview shows the barcode for your sample data.
+Bind **Value** to a path, for example `order.number`. The preview shows the barcode for your sample data.
 
 ## Limits
 
@@ -37,4 +37,4 @@ Bind **value** to a path, for example `order.number`. The preview shows the barc
 
 ## Example workflow
 
-Insert a barcode, set **format** to `code128`, set **value** to the path `id`, put `{ "id": "CERT-0042" }` in the sample data and resize the frame until the bars are about 15 mm high.
+Insert a barcode, set **Format** to `code128`, set **Value** to the path `id`, put `{ "id": "CERT-0042" }` in the sample data and resize the frame until the bars are about 15 mm high.

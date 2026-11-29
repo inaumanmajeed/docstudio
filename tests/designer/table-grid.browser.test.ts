@@ -149,8 +149,11 @@ describe('table rows and formatting', () => {
       await withRows(page);
       await page.getByRole('textbox', { name: 'Row 1 Cell 1', exact: true }).fill('Pen');
       await page.getByRole('textbox', { name: 'Row 2 Cell 2', exact: true }).fill('9');
-      await page.waitForFunction(() =>
-        document.querySelector('iframe')?.contentDocument?.body.textContent.includes('Pen'),
+      await page.waitForFunction(
+        () =>
+          document
+            .querySelector('iframe')
+            ?.contentDocument?.documentElement.textContent.includes('Pen') === true,
       );
       await page.getByRole('button', { name: 'Add row', exact: true }).click();
       expect(cells(await tableNode(page))).toHaveLength(3);
@@ -198,6 +201,12 @@ describe('table rows and formatting', () => {
       });
       expect(rows[1]).toMatchObject({ style: { fontStyle: 'italic' } });
       expect(node['headerStyle']).toMatchObject({ background: '#112233' });
+      await page.waitForFunction(
+        () =>
+          document
+            .querySelector('iframe')
+            ?.contentDocument?.documentElement.outerHTML.includes('#112233') === true,
+      );
       const html = await page.evaluate(
         () => document.querySelector('iframe')?.contentDocument?.documentElement.outerHTML ?? '',
       );
@@ -232,9 +241,15 @@ describe('table rows and formatting', () => {
       );
       await page
         .getByRole('group', { name: 'Cell formatting 1.1', exact: true })
-        .getByLabel('Cell', { exact: true })
-        .selectOption('calculation');
+        .getByRole('combobox', { name: 'Cell', exact: true })
+        .click();
+      await page.getByRole('option', { name: 'Calculation', exact: true }).click();
       expect(JSON.stringify((await tableNode(page))['rows'])).toContain('"expr"');
+      await page.waitForFunction(
+        () =>
+          document.querySelector('iframe')?.contentDocument?.querySelectorAll('thead th').length ===
+          2,
+      );
       expect(await frameText(page, 'thead th')).toEqual(['A', 'Column 2']);
     } finally {
       await page.close();

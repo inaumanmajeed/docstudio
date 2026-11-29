@@ -7,6 +7,7 @@ import { isExpr } from './expression-edit.js';
 import { Field } from './Field.js';
 import { isJsonObject } from './model.js';
 import { QuickStyle } from './QuickStyle.js';
+import { Select } from './ui/Select.js';
 import {
   addBodyRow,
   cellSpan,
@@ -245,27 +246,28 @@ function CellPanel(props: {
   return (
     <div className="dsd-cellpanel" role="group" aria-label={label}>
       <div className="dsd-field">
-        <label htmlFor={`${props.entryId}-mode-${String(r)}-${String(c)}`}>{t.cellContent}</label>
-        <select
-          id={`${props.entryId}-mode-${String(r)}-${String(c)}`}
+        <span className="dsd-field-label">{t.cellContent}</span>
+        <Select
+          label={t.cellContent}
           value={calculation ? 'calculation' : 'text'}
           disabled={ctx.readOnly}
-          onChange={(event) => {
+          options={[
+            { value: 'text', label: t.cellText },
+            { value: 'calculation', label: t.cellCalculation },
+          ]}
+          onChange={(next) => {
             onChange(
               setFooterCell(
                 rows,
                 r,
                 c,
-                event.target.value === 'calculation'
+                next === 'calculation'
                   ? { text: undefined, expr: { path: 'value' } }
                   : { expr: undefined, text: '' },
               ),
             );
           }}
-        >
-          <option value="text">{t.cellText}</option>
-          <option value="calculation">{t.cellCalculation}</option>
-        </select>
+        />
       </div>
       {calculation ? (
         <ExpressionEditor

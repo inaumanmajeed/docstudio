@@ -104,3 +104,21 @@ export async function waitForFrameText(page: Page, needle: string): Promise<void
     return typeof content === 'string' && content.includes(text);
   }, needle);
 }
+
+export async function pick(
+  page: Page,
+  label: string,
+  option: string | { readonly label: string },
+): Promise<void> {
+  await page.getByRole('combobox', { name: label, exact: true }).click();
+  if (typeof option === 'string') {
+    const byValue = page.locator(`[role="option"][data-value="${option}"]`);
+    if ((await byValue.count()) > 0) {
+      await byValue.click();
+      return;
+    }
+    await page.getByRole('option', { name: option, exact: true }).click();
+    return;
+  }
+  await page.getByRole('option', { name: option.label, exact: true }).click();
+}

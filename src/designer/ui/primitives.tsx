@@ -38,16 +38,25 @@ export function Segmented<T extends string>(props: {
   readonly value: T;
   readonly options: readonly SegmentOption<T>[];
   readonly onChange: (value: T) => void;
+  readonly iconOnly?: boolean;
+  readonly none?: boolean;
+  readonly disabled?: boolean;
 }): JSX.Element {
   return (
-    <div className="dsd-seg" role="radiogroup" aria-label={props.label}>
+    <div
+      className="dsd-seg"
+      role="radiogroup"
+      aria-label={props.label}
+      data-icons={props.iconOnly === true ? 'true' : undefined}
+    >
       {props.options.map((option) => (
         <button
           key={option.value}
           type="button"
           role="radio"
-          aria-checked={props.value === option.value}
+          aria-checked={props.none !== true && props.value === option.value}
           className="dsd-seg-item"
+          disabled={props.disabled}
           title={option.tip ?? option.label}
           onClick={() => {
             props.onChange(option.value);

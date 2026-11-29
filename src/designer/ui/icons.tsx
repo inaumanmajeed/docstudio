@@ -48,6 +48,20 @@ const PATHS = {
   fitWidth: 'M2 3v10M14 3v10M5 8h6M5 8l2-2M5 8l2 2M11 8 9 6M11 8l-2 2',
   fitPage: 'M4.5 2.5h7v11h-7zM2 5V2.5h2.5M14 5V2.5h-2.5',
   pdf: 'M4 2h6l3 3v9H4zM6 9h4M6 11h4',
+  alignStart: 'M2.5 3.5h11M2.5 6.5h7M2.5 9.5h11M2.5 12.5h7',
+  alignCenter: 'M2.5 3.5h11M4.5 6.5h7M2.5 9.5h11M4.5 12.5h7',
+  alignEnd: 'M2.5 3.5h11M6.5 6.5h7M2.5 9.5h11M6.5 12.5h7',
+  alignJustify: 'M2.5 3.5h11M2.5 6.5h11M2.5 9.5h11M2.5 12.5h11',
+  arrowUp: 'M8 13V3M4 7l4-4 4 4',
+  arrowDown: 'M8 3v10M4 9l4 4 4-4',
+  plus: 'M8 3v10M3 8h10',
+  copy: 'M6 6h7v7H6zM10 6V3H3v7h3',
+  trash: 'M3 4.5h10M6.5 4.5v-2h3v2M4.5 4.5l.5 9h6l.5-9M7 7v4M9 7v4',
+  wrap: 'M2.5 2.5h11v11h-11zM5.5 5.5h5v5h-5z',
+  unwrap:
+    'M2.5 2.5h3M10.5 2.5h3M2.5 13.5h3M10.5 13.5h3M2.5 2.5v3M13.5 2.5v3M2.5 13.5v-3M13.5 13.5v-3',
+  sides: 'M3 3h10v10H3zM3 6.5h10M6.5 3v10',
+  link: 'M6.5 9.5l3-3M5 8 3.5 9.5a2.1 2.1 0 0 0 3 3L8 11M11 8l1.5-1.5a2.1 2.1 0 0 0-3-3L8 5',
 } as const;
 
 export type IconName = keyof typeof PATHS;

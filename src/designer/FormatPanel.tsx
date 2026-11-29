@@ -15,6 +15,7 @@ import {
   setFormatOption,
   type FormatResult,
 } from './formatting.js';
+import { Select } from './ui/Select.js';
 
 function OptionInput(props: {
   readonly label: string;
@@ -32,8 +33,8 @@ function OptionInput(props: {
   }, [shown]);
   if (props.option.kind === 'select') {
     return (
-      <select
-        aria-label={props.label}
+      <Select
+        label={props.label}
         value={
           shown === ''
             ? props.option.fallback === undefined
@@ -42,16 +43,11 @@ function OptionInput(props: {
             : shown
         }
         disabled={props.disabled}
-        onChange={(event) => {
-          props.onCommit(event.target.value);
+        options={(props.option.options ?? []).map((entry) => ({ value: entry, label: entry }))}
+        onChange={(next) => {
+          props.onCommit(next);
         }}
-      >
-        {(props.option.options ?? []).map((entry) => (
-          <option key={entry} value={entry}>
-            {entry}
-          </option>
-        ))}
-      </select>
+      />
     );
   }
   return (
@@ -99,44 +95,36 @@ export function FormatPanel(props: {
   if (call === undefined) {
     return (
       <div className="dsd-format">
-        <select
-          aria-label={`${props.label}: ${t.formatAs}`}
+        <Select
+          label={`${props.label}: ${t.formatAs}`}
           value=""
+          placeholder={t.formatAs}
           disabled={props.disabled}
-          onChange={(event) => {
-            const chosen = descriptors.find((entry) => entry.name === event.target.value);
+          options={descriptors.map((entry) => ({ value: entry.name, label: entry.label }))}
+          onChange={(next) => {
+            const chosen = descriptors.find((entry) => entry.name === next);
             if (chosen !== undefined) report(applyFormat(props.value, chosen));
           }}
-        >
-          <option value="">{t.formatAs}</option>
-          {descriptors.map((entry) => (
-            <option key={entry.name} value={entry.name}>
-              {entry.label}
-            </option>
-          ))}
-        </select>
+        />
       </div>
     );
   }
   const descriptor = describeFormatter(call.name, ctx.formatterDescriptors);
   return (
     <div className="dsd-format" role="group" aria-label={`${props.label}: ${t.formatter}`}>
-      <select
-        aria-label={`${props.label}: ${t.formatter}`}
+      <Select
+        label={`${props.label}: ${t.formatter}`}
         value={call.name}
         disabled={props.disabled}
-        onChange={(event) => {
-          const chosen = descriptors.find((entry) => entry.name === event.target.value);
+        options={[
+          ...(descriptor === undefined ? [{ value: call.name, label: call.name }] : []),
+          ...descriptors.map((entry) => ({ value: entry.name, label: entry.label })),
+        ]}
+        onChange={(next) => {
+          const chosen = descriptors.find((entry) => entry.name === next);
           if (chosen !== undefined) report(changeFormatter(call, chosen));
         }}
-      >
-        {descriptor === undefined ? <option value={call.name}>{call.name}</option> : null}
-        {descriptors.map((entry) => (
-          <option key={entry.name} value={entry.name}>
-            {entry.label}
-          </option>
-        ))}
-      </select>
+      />
       {descriptor === undefined ? (
         <small>{t.noDescriptor}</small>
       ) : (

@@ -14,8 +14,8 @@ The QR code or barcode area is empty and the Problems tab shows `INVALID_RDT`.
 
 ## Diagnose
 
-1. Read the preview under the **value** expression: it shows the value that will be encoded.
-2. Check the format in **Properties**.
+1. Read the preview under the **Value** expression: it shows the value that will be encoded.
+2. Check the format in the **Barcode** section.
 3. Use the Problems tab message, which names the element.
 
 ## Solution

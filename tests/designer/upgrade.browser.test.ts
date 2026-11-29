@@ -1,6 +1,6 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { launch, openDesigner, waitForFrameText } from './support.js';
+import { launch, openDesigner, waitForFrameText, pick } from './support.js';
 
 function card(extra: unknown[], slot: string): unknown {
   return {
@@ -122,7 +122,7 @@ describe('pinned components', () => {
     const page = await open();
     try {
       const before = await documentOf(page);
-      await page.getByLabel('card Target version', { exact: true }).selectOption('2.0.0');
+      await pick(page, 'card Target version', '2.0.0');
       await page.getByRole('button', { name: 'Preview impact card@1.0.0', exact: true }).click();
       await expect(page.getByTestId('impact-before').textContent()).resolves.toBe('0');
       await expect(page.getByTestId('impact-after').textContent()).resolves.not.toBe('0');
@@ -139,7 +139,7 @@ describe('pinned components', () => {
     const page = await open();
     try {
       const original = await documentOf(page);
-      await page.getByLabel('card Target version', { exact: true }).selectOption('1.1.0');
+      await pick(page, 'card Target version', '1.1.0');
       await page.getByRole('button', { name: 'Upgrade card@1.0.0', exact: true }).click();
       const upgraded = await refs(page);
       expect(upgraded).toEqual(['badge@1.0.0', 'card@1.1.0']);
@@ -156,11 +156,11 @@ describe('pinned components', () => {
     const page = await open();
     try {
       const original = await documentOf(page);
-      await page.getByLabel('card Target version', { exact: true }).selectOption('1.1.0');
+      await pick(page, 'card Target version', '1.1.0');
       await page.getByRole('button', { name: 'Move all pins card', exact: true }).click();
       expect(await refs(page)).toEqual(['badge@1.0.0', 'card@1.1.0']);
       await waitForFrameText(page, 'Version 1.1 note');
-      await page.getByLabel('card Target version', { exact: true }).selectOption('1.0.0');
+      await pick(page, 'card Target version', '1.0.0');
       await page.getByRole('button', { name: 'Roll back card@1.1.0', exact: true }).click();
       expect(await refs(page)).toEqual(['badge@1.0.0', 'card@1.0.0']);
       expect(await documentOf(page)).toBe(original);
@@ -225,7 +225,7 @@ describe('dependents', () => {
     try {
       await page.getByRole('tab', { name: 'Library' }).click();
       await page.getByLabel('Component name', { exact: true }).fill('card');
-      await page.getByLabel('Version change', { exact: true }).selectOption('major');
+      await pick(page, 'Version change', 'major');
       await page.getByRole('button', { name: 'Check', exact: true }).click();
       await expect(page.getByTestId('plan-version').textContent()).resolves.toBe('2.0.0');
       await expect(page.getByTestId('plan-dependents').textContent()).resolves.toBe('3');

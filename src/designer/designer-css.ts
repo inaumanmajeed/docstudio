@@ -1,3 +1,5 @@
+import { INSPECTOR_CSS } from './inspector-css.js';
+
 const TOKENS = `
 .dsd-root{--b:#f2f4f7;--p:#fff;--p2:#f8f9fb;--l:#e4e7ec;--ls:#d0d5dd;--t:#1d2433;--m:#667085;--f:#98a2b3;--a:#3b5bfd;--as:#2d46d1;--ao:#eef1ff;--al:#c7d0fe;--d:#d92d20;--do:#fef3f2;--w:#b54708;--wo:#fffaeb;--k:#067647;--ko:#ecfdf3;--r:6px;--sh:0 1px 2px #1018280f,0 1px 3px #1018281a;--pp:0 12px 28px -6px #10182838,0 2px 6px #10182814}
 `;
@@ -148,7 +150,7 @@ const FORMS = `
 .dsd-btnrow{~d;gap:6px;~x;margin-block:8px}
 .dsd-primary:not(:disabled){background:var(--a);border-color:var(--as);color:#fff}
 .dsd-primary:hover:not(:disabled){background:var(--as);border-color:var(--as);color:#fff}
-.dsd-primary:disabled{background:var(--p2);color:var(--f)}
+.dsd-primary:disabled{background:var(--p2);color:var(--m)}
 .dsd-alert,.dsd-error[role=alert],div.dsd-error{margin-block:8px;padding:8px 10px;border:1px solid #fda29b;~r;background:var(--do);color:var(--d);~s}
 .dsd-paths{~i;margin:6px 0;padding:0!important;~d;~k;gap:2px}
 .dsd-diag .dsd-btn{min-height:20px;padding:0 8px;~z;text-transform:capitalize}
@@ -168,15 +170,6 @@ const FORMS = `
 .dsd-group-head{~d;~a;gap:6px;width:100%;padding:9px 12px;border:0;background:transparent;~t;font:inherit;~s;~m;text-align:start;~u}
 .dsd-group-head .dsd-icon{~c}
 .dsd-group-body{padding:2px 12px 12px}
-.dsd-field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;~a;margin-block-end:10px}
-.dsd-field>span:first-child,.dsd-field>label{~c;~s}
-.dsd-field input,.dsd-field select,.dsd-field textarea{width:100%}
-.dsd-field .dsd-error{grid-column:1;color:var(--d);~z}
-.dsd-identity{~d;~a;gap:8px;padding:12px;~e;~h}
-.dsd-identity strong{font-size:13px}
-.dsd-panel>.dsd-identity{margin:-12px -12px 0}
-.dsd-panel>.dsd-chip-tag{margin-inline-start:auto;padding:0 8px;border-radius:999px;~g;~c;~z;~w;line-height:18px}
-.dsd-actions{~d;~x;gap:6px;padding:10px 12px;~e;margin:0 -12px 8px}
 .dsd-json{width:100%;min-height:320px;font:12px/1.5 ui-monospace,monospace;resize:vertical;~h}
 .dsd-diag{margin:0;padding:0;~i;~d;~k;gap:6px}
 .dsd-diag li{~d;~x;gap:4px 8px;~a;padding:8px 10px;~B;~r;~h;~s}
@@ -264,7 +257,8 @@ const SHORT: Readonly<Record<string, string>> = {
   B: 'border:1px solid var(--l)',
 };
 
-export const DESIGNER_CSS = `${TOKENS}${BASE}${SHELL}${TOOLS}${CANVAS}${FORMS}`.replace(
-  /~(\w)/g,
-  (match, key: string) => SHORT[key] ?? match,
-);
+export const DESIGNER_CSS =
+  `${TOKENS}${BASE}${SHELL}${TOOLS}${CANVAS}${FORMS}${INSPECTOR_CSS}`.replace(
+    /~(\w)/g,
+    (match, key: string) => SHORT[key] ?? match,
+  );

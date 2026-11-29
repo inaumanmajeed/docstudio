@@ -37,6 +37,7 @@ import {
 import type { ExpressionMessages } from './messages.js';
 import { FormatPanel } from './FormatPanel.js';
 import { PathPicker } from './PathPicker.js';
+import { Select } from './ui/Select.js';
 
 type LiteralType = 'text' | 'number' | 'boolean' | 'empty';
 
@@ -87,25 +88,22 @@ function FunctionSelect(props: {
   readonly onPick: (name: string) => void;
 }): React.JSX.Element {
   return (
-    <select
-      aria-label={props.label}
+    <Select
+      label={props.label}
       value={props.value}
       disabled={props.disabled}
-      onChange={(event) => {
-        if (event.target.value !== '') props.onPick(event.target.value);
+      {...(props.placeholder === undefined ? {} : { placeholder: props.placeholder })}
+      options={FUNCTION_GROUPS.flatMap((group) =>
+        functionsIn(group).map((name) => ({
+          value: name,
+          label: FUNCTION_DESCRIPTORS[name].label,
+          group: props.t.groups[group] ?? group,
+        })),
+      )}
+      onChange={(next) => {
+        if (next !== '') props.onPick(next);
       }}
-    >
-      {props.placeholder === undefined ? null : <option value="">{props.placeholder}</option>}
-      {FUNCTION_GROUPS.map((group) => (
-        <optgroup key={group} label={props.t.groups[group] ?? group}>
-          {functionsIn(group).map((name) => (
-            <option key={name} value={name}>
-              {FUNCTION_DESCRIPTORS[name].label}
-            </option>
-          ))}
-        </optgroup>
-      ))}
-    </select>
+    />
   );
 }
 
@@ -175,37 +173,37 @@ function ExprNode(props: NodeProps): React.JSX.Element {
 
   return (
     <div className="dsd-expr-node">
-      <select
-        aria-label={`${label}: ${t.kind}`}
+      <Select
+        label={`${label}: ${t.kind}`}
         value={kind}
         disabled={disabled}
-        onChange={(event) => {
-          const next = event.target.value;
+        options={[
+          { value: 'literal', label: t.literal },
+          { value: 'path', label: t.path },
+          { value: 'call', label: t.call },
+        ]}
+        onChange={(next) => {
           if (next === 'literal' || next === 'path' || next === 'call') changeKind(next);
         }}
-      >
-        <option value="literal">{t.literal}</option>
-        <option value="path">{t.path}</option>
-        <option value="call">{t.call}</option>
-      </select>
+      />
       {kind === 'literal' ? (
         <>
-          <select
-            aria-label={`${label}: ${t.literalType}`}
+          <Select
+            label={`${label}: ${t.literalType}`}
             value={literalTypeOf(expr)}
             disabled={disabled}
-            onChange={(event) => {
-              const next = event.target.value;
+            options={[
+              { value: 'text', label: t.literalText },
+              { value: 'number', label: t.literalNumber },
+              { value: 'boolean', label: t.literalBoolean },
+              { value: 'empty', label: t.literalEmpty },
+            ]}
+            onChange={(next) => {
               if (next === 'text' || next === 'number' || next === 'boolean' || next === 'empty') {
                 apply(setLiteral(root, at, convertLiteral(expr, next)));
               }
             }}
-          >
-            <option value="text">{t.literalText}</option>
-            <option value="number">{t.literalNumber}</option>
-            <option value="boolean">{t.literalBoolean}</option>
-            <option value="empty">{t.literalEmpty}</option>
-          </select>
+          />
           {typeof expr === 'string' ? (
             <input
               type="text"
@@ -229,17 +227,18 @@ function ExprNode(props: NodeProps): React.JSX.Element {
             />
           ) : null}
           {typeof expr === 'boolean' ? (
-            <select
-              aria-label={`${label}: ${t.literalBoolean}`}
+            <Select
+              label={`${label}: ${t.literalBoolean}`}
               value={expr ? 'yes' : 'no'}
               disabled={disabled}
-              onChange={(event) => {
-                apply(setLiteral(root, at, event.target.value === 'yes'));
+              options={[
+                { value: 'yes', label: t.yes },
+                { value: 'no', label: t.no },
+              ]}
+              onChange={(next) => {
+                apply(setLiteral(root, at, next === 'yes'));
               }}
-            >
-              <option value="yes">{t.yes}</option>
-              <option value="no">{t.no}</option>
-            </select>
+            />
           ) : null}
         </>
       ) : null}

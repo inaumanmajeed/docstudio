@@ -14,7 +14,7 @@ Click **QR code** in the toolbox.
 
 ## Configure
 
-In **Properties**:
+In the **Data** section (the value) and the **QR code** section (the size):
 
 | Setting | Meaning                                                                                |
 | ------- | -------------------------------------------------------------------------------------- |

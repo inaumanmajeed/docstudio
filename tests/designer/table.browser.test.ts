@@ -1,7 +1,7 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { JsonValue } from '../../src/core/index.js';
-import { launch, openDesigner, waitForFrameText } from './support.js';
+import { launch, openDesigner, waitForFrameText, pick } from './support.js';
 
 const ROWS: JsonValue[] = [
   { name: 'A', price: 10, qty: 2 },
@@ -85,7 +85,7 @@ describe('table columns', () => {
     try {
       await page.getByLabel('Column 1 Header', { exact: true }).fill('Item');
       await expect.poll(() => headers(page)).toEqual(['Item', 'Price', 'Qty']);
-      await page.getByLabel('Column 1 Width mode', { exact: true }).selectOption('fixed');
+      await pick(page, 'Column 1 Width mode', 'fixed');
       expect(JSON.stringify((await table(page))['columns'])).toContain(
         '"width":{"mode":"fixed","value":30}',
       );
@@ -93,9 +93,9 @@ describe('table columns', () => {
       expect(JSON.stringify((await table(page))['columns'])).toContain(
         '"width":{"mode":"fixed","value":45}',
       );
-      await page.getByLabel('Column 1 Alignment', { exact: true }).selectOption('center');
+      await pick(page, 'Column 1 Alignment', 'center');
       expect(JSON.stringify((await table(page))['columns'])).toContain('"align":"center"');
-      await page.getByLabel('Column 1 Width mode', { exact: true }).selectOption('auto');
+      await pick(page, 'Column 1 Width mode', 'auto');
       expect(JSON.stringify((await table(page))['columns'])).toContain('"width":{"mode":"auto"}');
     } finally {
       await page.close();
@@ -184,23 +184,13 @@ describe('table columns', () => {
       await page.getByText('More options 3', { exact: true }).click();
       await page.getByRole('button', { name: 'Add visibility condition 3', exact: true }).click();
       expect(JSON.stringify((await table(page))['columns'])).toContain('"visible":true');
-      await page
-        .getByLabel('Column 3 Visible when: Value kind', { exact: true })
-        .selectOption('call');
-      await page.getByLabel('Column 3 Visible when: Function', { exact: true }).selectOption('gt');
-      await page
-        .getByLabel('Column 3 Visible when Argument 2: Type of fixed value', { exact: true })
-        .selectOption('number');
+      await pick(page, 'Column 3 Visible when: Value kind', 'call');
+      await pick(page, 'Column 3 Visible when: Function', 'gt');
+      await pick(page, 'Column 3 Visible when Argument 2: Type of fixed value', 'number');
       await page.getByLabel('Column 3 Visible when Argument 2: Number', { exact: true }).fill('0');
-      await page
-        .getByLabel('Column 3 Visible when Argument 1: Value kind', { exact: true })
-        .selectOption('call');
-      await page
-        .getByLabel('Column 3 Visible when Argument 1: Function', { exact: true })
-        .selectOption('count');
-      await page
-        .getByLabel('Column 3 Visible when Argument 1 Argument 1: Value kind', { exact: true })
-        .selectOption('path');
+      await pick(page, 'Column 3 Visible when Argument 1: Value kind', 'call');
+      await pick(page, 'Column 3 Visible when Argument 1: Function', 'count');
+      await pick(page, 'Column 3 Visible when Argument 1 Argument 1: Value kind', 'path');
       const combo = page.getByRole('combobox', {
         name: 'Column 3 Visible when Argument 1 Argument 1: Data path',
       });
@@ -221,15 +211,9 @@ describe('table footer', () => {
     try {
       await page.getByRole('button', { name: 'Add footer row', exact: true }).click();
       await page.getByRole('button', { name: 'Add footer cell 1', exact: true }).click();
-      await page
-        .getByLabel('Footer row 1 Footer cell 2 mode', { exact: true })
-        .selectOption('calculation');
-      await page
-        .getByLabel('Footer row 1 Footer cell 2 Aggregate', { exact: true })
-        .selectOption('sum');
-      await page
-        .getByLabel('Footer row 1 Footer cell 2 of column', { exact: true })
-        .selectOption('price');
+      await pick(page, 'Footer row 1 Footer cell 2 mode', 'calculation');
+      await pick(page, 'Footer row 1 Footer cell 2 Aggregate', 'sum');
+      await pick(page, 'Footer row 1 Footer cell 2 of column', 'price');
       expect(JSON.stringify((await table(page))['footer'])).toContain(
         '"expr":{"fn":"sum","args":[{"path":"$rows"}],"of":{"path":"price"}}',
       );
@@ -284,9 +268,9 @@ describe('table options', () => {
       expect((await table(page))['repeatHeader']).toBe(false);
       await page.getByLabel('Striped rows', { exact: true }).check();
       expect((await table(page))['zebra']).toBe(true);
-      await page.getByLabel('Row breaks', { exact: true }).selectOption('auto');
+      await pick(page, 'Row breaks', 'auto');
       expect((await table(page))['rowBreak']).toBe('auto');
-      await page.getByLabel('When there are no rows', { exact: true }).selectOption('message');
+      await pick(page, 'When there are no rows', 'message');
       await page.getByLabel('Message', { exact: true }).fill('Nothing here');
       expect(JSON.stringify((await table(page))['emptyState'])).toBe(
         '{"mode":"message","text":"Nothing here"}',
@@ -429,12 +413,8 @@ describe('large sources', () => {
         expect(Math.max(...timings)).toBeLessThan(1500);
         await page.getByRole('button', { name: 'Add footer row', exact: true }).click();
         await page.getByRole('button', { name: 'Add footer cell 1', exact: true }).click();
-        await page
-          .getByLabel('Footer row 1 Footer cell 2 mode', { exact: true })
-          .selectOption('calculation');
-        await page
-          .getByLabel('Footer row 1 Footer cell 2 of column', { exact: true })
-          .selectOption('qty');
+        await pick(page, 'Footer row 1 Footer cell 2 mode', 'calculation');
+        await pick(page, 'Footer row 1 Footer cell 2 of column', 'qty');
         await expect(page.getByTestId('expr-preview-text').last().textContent()).resolves.toBe(
           '12497500',
         );

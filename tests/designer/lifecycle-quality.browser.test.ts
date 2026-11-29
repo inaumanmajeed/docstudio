@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { launch, openDesigner, waitForFrameText } from './support.js';
+import { launch, openDesigner, waitForFrameText, pick } from './support.js';
 
 const NAMED_ROLES = new Set([
   'button',
@@ -92,7 +92,7 @@ describe.each(['ltr', 'rtl'] as const)(
         problems.push(...(await unnamed(page)).map((role) => `library:${role}`));
         await page.getByRole('button', { name: 'Used by card@1.0.0', exact: true }).click();
         await page.getByRole('button', { name: 'View card 1.1.0', exact: true }).click();
-        await page.getByLabel('card Target version', { exact: true }).selectOption('1.1.0');
+        await pick(page, 'card Target version', '1.1.0');
         await page.getByRole('button', { name: 'Preview impact card@1.0.0', exact: true }).click();
         problems.push(...(await unnamed(page)).map((role) => `library-open:${role}`));
         await page.getByRole('tab', { name: 'Inspector' }).click();
@@ -265,7 +265,7 @@ describe('performance of the lifecycle editors', () => {
         await page.getByTestId('dependents').waitFor();
         const usedMs = Date.now() - usedStart;
         const impactStart = Date.now();
-        await page.getByLabel('comp0 Target version', { exact: true }).selectOption('1.5.0');
+        await pick(page, 'comp0 Target version', '1.5.0');
         await page.getByRole('button', { name: 'Preview impact comp0@1.0.0', exact: true }).click();
         await page.getByTestId('impact').waitFor();
         const impactMs = Date.now() - impactStart;

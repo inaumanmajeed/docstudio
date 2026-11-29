@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDefaultRegistry } from '../../src/core/index.js';
 import { DEFAULT_NODE_FACTORIES } from '../../src/designer/index.js';
 import { loadTemplate } from '../../src/designer/golden.fixture.js';
-import { launch, openDesigner, openGolden, type GoldenName } from './support.js';
+import { launch, openDesigner, openGolden, pick, type GoldenName } from './support.js';
 
 const GOLDEN: readonly GoldenName[] = ['certificate', 'flow-report', 'invoice', 'rtl-statement'];
 const DOMAIN_TERMS = /patient|hospital|invoice|customer|doctor|clinic|prescription|billing/i;
@@ -226,7 +226,7 @@ describe('inspector', () => {
         globalThis.__editor?.select(['qr']);
       });
       const before = await documentOf(page);
-      const field = page.locator('.dsd-field', { hasText: /^size$/ }).locator('input');
+      const field = page.getByLabel('Size', { exact: true });
       await field.fill('not a number');
       await expect(page.locator('.dsd-field [role="alert"]').count()).resolves.toBeGreaterThan(0);
       expect(await documentOf(page)).toBe(before);
@@ -242,7 +242,8 @@ describe('inspector', () => {
         globalThis.__editor?.select(['title']);
       });
       const before = await documentOf(page);
-      const field = page.locator('.dsd-field', { hasText: /^name$/ }).locator('input');
+      await page.getByRole('button', { name: 'Advanced', exact: true }).click();
+      const field = page.getByLabel('Name', { exact: true });
       await field.click();
       await page.keyboard.type('Heading text');
       expect(await documentOf(page)).not.toBe(before);
@@ -257,7 +258,7 @@ describe('inspector', () => {
     const page = await openGolden(browser, 'invoice');
     try {
       const before = await documentOf(page);
-      const header = page.locator('.dsd-field', { hasText: /^header height$/ }).locator('input');
+      const header = page.getByLabel('Header height', { exact: true });
       await expect(header.inputValue()).resolves.toBe('15');
       await header.fill('20');
       const edited = await documentOf(page);
@@ -266,8 +267,7 @@ describe('inspector', () => {
       expect(await documentOf(page)).toBe(edited);
       expect(await page.evaluate(() => globalThis.__editor?.undo() ?? false)).toBe(true);
       expect(await documentOf(page)).toBe(before);
-      const orientation = page.getByLabel('orientation', { exact: true });
-      await orientation.selectOption('landscape');
+      await pick(page, 'Orientation', 'landscape');
       expect(at(JSON.parse(await documentOf(page)), 'config', 'page', 'orientation')).toBe(
         'landscape',
       );
@@ -285,7 +285,8 @@ describe('inspector', () => {
         globalThis.__editor?.select(['title']);
       });
       const before = await entryIds(page);
-      const field = page.locator('.dsd-field', { hasText: /^name$/ }).locator('input');
+      await page.getByRole('button', { name: 'Advanced', exact: true }).click();
+      const field = page.getByLabel('Name', { exact: true });
       await field.click();
       await page.keyboard.type('abc');
       await page.keyboard.press('Backspace');
@@ -307,7 +308,7 @@ describe('inspector', () => {
       const labels = await page.evaluate(() =>
         [...document.querySelectorAll('.dsd-field label')].map((el) => el.textContent),
       );
-      expect(labels).toContain('fontSize');
+      expect(labels).toContain('Size');
       expect(labels.filter((label) => /css|cssText|url|expression|raw/i.test(label))).toEqual([]);
     } finally {
       await page.close();

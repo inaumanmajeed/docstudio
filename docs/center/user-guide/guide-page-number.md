@@ -14,7 +14,7 @@ Click **Footer** in the Layers panel to target it, then click **Page number** in
 
 ## Configure
 
-In **Properties** set **format**. Use `{n}` for the page number and `{total}` for the page count: `Page {n} of {total}`. An empty format shows only the number.
+In the **Page number** section set **Format**. Use `{n}` for the page number and `{total}` for the page count: `Page {n} of {total}`. An empty format shows only the number.
 
 ## How it prints
 

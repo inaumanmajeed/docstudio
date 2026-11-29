@@ -15,7 +15,7 @@ The **config** setting accepts:
 ## Why use it
 
 - To mix directions in one page: an Arabic note inside an English document.
-- To group elements so you can hide them with one condition. Give the section a condition in **Logic**, and everything inside is hidden together.
+- To group elements so you can hide them with one condition. Give the section a condition in **Conditions**, and everything inside is hidden together.
 - To keep the layers tidy.
 
 ## Example

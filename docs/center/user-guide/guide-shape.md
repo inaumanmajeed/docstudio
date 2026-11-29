@@ -14,7 +14,7 @@ Click **Shape** in the toolbox.
 
 ## Configure
 
-In **Properties**:
+In the **Shape** section:
 
 | Setting     | Meaning                                  |
 | ----------- | ---------------------------------------- |
@@ -30,4 +30,4 @@ Shapes are most useful in a fixed region where you control position and size. A 
 
 ## Limits
 
-Shapes cannot contain other elements. To put text on a colored box, place the text over the shape in a fixed region and order them with **z**.
+Shapes cannot contain other elements. To put text on a colored box, place the text over the shape in a fixed region and order them with **Layer order**.

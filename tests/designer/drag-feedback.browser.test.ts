@@ -63,7 +63,7 @@ describe('toolbox drag and drop', () => {
         const inserted = await layers(page);
         expect(inserted, tool).toBeGreaterThan(before);
         await expect(page.locator('.dsd-row[aria-selected="true"]').count(), tool).resolves.toBe(1);
-        await expect(page.locator('.dsd-identity code').textContent(), tool).resolves.toContain(
+        await expect(page.locator('.dsd-insp-title code').textContent(), tool).resolves.toContain(
           tool,
         );
         await page.keyboard.press('Control+z');
@@ -151,9 +151,16 @@ describe('inspector accordions', () => {
         .locator('.dsd-group-head')
         .evaluateAll((nodes) => nodes.map((node) => node.textContent.trim()));
       expect(heads).toEqual(
-        expect.arrayContaining(['Content', 'Properties', 'Layout', 'Style', 'Logic']),
+        expect.arrayContaining([
+          'Content',
+          'Position and size',
+          'Typography',
+          'Appearance',
+          'Conditions',
+          'Advanced',
+        ]),
       );
-      const style = page.getByRole('button', { name: 'Style', exact: true });
+      const style = page.getByRole('button', { name: 'Appearance', exact: true });
       await expect(style.getAttribute('aria-expanded')).resolves.toBe('true');
       await style.click();
       await expect(style.getAttribute('aria-expanded')).resolves.toBe('false');
@@ -162,11 +169,11 @@ describe('inspector accordions', () => {
       ).resolves.toBe(true);
       await page.locator('[data-tool="divider"]').click();
       await expect(
-        page.getByRole('button', { name: 'Style', exact: true }).getAttribute('aria-expanded'),
+        page.getByRole('button', { name: 'Appearance', exact: true }).getAttribute('aria-expanded'),
       ).resolves.toBe('false');
-      await page.getByRole('button', { name: 'Style', exact: true }).click();
+      await page.getByRole('button', { name: 'Appearance', exact: true }).click();
       await expect(
-        page.getByRole('button', { name: 'Style', exact: true }).getAttribute('aria-expanded'),
+        page.getByRole('button', { name: 'Appearance', exact: true }).getAttribute('aria-expanded'),
       ).resolves.toBe('true');
     } finally {
       await page.close();

@@ -53,6 +53,7 @@ import { JsonView } from './JsonView.js';
 import { Layers, canContain, dropZone } from './Layers.js';
 import { DEFAULT_MESSAGES, typeLabel, type Messages } from './messages.js';
 import { Icon, typeIcon } from './ui/icons.js';
+import { Select } from './ui/Select.js';
 import { IconButton, Segmented } from './ui/primitives.js';
 import { isJsonObject, type ContainerRef } from './model.js';
 import type { Patch } from './json-patch.js';
@@ -428,7 +429,8 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     const typing =
       element instanceof HTMLInputElement ||
       element instanceof HTMLTextAreaElement ||
-      element instanceof HTMLSelectElement;
+      element instanceof HTMLSelectElement ||
+      (element instanceof HTMLElement && element.getAttribute('role') === 'combobox');
     const modifier = event.ctrlKey || event.metaKey;
     const key = event.key.toLowerCase();
     if (modifier && key === 'z' && !typing) {
@@ -645,20 +647,18 @@ export function Designer(props: DesignerProps): React.JSX.Element {
                   setZoom(ZOOMS.filter((z) => z < zoom).pop() ?? zoom);
                 }}
               />
-              <select
+              <Select
                 className="dsd-zoom"
-                aria-label={messages.zoom}
+                label={messages.zoom}
                 value={String(zoom)}
-                onChange={(event) => {
-                  setZoom(Number(event.target.value));
+                options={(ZOOMS.includes(zoom)
+                  ? ZOOMS
+                  : [...ZOOMS, zoom].sort((a, b) => a - b)
+                ).map((z) => ({ value: String(z), label: `${String(Math.round(z * 100))}%` }))}
+                onChange={(next) => {
+                  setZoom(Number(next));
                 }}
-              >
-                {(ZOOMS.includes(zoom) ? ZOOMS : [...ZOOMS, zoom].sort((a, b) => a - b)).map(
-                  (z) => (
-                    <option key={z} value={String(z)}>{`${String(Math.round(z * 100))}%`}</option>
-                  ),
-                )}
-              </select>
+              />
               <IconButton
                 icon="zoomIn"
                 label={ui.zoomIn}

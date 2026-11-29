@@ -1,6 +1,6 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { launch, openDesigner } from './support.js';
+import { launch, openDesigner, pick } from './support.js';
 
 const CARD_1 = {
   schemaVersion: '1.0.0',
@@ -63,7 +63,7 @@ describe('publishing', () => {
     const page = await open(CARD_EDIT);
     try {
       await page.getByLabel('Component name', { exact: true }).fill('card');
-      await page.getByLabel('Version change', { exact: true }).selectOption('minor');
+      await pick(page, 'Version change', 'minor');
       await page.getByLabel('Release notes', { exact: true }).fill('adds an extra line');
       await page.getByRole('button', { name: 'Check', exact: true }).click();
       await expect(page.getByTestId('plan-version').textContent()).resolves.toBe('1.1.0');

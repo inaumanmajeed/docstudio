@@ -10,7 +10,7 @@ Certificates, labels, forms, stamps and any design where position matters. See [
 
 ## Insert
 
-Click **Fixed region** in the toolbox. Select it and set **size** in **Properties** to `{ "w": 180, "h": 80 }` (millimetres).
+Click **Fixed region** in the toolbox. Select it and set **Region width** and **Region height** in **Layout** to 180 and 80 (millimetres).
 
 ## Put things in it
 
@@ -20,13 +20,13 @@ Select the region, then click tools in the toolbox: the elements are inserted in
 
 - Drag an element to move it. Red guides line it up with the other elements and with the region edges and center.
 - Drag handles to resize and the circle to rotate.
-- Type exact **x**, **y**, **w**, **h**, **rotate** and **z** in **Layout**.
+- Type exact **X**, **Y**, **W**, **H**, **Rotation** and **Layer order** in **Position and size**.
 
 All values are millimetres from the top-left corner of the region, also on right-to-left pages.
 
 ## Overlap and order
 
-Elements can overlap. The one later in the layer order is on top, and the **z** number can change that: a higher z is in front.
+Elements can overlap. The one later in the layer order is on top, and the **Layer order** number can change that: a higher z is in front.
 
 ## Limits
 

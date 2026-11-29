@@ -14,7 +14,7 @@ Click **Image** in the toolbox.
 
 ## Configure
 
-In **Properties**:
+In the **Image** section:
 
 | Setting | Meaning                                                                                          |
 | ------- | ------------------------------------------------------------------------------------------------ |
@@ -22,7 +22,7 @@ In **Properties**:
 | alt     | Alternative text for accessibility                                                               |
 | fit     | `contain` (whole image visible), `cover` (fills the box and crops), `fill` (stretches) or `none` |
 
-Set the size in **Layout**: width and height in millimetres, `auto` or a percentage.
+Set the size in **Position and size**: width and height in millimetres, `auto` or a percentage.
 
 ## Where images come from
 

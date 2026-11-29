@@ -10,7 +10,7 @@ A table shows a list as rows and columns. Each item of the list becomes a row an
 
 1. Provide sample data with a list, for example `{ "items": [ { "name": "Pen", "qty": 2, "price": 3.5 }, { "name": "Book", "qty": 1, "price": 12 } ] }`.
 2. Click **Table** in the toolbox. A table with starter columns is inserted.
-3. In **Properties** set **source** to the data path `items`.
+3. In the **Data** section set **Source** to the data path `items`.
 4. Open **Table options** and **Columns** in the **Content** group to shape the table.
 5. Check the canvas: one row per item.
    :::

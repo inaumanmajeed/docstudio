@@ -9,7 +9,7 @@ import {
   type JsonValue,
 } from '../../src/core/index.js';
 import { isValidExpression } from '../../src/designer/index.js';
-import { launch, openDesigner } from './support.js';
+import { launch, openDesigner, pick } from './support.js';
 
 const SAMPLE: JsonValue = {
   customer: { name: 'Ada' },
@@ -39,7 +39,7 @@ async function open(): Promise<Page> {
   await page.evaluate(() => {
     globalThis.__editor?.select(['code']);
   });
-  await page.getByLabel('value: Value kind', { exact: true }).waitFor();
+  await page.getByLabel('Value: Value kind', { exact: true }).waitFor();
   return page;
 }
 
@@ -69,9 +69,9 @@ describe('expression editor', () => {
   it('creates every function with a valid number of arguments', async () => {
     const page = await open();
     try {
-      await page.getByLabel('value: Value kind', { exact: true }).selectOption('call');
+      await pick(page, 'Value: Value kind', 'call');
       for (const name of Object.keys(EXPRESSION_FUNCTIONS)) {
-        await page.getByLabel('value: Function', { exact: true }).selectOption(name);
+        await pick(page, 'Value: Function', name);
         const value = await valueOf(page);
         expect(typeof value === 'object' && value !== null && Reflect.get(value, 'fn')).toBe(name);
         expect(isValidExpression(value), name).toBe(true);
@@ -85,14 +85,14 @@ describe('expression editor', () => {
   it('builds a calculation with a path, an aggregate and a per item part', async () => {
     const page = await open();
     try {
-      await page.getByLabel('value: Value kind', { exact: true }).selectOption('call');
-      await page.getByLabel('value: Function', { exact: true }).selectOption('sum');
-      await page.getByLabel('value Argument 1: Value kind', { exact: true }).selectOption('path');
-      const first = page.getByRole('combobox', { name: 'value Argument 1: Data path' });
+      await pick(page, 'Value: Value kind', 'call');
+      await pick(page, 'Value: Function', 'sum');
+      await pick(page, 'Value Argument 1: Value kind', 'path');
+      const first = page.getByRole('combobox', { name: 'Value Argument 1: Data path' });
       await first.fill('items');
       await first.press('Enter');
-      await page.getByLabel('value: Per item', { exact: true }).check();
-      const item = page.getByRole('combobox', { name: 'value Per item: Data path' });
+      await page.getByLabel('Value: Per item', { exact: true }).check();
+      const item = page.getByRole('combobox', { name: 'Value Per item: Data path' });
       await item.fill('price');
       await item.press('Enter');
       expect(await valueOf(page)).toEqual({
@@ -139,7 +139,7 @@ describe('expression editor', () => {
     try {
       const before = await valueOf(page);
       await page.getByRole('button', { name: 'Edit as JSON' }).click();
-      const area = page.getByLabel('value: JSON', { exact: true });
+      const area = page.getByLabel('Value: JSON', { exact: true });
       await area.fill('{"fn":"nope","args":[]}');
       await page.getByRole('button', { name: 'Apply JSON' }).click();
       await expect(page.locator('.dsd-expr [role="alert"]').textContent()).resolves.toContain(
@@ -159,13 +159,13 @@ describe('expression editor', () => {
     try {
       await setValue(page, { fn: 'sub', args: [1, 2] });
       await expect(
-        page.getByRole('button', { name: 'value: Add argument' }).isDisabled(),
+        page.getByRole('button', { name: 'Value: Add argument' }).isDisabled(),
       ).resolves.toBe(true);
       await expect(
-        page.getByRole('button', { name: 'value: Remove argument 1' }).isDisabled(),
+        page.getByRole('button', { name: 'Value: Remove argument 1' }).isDisabled(),
       ).resolves.toBe(true);
       await setValue(page, { fn: 'add', args: [1, 2] });
-      await page.getByRole('button', { name: 'value: Add argument' }).click();
+      await page.getByRole('button', { name: 'Value: Add argument' }).click();
       expect(await valueOf(page)).toEqual({ fn: 'add', args: [1, 2, null] });
     } finally {
       await page.close();
@@ -175,7 +175,7 @@ describe('expression editor', () => {
   it('coalesces typing in a fixed value into one undo step', async () => {
     const page = await open();
     try {
-      const field = page.getByLabel('value: Text', { exact: true });
+      const field = page.getByLabel('Value: Text', { exact: true });
       await field.click();
       await page.keyboard.type('Hello world');
       expect(await valueOf(page)).toBe('xHello world');
@@ -189,12 +189,12 @@ describe('expression editor', () => {
   it('is operable with the keyboard alone, including the path suggestions', async () => {
     const page = await open();
     try {
-      const kind = page.getByLabel('value: Value kind', { exact: true });
+      const kind = page.getByLabel('Value: Value kind', { exact: true });
       await kind.focus();
       await page.keyboard.press('ArrowDown');
       const changed = await valueOf(page);
       expect(typeof changed === 'object' && changed !== null && 'path' in changed).toBe(true);
-      const combo = page.getByRole('combobox', { name: 'value: Data path' });
+      const combo = page.getByRole('combobox', { name: 'Value: Data path' });
       await combo.focus();
       await page.keyboard.press('Control+a');
       await page.keyboard.type('name');
@@ -212,11 +212,11 @@ describe('expression editor', () => {
     try {
       await setValue(page, { path: 'custmer.name' });
       await expect(page.getByText('Not in the data schema').count()).resolves.toBeGreaterThan(0);
-      await page.getByLabel('value: Use a fallback', { exact: true }).check();
+      await page.getByLabel('Value: Use a fallback', { exact: true }).check();
       expect(await valueOf(page)).toEqual({ path: 'custmer.name', fallback: '' });
-      await page.getByLabel('value Fallback value: Text', { exact: true }).fill('n/a');
+      await page.getByLabel('Value Fallback value: Text', { exact: true }).fill('n/a');
       await expect(page.getByTestId('expr-preview-text').textContent()).resolves.toBe('n/a');
-      await page.getByLabel('value: Use a fallback', { exact: true }).uncheck();
+      await page.getByLabel('Value: Use a fallback', { exact: true }).uncheck();
       expect(await valueOf(page)).toEqual({ path: 'custmer.name' });
     } finally {
       await page.close();
@@ -227,10 +227,10 @@ describe('expression editor', () => {
     const page = await open();
     try {
       await setValue(page, { path: 'customer.name' });
-      await page.getByLabel('value: Wrap in function', { exact: true }).selectOption('upper');
+      await pick(page, 'Value: Wrap in function', 'upper');
       expect(await valueOf(page)).toEqual({ fn: 'upper', args: [{ path: 'customer.name' }] });
       await expect(page.getByTestId('expr-preview-text').textContent()).resolves.toBe('ADA');
-      await page.getByRole('button', { name: 'value: Remove function' }).click();
+      await page.getByRole('button', { name: 'Value: Remove function' }).click();
       expect(await valueOf(page)).toEqual({ path: 'customer.name' });
     } finally {
       await page.close();

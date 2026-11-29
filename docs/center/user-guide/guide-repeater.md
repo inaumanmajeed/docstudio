@@ -14,7 +14,7 @@ Lists that are not tabular: a card per product, a paragraph per allergy, a block
 
 1. Provide sample data with a list, for example `{ "allergies": [ { "name": "Pollen" }, { "name": "Latex" } ] }`.
 2. Click **Repeater** in the toolbox.
-3. In **Properties** set **source** to the data path `allergies`. A line shows how many rows the sample has.
+3. In the **Data** section set **Source** to the data path `allergies`. A line shows how many rows the sample has.
 4. Select the repeater and click **Text**. The text is inserted inside the repeater.
 5. Bind the text to the path `name`. Inside a repeater paths start at the current item.
    :::

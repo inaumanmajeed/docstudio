@@ -1,6 +1,6 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { launch, openGolden, openDesigner } from './support.js';
+import { launch, openGolden, openDesigner, pick } from './support.js';
 import { loadData, loadTemplate } from '../../src/designer/golden.fixture.js';
 
 const PX_PER_MM = 96 / 25.4;
@@ -53,7 +53,7 @@ async function stableBox(
 }
 
 async function setZoom(page: Page, value: string): Promise<void> {
-  await page.getByLabel('Zoom', { exact: true }).selectOption(value);
+  await pick(page, 'Zoom', value);
   await page.waitForFunction(
     (expected) =>
       document.querySelector('[data-testid="ruler-x"]')?.getAttribute('data-zoom') === expected,

@@ -1,6 +1,6 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { launch, openDesigner, waitForFrameText } from './support.js';
+import { launch, openDesigner, waitForFrameText, pick } from './support.js';
 
 const CARD_1 = {
   schemaVersion: '1.0.0',
@@ -98,13 +98,12 @@ describe('library panel', () => {
     try {
       const names = await page.locator('[data-component] strong').allTextContents();
       expect(names).toEqual(['badge', 'card']);
-      await expect(page.getByLabel('card Version', { exact: true }).inputValue()).resolves.toBe(
-        '1.1.0',
-      );
-      const options = await page
-        .getByLabel('card Version', { exact: true })
-        .locator('option')
-        .allTextContents();
+      await expect(
+        page.getByLabel('card Version', { exact: true }).getAttribute('data-value'),
+      ).resolves.toBe('1.1.0');
+      await page.getByRole('combobox', { name: 'card Version', exact: true }).click();
+      const options = await page.locator('[role="listbox"] [role="option"]').allTextContents();
+      await page.keyboard.press('Escape');
       expect(options).toEqual(['1.1.0', '1.0.0']);
       await page.getByLabel('Search components', { exact: true }).fill('zzz');
       await expect(page.getByText('No components in the library').count()).resolves.toBe(1);
@@ -137,7 +136,7 @@ describe('component instances', () => {
   it('pins the chosen older version and keeps a single import when inserted twice', async () => {
     const page = await open();
     try {
-      await page.getByLabel('card Version', { exact: true }).selectOption('1.0.0');
+      await pick(page, 'card Version', '1.0.0');
       await page.getByRole('button', { name: 'Insert card', exact: true }).click();
       await page.getByRole('button', { name: 'Insert card', exact: true }).click();
       expect((await nodeOf(page, 'card-1'))['ref']).toBe('card@1.0.0');
@@ -163,7 +162,7 @@ describe('component instances', () => {
       await waitForFrameText(page, 'Hello props');
       await page.getByRole('button', { name: 'Remove property title', exact: true }).click();
       expect((await nodeOf(page, 'card-1'))['props']).toEqual({});
-      await page.getByLabel('Add property: Used properties', { exact: true }).selectOption('title');
+      await pick(page, 'Add property: Used properties', 'title');
       expect((await nodeOf(page, 'card-1'))['props']).toEqual({ title: '' });
     } finally {
       await page.close();

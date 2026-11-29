@@ -33,7 +33,7 @@ const REGIONS: readonly Region[] = [
     id: 'inspector',
     label: 'Inspector',
     article: 'ui-inspector',
-    selector: '.dsd-right > section',
+    selector: '.dsd-right',
   },
 ];
 
@@ -117,7 +117,8 @@ async function main(): Promise<void> {
       readFileSync(join(root, 'tests', 'golden', 'certificate.data.json'), 'utf8'),
     );
     await loadTemplate(page, 'certificate.template.json', certificate);
-    await page.getByLabel('Zoom', { exact: true }).selectOption('0.75');
+    await page.getByRole('combobox', { name: 'Zoom', exact: true }).click();
+    await page.locator('[role="option"][data-value="0.75"]').click();
     await page.waitForTimeout(400);
     await page.locator('[data-layer="who"]').click();
     await page.waitForTimeout(500);

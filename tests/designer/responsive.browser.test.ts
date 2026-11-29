@@ -1,6 +1,6 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { launch, openDesigner } from './support.js';
+import { launch, openDesigner, pick } from './support.js';
 import { loadData, loadTemplate } from '../../src/designer/golden.fixture.js';
 
 let browser: Browser;
@@ -243,7 +243,7 @@ describe('fit modes', () => {
       const second = await metrics(page);
       expect(second.zoom).toBeLessThan(first.zoom);
       expect(second.canvasScrollX).toBe(false);
-      await page.getByLabel('Zoom', { exact: true }).selectOption('1');
+      await pick(page, 'Zoom', '1');
       await page.setViewportSize({ width: 1700, height: 900 });
       await page.waitForTimeout(400);
       expect((await metrics(page)).zoom).toBe(1);
@@ -330,7 +330,7 @@ describe('scrollbars return only when the page exceeds the canvas', () => {
       await page.waitForFunction(
         () => document.querySelector('[data-testid="ruler-x"]')?.getAttribute('data-zoom') !== '1',
       );
-      await page.getByLabel('Zoom', { exact: true }).selectOption('2');
+      await pick(page, 'Zoom', '2');
       await page.waitForTimeout(300);
       const overflow = await page.evaluate(() => {
         const canvas = document.querySelector('[data-testid="canvas"]');

@@ -5,7 +5,7 @@
 :::steps
 
 1. Select the element.
-2. In the **Logic** group click **Add condition**.
+2. In **Conditions** click **Add condition**.
 3. Build an expression that is true when the element should be shown, for example `gt(daysOverdue, 0)`.
    :::
 
@@ -15,7 +15,7 @@ Truthiness: `false`, `0`, empty text, `null`, a missing value and an empty list 
 
 ## Change the style from data
 
-In **Logic**, **Conditional styles**, click **Add rule**. A rule has a condition and a style. When the condition is true the style properties apply on top of the normal style. Use **Add style property** to choose which properties the rule sets.
+In **Conditions**, **Conditional styles**, click **Add rule**. A rule has a condition and a style. When the condition is true the style properties apply on top of the normal style. Use **Add style property** to choose which properties the rule sets.
 
 Example: show a late invoice amount in red. Condition `gt(daysOverdue, 30)`, style `color: #b42318`.
 

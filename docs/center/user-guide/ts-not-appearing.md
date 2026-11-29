@@ -16,7 +16,7 @@ You inserted an element but cannot see it on the canvas.
 ## Diagnose
 
 1. Select its row in Layers: the canvas outlines it even when it is empty.
-2. Check the **Logic** group for a condition and the **Layout** group for width, height and frame values.
+2. Check **Conditions** for a condition and **Position and size** for width, height and frame values.
 3. Open the **Problems** tab and look for warnings about the element.
 
 ## Solution
