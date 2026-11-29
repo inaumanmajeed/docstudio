@@ -37,11 +37,11 @@ The canvas compiles with the limits of the editor, so a host that raises `maxTem
 
 The template is compiled with the sample data and rendered by `render` into a sandboxed `iframe` (`sandbox="allow-same-origin"`, a restrictive `csp`, no scripts, not in the tab order). The designer never produces document markup itself; a test fails if it imports another markup route. The overlay sits in the host document and is positioned from `getBoundingClientRect` of elements found through `data-ds-id`, so overlay rectangles match element geometry within one CSS pixel. Edits update `srcdoc` on the same frame without remounting it. While a drag is active the frame ignores pointer events so the host keeps receiving pointer movement.
 
-Targets: `screen`, `print` and `pdf` page views. Zoom: 50% to 200%.
+Targets: `screen`, `print` and `pdf` page views. Zoom: 25% to 400% in the zoom list, 10% to 400% by wheel, with Fit width and Fit page.
 
 ## Fixed regions
 
-Frames are in millimetres from the physical left and top (ADR 0004), also on right-to-left pages. Precision is 0.1 mm. Snapping tolerance is 1.5 mm to region edges and centres and to sibling edges and centres; hold Alt to disable snapping. Rotation snaps to 15 degrees (1 degree with Shift). A frame may overshoot its region by at most 5 mm. A whole drag is one undo step; arrow keys nudge (Shift for larger steps) and coalesce into one step.
+Frames are in millimetres from the physical left and top (ADR 0004), also on right-to-left pages. Precision is 0.1 mm. Snapping tolerance is 6 screen pixels (about 1.6 mm at 100% zoom, finer when zoomed in) to region edges and centres and to sibling edges and centres, and every aligned edge or centre is shown as a red guide; hold Alt to disable snapping, press Escape to cancel a drag. Rotation snaps to 15 degrees (1 degree with Shift). A frame may overshoot its region by at most 5 mm. A whole drag is one undo step; arrow keys nudge (Shift for larger steps) and coalesce into one step.
 
 ## Keyboard
 
@@ -79,7 +79,7 @@ Chromium, headless, one run on the development machine; the tests assert the bud
 | 10,000 flat nodes       | 7.3 s | 221 ms         | 1.1 s          | 4.6 s          | 30 s, 1 s, 5 s                            |
 | 10,000 at default limit | 5.8 s | not applicable | not applicable | not applicable | refused with `LIMIT_EXCEEDED`, responsive |
 
-Size of `docstudio/designer` with React and dnd-kit external: 189,197 bytes minified, 62,419 bytes gzip, budget 215,040 and 73,728 in `scripts/size-budget.json`, enforced by `pnpm run package:check`. The core, render, pdf and root budgets are unchanged.
+Size of `docstudio/designer` with React and dnd-kit external: see `scripts/size-budget.json` for the enforced budgets (311,296 bytes minified and 99,840 bytes gzip, ADR 0036 and 0037); `pnpm run package:check` prints the current size.
 
 ## Data, expressions and tables (Phase 4)
 
@@ -140,3 +140,7 @@ The publish form checks the name, validity as a component, that every dependency
 ### Limits
 
 The library view is synchronous, so large libraries must be preloaded. Dependents scans are bounded (200,000 visited values per document, 10,000 library visits per publish check). The canvas wrapper passes only top level text, number, boolean and null sample props to the preview instance.
+
+## Interface and workspace (current)
+
+The designer shell has a toolbar, a left panel (toolbox with Content, Layout and Data accordions, and the layers tree), the canvas with millimetre rulers, and a right panel with Inspector, Data, Library (when a library is provided), JSON and Problems tabs. The inspector groups settings in accordions: Content, Properties, Layout, Style and Logic. Header, Body and Footer labels in the layers tree are insertion and drop targets. The `initialFit` prop (`'width'` or `'page'`) opens the document fitted and refits on resize until the user chooses a zoom. Below 900 px the panels become drawers. Details: the documentation center (`/docs` in the example host), UI Architecture section.

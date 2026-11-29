@@ -84,7 +84,10 @@
     "playground": "tsx examples/playground/src/server.ts",
     "host": "tsx examples/host/src/index.ts",
     "host:build": "tsx scripts/build-host.ts",
-    "bench:pdf": "tsx scripts/bench/pdf-service.ts"
+    "bench:pdf": "tsx scripts/bench/pdf-service.ts",
+    "docs:api": "tsx scripts/docs/extract-api.ts",
+    "docs:screenshots": "tsx scripts/docs/capture-screenshots.ts",
+    "docs:check": "vitest run tests/docs/docs-center.test.ts"
   },
   "devDependencies": {
     "@dnd-kit/core": "6.3.1",

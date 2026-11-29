@@ -12,7 +12,7 @@ Templates, data, assets and rich text are untrusted. The host application owns a
 | Custom components | Trusted host code in the host trust domain.                                                                                          |
 | Designer preview  | Sandboxed iframe without scripts.                                                                                                    |
 | PDF service       | Content Security Policy, request interception, non-root, no disk writes, limits on time, concurrency and queue, no payloads in logs. |
-| Distribution      | One package, no runtime dependencies, no install scripts, server entry unresolvable in browsers.                                     |
+| Distribution      | One package, one pinned runtime dependency (@cfworker/json-schema), no install scripts, server entry unresolvable in browsers.       |
 | Repository        | CI scans for secrets, enforces dependency licenses and runs a vulnerability audit.                                                   |
 
 Resource limits are part of the contract: template size, node count, repeater expansion, image size, composite depth and compile time.

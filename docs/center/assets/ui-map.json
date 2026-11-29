@@ -1,0 +1,79 @@
+{
+  "image": "ui-overview.png",
+  "width": 1440,
+  "height": 900,
+  "regions": [
+    {
+      "id": "host",
+      "label": "Application header",
+      "article": "ui-header-toolbar",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 48
+    },
+    {
+      "id": "toolbar",
+      "label": "Editor toolbar",
+      "article": "ui-header-toolbar",
+      "x": 0,
+      "y": 48,
+      "w": 1440,
+      "h": 46
+    },
+    {
+      "id": "toolbox",
+      "label": "Toolbox",
+      "article": "ui-toolbox",
+      "x": 0,
+      "y": 94,
+      "w": 264,
+      "h": 443
+    },
+    {
+      "id": "layers",
+      "label": "Layers panel",
+      "article": "ui-layers",
+      "x": 0,
+      "y": 537,
+      "w": 264,
+      "h": 363
+    },
+    {
+      "id": "ruler",
+      "label": "Rulers",
+      "article": "ui-rulers",
+      "x": 292,
+      "y": 94,
+      "w": 802,
+      "h": 22
+    },
+    {
+      "id": "canvas",
+      "label": "Canvas and document page",
+      "article": "ui-canvas",
+      "x": 451,
+      "y": 144,
+      "w": 484,
+      "h": 685
+    },
+    {
+      "id": "tabs",
+      "label": "Right panel tabs",
+      "article": "ui-inspector",
+      "x": 1100,
+      "y": 94,
+      "w": 340,
+      "h": 42
+    },
+    {
+      "id": "inspector",
+      "label": "Inspector",
+      "article": "ui-inspector",
+      "x": 1100,
+      "y": 136,
+      "w": 340,
+      "h": 1384
+    }
+  ]
+}

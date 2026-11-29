@@ -18,6 +18,8 @@ step "typecheck"
 pnpm run typecheck
 step "test"
 pnpm run test
+step "docs check"
+pnpm run docs:check
 step "build"
 pnpm run build
 step "package check"

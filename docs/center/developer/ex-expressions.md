@@ -1,0 +1,31 @@
+# Expressions, conditions, repeaters and tables
+
+## Expressions
+
+Parse once, evaluate many times. Aggregates take a per item expression in `of`.
+
+```ts file=expressions
+
+```
+
+## Conditional rendering
+
+`when` removes a node when its expression is false and `styleWhen` applies a style when a rule is true.
+
+```ts file=conditional
+
+```
+
+## Repeating groups
+
+```ts file=repeater
+
+```
+
+## Tables
+
+Columns, calculated cells, a footer total and an empty state message.
+
+```ts file=table
+
+```

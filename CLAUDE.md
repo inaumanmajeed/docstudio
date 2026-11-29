@@ -91,11 +91,15 @@ pnpm run audit:deps              dependency vulnerability audit
 - Conventional Commits, phase and development branches, `main` reserved for the published build. See `.claude/rules/git-workflow.md`.
 - Pin and lock dependencies; permissive licenses only (MIT, Apache-2.0, BSD, ISC, OFL for fonts). The published package has no runtime dependencies without an ADR.
 
+## Documentation center
+
+The product documentation lives in `docs/center/` and is served at `/docs` by the example host. Every change to a feature, a setting, a public API or the UI updates it in the same commit. Rules and checks: `.claude/rules/docs-center.md`, `pnpm run docs:check`.
+
 ## Workflow
 
 Before implementing: read the phase scope, inspect existing code, confirm the branch, review module contracts, identify tests, then make the smallest correct change.
 
-After implementing: run `pnpm run verify`, review the diff, check for unrelated changes, and commit with a Conventional Commit message.
+After implementing: update the documentation center, run `pnpm run verify`, review the diff, check for unrelated changes, and commit with a Conventional Commit message.
 
 ## Phase discipline
 
