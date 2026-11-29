@@ -41,6 +41,7 @@ export function SpacingControl(props: {
   readonly disabled: boolean;
   readonly unit: string;
   readonly placeholder?: string;
+  readonly mixed?: boolean;
   readonly onCommit: (value: JsonValue | undefined) => void;
   readonly title?: string;
 }): React.JSX.Element {
@@ -74,6 +75,7 @@ export function SpacingControl(props: {
               label={`${props.label} ${m[side] ?? side}`}
               prefix={SIDE_PREFIX[side]}
               unit={props.unit}
+              mixed={props.mixed === true}
               {...(props.placeholder === undefined ? {} : { placeholder: props.placeholder })}
               value={quad?.[index]}
               disabled={props.disabled}
@@ -92,6 +94,7 @@ export function SpacingControl(props: {
           label={`${props.label} ${m['all'] ?? ''}`}
           prefix={m['all'] ?? 'All'}
           unit={props.unit}
+          mixed={props.mixed === true}
           {...(props.placeholder === undefined ? {} : { placeholder: props.placeholder })}
           value={quad?.[0]}
           disabled={props.disabled}
@@ -125,6 +128,8 @@ export function BorderControl(props: {
   readonly value: JsonValue | undefined;
   readonly disabled: boolean;
   readonly onCommit: (value: JsonValue | undefined) => void;
+  readonly onPatch?: (key: string, value: JsonValue | undefined) => void;
+  readonly mixed?: boolean;
 }): React.JSX.Element {
   const ctx = useDesigner();
   const m = ctx.messages.insp;
@@ -133,6 +138,10 @@ export function BorderControl(props: {
       ? props.value
       : {};
   const patch = (key: string, value: JsonValue | undefined): void => {
+    if (props.onPatch !== undefined) {
+      props.onPatch(key, value);
+      return;
+    }
     const next: JsonObject = {};
     for (const [name, existing] of Object.entries(current)) if (name !== key) next[name] = existing;
     if (value !== undefined) next[key] = value;
@@ -146,6 +155,7 @@ export function BorderControl(props: {
           label={m['borderWidth'] ?? 'Width'}
           unit="mm"
           value={current['width']}
+          mixed={props.mixed === true}
           disabled={props.disabled}
           onCommit={(value) => {
             patch('width', value);
@@ -155,6 +165,7 @@ export function BorderControl(props: {
           spec={STYLE_SPEC}
           label={m['borderStyle'] ?? 'Style'}
           value={current['style']}
+          mixed={props.mixed === true}
           disabled={props.disabled}
           onCommit={(value) => {
             patch('style', value);
@@ -164,6 +175,7 @@ export function BorderControl(props: {
           spec={COLOR_SPEC}
           label={m['borderColor'] ?? 'Color'}
           value={current['color']}
+          mixed={props.mixed === true}
           disabled={props.disabled}
           onCommit={(value) => {
             patch('color', value);
@@ -174,6 +186,7 @@ export function BorderControl(props: {
           label={m['borderRadius'] ?? 'Radius'}
           unit="mm"
           value={current['radius']}
+          mixed={props.mixed === true}
           disabled={props.disabled}
           onCommit={(value) => {
             patch('radius', value);

@@ -24,6 +24,7 @@ export interface FieldProps {
   readonly unit?: string;
   readonly hint?: string;
   readonly placeholder?: string;
+  readonly mixed?: boolean;
   readonly onCommit: (value: JsonValue | undefined) => void;
 }
 
@@ -91,8 +92,12 @@ function FieldBase(props: FieldProps): React.JSX.Element {
         id={id}
         label={props.label}
         value={draft}
-        allowEmpty={!spec.required}
-        {...(props.placeholder === undefined ? {} : { placeholder: props.placeholder })}
+        allowEmpty={!spec.required && props.mixed !== true}
+        {...(props.mixed === true
+          ? { placeholder: 'Mixed' }
+          : props.placeholder === undefined
+            ? {}
+            : { placeholder: props.placeholder })}
         options={(spec.options ?? []).map((option) => ({ value: option, label: option }))}
         disabled={props.disabled}
         invalid={invalid}
@@ -131,6 +136,7 @@ function FieldBase(props: FieldProps): React.JSX.Element {
           className="dsd-swatch"
           aria-label={`${props.label} picker`}
           data-empty={draft === ''}
+          data-mixed={props.mixed === true ? 'true' : undefined}
           value={
             HEX.test(draft)
               ? draft
@@ -147,7 +153,7 @@ function FieldBase(props: FieldProps): React.JSX.Element {
           {...common}
           type="text"
           spellCheck={false}
-          placeholder={props.placeholder ?? 'none'}
+          placeholder={props.mixed === true ? 'Mixed' : (props.placeholder ?? 'none')}
           value={draft}
           onChange={(event) => {
             change(event.target.value);
@@ -161,7 +167,11 @@ function FieldBase(props: FieldProps): React.JSX.Element {
         {...common}
         type="text"
         inputMode={numeric || spec.kind === 'size' ? 'decimal' : 'text'}
-        {...(props.placeholder === undefined ? {} : { placeholder: props.placeholder })}
+        {...(props.mixed === true
+          ? { placeholder: 'Mixed' }
+          : props.placeholder === undefined
+            ? {}
+            : { placeholder: props.placeholder })}
         value={draft}
         onKeyDown={
           numeric

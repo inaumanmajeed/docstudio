@@ -244,8 +244,18 @@ function LayerRow(props: {
         data-layer={node.id}
         data-condition={hiddenByCondition ? 'hidden' : undefined}
         data-region={region?.kind}
-        onClick={() => {
-          if (region === undefined) ctx.editor.select([node.id]);
+        onClick={(event) => {
+          if (region !== undefined) return;
+          if (event.shiftKey || event.metaKey || event.ctrlKey) {
+            const current = ctx.editor.getState().selection;
+            ctx.editor.select(
+              current.includes(node.id)
+                ? current.filter((item) => item !== node.id)
+                : [...current, node.id],
+            );
+          } else {
+            ctx.editor.select([node.id]);
+          }
         }}
         onKeyDown={onKeyDown}
         {...draggable.attributes}

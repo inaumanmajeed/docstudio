@@ -37,6 +37,7 @@ import {
 import type { ExpressionMessages } from './messages.js';
 import { FormatPanel } from './FormatPanel.js';
 import { PathPicker } from './PathPicker.js';
+import { SwitchRow } from './ui/primitives.js';
 import { Select } from './ui/Select.js';
 
 type LiteralType = 'text' | 'number' | 'boolean' | 'empty';
@@ -258,18 +259,15 @@ function ExprNode(props: NodeProps): React.JSX.Element {
               {t.unknownPath}
             </span>
           ) : null}
-          <label>
-            <input
-              type="checkbox"
-              aria-label={`${label}: ${t.fallback}`}
-              checked={expr.fallback !== undefined}
-              disabled={disabled}
-              onChange={(event) => {
-                apply(setFallback(root, at, event.target.checked ? '' : undefined));
-              }}
-            />
-            {t.fallback}
-          </label>
+          <SwitchRow
+            label={t.fallback}
+            ariaLabel={`${label}: ${t.fallback}`}
+            checked={expr.fallback !== undefined}
+            disabled={disabled}
+            onChange={(checked) => {
+              apply(setFallback(root, at, checked ? '' : undefined));
+            }}
+          />
           {expr.fallback !== undefined ? (
             <div className="dsd-expr-children">
               <ExprNode {...props} at={[...at, 'fallback']} label={`${label} ${t.fallbackValue}`} />
@@ -324,18 +322,15 @@ function ExprNode(props: NodeProps): React.JSX.Element {
             </button>
             {OF_FUNCTIONS.has(expr.fn) ? (
               <>
-                <label>
-                  <input
-                    type="checkbox"
-                    aria-label={`${label}: ${t.perItem}`}
-                    checked={expr.of !== undefined}
-                    disabled={disabled}
-                    onChange={(event) => {
-                      apply(setOf(root, at, event.target.checked ? { path: 'value' } : undefined));
-                    }}
-                  />
-                  {t.perItem}
-                </label>
+                <SwitchRow
+                  label={t.perItem}
+                  ariaLabel={`${label}: ${t.perItem}`}
+                  checked={expr.of !== undefined}
+                  disabled={disabled}
+                  onChange={(checked) => {
+                    apply(setOf(root, at, checked ? { path: 'value' } : undefined));
+                  }}
+                />
                 {expr.of !== undefined ? (
                   <ExprNode
                     {...props}

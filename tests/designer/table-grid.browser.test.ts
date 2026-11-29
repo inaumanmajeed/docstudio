@@ -180,14 +180,14 @@ describe('table rows and formatting', () => {
       await withRows(page);
       await page.getByRole('button', { name: 'Format cell 1.2', exact: true }).click();
       const panel = page.getByRole('group', { name: 'Cell formatting 1.2', exact: true });
-      await panel.getByLabel('Bold').check();
+      await panel.getByRole('button', { name: 'Bold', exact: true }).click();
       await panel.getByLabel('Background', { exact: true }).fill('#ffeeaa');
       await panel.getByLabel('Columns spanned', { exact: true }).fill('1');
       await page.getByRole('button', { name: 'Format row 2', exact: true }).click();
       await page
         .getByRole('group', { name: 'Row formatting 2', exact: true })
-        .getByLabel('Italic')
-        .check();
+        .getByRole('button', { name: 'Italic', exact: true })
+        .click();
       await page
         .getByRole('group', { name: 'Header row', exact: true })
         .last()

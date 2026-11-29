@@ -23,7 +23,7 @@ Children are indented under their container. A repeater shows an **Empty state**
 
 ## Selecting
 
-Click a row to select the element. The canvas outlines it, the rulers highlight its extent and the inspector shows its settings. Press Enter or Space on a focused row to select it. Shift-click on the canvas adds or removes elements from the selection.
+Click a row to select the element. Shift-click, Ctrl-click or Cmd-click adds or removes a row from the selection. The canvas outlines it, the rulers highlight its extent and the inspector shows its settings. Press Enter or Space on a focused row to select it. Shift-click on the canvas adds or removes elements from the selection.
 
 ## Reordering and moving
 

@@ -4,7 +4,7 @@
 
 Click an element on the canvas to select it. Click empty page area to clear the selection. Shift-click adds or removes an element from the selection. You can also select a layer in the Layers panel.
 
-The inspector shows settings only when exactly one element is selected. Delete, Backspace and Duplicate (Ctrl or Cmd D) act on the whole selection when it makes sense: delete works on several elements and duplicate on one.
+With several elements selected the inspector shows the shared settings, see [Inspector](article:ui-inspector#several-elements-selected). Delete, Backspace and Duplicate (Ctrl or Cmd D) act on the whole selection when it makes sense: delete works on several elements and duplicate on one.
 
 ## Two kinds of positioning
 

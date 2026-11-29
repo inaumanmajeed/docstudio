@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { ENGINE_DEFAULTS, type JsonObject, type JsonValue } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
 import {
@@ -22,7 +22,9 @@ import { TableDesigner } from './TableDesigner.js';
 import { StyleProps } from './StyleProps.js';
 import { isJsonObject, type NodeEntry } from './model.js';
 import { Icon, typeIcon } from './ui/icons.js';
-import { Group, IconButton } from './ui/primitives.js';
+import { IconButton } from './ui/primitives.js';
+import { Header, Section, useSections, valueAt, type PanelProps } from './InspectorParts.js';
+import { MultiInspector } from './MultiInspector.js';
 import { typeLabel } from './messages.js';
 import {
   frameFields,
@@ -34,15 +36,6 @@ import {
 } from './schema-fields.js';
 
 export { Field, formatValue } from './Field.js';
-
-function valueAt(root: JsonValue | undefined, path: readonly string[]): JsonValue | undefined {
-  let current: JsonValue | undefined = root;
-  for (const key of path) {
-    if (!isJsonObject(current) || !Object.hasOwn(current, key)) return undefined;
-    current = current[key];
-  }
-  return current;
-}
 
 const TABLE_OWN_KEYS: ReadonlySet<string> = new Set([
   'columns',
@@ -77,7 +70,6 @@ const TYPE_KEYS = [
   'textDecoration',
   'direction',
 ] as const;
-const CLOSED_BY_DEFAULT = ['border', 'spacing', 'advanced'];
 
 const PAGE_DEFAULTS: Readonly<Record<string, string>> = {
   size: typeof ENGINE_DEFAULTS.page.size === 'string' ? ENGINE_DEFAULTS.page.size : 'A4',
@@ -96,76 +88,6 @@ function styleDefault(key: string): string | undefined {
 
 function specMap(specs: readonly FieldSpec[]): ReadonlyMap<string, FieldSpec> {
   return new Map(specs.map((spec) => [spec.key, spec]));
-}
-
-interface PanelProps {
-  readonly open: (key: string) => boolean;
-  readonly toggle: (key: string) => void;
-}
-
-function Section(
-  props: PanelProps & {
-    readonly id: string;
-    readonly title: string;
-    readonly children: React.ReactNode;
-  },
-): React.JSX.Element {
-  return (
-    <Group
-      title={props.title}
-      open={props.open(props.id)}
-      onToggle={() => {
-        props.toggle(props.id);
-      }}
-    >
-      {props.children}
-    </Group>
-  );
-}
-
-function useSections(): PanelProps {
-  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set(CLOSED_BY_DEFAULT));
-  return {
-    open: (key) => !closed.has(key),
-    toggle: (key) => {
-      setClosed((previous) => {
-        const next = new Set(previous);
-        if (next.has(key)) next.delete(key);
-        else next.add(key);
-        return next;
-      });
-    },
-  };
-}
-
-function Header(props: {
-  readonly icon: React.JSX.Element;
-  readonly title: string;
-  readonly subtitle: string | undefined;
-  readonly chip?: { readonly text: string; readonly position: string };
-  readonly children?: React.ReactNode;
-}): React.JSX.Element {
-  return (
-    <header className="dsd-insp-head">
-      <span className="dsd-insp-icon">{props.icon}</span>
-      <div className="dsd-insp-title">
-        <h2>{props.title}</h2>
-        <div className="dsd-insp-sub">
-          {props.subtitle === undefined ? null : (
-            <code title={props.subtitle}>{props.subtitle}</code>
-          )}
-          {props.chip === undefined ? null : (
-            <span className="dsd-chip-tag" data-position={props.chip.position}>
-              {props.chip.text}
-            </span>
-          )}
-        </div>
-      </div>
-      {props.children === undefined ? null : (
-        <div className="dsd-insp-actions">{props.children}</div>
-      )}
-    </header>
-  );
 }
 
 function PageInspector(props: PanelProps): React.JSX.Element {
@@ -621,6 +543,7 @@ export function Inspector(): React.JSX.Element {
   const sections = useSections();
   const id = state.selection.length === 1 ? state.selection[0] : undefined;
   const entry = id === undefined ? undefined : state.index.entries.get(id);
+  if (state.selection.length > 1) return <MultiInspector {...sections} />;
   if (entry === undefined) return <PageInspector {...sections} />;
   return <ElementInspector {...sections} entry={entry} />;
 }

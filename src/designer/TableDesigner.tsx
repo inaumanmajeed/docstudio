@@ -11,7 +11,7 @@ import { QuickStyle } from './QuickStyle.js';
 import { StyleProps } from './StyleProps.js';
 import { TableRows } from './TableRows.js';
 import { TableSetup } from './TableSetup.js';
-import { Group } from './ui/primitives.js';
+import { Group, SwitchRow } from './ui/primitives.js';
 import { Select } from './ui/Select.js';
 import { applyTemplate } from './table-templates.js';
 import {
@@ -662,30 +662,22 @@ export function TableDesigner(props: { readonly entry: NodeEntry }): React.JSX.E
       </Group>
 
       <Group title={t.options}>
-        <label>
-          <input
-            type="checkbox"
-            aria-label={t.repeatHeader}
-            checked={entry.node['repeatHeader'] !== false}
-            disabled={ctx.readOnly}
-            onChange={(event) => {
-              set('repeatHeader', event.target.checked);
-            }}
-          />
-          {t.repeatHeader}
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            aria-label={t.zebra}
-            checked={entry.node['zebra'] === true}
-            disabled={ctx.readOnly}
-            onChange={(event) => {
-              set('zebra', event.target.checked);
-            }}
-          />
-          {t.zebra}
-        </label>
+        <SwitchRow
+          label={t.repeatHeader}
+          checked={entry.node['repeatHeader'] !== false}
+          disabled={ctx.readOnly}
+          onChange={(checked) => {
+            set('repeatHeader', checked);
+          }}
+        />
+        <SwitchRow
+          label={t.zebra}
+          checked={entry.node['zebra'] === true}
+          disabled={ctx.readOnly}
+          onChange={(checked) => {
+            set('zebra', checked);
+          }}
+        />
         <div className="dsd-field">
           <span className="dsd-field-label">{t.rowBreak}</span>
           <Select

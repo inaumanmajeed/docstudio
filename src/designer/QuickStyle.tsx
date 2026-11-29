@@ -4,6 +4,7 @@ import { Field } from './Field.js';
 import { setStyleProperty } from './list-edit.js';
 import { styleFields, type FieldSpec } from './schema-fields.js';
 import { StyleProps } from './StyleProps.js';
+import { ToggleButton } from './ui/primitives.js';
 
 const ALIGN_SPEC: FieldSpec = {
   key: 'textAlign',
@@ -40,28 +41,28 @@ export function QuickStyle(props: {
   return (
     <div className="dsd-quick" role="group" aria-label={props.label}>
       <div className="dsd-quick-toggles">
-        <label className="dsd-check">
-          <input
-            type="checkbox"
-            checked={props.style['fontWeight'] === 'bold'}
-            disabled={ctx.readOnly}
-            onChange={(event) => {
-              set('fontWeight', event.target.checked ? 'bold' : undefined);
-            }}
-          />
-          {t.bold}
-        </label>
-        <label className="dsd-check">
-          <input
-            type="checkbox"
-            checked={props.style['fontStyle'] === 'italic'}
-            disabled={ctx.readOnly}
-            onChange={(event) => {
-              set('fontStyle', event.target.checked ? 'italic' : undefined);
-            }}
-          />
-          {t.italic}
-        </label>
+        <ToggleButton
+          label={t.bold}
+          style="bold"
+          pressed={props.style['fontWeight'] === 'bold'}
+          disabled={ctx.readOnly}
+          onClick={() => {
+            set('fontWeight', props.style['fontWeight'] === 'bold' ? undefined : 'bold');
+          }}
+        >
+          B
+        </ToggleButton>
+        <ToggleButton
+          label={t.italic}
+          style="italic"
+          pressed={props.style['fontStyle'] === 'italic'}
+          disabled={ctx.readOnly}
+          onClick={() => {
+            set('fontStyle', props.style['fontStyle'] === 'italic' ? undefined : 'italic');
+          }}
+        >
+          I
+        </ToggleButton>
       </div>
       <div className="dsd-quick-grid">
         {field('color', t.textColor, { key: 'color', kind: 'color', required: false })}

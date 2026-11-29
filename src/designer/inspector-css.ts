@@ -81,4 +81,29 @@ export const INSPECTOR_CSS = `
 
 .dsd-tabs{scrollbar-width:none}
 .dsd-tabs::-webkit-scrollbar{display:none}
+
+.dsd-btn{min-height:28px;padding:0 10px;border:1px solid var(--ls);border-radius:var(--r);background:var(--p);color:var(--t);font-size:12.5px;font-weight:500;box-shadow:none}
+.dsd-btn:hover:not(:disabled){background:var(--p2);border-color:var(--f)}
+.dsd-btn:disabled{opacity:.5}
+.dsd-btn.dsd-primary:not(:disabled){background:var(--a);border-color:var(--as);color:#fff}
+.dsd-btn.dsd-primary:hover:not(:disabled){background:var(--as)}
+.dsd-toggle{min-width:30px;padding:0 8px}
+.dsd-toggle[data-style=bold]{font-weight:700}
+.dsd-toggle[data-style=italic]{font-style:italic;font-family:Georgia,serif}
+.dsd-quick-toggles{display:flex;gap:6px}
+.dsd-panel:not(.dsd-insp){padding:0 0 16px}
+.dsd-panel:not(.dsd-insp)>h2{margin:0;padding:14px 12px 10px;border-block-end:1px solid var(--l);color:var(--t);font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+.dsd-panel:not(.dsd-insp)>:not(h2):not(.dsd-group){margin-inline:12px}
+.dsd-panel:not(.dsd-insp)>h2+*{margin-block-start:12px}
+.dsd-panel:not(.dsd-insp)>.dsd-group{margin-inline:0}
+.dsd-panel h3{margin:18px 0 8px;color:var(--t);font-size:12px;font-weight:600}
+.dsd-panel:not(.dsd-insp)>h3{margin-inline:12px}
+.dsd-panel label:not(.dsd-check):not([for]){display:grid;gap:4px;margin-block-end:10px;color:var(--m);font-size:11.5px;font-weight:500}
+.dsd-panel label:not([for]) input:not([type=checkbox]),.dsd-panel label:not([for]) textarea{width:100%;min-width:0;color:var(--t);font-size:13px;font-weight:400}
+.dsd-panel:not(.dsd-insp) textarea{width:calc(100% - 24px);max-width:100%;box-sizing:border-box;min-height:120px;padding:8px;font:12px/1.5 ui-monospace,monospace}
+.dsd-panel:not(.dsd-insp) input:not([type=checkbox]):not([type=color]){height:var(--ch,28px);min-height:0;padding-block:0}
+.dsd-panel:not(.dsd-insp) ul{padding-inline-start:18px}
+.dsd-panel:not(.dsd-insp)>[role=group],.dsd-panel:not(.dsd-insp)>ul>li{min-width:0}
+.dsd-align{display:flex;gap:2px}
+.dsd-align .dsd-ibtn{flex:1 1 0;width:auto}
 `;

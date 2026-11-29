@@ -115,3 +115,54 @@ export function EmptyState(props: {
     </div>
   );
 }
+
+export function SwitchRow(props: {
+  readonly label: string;
+  readonly ariaLabel?: string;
+  readonly checked: boolean;
+  readonly disabled?: boolean;
+  readonly onChange: (value: boolean) => void;
+}): JSX.Element {
+  const id = useId();
+  return (
+    <div className="dsd-field" data-inline="true">
+      <label htmlFor={id}>{props.label}</label>
+      <input
+        id={id}
+        className="dsd-switch"
+        type="checkbox"
+        role="switch"
+        aria-label={props.ariaLabel ?? props.label}
+        checked={props.checked}
+        disabled={props.disabled}
+        onChange={(event) => {
+          props.onChange(event.target.checked);
+        }}
+      />
+    </div>
+  );
+}
+
+export function ToggleButton(props: {
+  readonly label: string;
+  readonly pressed: boolean;
+  readonly disabled?: boolean;
+  readonly style?: 'bold' | 'italic';
+  readonly onClick: () => void;
+  readonly children: ReactNode;
+}): JSX.Element {
+  return (
+    <button
+      type="button"
+      className="dsd-btn dsd-toggle"
+      aria-label={props.label}
+      title={props.label}
+      aria-pressed={props.pressed}
+      data-style={props.style}
+      disabled={props.disabled}
+      onClick={props.onClick}
+    >
+      {props.children}
+    </button>
+  );
+}

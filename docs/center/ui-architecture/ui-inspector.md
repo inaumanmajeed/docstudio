@@ -42,6 +42,22 @@ The settings are grouped in sections. A section only appears when the element su
 
 Numeric fields show their unit (`mm`, `pt` or degrees). Click in a number and press the arrow keys to change it by 1, hold Shift for 10 or Alt for 0.1. Fields that are not set show the inherited default as a grayed placeholder.
 
+## Several elements selected
+
+Select several elements with Shift-click (canvas or Layers) or Ctrl or Cmd-click (Layers). The header shows the count and the element types. The sections shown are the ones every selected element supports, for example Typography only when all of them are text. A value that differs between elements is empty and shows **Mixed**. Editing a field sets the value on every selected element in one undo step.
+
+| Section                                 | Contents                                                                                                                                                                   |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Align                                   | Align left edges, horizontal centers, right edges, top edges, vertical centers and bottom edges to the bounds of the selection. Only for elements in the same fixed region |
+| Position and size                       | X, Y, W and H for elements in a fixed region, or width and height for flow elements                                                                                        |
+| Typography, Appearance, Border, Spacing | The shared controls of the elements                                                                                                                                        |
+
+Duplicate, Wrap in stack and Delete in the header act on the whole selection. Wrap is not available for elements in a fixed region.
+
+## Switches and toggles
+
+On/off settings use a switch, for example **Repeat header on each page** and **Use a fallback**. Bold and italic are toggle buttons marked **B** and **I**.
+
 ## Drop-down lists
 
 Every choice field uses the same drop-down list that matches the rest of the editor. The first row of an optional field is **Default** with the inherited value in brackets, for example `Default (flow)`; picking it removes the setting. The selected row has a check mark. The list opens below the field, or above it when there is no room, and stays inside the editor.
@@ -73,5 +89,6 @@ Labels always sit above their inputs. Groups of small fields (X, Y, W, H, size a
 
 ## Limits
 
-- Editing several selected elements at once is not available.
+- A border edited with several elements selected changes only the property you edit; other border properties of each element are kept.
+- Alignment needs elements in the same fixed region that each have a set width and height.
 - Style values cannot contain arbitrary CSS. Only the properties above are accepted, which keeps documents safe.
