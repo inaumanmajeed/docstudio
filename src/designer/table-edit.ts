@@ -159,3 +159,98 @@ export function emptyStateValue(
 ): JsonObject {
   return mode === 'message' ? { mode, text: text ?? 'No rows' } : { mode };
 }
+
+export const MAX_BODY_ROWS = 200;
+export const MAX_COLUMNS = 50;
+
+function blankCells(count: number): JsonValue[] {
+  return Array.from({ length: count }, (): JsonValue => ({ text: '' }));
+}
+
+export function blankRow(columnCount: number): JsonObject {
+  return { cells: blankCells(Math.max(1, columnCount)) };
+}
+
+export function fitRow(row: JsonValue, columnCount: number): JsonValue {
+  if (!isJsonObject(row)) return row;
+  const kept: JsonValue[] = [];
+  let used = 0;
+  for (const cell of cellsOf(row)) {
+    const span = cellSpan(cell);
+    if (used + span > columnCount) break;
+    kept.push(cell);
+    used += span;
+  }
+  return { ...row, cells: [...kept, ...blankCells(columnCount - used)] };
+}
+
+export function fitBodyRows(rows: readonly JsonValue[], columnCount: number): JsonValue[] {
+  return rows.map((row) => fitRow(row, columnCount));
+}
+
+export function resizeColumns(columns: readonly JsonValue[], count: number): JsonValue[] {
+  const target = Math.min(Math.max(1, count), MAX_COLUMNS);
+  if (target <= columns.length) return columns.slice(0, target);
+  let next: JsonValue[] = [...columns];
+  while (next.length < target) next = addColumn(next);
+  return next;
+}
+
+export function resizeBodyRows(
+  rows: readonly JsonValue[],
+  rowCount: number,
+  columnCount: number,
+): JsonValue[] {
+  const target = Math.min(Math.max(0, rowCount), MAX_BODY_ROWS);
+  const fitted = fitBodyRows(rows, columnCount).slice(0, target);
+  while (fitted.length < target) fitted.push(blankRow(columnCount));
+  return fitted;
+}
+
+export function addBodyRow(
+  rows: readonly JsonValue[],
+  columnCount: number,
+  index?: number,
+): JsonValue[] {
+  if (rows.length >= MAX_BODY_ROWS) return [...rows];
+  return insertItem(rows, blankRow(columnCount), index);
+}
+
+export function duplicateBodyRow(rows: readonly JsonValue[], index: number): JsonValue[] {
+  const source = rows[index];
+  if (source === undefined || rows.length >= MAX_BODY_ROWS) return [...rows];
+  return insertItem(rows, source, index + 1);
+}
+
+export function setRowStyle(
+  rows: readonly JsonValue[],
+  index: number,
+  style: JsonObject | undefined,
+): JsonValue[] {
+  const row = rows[index];
+  if (!isJsonObject(row)) return [...rows];
+  const next: JsonObject = { cells: row['cells'] ?? [] };
+  if (style !== undefined && Object.keys(style).length > 0) next['style'] = style;
+  return replaceItem(rows, index, next);
+}
+
+export function styleOf(value: JsonValue | undefined): JsonObject {
+  return isJsonObject(value) && isJsonObject(value['style']) ? value['style'] : {};
+}
+
+export function moveItemsRow(rows: readonly JsonValue[], from: number, to: number): JsonValue[] {
+  return moveItem(rows, from, to);
+}
+
+export function removeBodyRowAt(rows: readonly JsonValue[], index: number): JsonValue[] {
+  return removeItem(rows, index);
+}
+
+export function fitRowAt(
+  rows: readonly JsonValue[],
+  index: number,
+  columnCount: number,
+): JsonValue[] {
+  const row = rows[index];
+  return row === undefined ? [...rows] : replaceItem(rows, index, fitRow(row, columnCount));
+}

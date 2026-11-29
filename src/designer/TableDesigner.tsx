@@ -7,7 +7,12 @@ import { ExpressionEditor } from './ExpressionEditor.js';
 import { isExpr } from './expression-edit.js';
 import { Field } from './Field.js';
 import { isJsonObject, type NodeEntry } from './model.js';
+import { QuickStyle } from './QuickStyle.js';
 import { StyleProps } from './StyleProps.js';
+import { TableRows } from './TableRows.js';
+import { TableSetup } from './TableSetup.js';
+import { Group } from './ui/primitives.js';
+import { applyTemplate } from './table-templates.js';
 import {
   addColumn,
   addFooterCell,
@@ -15,7 +20,12 @@ import {
   aggregateExpression,
   duplicateColumn,
   emptyStateValue,
+  fitBodyRows,
   fitFooter,
+  addBodyRow,
+  resizeBodyRows,
+  resizeColumns,
+  MAX_BODY_ROWS,
   moveColumn,
   removeColumn,
   removeFooterCell,
@@ -55,6 +65,10 @@ export function TableDesigner(props: { readonly entry: NodeEntry }): React.JSX.E
   const { entry } = props;
   const columns = listOf(entry.node['columns']);
   const footer = listOf(entry.node['footer']);
+  const bodyRows = listOf(entry.node['rows']);
+  const headerStyle: JsonObject = isJsonObject(entry.node['headerStyle'])
+    ? entry.node['headerStyle']
+    : {};
   const rowScope = scopeFor(ctx.data, state.index, entry.id, 'row');
   const rowsScope = scopeFor(ctx.data, state.index, entry.id, 'rows');
   const selected =
@@ -75,6 +89,9 @@ export function TableDesigner(props: { readonly entry: NodeEntry }): React.JSX.E
   const setColumns = (next: readonly JsonValue[], coalesce?: string): void => {
     set('columns', [...next], coalesce);
   };
+  const setBodyRows = (next: readonly JsonValue[], coalesce?: string): void => {
+    set('rows', next.length === 0 ? undefined : [...next], coalesce);
+  };
   const setFooter = (next: readonly JsonValue[], coalesce?: string): void => {
     set('footer', next.length === 0 ? undefined : [...next], coalesce);
   };
@@ -87,10 +104,92 @@ export function TableDesigner(props: { readonly entry: NodeEntry }): React.JSX.E
     setColumns(setColumnProperty(columns, index, key, value), coalesce);
   };
 
+  const resize = (rowCount: number, columnCount: number): void => {
+    const nextColumns = resizeColumns(columns, columnCount);
+    run({
+      kind: 'batch',
+      label: 'table size',
+      commands: [
+        { kind: 'set', target, path: ['columns'], value: nextColumns },
+        {
+          kind: 'set',
+          target,
+          path: ['rows'],
+          value:
+            rowCount === 0 && bodyRows.length === 0
+              ? undefined
+              : resizeBodyRows(bodyRows, rowCount, nextColumns.length),
+        },
+        {
+          kind: 'set',
+          target,
+          path: ['footer'],
+          value: footer.length === 0 ? undefined : fitFooter(footer, nextColumns.length),
+        },
+      ],
+    });
+  };
+
   return (
     <div className="dsd-table-designer" data-testid="table-designer">
-      <section aria-label={t.columns}>
-        <h3>{t.columns}</h3>
+      <Group title={t.quickSetup}>
+        <TableSetup
+          columnCount={columns.length}
+          rowCount={bodyRows.length}
+          onResize={resize}
+          onTemplate={(template, rowCount, columnCount) => {
+            const patch = applyTemplate(
+              template,
+              { columns, rows: bodyRows },
+              columnCount,
+              rowCount,
+            );
+            run({
+              kind: 'batch',
+              label: 'table template',
+              commands: Object.entries(patch).map(([key, value]) => ({
+                kind: 'set',
+                target,
+                path: [key],
+                value,
+              })),
+            });
+          }}
+        />
+      </Group>
+
+      <Group title={t.headerRow}>
+        <QuickStyle
+          style={headerStyle}
+          label={t.headerRow}
+          prefix={`${entry.id}:headerStyle`}
+          onChange={(next, coalesce) => {
+            set('headerStyle', Object.keys(next).length === 0 ? undefined : next, coalesce);
+          }}
+        />
+      </Group>
+
+      <Group title={t.bodyRows}>
+        <TableRows
+          entryId={entry.id}
+          columns={columns}
+          rows={bodyRows}
+          scope={rowsScope}
+          onChange={setBodyRows}
+        />
+        <button
+          type="button"
+          className="dsd-btn"
+          disabled={ctx.readOnly || bodyRows.length >= MAX_BODY_ROWS}
+          onClick={() => {
+            setBodyRows(addBodyRow(bodyRows, columns.length));
+          }}
+        >
+          {t.addBodyRow}
+        </button>
+      </Group>
+
+      <Group title={t.columns}>
         {columns.map((column, index) => {
           if (!isJsonObject(column)) return null;
           const id = typeof column['id'] === 'string' ? column['id'] : String(index);
@@ -156,110 +255,129 @@ export function TableDesigner(props: { readonly entry: NodeEntry }): React.JSX.E
                   }}
                 />
               )}
-              <label>
-                {t.widthMode}
-                <select
-                  aria-label={`${t.column} ${n} ${t.widthMode}`}
-                  value={mode}
-                  disabled={ctx.readOnly}
-                  onChange={(event) => {
-                    if (isWidthMode(event.target.value)) {
-                      setColumn(index, 'width', widthValue(event.target.value, width));
-                    }
-                  }}
-                >
-                  <option value="auto">auto</option>
-                  <option value="fixed">fixed</option>
-                  <option value="percent">percent</option>
-                </select>
-              </label>
-              {mode === 'auto' ? null : (
-                <Field
-                  spec={{ key: 'value', kind: 'number', min: 0.1, required: true }}
-                  label={`${t.column} ${n} ${t.widthValue}`}
-                  value={isJsonObject(width) ? width['value'] : undefined}
-                  disabled={ctx.readOnly}
-                  onCommit={(value) => {
-                    if (isWidthMode(mode) && mode !== 'auto' && typeof value === 'number') {
-                      setColumn(index, 'width', { mode, value }, `${prefix}:width`);
-                    }
-                  }}
-                />
-              )}
-              <label>
-                {t.align}
-                <select
-                  aria-label={`${t.column} ${n} ${t.align}`}
-                  value={typeof column['align'] === 'string' ? column['align'] : ''}
-                  disabled={ctx.readOnly}
-                  onChange={(event) => {
-                    setColumn(
-                      index,
-                      'align',
-                      event.target.value === '' ? undefined : event.target.value,
-                    );
-                  }}
-                >
-                  <option value="">{t.alignNone}</option>
-                  {ALIGNMENTS.map((value) => (
-                    <option key={value} value={value}>
-                      {value}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {visible === undefined ? (
-                <button
-                  type="button"
-                  className="dsd-btn"
-                  disabled={ctx.readOnly}
-                  aria-label={`${t.addVisible} ${n}`}
-                  onClick={() => {
-                    setColumn(index, 'visible', true);
-                  }}
-                >
-                  {t.addVisible}
-                </button>
-              ) : (
-                <>
-                  <ExpressionEditor
-                    label={`${t.column} ${n} ${t.visible}`}
-                    value={isExpr(visible) ? visible : null}
-                    scope={rowsScope}
-                    purpose="condition"
+              <div className="dsd-trio">
+                <label>
+                  {t.widthMode}
+                  <select
+                    aria-label={`${t.column} ${n} ${t.widthMode}`}
+                    value={mode}
                     disabled={ctx.readOnly}
-                    onChange={(next) => {
-                      if (isJsonValue(next)) setColumn(index, 'visible', next, `${prefix}:visible`);
+                    onChange={(event) => {
+                      if (isWidthMode(event.target.value)) {
+                        setColumn(index, 'width', widthValue(event.target.value, width));
+                      }
+                    }}
+                  >
+                    <option value="auto">auto</option>
+                    <option value="fixed">fixed</option>
+                    <option value="percent">percent</option>
+                  </select>
+                </label>
+                {mode === 'auto' ? null : (
+                  <Field
+                    spec={{ key: 'value', kind: 'number', min: 0.1, required: true }}
+                    label={`${t.column} ${n} ${t.widthValue}`}
+                    value={isJsonObject(width) ? width['value'] : undefined}
+                    disabled={ctx.readOnly}
+                    onCommit={(value) => {
+                      if (isWidthMode(mode) && mode !== 'auto' && typeof value === 'number') {
+                        setColumn(index, 'width', { mode, value }, `${prefix}:width`);
+                      }
                     }}
                   />
+                )}
+                <label>
+                  {t.align}
+                  <select
+                    aria-label={`${t.column} ${n} ${t.align}`}
+                    value={typeof column['align'] === 'string' ? column['align'] : ''}
+                    disabled={ctx.readOnly}
+                    onChange={(event) => {
+                      setColumn(
+                        index,
+                        'align',
+                        event.target.value === '' ? undefined : event.target.value,
+                      );
+                    }}
+                  >
+                    <option value="">{t.alignNone}</option>
+                    {ALIGNMENTS.map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <details className="dsd-more" data-more-column={n}>
+                <summary>{`${t.moreOptions} ${n}`}</summary>
+                {visible === undefined ? (
                   <button
                     type="button"
                     className="dsd-btn"
                     disabled={ctx.readOnly}
-                    aria-label={`${t.removeVisible} ${n}`}
+                    aria-label={`${t.addVisible} ${n}`}
                     onClick={() => {
-                      setColumn(index, 'visible', undefined);
+                      setColumn(index, 'visible', true);
                     }}
                   >
-                    {t.removeVisible}
+                    {t.addVisible}
                   </button>
-                </>
-              )}
-              <StyleProps
-                style={style}
-                label={`${t.column} ${n} ${t.style}`}
-                ordinal={n}
-                coalescePrefix={`${prefix}:style`}
-                onChange={(next, coalesce) => {
-                  setColumn(
-                    index,
-                    'style',
-                    Object.keys(next).length === 0 ? undefined : next,
-                    coalesce,
-                  );
-                }}
-              />
-              <div>
+                ) : (
+                  <>
+                    <ExpressionEditor
+                      label={`${t.column} ${n} ${t.visible}`}
+                      value={isExpr(visible) ? visible : null}
+                      scope={rowsScope}
+                      purpose="condition"
+                      disabled={ctx.readOnly}
+                      onChange={(next) => {
+                        if (isJsonValue(next))
+                          setColumn(index, 'visible', next, `${prefix}:visible`);
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="dsd-btn"
+                      disabled={ctx.readOnly}
+                      aria-label={`${t.removeVisible} ${n}`}
+                      onClick={() => {
+                        setColumn(index, 'visible', undefined);
+                      }}
+                    >
+                      {t.removeVisible}
+                    </button>
+                  </>
+                )}
+                <StyleProps
+                  style={style}
+                  label={`${t.column} ${n} ${t.style}`}
+                  ordinal={n}
+                  coalescePrefix={`${prefix}:style`}
+                  onChange={(next, coalesce) => {
+                    setColumn(
+                      index,
+                      'style',
+                      Object.keys(next).length === 0 ? undefined : next,
+                      coalesce,
+                    );
+                  }}
+                />
+                <QuickStyle
+                  style={isJsonObject(column['headerStyle']) ? column['headerStyle'] : {}}
+                  label={`${t.column} ${n} ${t.headerRow}`}
+                  prefix={`${prefix}:headerStyle`}
+                  onChange={(next, coalesce) => {
+                    setColumn(
+                      index,
+                      'headerStyle',
+                      Object.keys(next).length === 0 ? undefined : next,
+                      coalesce,
+                    );
+                  }}
+                />
+              </details>
+              <div className="dsd-column-actions">
                 <button
                   type="button"
                   className="dsd-btn"
@@ -308,6 +426,13 @@ export function TableDesigner(props: { readonly entry: NodeEntry }): React.JSX.E
                         {
                           kind: 'set',
                           target,
+                          path: ['rows'],
+                          value:
+                            bodyRows.length === 0 ? undefined : fitBodyRows(bodyRows, next.length),
+                        },
+                        {
+                          kind: 'set',
+                          target,
                           path: ['footer'],
                           value: footer.length === 0 ? undefined : fitFooter(footer, next.length),
                         },
@@ -326,15 +451,27 @@ export function TableDesigner(props: { readonly entry: NodeEntry }): React.JSX.E
           className="dsd-btn"
           disabled={ctx.readOnly}
           onClick={() => {
-            setColumns(addColumn(columns));
+            const next = addColumn(columns);
+            run({
+              kind: 'batch',
+              label: 'column',
+              commands: [
+                { kind: 'set', target, path: ['columns'], value: next },
+                {
+                  kind: 'set',
+                  target,
+                  path: ['rows'],
+                  value: bodyRows.length === 0 ? undefined : fitBodyRows(bodyRows, next.length),
+                },
+              ],
+            });
           }}
         >
           {t.addColumn}
         </button>
-      </section>
+      </Group>
 
-      <section aria-label={t.footer}>
-        <h3>{t.footer}</h3>
+      <Group title={t.footer}>
         {footer.map((row, r) => {
           if (!isJsonObject(row)) return null;
           const cells = listOf(row['cells']);
@@ -536,10 +673,9 @@ export function TableDesigner(props: { readonly entry: NodeEntry }): React.JSX.E
         >
           {t.addFooterRow}
         </button>
-      </section>
+      </Group>
 
-      <section aria-label={t.options}>
-        <h3>{t.options}</h3>
+      <Group title={t.options}>
         <label>
           <input
             type="checkbox"
@@ -621,7 +757,7 @@ export function TableDesigner(props: { readonly entry: NodeEntry }): React.JSX.E
             }}
           />
         ) : null}
-      </section>
+      </Group>
     </div>
   );
 }

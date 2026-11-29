@@ -514,6 +514,27 @@
               "source": "docs/center/user-guide/guide-table-create.md"
             },
             {
+              "id": "guide-table-templates",
+              "title": "Table templates and size",
+              "summary": "Start from a ready made look and set the number of rows and columns.",
+              "keywords": ["table", "template", "rows", "columns", "size", "quick setup"],
+              "source": "docs/center/user-guide/guide-table-templates.md"
+            },
+            {
+              "id": "guide-table-rows",
+              "title": "Fixed rows and cells",
+              "summary": "Type rows into a table, span columns and calculate cells.",
+              "keywords": ["table", "fixed rows", "cells", "span", "insert row"],
+              "source": "docs/center/user-guide/guide-table-rows.md"
+            },
+            {
+              "id": "guide-table-format",
+              "title": "Format a table",
+              "summary": "Format the header, a column, a row or a single cell.",
+              "keywords": ["table", "format", "header", "cell", "background", "bold", "color"],
+              "source": "docs/center/user-guide/guide-table-format.md"
+            },
+            {
               "id": "guide-table-columns",
               "title": "Columns, widths and alignment",
               "summary": "Configure each column.",

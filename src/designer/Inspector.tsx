@@ -35,6 +35,8 @@ function valueAt(root: JsonValue | undefined, path: readonly string[]): JsonValu
 
 const TABLE_OWN_KEYS: ReadonlySet<string> = new Set([
   'columns',
+  'rows',
+  'headerStyle',
   'footer',
   'repeatHeader',
   'zebra',

@@ -76,6 +76,38 @@ export interface TableMessages {
   readonly moveUp: string;
   readonly moveDown: string;
   readonly style: string;
+  readonly quickSetup: string;
+  readonly templates: string;
+  readonly templateApply: string;
+  readonly rowCount: string;
+  readonly columnCount: string;
+  readonly applySize: string;
+  readonly headerRow: string;
+  readonly bodyRows: string;
+  readonly bodyRow: string;
+  readonly addBodyRow: string;
+  readonly insertBodyRow: string;
+  readonly removeBodyRow: string;
+  readonly duplicateBodyRow: string;
+  readonly moveBodyRowUp: string;
+  readonly moveBodyRowDown: string;
+  readonly formatRow: string;
+  readonly formatCell: string;
+  readonly format: string;
+  readonly noBodyRows: string;
+  readonly cellContent: string;
+  readonly moreOptions: string;
+  readonly bold: string;
+  readonly italic: string;
+  readonly textColor: string;
+  readonly background: string;
+  readonly fontSize: string;
+  readonly clearFormat: string;
+  readonly allStyleProperties: string;
+  readonly rowFormat: string;
+  readonly cellFormat: string;
+  readonly templateNames: Readonly<Record<string, string>>;
+  readonly templateHints: Readonly<Record<string, string>>;
 }
 
 export interface LibraryMessages {
@@ -380,6 +412,56 @@ export const DEFAULT_TABLE_MESSAGES: TableMessages = {
   moveUp: 'Move up',
   moveDown: 'Move down',
   style: 'Style',
+  quickSetup: 'Quick setup',
+  templates: 'Table templates',
+  templateApply: 'Apply template',
+  rowCount: 'Number of rows',
+  columnCount: 'Number of columns',
+  applySize: 'Apply size',
+  headerRow: 'Header row',
+  bodyRows: 'Body rows',
+  bodyRow: 'Row',
+  addBodyRow: 'Add row',
+  insertBodyRow: 'Insert row below',
+  removeBodyRow: 'Remove row',
+  duplicateBodyRow: 'Duplicate row',
+  moveBodyRowUp: 'Move row up',
+  moveBodyRowDown: 'Move row down',
+  formatRow: 'Format row',
+  formatCell: 'Format cell',
+  format: 'Format',
+  noBodyRows: 'No fixed rows. Rows from the data source are shown below the header.',
+  cellContent: 'Cell',
+  moreOptions: 'More options',
+  bold: 'Bold',
+  italic: 'Italic',
+  textColor: 'Text color',
+  background: 'Background',
+  fontSize: 'Font size',
+  clearFormat: 'Clear formatting',
+  allStyleProperties: 'All style properties',
+  rowFormat: 'Row formatting',
+  cellFormat: 'Cell formatting',
+  templateNames: {
+    blank: 'Blank',
+    grid: 'Grid',
+    striped: 'Striped',
+    dark: 'Dark header',
+    accent: 'Accent',
+    minimal: 'Minimal',
+    totals: 'With totals',
+    data: 'Data list',
+  },
+  templateHints: {
+    blank: 'Empty rows and columns without lines',
+    grid: 'Lines around every cell and a gray header',
+    striped: 'Alternating row shading',
+    dark: 'Dark header with light lines',
+    accent: 'Blue header with soft lines',
+    minimal: 'Bold header, no lines',
+    totals: 'Grid with a total row',
+    data: 'Rows come from the data',
+  },
 };
 
 export const DEFAULT_LIBRARY_MESSAGES: LibraryMessages = {

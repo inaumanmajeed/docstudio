@@ -181,6 +181,7 @@ describe('table columns', () => {
   it('hides a column by a visibility condition and keeps the document valid', async () => {
     const page = await open();
     try {
+      await page.getByText('More options 3', { exact: true }).click();
       await page.getByRole('button', { name: 'Add visibility condition 3', exact: true }).click();
       expect(JSON.stringify((await table(page))['columns'])).toContain('"visible":true');
       await page

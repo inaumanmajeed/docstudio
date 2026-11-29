@@ -1781,13 +1781,13 @@
   {
    "name": "RdtCell",
    "kind": "interface",
-   "declaration": "export interface RdtCell {\n  readonly text: string;\n  readonly bound: boolean;\n}",
+   "declaration": "export interface RdtCell {\n  readonly text: string;\n  readonly bound: boolean;\n  readonly span?: number;\n  readonly align?: Alignment;\n  readonly style?: ResolvedStyle;\n}",
    "signatures": []
   },
   {
    "name": "RdtColumn",
    "kind": "interface",
-   "declaration": "export interface RdtColumn {\n  readonly id: string;\n  readonly header: string;\n  readonly width?: ColumnWidth;\n  readonly align?: Alignment;\n  readonly style: ResolvedStyle;\n}",
+   "declaration": "export interface RdtColumn {\n  readonly id: string;\n  readonly header: string;\n  readonly width?: ColumnWidth;\n  readonly align?: Alignment;\n  readonly style: ResolvedStyle;\n  readonly headerStyle?: ResolvedStyle;\n}",
    "signatures": []
   },
   {
@@ -1811,13 +1811,13 @@
   {
    "name": "RdtFooterCell",
    "kind": "interface",
-   "declaration": "export interface RdtFooterCell extends RdtCell {\n  readonly span: number;\n  readonly align?: Alignment;\n}",
+   "declaration": "export interface RdtFooterCell extends RdtCell {\n  readonly span: number;\n}",
    "signatures": []
   },
   {
    "name": "RdtFooterRow",
    "kind": "interface",
-   "declaration": "export interface RdtFooterRow {\n  readonly cells: readonly RdtFooterCell[];\n}",
+   "declaration": "export interface RdtFooterRow {\n  readonly cells: readonly RdtFooterCell[];\n  readonly style?: ResolvedStyle;\n}",
    "signatures": []
   },
   {
@@ -1895,13 +1895,13 @@
   {
    "name": "RdtTable",
    "kind": "interface",
-   "declaration": "export interface RdtTable extends RdtBase {\n  readonly kind: 'table';\n  readonly columns: readonly RdtColumn[];\n  readonly rows: readonly RdtTableRow[];\n  readonly footer: readonly RdtFooterRow[];\n  readonly repeatHeader: boolean;\n  readonly zebra: boolean;\n  readonly rowBreak: 'avoid' | 'auto';\n  readonly emptyText?: string;\n}",
+   "declaration": "export interface RdtTable extends RdtBase {\n  readonly kind: 'table';\n  readonly columns: readonly RdtColumn[];\n  readonly headerStyle?: ResolvedStyle;\n  readonly rows: readonly RdtTableRow[];\n  readonly footer: readonly RdtFooterRow[];\n  readonly repeatHeader: boolean;\n  readonly zebra: boolean;\n  readonly rowBreak: 'avoid' | 'auto';\n  readonly emptyText?: string;\n}",
    "signatures": []
   },
   {
    "name": "RdtTableRow",
    "kind": "interface",
-   "declaration": "export interface RdtTableRow {\n  readonly cells: readonly RdtCell[];\n}",
+   "declaration": "export interface RdtTableRow {\n  readonly cells: readonly RdtCell[];\n  readonly style?: ResolvedStyle;\n}",
    "signatures": []
   },
   {
@@ -2338,9 +2338,21 @@
    "signatures": []
   },
   {
+   "name": "TableBodyRow",
+   "kind": "interface",
+   "declaration": "export interface TableBodyRow {\n  readonly cells: readonly TableCell[];\n  readonly style?: Style;\n}",
+   "signatures": []
+  },
+  {
+   "name": "TableCell",
+   "kind": "interface",
+   "declaration": "export interface TableCell {\n  readonly text?: string;\n  readonly expr?: Expr;\n  readonly span?: number;\n  readonly align?: Alignment;\n  readonly style?: Style;\n}",
+   "signatures": []
+  },
+  {
    "name": "TableColumn",
    "kind": "interface",
-   "declaration": "export interface TableColumn {\n  readonly id: string;\n  readonly header: string;\n  readonly cell?: Expr;\n  readonly width?: ColumnWidth;\n  readonly align?: Alignment;\n  readonly visible?: Expr;\n  readonly style?: Style;\n}",
+   "declaration": "export interface TableColumn {\n  readonly id: string;\n  readonly header: string;\n  readonly cell?: Expr;\n  readonly width?: ColumnWidth;\n  readonly align?: Alignment;\n  readonly visible?: Expr;\n  readonly style?: Style;\n  readonly headerStyle?: Style;\n}",
    "signatures": []
   },
   {
@@ -2351,20 +2363,20 @@
   },
   {
    "name": "TableFooterCell",
-   "kind": "interface",
-   "declaration": "export interface TableFooterCell {\n  readonly text?: string;\n  readonly expr?: Expr;\n  readonly span?: number;\n  readonly align?: Alignment;\n}",
+   "kind": "type",
+   "declaration": "export type TableFooterCell = TableCell;",
    "signatures": []
   },
   {
    "name": "TableFooterRow",
    "kind": "interface",
-   "declaration": "export interface TableFooterRow {\n  readonly cells: readonly TableFooterCell[];\n}",
+   "declaration": "export interface TableFooterRow {\n  readonly cells: readonly TableFooterCell[];\n  readonly style?: Style;\n}",
    "signatures": []
   },
   {
    "name": "TableNode",
    "kind": "interface",
-   "declaration": "export interface TableNode extends NodeBase {\n  readonly type: 'table';\n  readonly source: Expr;\n  readonly columns: readonly TableColumn[];\n  readonly footer?: readonly TableFooterRow[];\n  readonly repeatHeader?: boolean;\n  readonly zebra?: boolean;\n  readonly emptyState?: TableEmptyState;\n  readonly rowBreak?: 'avoid' | 'auto';\n}",
+   "declaration": "export interface TableNode extends NodeBase {\n  readonly type: 'table';\n  readonly source?: Expr;\n  readonly columns: readonly TableColumn[];\n  readonly headerStyle?: Style;\n  readonly rows?: readonly TableBodyRow[];\n  readonly footer?: readonly TableFooterRow[];\n  readonly repeatHeader?: boolean;\n  readonly zebra?: boolean;\n  readonly emptyState?: TableEmptyState;\n  readonly rowBreak?: 'avoid' | 'auto';\n}",
    "signatures": []
   },
   {
