@@ -79,6 +79,9 @@ const server = createServer((request, response) => {
     response.writeHead(200, {
       'content-type': path === '/' ? 'text/html; charset=utf-8' : 'text/javascript; charset=utf-8',
       'cache-control': 'no-store',
+      'x-content-type-options': 'nosniff',
+      'content-security-policy':
+        "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; frame-src 'self' blob: about:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'",
     });
     response.end(path === '/' ? page : script);
     return;

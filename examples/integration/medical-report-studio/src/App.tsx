@@ -1,5 +1,10 @@
 import { useCallback, useMemo, useState } from 'react';
-import { createDefaultRegistry, isJsonValue, type JsonValue } from 'docstudio/core';
+import {
+  createDefaultRegistry,
+  isJsonValue,
+  validateTemplate,
+  type JsonValue,
+} from 'docstudio/core';
 import { Designer, createEditor, createMemoryLibrary } from 'docstudio/designer';
 import { JsonPanel } from './JsonPanel.js';
 import { Preview } from './Preview.js';
@@ -21,7 +26,7 @@ function restore(): JsonValue {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored !== null) {
       const parsed: unknown = JSON.parse(stored);
-      if (isJsonValue(parsed)) return parsed;
+      if (isJsonValue(parsed) && validateTemplate(parsed).valid) return parsed;
     }
   } catch {
     window.localStorage.removeItem(STORAGE_KEY);
@@ -95,6 +100,10 @@ export function App(): React.JSX.Element {
     setSaved(undefined);
     setNotice('Template reset to the initial medical report.');
   };
+
+  const closePreview = useCallback(() => {
+    setPreviewing(false);
+  }, []);
 
   const chooseSample = (key: SampleKey): void => {
     const next = SAMPLES.find((item) => item.key === key);
@@ -240,15 +249,7 @@ export function App(): React.JSX.Element {
           setJsonOpen(!jsonOpen);
         }}
       />
-      {previewing ? (
-        <Preview
-          template={document}
-          data={data}
-          onClose={() => {
-            setPreviewing(false);
-          }}
-        />
-      ) : null}
+      {previewing ? <Preview template={document} data={data} onClose={closePreview} /> : null}
     </div>
   );
 }

@@ -58,3 +58,4 @@ FINDINGS.md              integration findings
 
 - Register the font families the template uses with the PDF service, as `server/index.ts` does for Noto Sans. Without a registered font the PDF falls back to browser defaults.
 - This folder is private and is not part of the published package. It is excluded from the root lint and type check because it resolves `docstudio` from `node_modules`.
+- The server listens on 127.0.0.1 only and has no authentication on `/api/pdf`. Put it behind your own authentication before exposing it.

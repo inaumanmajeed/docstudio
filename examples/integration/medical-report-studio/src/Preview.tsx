@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { compile, type JsonValue } from 'docstudio/core';
 import { render } from 'docstudio/render';
 
@@ -9,6 +9,20 @@ export interface PreviewProps {
 }
 
 export function Preview(props: PreviewProps): React.JSX.Element {
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const { onClose } = props;
+  useEffect(() => {
+    const previous = document.activeElement;
+    closeButton.current?.focus();
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (previous instanceof HTMLElement) previous.focus();
+    };
+  }, [onClose]);
   const output = useMemo(() => {
     const compiled = compile({ template: props.template, data: props.data });
     if (compiled.tree === undefined) {
@@ -44,7 +58,7 @@ export function Preview(props: PreviewProps): React.JSX.Element {
           >
             Print
           </button>
-          <button type="button" className="btn primary" onClick={props.onClose}>
+          <button ref={closeButton} type="button" className="btn primary" onClick={props.onClose}>
             Close
           </button>
         </header>

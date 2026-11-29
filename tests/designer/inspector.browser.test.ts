@@ -68,6 +68,9 @@ async function open(width: number, minimumPanel = false): Promise<Page> {
     data: DATA,
     viewport: { width, height: 1000 },
   });
+  if (width <= 900) {
+    await page.getByRole('button', { name: 'Properties panel', exact: true }).click();
+  }
   if (minimumPanel) {
     await page.getByRole('separator', { name: 'Resize inspector panel' }).focus();
     await page.keyboard.press('Home');
@@ -126,6 +129,8 @@ describe('inspector layout', () => {
     ['wide', 1600, false],
     ['default', 1200, false],
     ['minimum panel', 1100, true],
+    ['tablet drawer', 1024, false],
+    ['narrow drawer', 768, false],
   ] as const) {
     it(`never overflows or collapses a control at the ${name} width`, async () => {
       const page = await open(width, minimum);
@@ -153,7 +158,6 @@ describe('inspector layout', () => {
   it('keeps the document free of horizontal scrolling in the drawer layout', async () => {
     const page = await open(600);
     try {
-      await page.getByRole('button', { name: 'Properties panel', exact: true }).click();
       await select(page, 'text1');
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),

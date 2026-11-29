@@ -208,8 +208,9 @@ const FORMS = `
 .dsd-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
 .dsd-quick-grid .dsd-field{margin:0}
 .dsd-setup{display:grid;gap:12px}
-.dsd-setup-size{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
-.dsd-setup-size .dsd-field{margin:0}
+.dsd-setup-size{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.dsd-setup-size .dsd-field{margin:0;min-width:0}
+.dsd-setup-size input{width:100%;min-width:0}
 .dsd-setup-size .dsd-btn{grid-column:1/-1}
 .dsd-templates{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .dsd-template{display:grid;justify-items:center;gap:4px;padding:8px 4px;border:1px solid var(--l);border-radius:8px;background:var(--p);color:var(--t);font:inherit;font-size:12px;cursor:pointer}

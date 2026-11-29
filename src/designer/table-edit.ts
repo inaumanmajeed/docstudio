@@ -2,6 +2,8 @@ import type { Expr, JsonObject, JsonValue } from '../core/index.js';
 import { insertItem, moveItem, removeItem, replaceItem } from './list-edit.js';
 import { isJsonObject } from './model.js';
 
+const UNSAFE_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+
 export type WidthMode = 'auto' | 'fixed' | 'percent';
 export type AggregateName = 'sum' | 'avg' | 'count' | 'min' | 'max';
 
@@ -54,7 +56,7 @@ export function setColumnProperty(
   value: JsonValue | undefined,
 ): JsonValue[] {
   const column = columns[index];
-  if (!isJsonObject(column) || key === 'id') return [...columns];
+  if (!isJsonObject(column) || key === 'id' || UNSAFE_KEYS.has(key)) return [...columns];
   const next: JsonObject = {};
   for (const [name, existing] of Object.entries(column)) {
     if (name !== key) next[name] = existing;
@@ -140,6 +142,7 @@ export function setFooterCell(
   if (!isJsonObject(target) || !isJsonObject(existing)) return [...footer];
   const next: JsonObject = { ...existing };
   for (const [key, value] of Object.entries(patch)) {
+    if (UNSAFE_KEYS.has(key)) continue;
     if (value === undefined) Reflect.deleteProperty(next, key);
     else next[key] = value;
   }

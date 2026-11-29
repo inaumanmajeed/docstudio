@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { REPORT_TEMPLATE } from '../src/report-template.js';
+import { hostContrast, unnamedControls } from './a11y.js';
 import { readPdf, renderPage } from './pdf-tools.js';
 
 const root = join(import.meta.dirname, '..');
@@ -98,6 +99,7 @@ async function main(): Promise<void> {
     permissions: ['clipboard-read', 'clipboard-write'],
     acceptDownloads: true,
   });
+  await context.addInitScript('window.__name = (target) => target;');
   const page = await context.newPage();
   const errors: string[] = [];
   const logged: { text: string; arg: unknown }[] = [];
@@ -119,6 +121,18 @@ async function main(): Promise<void> {
     await canvasHas(page, 'Amelia Hart', true);
     check('designer initializes with the medical report', true);
     await shot(page, '01-designer-initial');
+    const contrast = await hostContrast(page);
+    check('host chrome has 4.5:1 text contrast', contrast.length === 0, contrast.join(' | '));
+    const unnamed = await unnamedControls(page);
+    check('host controls have accessible names', unnamed.length === 0, unnamed.join(', '));
+    await page.keyboard.press('Tab');
+    const firstFocus = await page.evaluate(
+      () =>
+        document.activeElement?.getAttribute('aria-label') ??
+        document.activeElement?.textContent ??
+        '',
+    );
+    check('keyboard focus reaches a host control', firstFocus !== '', firstFocus);
     check(
       'template starts valid',
       (await page.getByTestId('status-validity').textContent()) === 'Template valid',
@@ -160,7 +174,22 @@ async function main(): Promise<void> {
         previewText.includes('Patient details'),
     );
     await shot(page, '03-preview');
-    await page.getByRole('button', { name: 'Close' }).click();
+    check(
+      'preview dialog moves focus to Close and is named',
+      (await page.evaluate(() => document.activeElement?.textContent)) === 'Close' &&
+        (await page.getByRole('dialog', { name: 'Report preview' }).count()) === 1,
+    );
+    check(
+      'preview contrast',
+      (await hostContrast(page)).length === 0,
+      (await hostContrast(page)).join(' | '),
+    );
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
+    check(
+      'Escape closes the preview and returns focus to the Preview button',
+      (await page.evaluate(() => document.activeElement?.textContent)) === 'Preview',
+    );
 
     await page.getByRole('button', { name: 'Save Template' }).click();
     await page.waitForSelector('[data-testid="json-view"]');

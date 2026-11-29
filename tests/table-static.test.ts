@@ -209,3 +209,55 @@ describe('fixed table rows in HTML', () => {
     expect(output).toContain('text-align:start');
   });
 });
+
+describe('hostile fixed table content', () => {
+  const page = {
+    width: 210,
+    height: 297,
+    margins: [10, 10, 10, 10],
+    direction: 'ltr',
+    mode: 'flow',
+    locale: 'en',
+  };
+  const hostile = {
+    kind: 'table',
+    id: 't',
+    style: {},
+    columns: [
+      {
+        id: 'a',
+        header: '<b>H</b>',
+        style: {},
+        headerStyle: { color: 'red;background:url(//evil)' },
+      },
+    ],
+    headerStyle: { background: 'url(https://evil.example/x.png)' },
+    rows: [
+      {
+        style: { color: 'expression(alert(1))' },
+        cells: [
+          {
+            text: '<script>alert(1)</script>',
+            bound: false,
+            span: 1,
+            style: { background: 'url(x)', color: '#112233' },
+          },
+        ],
+      },
+    ],
+    footer: [],
+    repeatHeader: true,
+    zebra: false,
+    rowBreak: 'avoid',
+  };
+
+  it('never emits url(), expression() or markup from table cells, rows and headers', () => {
+    const parsed: unknown = JSON.parse(JSON.stringify({ rdtVersion: '1', page, body: [hostile] }));
+    const result = render(parsed, { target: 'screen' });
+    expect(result.html).not.toMatch(/url\(|expression\(|<script|evil/i);
+    expect(result.html).toContain('&lt;script&gt;');
+    expect(result.html).toContain('&lt;b&gt;H&lt;/b&gt;');
+    expect(result.html).toContain('#112233');
+    expect(result.diagnostics.some((item) => item.code === 'UNSAFE_STYLE_VALUE')).toBe(true);
+  });
+});

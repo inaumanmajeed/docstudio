@@ -2,14 +2,15 @@
 
 Governed by ADR 0035. Nothing here is performed without explicit authorization from the owner. The tooling prepares and verifies; it never publishes.
 
-## Decisions required from the owner
+## Decisions
 
-| Decision                  | Current state                           | Needed                                                        |
-| ------------------------- | --------------------------------------- | ------------------------------------------------------------- |
-| License                   | `UNLICENSED`, no license file           | Choose a license and supply the text                          |
-| Package name and registry | `docstudio`, availability not confirmed | Confirm the name is free and owned by the publishing account  |
-| First version             | `0.0.0`                                 | Choose `0.1.0` (recommended) or `1.0.0`                       |
-| Authorization to publish  | Not given                               | Explicit instruction to create the release branch and publish |
+| Decision                  | State                                                                                                    |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- |
+| License                   | MIT, copyright 2026 Nauman Majeed. License file and `license` field are in the repository                |
+| Package name and registry | `docstudio`. The registry answers 404 for the name (not yet published); owner account `inaumanmajeed`    |
+| First version             | `0.1.0`. The development branch keeps `0.0.0` and `private`; the release branch sets the version         |
+| Repository                | Private GitHub repository `inaumanmajeed/docstudio`. It stays private                                    |
+| Authorization to publish  | Not given. Publishing, the release branch on the remote, tags and the merge to `main` need authorization |
 
 ## Verification before authorization
 

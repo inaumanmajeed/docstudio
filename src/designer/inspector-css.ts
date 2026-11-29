@@ -106,4 +106,5 @@ export const INSPECTOR_CSS = `
 .dsd-panel:not(.dsd-insp)>[role=group],.dsd-panel:not(.dsd-insp)>ul>li{min-width:0}
 .dsd-align{display:flex;gap:2px}
 .dsd-align .dsd-ibtn{flex:1 1 0;width:auto}
+.dsd-mini input:focus-visible{box-shadow:inset 0 0 0 1px var(--a)!important}
 `;
