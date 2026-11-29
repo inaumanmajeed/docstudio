@@ -38,6 +38,7 @@ If the table also has a data source, the fixed rows come first and the data rows
 
 ## Limits
 
+- The panel lists the first 40 fixed rows. Use **Show more rows** to list 40 more at a time. The table itself always holds all rows.
 - At most 200 rows are created by the quick setup and the Add row button. The template accepts up to 1000.
 - A cell holds up to 1024 characters.
 - Empty fixed cells keep their row height.

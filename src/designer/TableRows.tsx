@@ -20,6 +20,8 @@ import {
   styleOf,
 } from './table-edit.js';
 
+const VISIBLE_ROWS = 40;
+
 type Open =
   | { readonly kind: 'row'; readonly row: number }
   | { readonly kind: 'cell'; readonly row: number; readonly cell: number };
@@ -44,6 +46,7 @@ export function TableRows(props: {
   const t = ctx.messages.table;
   const { columns, rows, onChange } = props;
   const [open, setOpen] = useState<Open | undefined>(undefined);
+  const [shown, setShown] = useState(VISIBLE_ROWS);
   const toggle = (next: Open): void => {
     setOpen((previous) => {
       const same =
@@ -56,7 +59,7 @@ export function TableRows(props: {
   return (
     <div className="dsd-brows" data-testid="table-rows">
       {rows.length === 0 ? <p className="dsd-hint">{t.noBodyRows}</p> : null}
-      {rows.map((row, r) => {
+      {rows.slice(0, shown).map((row, r) => {
         if (!isJsonObject(row)) return null;
         const rn = String(r + 1);
         const cells = cellsOf(row);
@@ -222,6 +225,17 @@ export function TableRows(props: {
           </fieldset>
         );
       })}
+      {rows.length > shown ? (
+        <button
+          type="button"
+          className="dsd-btn"
+          onClick={() => {
+            setShown(shown + VISIBLE_ROWS);
+          }}
+        >
+          {`${t.showMoreRows} (${String(rows.length - shown)})`}
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -71,6 +71,30 @@ function cells(node: Record<string, unknown>): string[][] {
   });
 }
 
+describe('large fixed row lists', () => {
+  it('shows the first 40 rows in the panel and the rest on demand', async () => {
+    const page = await open();
+    try {
+      await page.getByLabel('Number of rows', { exact: true }).fill('100');
+      await page.getByRole('button', { name: 'Apply size', exact: true }).click();
+      await expect(page.getByTestId('table-rows').locator('[data-body-row]').count()).resolves.toBe(
+        40,
+      );
+      await page.getByRole('button', { name: 'Show more rows (60)' }).click();
+      await expect(page.getByTestId('table-rows').locator('[data-body-row]').count()).resolves.toBe(
+        80,
+      );
+      await page.getByRole('button', { name: 'Show more rows (20)' }).click();
+      await expect(page.getByTestId('table-rows').locator('[data-body-row]').count()).resolves.toBe(
+        100,
+      );
+      expect(cells(await tableNode(page))).toHaveLength(100);
+    } finally {
+      await page.close();
+    }
+  });
+});
+
 describe('table quick setup', () => {
   it('sets the number of rows and columns from the two inputs', async () => {
     const page = await open();

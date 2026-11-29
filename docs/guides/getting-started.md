@@ -1,6 +1,6 @@
 # Getting started
 
-DocStudio is not published yet. These steps describe the package as it is built from this repository; the install command applies after a release is authorized.
+Install with `npm install docstudio` once version 0.1.0 is published. Until then these steps describe the package as it is built from this repository (`pnpm run medical:setup` packs and installs it into a consumer project).
 
 ## Compile and render a document
 
@@ -14,11 +14,11 @@ const template = {
 
 const compiled = compile({ template, data: { name: 'Ada' } });
 if (compiled.tree !== undefined) {
-  const html = render(compiled.tree, { target: 'screen' });
+  const { html } = render(compiled.tree, { target: 'screen' });
 }
 ```
 
-`compile` never throws; problems are diagnostics. The tree is plain JSON. Reference: `docs/reference/api.md`, `docs/reference/rdt-and-compile.md`.
+`compile` never throws; problems are diagnostics. The tree is plain JSON. `render` returns `{ html, diagnostics, pdf }`. Reference: `docs/reference/api.md`, `docs/reference/rdt-and-compile.md`.
 
 ## Embed the designer
 

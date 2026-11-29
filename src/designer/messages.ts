@@ -95,6 +95,7 @@ export interface TableMessages {
   readonly formatCell: string;
   readonly format: string;
   readonly noBodyRows: string;
+  readonly showMoreRows: string;
   readonly cellContent: string;
   readonly moreOptions: string;
   readonly bold: string;
@@ -431,6 +432,7 @@ export const DEFAULT_TABLE_MESSAGES: TableMessages = {
   formatRow: 'Format row',
   formatCell: 'Format cell',
   format: 'Format',
+  showMoreRows: 'Show more rows',
   noBodyRows: 'No fixed rows. Rows from the data source are shown below the header.',
   cellContent: 'Cell',
   moreOptions: 'More options',

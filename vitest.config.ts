@@ -6,6 +6,7 @@ const PERFORMANCE = [
   'tests/hostile-compile.test.ts',
   'tests/host/performance.test.ts',
   'tests/designer/performance.browser.test.ts',
+  'tests/designer/inspector-performance.browser.test.ts',
 ];
 
 export default defineConfig({

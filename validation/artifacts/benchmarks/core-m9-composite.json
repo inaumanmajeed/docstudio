@@ -6,13 +6,13 @@
       "distinct": 1,
       "uses": 2000,
       "instances": 2000,
-      "medianMs": 11.688634000000093
+      "medianMs": 14.143362000000025
     },
     {
       "distinct": 200,
       "uses": 10,
       "instances": 2000,
-      "medianMs": 40.37801300000001
+      "medianMs": 48.87718099999984
     }
   ]
 }

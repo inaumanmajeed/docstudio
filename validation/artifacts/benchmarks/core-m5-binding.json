@@ -5,47 +5,47 @@
     {
       "name": "text, present value",
       "count": 100000,
-      "medianMs": 6.373219999999947
+      "medianMs": 7.831307000000038
     },
     {
       "name": "text, missing value, placeholder policy",
       "count": 100000,
-      "medianMs": 8.219776999999794
+      "medianMs": 10.55058199999985
     },
     {
       "name": "text, null value, placeholder policy",
       "count": 100000,
-      "medianMs": 8.520044999999755
+      "medianMs": 10.611023999999816
     },
     {
       "name": "text, computed value",
       "count": 100000,
-      "medianMs": 11.950698999999986
+      "medianMs": 14.442852999999559
     },
     {
       "name": "text, four segments",
       "count": 100000,
-      "medianMs": 27.227687999999944
+      "medianMs": 32.823239999999714
     },
     {
       "name": "collection, present array",
       "count": 100000,
-      "medianMs": 7.8869269999995595
+      "medianMs": 9.421356000000742
     },
     {
       "name": "text, missing value, warn policy (diagnostics capped)",
       "count": 100000,
-      "medianMs": 12.323836999999912
+      "medianMs": 14.931586000000607
     },
     {
       "name": "text, present value, trace on (entries capped)",
       "count": 100000,
-      "medianMs": 10.14853199999925
+      "medianMs": 12.882872000000134
     },
     {
       "name": "checkJsonData over the 100,000-row dataset",
       "count": 100000,
-      "medianMs": 24.144003999999768
+      "medianMs": 31.060342999999193
     }
   ]
 }

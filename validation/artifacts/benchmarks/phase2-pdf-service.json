@@ -4,41 +4,41 @@
   "results": [
     {
       "name": "html only",
-      "perJobMs": 6.269646755
+      "perJobMs": 9.418772345
     },
     {
       "name": "invoice, concurrency 1",
       "concurrency": 1,
       "jobs": 10,
-      "totalMs": 1773.4165740000003,
-      "perJobMs": 177.34165740000003,
+      "totalMs": 2187.3639160000002,
+      "perJobMs": 218.73639160000002,
       "pages": 1,
-      "bytes": 23036
+      "bytes": 23040
     },
     {
       "name": "invoice, concurrency 2",
       "concurrency": 2,
       "jobs": 10,
-      "totalMs": 1194.8867,
-      "perJobMs": 119.48867,
+      "totalMs": 1610.2734450000007,
+      "perJobMs": 161.02734450000008,
       "pages": 1,
-      "bytes": 23036
+      "bytes": 23040
     },
     {
       "name": "invoice, concurrency 4",
       "concurrency": 4,
       "jobs": 10,
-      "totalMs": 1287.4319290000003,
-      "perJobMs": 128.74319290000003,
+      "totalMs": 1906.9020710000004,
+      "perJobMs": 190.69020710000004,
       "pages": 1,
-      "bytes": 23036
+      "bytes": 23040
     },
     {
       "name": "500 row report, concurrency 1",
       "concurrency": 1,
       "jobs": 3,
-      "totalMs": 1481.9235210000006,
-      "perJobMs": 493.9745070000002,
+      "totalMs": 2099.474225,
+      "perJobMs": 699.8247416666667,
       "pages": 16,
       "bytes": 552895
     },
@@ -46,8 +46,8 @@
       "name": "5,000 row report, concurrency 1",
       "concurrency": 1,
       "jobs": 1,
-      "totalMs": 3979.345298000002,
-      "perJobMs": 3979.345298000002,
+      "totalMs": 5905.589403000002,
+      "perJobMs": 5905.589403000002,
       "pages": 152,
       "bytes": 5598872
     }
