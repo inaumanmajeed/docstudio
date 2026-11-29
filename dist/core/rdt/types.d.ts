@@ -1,0 +1,138 @@
+import type { ResolvedStyle, SpacingBox } from '../config/types.js';
+import type { Alignment, BreakSettings, ColumnWidth, Frame, SizeSpec, TrackSpec } from '../template/types.js';
+export declare const RDT_VERSION = "1";
+export interface RdtPage {
+    readonly width: number;
+    readonly height: number;
+    readonly orientation: 'portrait' | 'landscape';
+    readonly margins: SpacingBox;
+    readonly direction: 'ltr' | 'rtl';
+    readonly mode: 'flow' | 'fixed';
+    readonly locale: string;
+    readonly background?: string;
+}
+export interface RdtRun {
+    readonly text: string;
+    readonly bound: boolean;
+}
+export interface RdtBase {
+    readonly id: string;
+    readonly name?: string;
+    readonly style: ResolvedStyle;
+    readonly width?: SizeSpec;
+    readonly height?: SizeSpec;
+    readonly frame?: Frame;
+    readonly break?: BreakSettings;
+}
+export interface RdtText extends RdtBase {
+    readonly kind: 'text';
+    readonly runs: readonly RdtRun[];
+}
+export interface RdtImage extends RdtBase {
+    readonly kind: 'image';
+    readonly src: string;
+    readonly alt?: string;
+    readonly fit?: 'contain' | 'cover' | 'fill' | 'none';
+}
+export interface RdtDivider extends RdtBase {
+    readonly kind: 'divider';
+    readonly thickness?: number;
+    readonly color?: string;
+}
+export interface RdtShape extends RdtBase {
+    readonly kind: 'shape';
+    readonly shape: 'rect' | 'ellipse' | 'line';
+    readonly fill?: string;
+    readonly stroke?: string;
+    readonly strokeWidth?: number;
+    readonly radius?: number;
+}
+export interface RdtPageNumber extends RdtBase {
+    readonly kind: 'pageNumber';
+    readonly format?: string;
+}
+export interface RdtQr extends RdtBase {
+    readonly kind: 'qr';
+    readonly value: string;
+    readonly size?: number;
+}
+export interface RdtBarcode extends RdtBase {
+    readonly kind: 'barcode';
+    readonly value: string;
+    readonly format: 'code128' | 'code39' | 'ean13';
+}
+export interface RdtContainerBase extends RdtBase {
+    readonly children: readonly RdtNode[];
+    readonly gap?: number;
+    readonly align?: Alignment | 'stretch';
+}
+export interface RdtStack extends RdtContainerBase {
+    readonly kind: 'stack';
+}
+export interface RdtRow extends RdtContainerBase {
+    readonly kind: 'row';
+    readonly justify?: Alignment | 'between';
+}
+export interface RdtGrid extends RdtContainerBase {
+    readonly kind: 'grid';
+    readonly columns: readonly TrackSpec[];
+}
+export interface RdtFixed extends RdtContainerBase {
+    readonly kind: 'fixed';
+    readonly size: {
+        readonly w: number;
+        readonly h: number;
+    };
+}
+export interface RdtSection extends RdtContainerBase {
+    readonly kind: 'section';
+}
+export interface RdtColumn {
+    readonly id: string;
+    readonly header: string;
+    readonly width?: ColumnWidth;
+    readonly align?: Alignment;
+    readonly style: ResolvedStyle;
+    readonly headerStyle?: ResolvedStyle;
+}
+export interface RdtCell {
+    readonly text: string;
+    readonly bound: boolean;
+    readonly span?: number;
+    readonly align?: Alignment;
+    readonly style?: ResolvedStyle;
+}
+export interface RdtTableRow {
+    readonly cells: readonly RdtCell[];
+    readonly style?: ResolvedStyle;
+}
+export interface RdtFooterCell extends RdtCell {
+    readonly span: number;
+}
+export interface RdtFooterRow {
+    readonly cells: readonly RdtFooterCell[];
+    readonly style?: ResolvedStyle;
+}
+export interface RdtTable extends RdtBase {
+    readonly kind: 'table';
+    readonly columns: readonly RdtColumn[];
+    readonly headerStyle?: ResolvedStyle;
+    readonly rows: readonly RdtTableRow[];
+    readonly footer: readonly RdtFooterRow[];
+    readonly repeatHeader: boolean;
+    readonly zebra: boolean;
+    readonly rowBreak: 'avoid' | 'auto';
+    readonly emptyText?: string;
+}
+export type RdtNode = RdtText | RdtImage | RdtDivider | RdtShape | RdtPageNumber | RdtQr | RdtBarcode | RdtStack | RdtRow | RdtGrid | RdtFixed | RdtSection | RdtTable;
+export interface RdtRegion {
+    readonly height: number;
+    readonly children: readonly RdtNode[];
+}
+export interface Rdt {
+    readonly rdtVersion: typeof RDT_VERSION;
+    readonly page: RdtPage;
+    readonly header?: RdtRegion;
+    readonly footer?: RdtRegion;
+    readonly body: readonly RdtNode[];
+}
