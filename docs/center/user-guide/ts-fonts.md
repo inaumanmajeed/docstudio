@@ -26,3 +26,5 @@ Text appears in a different font than expected, or letters are missing in the PD
 The browser preview can only show fonts installed on your computer.
 
 The PDF header and footer use the same font families as the body. If a family is not registered with the PDF service, Chromium falls back to its own default and the header and footer can look different from the body. Register every family the template uses.
+
+When no font is registered, text uses the family named in the style, then `Arial`, `Helvetica` and the browser sans-serif default, so the body, header and footer fall back to the same family. A registered font is still recommended for consistent results across machines, and it is required for Arabic and Urdu.

@@ -153,7 +153,8 @@ describe('table rows and formatting', () => {
         () =>
           document
             .querySelector('iframe')
-            ?.contentDocument?.documentElement.textContent.includes('Pen') === true,
+            ?.contentDocument?.querySelector('html')
+            ?.textContent.includes('Pen') === true,
       );
       await page.getByRole('button', { name: 'Add row', exact: true }).click();
       expect(cells(await tableNode(page))).toHaveLength(3);
@@ -205,10 +206,12 @@ describe('table rows and formatting', () => {
         () =>
           document
             .querySelector('iframe')
-            ?.contentDocument?.documentElement.outerHTML.includes('#112233') === true,
+            ?.contentDocument?.querySelector('html')
+            ?.outerHTML.includes('#112233') === true,
       );
       const html = await page.evaluate(
-        () => document.querySelector('iframe')?.contentDocument?.documentElement.outerHTML ?? '',
+        () =>
+          document.querySelector('iframe')?.contentDocument?.querySelector('html')?.outerHTML ?? '',
       );
       expect(html).toContain('#ffeeaa');
       expect(html).toContain('#112233');

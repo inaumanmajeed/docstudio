@@ -26,21 +26,23 @@ It rendered as an inline `span`, so `textAlign` and `width` had no effect. It is
 
 ## Open friction
 
-### 5. No default font in the PDF service
+### 5. Header and footer fell back to a serif font
 
-Without `fonts` the service falls back to browser defaults and the header and footer can differ from the body. The host must install a font package, read the files and register them (about 25 lines in `server/index.ts`). Proposal: document a copy and paste recipe in the PDF guide and add a diagnostic when a family used by the template is not registered. Not implemented because it is a product decision about bundling fonts.
+Without registered fonts the body used a sans family while the PDF header and footer used a serif family, because Chromium resolves the generic `sans-serif` differently in header and footer templates. Fixed: the emitted stack is now the style family, `Arial`, `Helvetica`, then `sans-serif`. Regression test: `tests/pdf/fallback-fonts.test.ts`. Registering the fonts a template needs is still recommended and is documented in the fonts guide.
+
+## Reviewed and accepted for the first release
 
 ### 6. Template authoring has no typed entry point
 
-`createEditor` and `compile` accept `unknown`, which keeps the API small, but a template written in TypeScript gets no compile time help. `validateTemplate` reports problems at run time. A `defineTemplate(template: Template): Template` helper would give editor completion at no cost. Not added, because the root export surface is frozen by ADR.
+Not a defect. `createEditor` and `compile` accept `unknown` and report problems as diagnostics. A `defineTemplate` helper would add public API surface that the owner has not requested. Accepted as a limitation.
 
 ### 7. `$index` is zero based
 
-A numbered medication list needs `add($index, 1)`. This is documented behavior, but it is a common surprise. Consider a `$number` scope variable.
+Documented behavior. Numbering from 1 uses `add` with `$index` and 1. The repeater guide now says so. Accepted.
 
 ### 8. Page numbers in the print target are not styleable per element
 
-Print output draws page numbers in `@page` margin boxes, so alignment and font settings of the node are not applied there. The `pdf` and `screen` targets honor them.
+Browsers draw them in `@page` margin boxes, which cannot take per element styles. Documented in the page number guide. Accepted.
 
 ## Worked without friction
 

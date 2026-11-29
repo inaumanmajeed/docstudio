@@ -476,10 +476,23 @@ export function DocsApp(props: { readonly content: DocsContent }): JSX.Element {
   const { content } = props;
   const { location, go } = useLocation();
   const [drawer, setDrawer] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
   const route = resolveRoute(content, location.pathname, location.hash);
   useEffect(() => {
     setDrawer(false);
   }, [location.pathname]);
+  useEffect(() => {
+    if (!drawer) return;
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key !== 'Escape') return;
+      setDrawer(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [drawer]);
   useEffect(() => {
     document.title = `${route?.article?.title ?? 'Documentation'} - DocStudio docs`;
   }, [route?.article?.title]);
@@ -506,6 +519,7 @@ export function DocsApp(props: { readonly content: DocsContent }): JSX.Element {
       <header className="dx-top">
         <button
           type="button"
+          ref={menuButton}
           className="dx-menu"
           aria-label="Toggle navigation"
           aria-expanded={drawer}

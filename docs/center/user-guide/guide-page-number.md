@@ -29,3 +29,8 @@ The Print and PDF previews in the canvas do not draw margin content, so a page n
 
 - One format applies to the whole element: you cannot style the number and the text differently.
 - The total is available in PDF and print output only.
+
+## Limits
+
+- In the print target, browsers draw page numbers in the page margin boxes, so alignment and font settings of the element do not apply there. They apply on screen and in the PDF.
+- A page number element is a block, so **Text alignment** and **Width** work on screen and in the PDF.

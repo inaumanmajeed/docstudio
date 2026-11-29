@@ -72,7 +72,7 @@ export function styleCss(style: ResolvedStyle): StyleCss {
   const families = fontFamilies(style.fontFamily);
   add(
     'fontFamily',
-    families === undefined ? undefined : `font-family:${families},sans-serif`,
+    families === undefined ? undefined : `font-family:${families},Arial,Helvetica,sans-serif`,
     has('fontFamily'),
   );
   const text = color(style.color);

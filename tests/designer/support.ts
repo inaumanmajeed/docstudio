@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { chromium, type Browser, type Page } from 'playwright';
+import { chromium, firefox, webkit, type Browser, type Page } from 'playwright';
 import type { DataSchema } from '../../src/core/index.js';
 import { loadData, loadTemplate } from '../../src/designer/golden.fixture.js';
 
@@ -27,6 +27,9 @@ function bundleHarness(): Promise<string> {
 }
 
 export async function launch(): Promise<Browser> {
+  const name = process.env['DOCSTUDIO_BROWSER'];
+  if (name === 'firefox') return firefox.launch();
+  if (name === 'webkit') return webkit.launch();
   return chromium.launch();
 }
 
@@ -121,4 +124,56 @@ export async function pick(
     return;
   }
   await page.getByRole('option', { name: option.label, exact: true }).click();
+}
+
+export function contrastFailures(page: Page, rootSelector: string): Promise<string[]> {
+  return page.evaluate((selector) => {
+    const parse = (value: string): [number, number, number, number] => {
+      const match = /rgba?\(([^)]+)\)/.exec(value);
+      if (match === null || match[1] === undefined) return [0, 0, 0, 0];
+      const parts = match[1].split(',').map((part) => Number.parseFloat(part));
+      return [parts[0] ?? 0, parts[1] ?? 0, parts[2] ?? 0, parts[3] ?? 1];
+    };
+    const luminance = (color: [number, number, number, number]): number => {
+      const channel = (value: number): number => {
+        const scaled = value / 255;
+        return scaled <= 0.03928 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * channel(color[0]) + 0.7152 * channel(color[1]) + 0.0722 * channel(color[2]);
+    };
+    const backgroundOf = (element: Element): [number, number, number, number] => {
+      let node: Element | null = element;
+      while (node !== null) {
+        const color = parse(getComputedStyle(node).backgroundColor);
+        if (color[3] > 0.99) return color;
+        node = node.parentElement;
+      }
+      return [255, 255, 255, 1];
+    };
+    const bad: string[] = [];
+    for (const root of document.querySelectorAll(selector)) {
+      for (const element of root.querySelectorAll('*')) {
+        if (element.closest('iframe') !== null) continue;
+        const own = [...element.childNodes].some(
+          (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? '').trim() !== '',
+        );
+        if (!own) continue;
+        const style = getComputedStyle(element);
+        if (style.visibility === 'hidden' || style.display === 'none') continue;
+        if (element.closest('[disabled], [aria-disabled="true"]') !== null) continue;
+        const a = luminance(parse(style.color)) + 0.05;
+        const b = luminance(backgroundOf(element)) + 0.05;
+        const ratio = Math.max(a, b) / Math.min(a, b);
+        const size = Number.parseFloat(style.fontSize);
+        const bold = Number.parseInt(style.fontWeight, 10) >= 700;
+        const needed = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;
+        if (ratio < needed) {
+          bad.push(
+            `${element.getAttribute('class') ?? element.tagName}: ${ratio.toFixed(2)} ${style.color} on ${getComputedStyle(element.parentElement ?? element).backgroundColor} "${element.textContent.slice(0, 24)}"`,
+          );
+        }
+      }
+    }
+    return bad;
+  }, rootSelector);
 }

@@ -9,6 +9,7 @@ export const ALLOWED_TOP_LEVEL = new Set([
   '.prettierignore',
   '.prettierrc.json',
   'CLAUDE.md',
+  'LICENSE',
   'README.md',
   'docs',
   'eslint.config.js',

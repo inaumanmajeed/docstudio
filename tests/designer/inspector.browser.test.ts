@@ -1,6 +1,6 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { launch, openDesigner, pick } from './support.js';
+import { contrastFailures, launch, openDesigner, pick } from './support.js';
 
 const TEMPLATE = {
   schemaVersion: '1.0.0',
@@ -464,6 +464,71 @@ describe('inspector accessibility', () => {
         });
         expect(problems, id).toEqual([]);
       }
+    } finally {
+      await page.close();
+    }
+  });
+});
+
+describe('inspector contrast and focus', () => {
+  it('keeps text contrast at 4.5:1 for every element, several selected elements, the page and an open list', async () => {
+    const page = await open(1600);
+    try {
+      for (const id of ['', ...IDS]) {
+        await select(page, id);
+        for (const closed of ['Border', 'Spacing', 'Advanced', 'Conditions']) {
+          const head = page.getByRole('button', { name: closed, exact: true });
+          if (
+            (await head.count()) > 0 &&
+            (await head.first().getAttribute('aria-expanded')) === 'false'
+          ) {
+            await head.first().click();
+          }
+        }
+        expect(await contrastFailures(page, '.dsd-insp'), id).toEqual([]);
+      }
+      await page.evaluate(() => {
+        globalThis.__editor?.select(['text1', 'img1']);
+      });
+      expect(await contrastFailures(page, '.dsd-insp')).toEqual([]);
+      await select(page, 'text1');
+      await page.getByRole('combobox', { name: 'Weight', exact: true }).click();
+      expect(await contrastFailures(page, '.dsd-select-list')).toEqual([]);
+      await page.keyboard.press('Escape');
+      for (const tab of ['Data', 'JSON', 'Problems']) {
+        await page.getByRole('tab', { name: new RegExp(tab) }).click();
+        expect(await contrastFailures(page, '.dsd-right'), tab).toEqual([]);
+      }
+    } finally {
+      await page.close();
+    }
+  });
+
+  it('shows a visible focus indicator on every inspector control', async () => {
+    const page = await open(1600);
+    try {
+      await select(page, 'text1');
+      const hidden = await page.evaluate(() => {
+        const missing: string[] = [];
+        const controls = document.querySelectorAll<HTMLElement>(
+          '.dsd-insp button, .dsd-insp input, .dsd-insp textarea, .dsd-insp [role=combobox]',
+        );
+        for (const control of controls) {
+          if (control.offsetParent === null || control.closest('[hidden]') !== null) continue;
+          control.focus();
+          const style = getComputedStyle(control);
+          const parent =
+            control.parentElement === null ? undefined : getComputedStyle(control.parentElement);
+          const ring =
+            (style.outlineStyle !== 'none' && Number.parseFloat(style.outlineWidth) > 0) ||
+            style.boxShadow !== 'none' ||
+            style.borderColor !== '' ||
+            (parent !== undefined && parent.boxShadow !== 'none');
+          if (!ring) missing.push(control.getAttribute('aria-label') ?? control.className);
+        }
+        return missing;
+      });
+      expect(hidden).toEqual([]);
     } finally {
       await page.close();
     }

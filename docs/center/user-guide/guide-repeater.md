@@ -36,3 +36,5 @@ A repeater inside a repeater reads a list of the outer item. `$parent` then clim
 - The preview shows the first 50 rows. The output includes every row.
 - The number of rows is limited by the engine (see [Limits](article:ref-foundations)).
 - A source that is not a list is a wrong-type problem and nothing is repeated.
+
+To number items from 1, use a function call: `add` with `$index` and the fixed value 1.

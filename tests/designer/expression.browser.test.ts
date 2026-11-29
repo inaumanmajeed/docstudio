@@ -189,14 +189,17 @@ describe('expression editor', () => {
   it('is operable with the keyboard alone, including the path suggestions', async () => {
     const page = await open();
     try {
-      const kind = page.getByLabel('Value: Value kind', { exact: true });
+      const kind = page.getByRole('combobox', { name: 'Value: Value kind', exact: true });
       await kind.focus();
       await page.keyboard.press('ArrowDown');
+      await expect(kind.getAttribute('aria-expanded')).resolves.toBe('true');
+      await page.keyboard.press('ArrowDown');
+      await page.keyboard.press('Enter');
       const changed = await valueOf(page);
       expect(typeof changed === 'object' && changed !== null && 'path' in changed).toBe(true);
       const combo = page.getByRole('combobox', { name: 'Value: Data path' });
       await combo.focus();
-      await page.keyboard.press('Control+a');
+      await page.keyboard.press('ControlOrMeta+a');
       await page.keyboard.type('name');
       await expect(combo.getAttribute('aria-expanded')).resolves.toBe('true');
       await page.keyboard.press('Enter');

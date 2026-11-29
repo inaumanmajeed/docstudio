@@ -33,27 +33,45 @@ The product is published as a single npm package, `docstudio`, with internal mod
 | `docstudio/server`   | Node-only PDF service built on Playwright and Chromium                                    |
 | `docstudio`          | Lightweight root entry: core and render                                                   |
 
-## Current status
+## Install
 
-Phases 0 to 5 are accepted: the core engine, the HTML renderer and PDF service, the visual designer, dynamic data and tables, and reusable components with a template lifecycle. Phase 6 (integration and production readiness) adds storage ports and adapters, a host HTTP handler, an example host application and release preparation. Nothing has been released or published; the package is private and the license is not chosen. Work proceeds in phases on dedicated branches, and the `main` branch holds only the build that will be published.
+```bash
+npm install docstudio
+```
 
-Start with `docs/guides/getting-started.md`. Release steps and open decisions: `docs/release/checklist.md`.
+Requirements:
 
-## Roadmap
+- Node 20.19 or later, ESM only.
+- `docstudio/designer` needs `react` and `react-dom` 18 or later and `@dnd-kit/core` 6.3.1 or later (peer dependencies).
+- `docstudio/server` needs `playwright` 1.50 or later and a Chromium installed with `npx playwright install chromium` (peer dependency).
+- The package has one runtime dependency, `@cfworker/json-schema`, and runs no install scripts.
 
-| Phase | Scope                                            | State    |
-| ----- | ------------------------------------------------ | -------- |
-| 0     | Technical validation of the riskiest assumptions | Accepted |
-| 1     | Core engine                                      | Accepted |
-| 2     | HTML renderer and PDF output                     | Accepted |
-| 3     | Visual designer                                  | Accepted |
-| 4     | Dynamic data and tables                          | Accepted |
-| 5     | Reusable components and template lifecycle       | Accepted |
-| 6     | Integration and production readiness             | Accepted |
+## Quick start
 
-## Development philosophy
+```ts
+import { compile } from 'docstudio/core';
+import { render } from 'docstudio/render';
 
-- Validate risky assumptions with evidence before building on them.
-- Keep the core generic and free of domain-specific behaviour.
-- Treat templates and data as untrusted input.
-- Make small, reviewed changes that pass automated checks.
+const template = {
+  schemaVersion: '1.0.0',
+  body: [{ id: 'hello', type: 'text', content: ['Hello ', { path: 'name' }] }],
+};
+
+const compiled = compile({ template, data: { name: 'Ada' } });
+if (compiled.tree === undefined) throw new Error(JSON.stringify(compiled.diagnostics));
+const { html } = render(compiled.tree, { target: 'screen' });
+```
+
+For PDF output, send the compiled tree to a service built with `createPdfService` from `docstudio/server`, or request it from a browser with `createPdfClient` from `docstudio/pdf`. Register the fonts your template uses with the service.
+
+## Documentation
+
+The documentation center (UI architecture, user guide, developer docs and a generated API reference) lives in the repository under `docs/center` and is served by the example host at `/docs`. See the repository for the full guides.
+
+## Status
+
+Version 0.1.0 is the first release candidate. The template schema version is 1.0.0. Browser support for the designer is Chromium; Firefox and WebKit are partially tested. See the support policy in the repository.
+
+## License
+
+MIT. Copyright (c) 2026 Nauman Majeed.

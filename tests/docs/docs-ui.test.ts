@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Browser, type Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { contrastFailures } from '../designer/support.js';
 import { createExampleHost, type ExampleHost } from '../../examples/host/src/server.js';
 
 let directory: string;
@@ -264,6 +265,71 @@ describe('documentation responsive layout and accessibility', () => {
     });
     expect(focus).not.toContain('none');
     expect(await page.locator('h1').count()).toBe(1);
+    await page.close();
+  });
+});
+
+describe('documentation accessibility', () => {
+  it('keeps text contrast at 4.5:1 on an article of every section and on the search results', async () => {
+    for (const path of [
+      '/docs/ui-architecture/ui-inspector',
+      '/docs/user-guide/guide-table-create',
+      '/docs/developer/api-core',
+    ]) {
+      const { page } = await open(path);
+      expect(await contrastFailures(page, 'body'), path).toEqual([]);
+      await page.close();
+    }
+    const { page } = await open('/docs');
+    await page.getByLabel('Search documentation').fill('table');
+    await page.waitForSelector('.dx-hit');
+    expect(await contrastFailures(page, 'body')).toEqual([]);
+    await page.close();
+  });
+
+  it('names every control and does not repeat an id', async () => {
+    const { page } = await open('/docs/developer/api-designer');
+    const problems = await page.evaluate(() => {
+      const issues: string[] = [];
+      const seen = new Map<string, number>();
+      for (const node of document.querySelectorAll('[id]'))
+        seen.set(node.id, (seen.get(node.id) ?? 0) + 1);
+      for (const [id, count] of seen) if (count > 1) issues.push(`duplicate id ${id}`);
+      for (const control of document.querySelectorAll('a, button, input, select, textarea')) {
+        const named =
+          control.getAttribute('aria-label') !== null ||
+          control.textContent.trim() !== '' ||
+          (control.id !== '' && document.querySelector(`label[for="${control.id}"]`) !== null);
+        if (!named) issues.push(`unnamed ${control.tagName}`);
+      }
+      return issues;
+    });
+    expect(problems).toEqual([]);
+    await page.close();
+  });
+
+  it('closes the navigation drawer with Escape and returns focus to its button', async () => {
+    const { page } = await open('/docs/ui-architecture/ui-components', 390, 844);
+    const toggle = page.getByRole('button', { name: 'Toggle navigation' });
+    await toggle.click();
+    expect(
+      await page.locator('.dx-side').evaluate((node) => node.getBoundingClientRect().left >= 0),
+    ).toBe(true);
+    await page.keyboard.press('Escape');
+    expect(
+      await page.locator('.dx-side').evaluate((node) => node.getBoundingClientRect().right <= 0),
+    ).toBe(true);
+    expect(await toggle.evaluate((node) => node === document.activeElement)).toBe(true);
+    await page.close();
+  });
+
+  it('marks the current page and the expanded state of the tree groups', async () => {
+    const { page } = await open('/docs/ui-architecture/ui-canvas');
+    expect(await page.locator('.dx-nav a[aria-current=page]').count()).toBe(1);
+    const groups = await page
+      .locator('.dx-group button')
+      .evaluateAll((nodes) => nodes.map((node) => node.getAttribute('aria-expanded')));
+    expect(groups.every((value) => value === 'true' || value === 'false')).toBe(true);
     await page.close();
   });
 });

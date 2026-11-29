@@ -109,7 +109,7 @@ describe('style serialization', () => {
     });
     expect(css.rejected).toEqual([]);
     expect(css.declarations).toBe(
-      'font-size:12pt;font-weight:bold;font-style:italic;font-family:"Noto Sans",sans-serif;color:#112233;background-color:#ffffff;text-align:end;line-height:1.5;letter-spacing:0.5pt;padding-block-start:1mm;padding-inline-end:2mm;padding-block-end:3mm;padding-inline-start:4mm;margin-block-start:0mm;margin-inline-end:0mm;margin-block-end:0mm;margin-inline-start:5mm;border:0.5mm dashed #000000;border-radius:2mm;opacity:0.5;direction:rtl;white-space:nowrap;overflow-wrap:anywhere;text-decoration:underline',
+      'font-size:12pt;font-weight:bold;font-style:italic;font-family:"Noto Sans",Arial,Helvetica,sans-serif;color:#112233;background-color:#ffffff;text-align:end;line-height:1.5;letter-spacing:0.5pt;padding-block-start:1mm;padding-inline-end:2mm;padding-block-end:3mm;padding-inline-start:4mm;margin-block-start:0mm;margin-inline-end:0mm;margin-block-end:0mm;margin-inline-start:5mm;border:0.5mm dashed #000000;border-radius:2mm;opacity:0.5;direction:rtl;white-space:nowrap;overflow-wrap:anywhere;text-decoration:underline',
     );
   });
   it('drops and reports hostile or malformed values', () => {
