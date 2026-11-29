@@ -211,7 +211,8 @@ export function Canvas(): React.JSX.Element {
       if (doc === null || rootSize === undefined) return;
       frame.style.width = '100px';
       const sheet = doc.querySelector('.ds-sheet');
-      const width = sheet === null ? DEFAULT_PAGE_WIDTH : Math.max(rootSize.w, 100);
+      const width =
+        doc.body.childElementCount === 0 ? DEFAULT_PAGE_WIDTH : Math.max(rootSize.w, 100);
       frame.style.width = `${String(width)}px`;
       const height = Math.max(rootSize.h, 100);
       frame.style.height = `${String(height)}px`;

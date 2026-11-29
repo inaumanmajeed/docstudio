@@ -345,6 +345,40 @@ describe('scrollbars return only when the page exceeds the canvas', () => {
   });
 });
 
+describe('view targets', () => {
+  it('shows the whole page, on white, in screen, print and pdf views', async () => {
+    const page = await open(1600, 1000);
+    try {
+      for (const label of ['Screen', 'Print', 'PDF', 'Screen']) {
+        await page.getByRole('radio', { name: label, exact: true }).click();
+        await page.waitForTimeout(500);
+        const view = await page.evaluate(() => {
+          const frame = document.querySelector('.dsd-stage iframe');
+          const doc = frame instanceof HTMLIFrameElement ? frame.contentDocument : null;
+          const host = document.querySelector('.dsd-stage > div');
+          if (frame === null || doc === null || host === null) throw new Error('no frame');
+          const element = doc.documentElement;
+          const probe = document.createElement('canvas');
+          probe.width = 1;
+          probe.height = 1;
+          return {
+            clippedX: element.scrollWidth > frame.clientWidth + 1,
+            clippedY: element.scrollHeight > frame.clientHeight + 1,
+            width: frame.clientWidth,
+            background: getComputedStyle(host).backgroundColor,
+          };
+        });
+        expect(view.clippedX, label).toBe(false);
+        expect(view.clippedY, label).toBe(false);
+        expect(view.width, label).toBeGreaterThanOrEqual(1100);
+        expect(view.background, label).toBe('rgb(255, 255, 255)');
+      }
+    } finally {
+      await page.close();
+    }
+  });
+});
+
 describe('independent scrolling', () => {
   it('scrolls the toolbox and layers separately and keeps the inspector independent', async () => {
     const page = await open(1400, 500);

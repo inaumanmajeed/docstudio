@@ -120,7 +120,7 @@ const CANVAS = `
 .dsd-canvas>div{margin-inline:auto}
 .dsd-canvas>.dsd-note{margin:-28px -8px 20px;position:sticky;top:-28px;z-index:3}
 .dsd-stage{~l;transform-origin:0 0;width:max-content}
-.dsd-stage>div:first-child{filter:drop-shadow(0 4px 12px #1018283d)}
+.dsd-stage>div:first-child{filter:drop-shadow(0 4px 12px #1018283d);background:#fff}
 .dsd-stage iframe{display:block;border:0;background:transparent}
 .dsd-overlay{~p;inset:0;~j}
 .dsd-sel{~p;border:1.5px solid var(--a);background:#3b5bfd12}
