@@ -1,0 +1,6310 @@
+{
+ "core": [
+  {
+   "name": "Alignment",
+   "kind": "type",
+   "declaration": "export type Alignment = 'start' | 'center' | 'end';",
+   "signatures": []
+  },
+  {
+   "name": "appendPointer",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "appendPointer(base: string, segment: string | number): string",
+     "parameters": [
+      {
+       "name": "base",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "segment",
+       "type": "string | number",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "APPLICATION_CONFIG_SCHEMA",
+   "kind": "const",
+   "declaration": "const APPLICATION_CONFIG_SCHEMA: JsonObject",
+   "signatures": []
+  },
+  {
+   "name": "ApplicationConfig",
+   "kind": "interface",
+   "declaration": "export interface ApplicationConfig extends TemplateConfig {\n  readonly style?: Style;\n  readonly styles?: Readonly<Record<string, Style>>;\n  readonly themes?: Readonly<Record<string, ApplicationTheme>>;\n  readonly locks?: readonly string[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "ApplicationTheme",
+   "kind": "interface",
+   "declaration": "export interface ApplicationTheme {\n  readonly tokens: TokenMap;\n}",
+   "signatures": []
+  },
+  {
+   "name": "AppliedMigration",
+   "kind": "interface",
+   "declaration": "export interface AppliedMigration {\n  readonly from: string;\n  readonly to: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "BarcodeNode",
+   "kind": "interface",
+   "declaration": "export interface BarcodeNode extends NodeBase {\n  readonly type: 'barcode';\n  readonly value: Expr;\n  readonly format: 'code128' | 'code39' | 'ean13';\n}",
+   "signatures": []
+  },
+  {
+   "name": "Binder",
+   "kind": "interface",
+   "declaration": "export interface Binder {\n  bindText(expression: Expression, scope: Scope, policy?: MissingPolicy): TextResult;\n  bindSegments(segments: readonly Expression[], scope: Scope, policy?: MissingPolicy): TextResult;\n  bindCollection(expression: Expression, scope: Scope, policy?: MissingPolicy): CollectionResult;\n  condition(expression: Expression, scope: Scope): boolean;\n  value(expression: Expression, scope: Scope): Value;\n  report(): BinderReport;\n}",
+   "signatures": []
+  },
+  {
+   "name": "BinderOptions",
+   "kind": "interface",
+   "declaration": "export interface BinderOptions {\n  readonly policy?: MissingPolicy;\n  readonly placeholder?: string;\n  readonly limits?: Limits;\n  readonly formatters?: FormatterRegistry;\n  readonly trace?: boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "BinderReport",
+   "kind": "interface",
+   "declaration": "export interface BinderReport {\n  readonly diagnostics: readonly Diagnostic[];\n  readonly trace: readonly TraceEntry[];\n  readonly traceTruncated: boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "BindingOutcome",
+   "kind": "type",
+   "declaration": "export type BindingOutcome = 'value' | 'empty' | 'blank' | 'placeholder' | 'warned' | 'failed';",
+   "signatures": []
+  },
+  {
+   "name": "BindingPath",
+   "kind": "interface",
+   "declaration": "export interface BindingPath {\n  readonly path: string;\n  readonly type: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "BindingState",
+   "kind": "type",
+   "declaration": "export type BindingState = 'present' | 'empty' | 'missing' | 'null' | 'wrongType';",
+   "signatures": []
+  },
+  {
+   "name": "Border",
+   "kind": "interface",
+   "declaration": "export interface Border {\n  readonly width?: number;\n  readonly color?: Color;\n  readonly style?: 'solid' | 'dashed' | 'dotted' | 'none';\n  readonly radius?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "BreakSettings",
+   "kind": "interface",
+   "declaration": "export interface BreakSettings {\n  readonly before?: boolean;\n  readonly after?: boolean;\n  readonly inside?: 'auto' | 'avoid';\n}",
+   "signatures": []
+  },
+  {
+   "name": "BUILTIN_TYPES",
+   "kind": "const",
+   "declaration": "const BUILTIN_TYPES: readonly BuiltinType[]",
+   "signatures": []
+  },
+  {
+   "name": "builtinDefinitions",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "builtinDefinitions(): readonly ComponentDefinition[]",
+     "parameters": [],
+     "returns": "readonly ComponentDefinition[]"
+    }
+   ]
+  },
+  {
+   "name": "CallExpr",
+   "kind": "interface",
+   "declaration": "export interface CallExpr {\n  readonly fn: string;\n  readonly args: readonly Expr[];\n  readonly of?: Expr;\n}",
+   "signatures": []
+  },
+  {
+   "name": "CallNode",
+   "kind": "interface",
+   "declaration": "export interface CallNode {\n  readonly kind: 'call';\n  readonly fn: FunctionName;\n  readonly args: readonly CompiledNode[];\n  readonly of: CompiledNode | undefined;\n  readonly pointer: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "canonicalize",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "canonicalize(value: unknown, limits?: Limits): CanonicalResult",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "limits",
+       "type": "Limits",
+       "optional": true
+      }
+     ],
+     "returns": "CanonicalResult"
+    }
+   ]
+  },
+  {
+   "name": "canonicalizeTo",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "canonicalizeTo(value: unknown, sink: ChunkSink, limits?: Limits): Diagnostic[]",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "sink",
+       "type": "ChunkSink",
+       "optional": false
+      },
+      {
+       "name": "limits",
+       "type": "Limits",
+       "optional": true
+      }
+     ],
+     "returns": "Diagnostic[]"
+    }
+   ]
+  },
+  {
+   "name": "CanonicalResult",
+   "kind": "type",
+   "declaration": "export type CanonicalResult =\n  | { readonly ok: true; readonly text: string }\n  | { readonly ok: false; readonly diagnostics: readonly Diagnostic[] };",
+   "signatures": []
+  },
+  {
+   "name": "checkBindings",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "checkBindings(template: Template, schema: JsonObject, options?: CheckBindingsOptions): readonly Diagnostic[]",
+     "parameters": [
+      {
+       "name": "template",
+       "type": "Template",
+       "optional": false
+      },
+      {
+       "name": "schema",
+       "type": "JsonObject",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "CheckBindingsOptions",
+       "optional": true
+      }
+     ],
+     "returns": "readonly Diagnostic[]"
+    }
+   ]
+  },
+  {
+   "name": "CheckBindingsOptions",
+   "kind": "interface",
+   "declaration": "export interface CheckBindingsOptions {\n  readonly limits?: Limits;\n}",
+   "signatures": []
+  },
+  {
+   "name": "checkJsonData",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "checkJsonData(data: unknown, limits?: Limits): Diagnostic[]",
+     "parameters": [
+      {
+       "name": "data",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "limits",
+       "type": "Limits",
+       "optional": true
+      }
+     ],
+     "returns": "Diagnostic[]"
+    }
+   ]
+  },
+  {
+   "name": "ChunkSink",
+   "kind": "type",
+   "declaration": "export type ChunkSink = (chunk: string) => void;",
+   "signatures": []
+  },
+  {
+   "name": "cloneJson",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "cloneJson(value: JsonValue): JsonValue",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "JsonValue",
+       "optional": false
+      }
+     ],
+     "returns": "JsonValue"
+    }
+   ]
+  },
+  {
+   "name": "closestName",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "closestName(name: string, candidates: readonly string[]): string | undefined",
+     "parameters": [
+      {
+       "name": "name",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "candidates",
+       "type": "readonly string[]",
+       "optional": false
+      }
+     ],
+     "returns": "string | undefined"
+    }
+   ]
+  },
+  {
+   "name": "CollectionResult",
+   "kind": "interface",
+   "declaration": "export interface CollectionResult {\n  readonly items: JsonValue[];\n  readonly state: BindingState;\n  readonly failed: boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "Color",
+   "kind": "type",
+   "declaration": "export type Color = string | TokenRef;",
+   "signatures": []
+  },
+  {
+   "name": "ColumnWidth",
+   "kind": "interface",
+   "declaration": "export interface ColumnWidth {\n  readonly mode: 'auto' | 'fixed' | 'percent';\n  readonly value?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "compareVersions",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "compareVersions(a: SchemaVersion, b: SchemaVersion): number",
+     "parameters": [
+      {
+       "name": "a",
+       "type": "SchemaVersion",
+       "optional": false
+      },
+      {
+       "name": "b",
+       "type": "SchemaVersion",
+       "optional": false
+      }
+     ],
+     "returns": "number"
+    }
+   ]
+  },
+  {
+   "name": "compile",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "compile(options: CompileOptions): CompileResult",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "CompileOptions",
+       "optional": false
+      }
+     ],
+     "returns": "CompileResult"
+    }
+   ]
+  },
+  {
+   "name": "CompiledLocks",
+   "kind": "interface",
+   "declaration": "export interface CompiledLocks {\n  readonly locks: LockSet;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "CompiledNode",
+   "kind": "type",
+   "declaration": "export type CompiledNode = LiteralNode | PathNode | CallNode;",
+   "signatures": []
+  },
+  {
+   "name": "compileLocks",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "compileLocks(patterns: readonly string[] | undefined, basePath?: string): CompiledLocks",
+     "parameters": [
+      {
+       "name": "patterns",
+       "type": "readonly string[] | undefined",
+       "optional": false
+      },
+      {
+       "name": "basePath",
+       "type": "string",
+       "optional": true
+      }
+     ],
+     "returns": "CompiledLocks"
+    }
+   ]
+  },
+  {
+   "name": "CompileMeta",
+   "kind": "interface",
+   "declaration": "export interface CompileMeta {\n  readonly rdtVersion: Rdt['rdtVersion'];\n  readonly schemaVersion: string;\n  readonly migrations: readonly AppliedMigration[];\n  readonly templateHash: string | undefined;\n  readonly configHash: string | undefined;\n  readonly dataHash: string | undefined;\n  readonly treeHash: string | undefined;\n  readonly components: readonly ComponentLock[];\n  readonly stats: CompileStats;\n  readonly errors: number;\n  readonly warnings: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "CompileOptions",
+   "kind": "interface",
+   "declaration": "export interface CompileOptions {\n  readonly template: unknown;\n  readonly data: unknown;\n  readonly config?: unknown;\n  readonly components?: ComponentStore;\n  readonly registry?: Registry;\n  readonly formatters?: FormatterRegistry;\n  readonly migrations?: MigrationRegistry;\n  readonly limits?: Limits;\n  readonly dataSchema?: DataSchema;\n  readonly trace?: boolean;\n  readonly hash?: { readonly tree?: boolean; readonly data?: boolean };\n}",
+   "signatures": []
+  },
+  {
+   "name": "CompileResult",
+   "kind": "interface",
+   "declaration": "export interface CompileResult {\n  readonly ok: boolean;\n  readonly tree: Rdt | undefined;\n  readonly diagnostics: readonly Diagnostic[];\n  readonly meta: CompileMeta | undefined;\n  readonly trace: CompileTrace | undefined;\n}",
+   "signatures": []
+  },
+  {
+   "name": "CompileStats",
+   "kind": "interface",
+   "declaration": "export interface CompileStats {\n  readonly nodes: number;\n  readonly tableRows: number;\n  readonly cells: number;\n  readonly textRuns: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "CompileTrace",
+   "kind": "interface",
+   "declaration": "export interface CompileTrace {\n  readonly entries: readonly TraceEntry[];\n  readonly truncated: boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ComponentCategory",
+   "kind": "type",
+   "declaration": "export type ComponentCategory = 'leaf' | 'container' | 'data';",
+   "signatures": []
+  },
+  {
+   "name": "ComponentDefinition",
+   "kind": "interface",
+   "declaration": "export interface ComponentDefinition {\n  readonly type: string;\n  readonly category: ComponentCategory;\n  readonly childSlots: readonly string[];\n  readonly schema?: JsonObject;\n  readonly resolve?: ResolveFacet;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ComponentLock",
+   "kind": "interface",
+   "declaration": "export interface ComponentLock {\n  readonly ref: string;\n  readonly name: string;\n  readonly version: string;\n  readonly hash: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ComponentNode",
+   "kind": "interface",
+   "declaration": "export interface ComponentNode extends NodeBase {\n  readonly type: 'component';\n  readonly ref: string;\n  readonly props?: JsonObject;\n  readonly slots?: Readonly<Record<string, readonly TemplateNode[]>>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ComponentRecord",
+   "kind": "interface",
+   "declaration": "export interface ComponentRecord {\n  readonly template: unknown;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ComponentRef",
+   "kind": "interface",
+   "declaration": "export interface ComponentRef {\n  readonly ref: string;\n  readonly name: string;\n  readonly version: string | undefined;\n  readonly alias: string | undefined;\n  readonly imported: boolean;\n  readonly used: boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ComponentStore",
+   "kind": "interface",
+   "declaration": "export interface ComponentStore {\n  get(name: string, version: string): ComponentRecord | undefined;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ConditionEvaluator",
+   "kind": "type",
+   "declaration": "export type ConditionEvaluator = (condition: Expr, pointer: string) => boolean;",
+   "signatures": []
+  },
+  {
+   "name": "ConfigLayers",
+   "kind": "interface",
+   "declaration": "export interface ConfigLayers {\n  readonly application?: ApplicationConfig | undefined;\n  readonly template?:\n    | {\n        readonly config?: TemplateConfig | undefined;\n        readonly styles?: Readonly<Record<string, Style>> | undefined;\n      }\n    | undefined;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ConfigResolution",
+   "kind": "interface",
+   "declaration": "export interface ConfigResolution {\n  readonly config: EffectiveConfig;\n  readonly scope: ConfigScope;\n  readonly hash: string | undefined;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "ConfigScope",
+   "kind": "interface",
+   "declaration": "export interface ConfigScope {\n  readonly tokens: TokenMap;\n  readonly style: ResolvedStyle;\n  readonly styles: Readonly<Record<string, NamedStyle>>;\n  readonly locks: LockSet;\n}",
+   "signatures": []
+  },
+  {
+   "name": "CORE_MODULE_ID",
+   "kind": "const",
+   "declaration": "const CORE_MODULE_ID: \"ds:core\"",
+   "signatures": []
+  },
+  {
+   "name": "createBinder",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createBinder(options?: BinderOptions): Binder",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "BinderOptions",
+       "optional": true
+      }
+     ],
+     "returns": "Binder"
+    }
+   ]
+  },
+  {
+   "name": "createCfworkerValidator",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createCfworkerValidator(schema: JsonObject): SchemaValidator",
+     "parameters": [
+      {
+       "name": "schema",
+       "type": "JsonObject",
+       "optional": false
+      }
+     ],
+     "returns": "SchemaValidator"
+    }
+   ]
+  },
+  {
+   "name": "createCollector",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createCollector(maxDiagnostics: number): DiagnosticCollector",
+     "parameters": [
+      {
+       "name": "maxDiagnostics",
+       "type": "number",
+       "optional": false
+      }
+     ],
+     "returns": "DiagnosticCollector"
+    }
+   ]
+  },
+  {
+   "name": "createDefaultRegistry",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createDefaultRegistry(): Registry",
+     "parameters": [],
+     "returns": "Registry"
+    }
+   ]
+  },
+  {
+   "name": "createDiagnostic",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createDiagnostic(code: \"LIMIT_EXCEEDED\" | \"INVALID_JSON_VALUE\" | \"INVALID_LIMIT\" | \"DIAGNOSTICS_TRUNCATED\" | \"SCHEMA_VIOLATION\" | \"VALIDATOR_FAILURE\" | \"INVALID_EXPRESSION\" | \"UNKNOWN_FUNCTION\" | \"ARITY\" | \"TYPE_ERROR\" | \"DIVISION_BY_ZERO\" | \"NON_FINITE\" | \"UNSAFE_PATH\" | \"INVALID_PATH\" | \"UNKNOWN_FORMATTER\" | \"FORMATTER_FAILURE\" | \"LOCKED_PROPERTY\" | \"UNKNOWN_THEME\" | \"UNKNOWN_TOKEN\" | \"INVALID_STYLE_VALUE\" | \"UNKNOWN_STYLE\" | \"INVALID_LOCK\" | \"MISSING_DATA\" | \"WRONG_TYPE\" | \"INVALID_REGISTRATION\" | \"DUPLICATE_REGISTRATION\" | \"DUPLICATE_ID\" | \"UNKNOWN_COMPONENT\" | \"UNUSED_IMPORT\" | \"SCOPE_VIOLATION\" | \"FRAME_OUTSIDE_FIXED\" | \"FRAME_MISSING\" | \"INVALID_TABLE\" | \"INVALID_VERSION\" | \"UNSUPPORTED_VERSION\" | \"NEWER_VERSION\" | \"MIGRATION_GAP\" | \"MIGRATION_FAILED\" | \"COMPONENT_NOT_FOUND\" | \"COMPONENT_INVALID\" | \"UNPINNED_COMPONENT\" | \"COMPOSITE_CYCLE\" | \"UNKNOWN_SLOT\" | \"UNKNOWN_BINDING\" | \"BINDING_TYPE\" | \"INVALID_RDT\" | \"UNSAFE_STYLE_VALUE\" | \"ASSET_NOT_FOUND\" | \"ASSET_REJECTED\" | \"FONT_REJECTED\" | \"INVALID_PDF_REQUEST\" | \"PDF_TRANSPORT_FAILED\" | \"PDF_SERVER_ERROR\" | \"PDF_QUEUE_FULL\" | \"PDF_TIMEOUT\" | \"PDF_RENDER_FAILED\" | \"PDF_TOO_LARGE\" | \"PDF_UNAVAILABLE\", severity: Severity, message: string, path?: string): Diagnostic",
+     "parameters": [
+      {
+       "name": "code",
+       "type": "\"LIMIT_EXCEEDED\" | \"INVALID_JSON_VALUE\" | \"INVALID_LIMIT\" | \"DIAGNOSTICS_TRUNCATED\" | \"SCHEMA_VIOLATION\" | \"VALIDATOR_FAILURE\" | \"INVALID_EXPRESSION\" | \"UNKNOWN_FUNCTION\" | \"ARITY\" | \"TYPE_ERROR\" | \"DIVISION_BY_ZERO\" | \"NON_FINITE\" | \"UNSAFE_PATH\" | \"INVALID_PATH\" | \"UNKNOWN_FORMATTER\" | \"FORMATTER_FAILURE\" | \"LOCKED_PROPERTY\" | \"UNKNOWN_THEME\" | \"UNKNOWN_TOKEN\" | \"INVALID_STYLE_VALUE\" | \"UNKNOWN_STYLE\" | \"INVALID_LOCK\" | \"MISSING_DATA\" | \"WRONG_TYPE\" | \"INVALID_REGISTRATION\" | \"DUPLICATE_REGISTRATION\" | \"DUPLICATE_ID\" | \"UNKNOWN_COMPONENT\" | \"UNUSED_IMPORT\" | \"SCOPE_VIOLATION\" | \"FRAME_OUTSIDE_FIXED\" | \"FRAME_MISSING\" | \"INVALID_TABLE\" | \"INVALID_VERSION\" | \"UNSUPPORTED_VERSION\" | \"NEWER_VERSION\" | \"MIGRATION_GAP\" | \"MIGRATION_FAILED\" | \"COMPONENT_NOT_FOUND\" | \"COMPONENT_INVALID\" | \"UNPINNED_COMPONENT\" | \"COMPOSITE_CYCLE\" | \"UNKNOWN_SLOT\" | \"UNKNOWN_BINDING\" | \"BINDING_TYPE\" | \"INVALID_RDT\" | \"UNSAFE_STYLE_VALUE\" | \"ASSET_NOT_FOUND\" | \"ASSET_REJECTED\" | \"FONT_REJECTED\" | \"INVALID_PDF_REQUEST\" | \"PDF_TRANSPORT_FAILED\" | \"PDF_SERVER_ERROR\" | \"PDF_QUEUE_FULL\" | \"PDF_TIMEOUT\" | \"PDF_RENDER_FAILED\" | \"PDF_TOO_LARGE\" | \"PDF_UNAVAILABLE\"",
+       "optional": false
+      },
+      {
+       "name": "severity",
+       "type": "Severity",
+       "optional": false
+      },
+      {
+       "name": "message",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "path",
+       "type": "string",
+       "optional": true
+      }
+     ],
+     "returns": "Diagnostic"
+    }
+   ]
+  },
+  {
+   "name": "createEvaluator",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createEvaluator(options?: EvaluatorOptions): Evaluator",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "EvaluatorOptions",
+       "optional": true
+      }
+     ],
+     "returns": "Evaluator"
+    }
+   ]
+  },
+  {
+   "name": "createFormatterRegistry",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createFormatterRegistry(options: FormatterOptions): FormatterMap",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "FormatterOptions",
+       "optional": false
+      }
+     ],
+     "returns": "FormatterMap"
+    }
+   ]
+  },
+  {
+   "name": "createItemCursor",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createItemCursor(parent: Scope, rows: JsonValue[]): ItemCursor",
+     "parameters": [
+      {
+       "name": "parent",
+       "type": "Scope",
+       "optional": false
+      },
+      {
+       "name": "rows",
+       "type": "JsonValue[]",
+       "optional": false
+      }
+     ],
+     "returns": "ItemCursor"
+    }
+   ]
+  },
+  {
+   "name": "createMigrationRegistry",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createMigrationRegistry(initial?: readonly Migration[]): MigrationRegistry",
+     "parameters": [
+      {
+       "name": "initial",
+       "type": "readonly Migration[]",
+       "optional": true
+      }
+     ],
+     "returns": "MigrationRegistry"
+    }
+   ]
+  },
+  {
+   "name": "createRegistry",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createRegistry(): Registry",
+     "parameters": [],
+     "returns": "Registry"
+    }
+   ]
+  },
+  {
+   "name": "createStyleResolver",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createStyleResolver(scope: ConfigScope): StyleResolver",
+     "parameters": [
+      {
+       "name": "scope",
+       "type": "ConfigScope",
+       "optional": false
+      }
+     ],
+     "returns": "StyleResolver"
+    }
+   ]
+  },
+  {
+   "name": "DataSchema",
+   "kind": "type",
+   "declaration": "export type DataSchema = JsonObject;",
+   "signatures": []
+  },
+  {
+   "name": "DEFAULT_LIMITS",
+   "kind": "const",
+   "declaration": "const DEFAULT_LIMITS: Limits",
+   "signatures": []
+  },
+  {
+   "name": "DEFAULT_PLACEHOLDER",
+   "kind": "const",
+   "declaration": "const DEFAULT_PLACEHOLDER: \"-\"",
+   "signatures": []
+  },
+  {
+   "name": "Diagnostic",
+   "kind": "interface",
+   "declaration": "export interface Diagnostic {\n  readonly code: DiagnosticCode;\n  readonly severity: Severity;\n  readonly message: string;\n  readonly path: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "DIAGNOSTIC_CODES",
+   "kind": "const",
+   "declaration": "const DIAGNOSTIC_CODES: readonly [\"LIMIT_EXCEEDED\", \"INVALID_JSON_VALUE\", \"INVALID_LIMIT\", \"DIAGNOSTICS_TRUNCATED\", \"SCHEMA_VIOLATION\", \"VALIDATOR_FAILURE\", \"INVALID_EXPRESSION\", \"UNKNOWN_FUNCTION\", \"ARITY\", \"TYPE_ERROR\", \"DIVISION_BY_ZERO\", \"NON_FINITE\", \"UNSAFE_PATH\", \"INVALID_PATH\", \"UNKNOWN_FORMATTER\", \"FORMATTER_FAILURE\", \"LOCKED_PROPERTY\", \"UNKNOWN_THEME\", \"UNKNOWN_TOKEN\", \"INVALID_STYLE_VALUE\", \"UNKNOWN_STYLE\", \"INVALID_LOCK\", \"MISSING_DATA\", \"WRONG_TYPE\", \"INVALID_REGISTRATION\", \"DUPLICATE_REGISTRATION\", \"DUPLICATE_ID\", \"UNKNOWN_COMPONENT\", \"UNUSED_IMPORT\", \"SCOPE_VIOLATION\", \"FRAME_OUTSIDE_FIXED\", \"FRAME_MIS",
+   "signatures": []
+  },
+  {
+   "name": "DiagnosticCode",
+   "kind": "type",
+   "declaration": "export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];",
+   "signatures": []
+  },
+  {
+   "name": "DiagnosticCollector",
+   "kind": "interface",
+   "declaration": "export interface DiagnosticCollector {\n  add(diagnostic: Diagnostic): void;\n  list(): readonly Diagnostic[];\n  hasErrors(): boolean;\n  isTruncated(): boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "DividerNode",
+   "kind": "interface",
+   "declaration": "export interface DividerNode extends NodeBase {\n  readonly type: 'divider';\n  readonly thickness?: number;\n  readonly color?: Color;\n}",
+   "signatures": []
+  },
+  {
+   "name": "EffectiveConfig",
+   "kind": "interface",
+   "declaration": "export interface EffectiveConfig {\n  readonly page: EffectivePage;\n  readonly locale: string;\n  readonly missingData: 'blank' | 'placeholder' | 'warn' | 'error';\n  readonly theme?: string;\n  readonly tokens: TokenMap;\n  readonly style: ResolvedStyle;\n  readonly styles: Readonly<Record<string, Style>>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "EffectivePage",
+   "kind": "interface",
+   "declaration": "export interface EffectivePage {\n  readonly size: PageSize;\n  readonly orientation: 'portrait' | 'landscape';\n  readonly margins: SpacingBox;\n  readonly direction: 'ltr' | 'rtl';\n  readonly mode: 'flow' | 'fixed';\n  readonly background?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "EMPTY_LOCKS",
+   "kind": "const",
+   "declaration": "const EMPTY_LOCKS: LockSet",
+   "signatures": []
+  },
+  {
+   "name": "ENGINE_DEFAULTS",
+   "kind": "const",
+   "declaration": "const ENGINE_DEFAULTS: EngineDefaults",
+   "signatures": []
+  },
+  {
+   "name": "EngineDefaults",
+   "kind": "interface",
+   "declaration": "export interface EngineDefaults {\n  readonly page: {\n    readonly size: PageSize;\n    readonly orientation: 'portrait' | 'landscape';\n    readonly margins: number;\n    readonly direction: 'ltr' | 'rtl';\n    readonly mode: 'flow' | 'fixed';\n  };\n  readonly locale: string;\n  readonly missingData: 'blank' | 'placeholder' | 'warn' | 'error';\n  readonly style: Style;\n}",
+   "signatures": []
+  },
+  {
+   "name": "enterItem",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "enterItem(parent: Scope, item: JsonValue, index: number, rows: JsonValue[]): Scope",
+     "parameters": [
+      {
+       "name": "parent",
+       "type": "Scope",
+       "optional": false
+      },
+      {
+       "name": "item",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "index",
+       "type": "number",
+       "optional": false
+      },
+      {
+       "name": "rows",
+       "type": "JsonValue[]",
+       "optional": false
+      }
+     ],
+     "returns": "Scope"
+    }
+   ]
+  },
+  {
+   "name": "enterProps",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "enterProps(scope: Scope, props: JsonValue): Scope",
+     "parameters": [
+      {
+       "name": "scope",
+       "type": "Scope",
+       "optional": false
+      },
+      {
+       "name": "props",
+       "type": "JsonValue",
+       "optional": false
+      }
+     ],
+     "returns": "Scope"
+    }
+   ]
+  },
+  {
+   "name": "enterSection",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "enterSection(scope: ConfigScope, config: SectionConfig | undefined, pointer: string): SectionEntry",
+     "parameters": [
+      {
+       "name": "scope",
+       "type": "ConfigScope",
+       "optional": false
+      },
+      {
+       "name": "config",
+       "type": "SectionConfig | undefined",
+       "optional": false
+      },
+      {
+       "name": "pointer",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "SectionEntry"
+    }
+   ]
+  },
+  {
+   "name": "escapePointerSegment",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "escapePointerSegment(segment: string): string",
+     "parameters": [
+      {
+       "name": "segment",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "evaluateExpression",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "evaluateExpression(expression: Expression, scope: Scope, options?: EvaluatorOptions): EvaluationResult",
+     "parameters": [
+      {
+       "name": "expression",
+       "type": "Expression",
+       "optional": false
+      },
+      {
+       "name": "scope",
+       "type": "Scope",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "EvaluatorOptions",
+       "optional": true
+      }
+     ],
+     "returns": "EvaluationResult"
+    }
+   ]
+  },
+  {
+   "name": "EvaluationResult",
+   "kind": "interface",
+   "declaration": "export interface EvaluationResult {\n  readonly value: Value;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "Evaluator",
+   "kind": "interface",
+   "declaration": "export interface Evaluator {\n  evaluate(expression: Expression, scope: Scope): EvaluationResult;\n}",
+   "signatures": []
+  },
+  {
+   "name": "EvaluatorOptions",
+   "kind": "interface",
+   "declaration": "export interface EvaluatorOptions {\n  readonly limits?: Limits;\n  readonly formatters?: FormatterRegistry;\n}",
+   "signatures": []
+  },
+  {
+   "name": "expandComponents",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "expandComponents(template: Template, options: ExpandOptions): ExpansionResult",
+     "parameters": [
+      {
+       "name": "template",
+       "type": "Template",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "ExpandOptions",
+       "optional": false
+      }
+     ],
+     "returns": "ExpansionResult"
+    }
+   ]
+  },
+  {
+   "name": "ExpandedComponentScope",
+   "kind": "type",
+   "declaration": "export type ExpandedComponentScope = Omit<ComponentNode, 'type' | 'slots'> &\n  Expanded & { readonly type: 'componentScope'; readonly props?: JsonObject } & Origin;",
+   "signatures": []
+  },
+  {
+   "name": "ExpandedContainer",
+   "kind": "type",
+   "declaration": "export type ExpandedContainer = (\n  | (Omit<StackNode, 'children'> & Expanded)\n  | (Omit<RowNode, 'children'> & Expanded)\n  | (Omit<GridNode, 'children'> & Expanded)\n  | (Omit<FixedNode, 'children'> & Expanded)\n  | (Omit<SectionNode, 'children'> & Expanded)\n) &\n  Origin;",
+   "signatures": []
+  },
+  {
+   "name": "ExpandedLeaf",
+   "kind": "type",
+   "declaration": "export type ExpandedLeaf = (\n  TextNode | ImageNode | DividerNode | ShapeNode | TableNode | PageNumberNode | QrNode | BarcodeNode\n) &\n  Origin;",
+   "signatures": []
+  },
+  {
+   "name": "ExpandedNode",
+   "kind": "type",
+   "declaration": "export type ExpandedNode =\n  | ExpandedLeaf\n  | ExpandedContainer\n  | ExpandedRepeater\n  | ExpandedComponentScope\n  | ExpandedSlotContent;",
+   "signatures": []
+  },
+  {
+   "name": "ExpandedRegion",
+   "kind": "interface",
+   "declaration": "export interface ExpandedRegion {\n  readonly height: number;\n  readonly children: readonly ExpandedNode[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "ExpandedRepeater",
+   "kind": "type",
+   "declaration": "export type ExpandedRepeater = Omit<RepeaterNode, 'children' | 'empty'> &\n  Expanded & { readonly empty?: readonly ExpandedNode[] } & Origin;",
+   "signatures": []
+  },
+  {
+   "name": "ExpandedSlotContent",
+   "kind": "interface",
+   "declaration": "export interface ExpandedSlotContent extends Expanded, Origin {\n  readonly type: 'slotContent';\n  readonly id: string;\n  readonly name: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ExpandedTemplate",
+   "kind": "interface",
+   "declaration": "export interface ExpandedTemplate {\n  readonly source: Template;\n  readonly body: readonly ExpandedNode[];\n  readonly header: ExpandedRegion | undefined;\n  readonly footer: ExpandedRegion | undefined;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ExpandOptions",
+   "kind": "interface",
+   "declaration": "export interface ExpandOptions {\n  readonly store: ComponentStore;\n  readonly limits?: Limits;\n  readonly registry?: Registry;\n  readonly migrations?: MigrationRegistry;\n  readonly formatters?: ReadonlyMap<string, unknown>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ExpansionResult",
+   "kind": "interface",
+   "declaration": "export interface ExpansionResult {\n  readonly expanded: ExpandedTemplate;\n  readonly locks: readonly ComponentLock[];\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "Expr",
+   "kind": "type",
+   "declaration": "export type Expr = null | boolean | number | string | PathExpr | CallExpr;",
+   "signatures": []
+  },
+  {
+   "name": "Expression",
+   "kind": "interface",
+   "declaration": "export interface Expression {\n  readonly root: CompiledNode;\n  readonly nodeCount: number;\n  readonly pointer: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "EXPRESSION_FUNCTIONS",
+   "kind": "const",
+   "declaration": "const EXPRESSION_FUNCTIONS: { readonly add: readonly [2, 64]; readonly sub: readonly [2, 2]; readonly mul: readonly [2, 64]; readonly div: readonly [2, 2]; readonly mod: readonly [2, 2]; readonly round: readonly [1, 2]; readonly abs: readonly [1, 1]; readonly number: readonly [1, 1]; readonly min: readonly [1, 64]; readonly max: readonly [1, 64]; readonly eq: readonly [2, 2]; readonly ne: readonly [2, 2]; readonly gt: readonly [2, 2]; readonly gte: readonly [2, 2]; readonly lt: readonly [2, 2]; readonly lte: readonly [2, 2]; readonly and: readonly [1, 64]; readonly or: readonly [1, 64]; readonly not: readonly [1, 1]; rea",
+   "signatures": []
+  },
+  {
+   "name": "extractDependencies",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "extractDependencies(template: Template, registry?: Registry): readonly ComponentRef[]",
+     "parameters": [
+      {
+       "name": "template",
+       "type": "Template",
+       "optional": false
+      },
+      {
+       "name": "registry",
+       "type": "Registry",
+       "optional": true
+      }
+     ],
+     "returns": "readonly ComponentRef[]"
+    }
+   ]
+  },
+  {
+   "name": "FixedNode",
+   "kind": "interface",
+   "declaration": "export interface FixedNode extends NodeBase {\n  readonly type: 'fixed';\n  readonly size: { readonly w: number; readonly h: number };\n  readonly children: readonly TemplateNode[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "Formatter",
+   "kind": "type",
+   "declaration": "export type Formatter = (value: JsonValue, options: readonly JsonValue[]) => string | undefined;",
+   "signatures": []
+  },
+  {
+   "name": "FormatterMap",
+   "kind": "type",
+   "declaration": "export type FormatterMap = Map<string, Formatter>;",
+   "signatures": []
+  },
+  {
+   "name": "FormatterOptions",
+   "kind": "interface",
+   "declaration": "export interface FormatterOptions {\n  readonly locale: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "FormatterRegistry",
+   "kind": "type",
+   "declaration": "export type FormatterRegistry = ReadonlyMap<string, Formatter>;",
+   "signatures": []
+  },
+  {
+   "name": "formatVersion",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "formatVersion(version: SchemaVersion): string",
+     "parameters": [
+      {
+       "name": "version",
+       "type": "SchemaVersion",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "Frame",
+   "kind": "interface",
+   "declaration": "export interface Frame {\n  readonly x: number;\n  readonly y: number;\n  readonly w?: number;\n  readonly h?: number;\n  readonly rotate?: number;\n  readonly z?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "FunctionName",
+   "kind": "type",
+   "declaration": "export type FunctionName = keyof typeof EXPRESSION_FUNCTIONS;",
+   "signatures": []
+  },
+  {
+   "name": "GridNode",
+   "kind": "interface",
+   "declaration": "export interface GridNode extends NodeBase {\n  readonly type: 'grid';\n  readonly columns: readonly TrackSpec[];\n  readonly children: readonly TemplateNode[];\n  readonly gap?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "HASH_PREFIX",
+   "kind": "const",
+   "declaration": "const HASH_PREFIX: \"sha256:\"",
+   "signatures": []
+  },
+  {
+   "name": "HashResult",
+   "kind": "type",
+   "declaration": "export type HashResult =\n  | { readonly ok: true; readonly hash: string }\n  | { readonly ok: false; readonly diagnostics: readonly Diagnostic[] };",
+   "signatures": []
+  },
+  {
+   "name": "hashTemplate",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "hashTemplate(value: unknown, limits?: Limits): string | undefined",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "limits",
+       "type": "Limits",
+       "optional": true
+      }
+     ],
+     "returns": "string | undefined"
+    }
+   ]
+  },
+  {
+   "name": "hashValue",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "hashValue(value: unknown, limits?: Limits): HashResult",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "limits",
+       "type": "Limits",
+       "optional": true
+      }
+     ],
+     "returns": "HashResult"
+    }
+   ]
+  },
+  {
+   "name": "ImageNode",
+   "kind": "interface",
+   "declaration": "export interface ImageNode extends NodeBase {\n  readonly type: 'image';\n  readonly src: string;\n  readonly alt?: string;\n  readonly fit?: 'contain' | 'cover' | 'fill' | 'none';\n}",
+   "signatures": []
+  },
+  {
+   "name": "ImportRef",
+   "kind": "interface",
+   "declaration": "export interface ImportRef {\n  readonly alias: string;\n  readonly ref: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "inferDataSchema",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "inferDataSchema(sample: JsonValue, options?: InferOptions): JsonObject",
+     "parameters": [
+      {
+       "name": "sample",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "InferOptions",
+       "optional": true
+      }
+     ],
+     "returns": "JsonObject"
+    }
+   ]
+  },
+  {
+   "name": "InferOptions",
+   "kind": "interface",
+   "declaration": "export interface InferOptions {\n  readonly sampleLimit?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "isApplicationConfig",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isApplicationConfig(input: unknown, options?: StructureOptions): boolean",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "StructureOptions",
+       "optional": true
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "isFunctionName",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isFunctionName(name: string): boolean",
+     "parameters": [
+      {
+       "name": "name",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "isJsonValue",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isJsonValue(value: unknown): boolean",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "unknown",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "isPlainObject",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isPlainObject(value: unknown): boolean",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "unknown",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "isRdt",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isRdt(value: unknown): boolean",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "unknown",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "isTruthy",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isTruthy(value: Value): boolean",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "Value",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "isValidTemplate",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isValidTemplate(input: unknown, options?: StructureOptions): boolean",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "StructureOptions",
+       "optional": true
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "ItemCursor",
+   "kind": "interface",
+   "declaration": "export interface ItemCursor {\n  at(index: number): Scope;\n}",
+   "signatures": []
+  },
+  {
+   "name": "JsonObject",
+   "kind": "type",
+   "declaration": "export type JsonObject = { [key: string]: JsonValue };",
+   "signatures": []
+  },
+  {
+   "name": "JsonPrimitive",
+   "kind": "type",
+   "declaration": "export type JsonPrimitive = null | boolean | number | string;",
+   "signatures": []
+  },
+  {
+   "name": "JsonValue",
+   "kind": "type",
+   "declaration": "export type JsonValue = JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };",
+   "signatures": []
+  },
+  {
+   "name": "LIMIT_CEILINGS",
+   "kind": "const",
+   "declaration": "const LIMIT_CEILINGS: Limits",
+   "signatures": []
+  },
+  {
+   "name": "LIMIT_NAMES",
+   "kind": "const",
+   "declaration": "const LIMIT_NAMES: readonly (keyof Limits)[]",
+   "signatures": []
+  },
+  {
+   "name": "LimitName",
+   "kind": "type",
+   "declaration": "export type LimitName = keyof Limits;",
+   "signatures": []
+  },
+  {
+   "name": "Limits",
+   "kind": "interface",
+   "declaration": "export interface Limits {\n  readonly maxJsonDepth: number;\n  readonly maxJsonNodes: number;\n  readonly maxJsonChars: number;\n  readonly maxStringLength: number;\n  readonly maxArrayLength: number;\n  readonly maxObjectKeys: number;\n  readonly maxTemplateNodes: number;\n  readonly maxExpressionDepth: number;\n  readonly maxExpressionNodes: number;\n  readonly maxEvaluationSteps: number;\n  readonly maxRepeaterRows: number;\n  readonly maxCompositeDepth: number;\n  readonly maxDiagnostics: number;\n  readonly maxTraceEntries: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "listBindingPaths",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "listBindingPaths(schema: JsonObject, options?: ListPathsOptions): readonly BindingPath[]",
+     "parameters": [
+      {
+       "name": "schema",
+       "type": "JsonObject",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "ListPathsOptions",
+       "optional": true
+      }
+     ],
+     "returns": "readonly BindingPath[]"
+    }
+   ]
+  },
+  {
+   "name": "ListPathsOptions",
+   "kind": "interface",
+   "declaration": "export interface ListPathsOptions {\n  readonly maxPaths?: number;\n  readonly maxDepth?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "LiteralNode",
+   "kind": "interface",
+   "declaration": "export interface LiteralNode {\n  readonly kind: 'literal';\n  readonly value: JsonPrimitive;\n}",
+   "signatures": []
+  },
+  {
+   "name": "LOCK_PATTERN",
+   "kind": "const",
+   "declaration": "const LOCK_PATTERN: \"^[A-Za-z*][A-Za-z0-9_*-]{0,63}(\\\\.[A-Za-z0-9_*-]{1,64}){0,7}$\"",
+   "signatures": []
+  },
+  {
+   "name": "LockSet",
+   "kind": "interface",
+   "declaration": "export interface LockSet {\n  readonly patterns: readonly string[];\n  isLocked(path: readonly string[]): boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "mergeResolved",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "mergeResolved(base: ResolvedStyle, overlay: ResolvedStyle): ResolvedStyle",
+     "parameters": [
+      {
+       "name": "base",
+       "type": "ResolvedStyle",
+       "optional": false
+      },
+      {
+       "name": "overlay",
+       "type": "ResolvedStyle",
+       "optional": false
+      }
+     ],
+     "returns": "ResolvedStyle"
+    }
+   ]
+  },
+  {
+   "name": "mergeSchemas",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "mergeSchemas(a: JsonObject, b: JsonObject): JsonObject",
+     "parameters": [
+      {
+       "name": "a",
+       "type": "JsonObject",
+       "optional": false
+      },
+      {
+       "name": "b",
+       "type": "JsonObject",
+       "optional": false
+      }
+     ],
+     "returns": "JsonObject"
+    }
+   ]
+  },
+  {
+   "name": "migrate",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "migrate(input: unknown, options?: MigrateOptions): MigrationResult",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "MigrateOptions",
+       "optional": true
+      }
+     ],
+     "returns": "MigrationResult"
+    }
+   ]
+  },
+  {
+   "name": "MigrateOptions",
+   "kind": "interface",
+   "declaration": "export interface MigrateOptions {\n  readonly registry?: MigrationRegistry;\n  readonly target?: string;\n  readonly limits?: Limits;\n}",
+   "signatures": []
+  },
+  {
+   "name": "Migration",
+   "kind": "interface",
+   "declaration": "export interface Migration {\n  readonly from: string;\n  readonly to: string;\n  readonly apply: (template: JsonObject) => JsonObject;\n}",
+   "signatures": []
+  },
+  {
+   "name": "MigrationRegistry",
+   "kind": "interface",
+   "declaration": "export interface MigrationRegistry {\n  register(migration: Migration): Diagnostic | undefined;\n  from(version: string): Migration | undefined;\n  list(): readonly Migration[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "MigrationResult",
+   "kind": "interface",
+   "declaration": "export interface MigrationResult {\n  readonly template: JsonObject | undefined;\n  readonly applied: readonly AppliedMigration[];\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "MissingPolicy",
+   "kind": "type",
+   "declaration": "export type MissingPolicy = 'blank' | 'placeholder' | 'warn' | 'error';",
+   "signatures": []
+  },
+  {
+   "name": "NamedStyle",
+   "kind": "interface",
+   "declaration": "export interface NamedStyle {\n  readonly style: Style;\n  readonly enforceLocks: boolean;\n  readonly pointer: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "NODE_TYPES",
+   "kind": "const",
+   "declaration": "const NODE_TYPES: readonly [\"text\", \"image\", \"divider\", \"shape\", \"stack\", \"row\", \"grid\", \"fixed\", \"section\", \"table\", \"repeater\", \"pageNumber\", \"qr\", \"barcode\", \"component\", \"slot\"]",
+   "signatures": []
+  },
+  {
+   "name": "NodeBase",
+   "kind": "interface",
+   "declaration": "export interface NodeBase {\n  readonly id: string;\n  readonly name?: string;\n  readonly style?: Style;\n  readonly styleRef?: string;\n  readonly styleWhen?: readonly StyleWhen[];\n  readonly when?: Expr;\n  readonly frame?: Frame;\n  readonly width?: SizeSpec;\n  readonly height?: SizeSpec;\n  readonly break?: BreakSettings;\n}",
+   "signatures": []
+  },
+  {
+   "name": "NodeType",
+   "kind": "type",
+   "declaration": "export type NodeType = TemplateNode['type'];",
+   "signatures": []
+  },
+  {
+   "name": "NormalizedLimits",
+   "kind": "interface",
+   "declaration": "export interface NormalizedLimits {\n  readonly limits: Limits;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "normalizeLimits",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "normalizeLimits(overrides?: unknown): NormalizedLimits",
+     "parameters": [
+      {
+       "name": "overrides",
+       "type": "unknown",
+       "optional": true
+      }
+     ],
+     "returns": "NormalizedLimits"
+    }
+   ]
+  },
+  {
+   "name": "normalizeSpacing",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "normalizeSpacing(spacing: Spacing): SpacingBox | undefined",
+     "parameters": [
+      {
+       "name": "spacing",
+       "type": "Spacing",
+       "optional": false
+      }
+     ],
+     "returns": "SpacingBox | undefined"
+    }
+   ]
+  },
+  {
+   "name": "PageConfig",
+   "kind": "interface",
+   "declaration": "export interface PageConfig {\n  readonly size?: PageSize;\n  readonly orientation?: 'portrait' | 'landscape';\n  readonly margins?: Spacing;\n  readonly direction?: 'ltr' | 'rtl';\n  readonly mode?: 'flow' | 'fixed';\n  readonly background?: Color;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PageDimensions",
+   "kind": "interface",
+   "declaration": "export interface PageDimensions {\n  readonly width: number;\n  readonly height: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PageFurniture",
+   "kind": "interface",
+   "declaration": "export interface PageFurniture {\n  readonly header?: PageRegion;\n  readonly footer?: PageRegion;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PageNumberNode",
+   "kind": "interface",
+   "declaration": "export interface PageNumberNode extends NodeBase {\n  readonly type: 'pageNumber';\n  readonly format?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PageRegion",
+   "kind": "interface",
+   "declaration": "export interface PageRegion {\n  readonly height: number;\n  readonly children: readonly TemplateNode[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "PageSize",
+   "kind": "type",
+   "declaration": "export type PageSize =\n  'A3' | 'A4' | 'A5' | 'A6' | 'Letter' | 'Legal' | { readonly w: number; readonly h: number };",
+   "signatures": []
+  },
+  {
+   "name": "parseComponentRef",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "parseComponentRef(ref: string): ParsedComponentRef",
+     "parameters": [
+      {
+       "name": "ref",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "ParsedComponentRef"
+    }
+   ]
+  },
+  {
+   "name": "parseExpression",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "parseExpression(input: unknown, options?: ParseOptions): ParseResult",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "ParseOptions",
+       "optional": true
+      }
+     ],
+     "returns": "ParseResult"
+    }
+   ]
+  },
+  {
+   "name": "ParseOptions",
+   "kind": "interface",
+   "declaration": "export interface ParseOptions {\n  readonly limits?: Limits;\n  readonly basePath?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "parsePointer",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "parsePointer(pointer: string): string[] | undefined",
+     "parameters": [
+      {
+       "name": "pointer",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "string[] | undefined"
+    }
+   ]
+  },
+  {
+   "name": "ParseResult",
+   "kind": "interface",
+   "declaration": "export interface ParseResult {\n  readonly expression: Expression | undefined;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "parseVersion",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "parseVersion(text: unknown): SchemaVersion | undefined",
+     "parameters": [
+      {
+       "name": "text",
+       "type": "unknown",
+       "optional": false
+      }
+     ],
+     "returns": "SchemaVersion | undefined"
+    }
+   ]
+  },
+  {
+   "name": "PathExpr",
+   "kind": "interface",
+   "declaration": "export interface PathExpr {\n  readonly path: string;\n  readonly fallback?: Expr;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PathNode",
+   "kind": "interface",
+   "declaration": "export interface PathNode {\n  readonly kind: 'path';\n  readonly base: PathBase;\n  readonly parents: number;\n  readonly segments: readonly PathSegment[];\n  readonly fallback: CompiledNode | undefined;\n  readonly pointer: string;\n  readonly source: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "QrNode",
+   "kind": "interface",
+   "declaration": "export interface QrNode extends NodeBase {\n  readonly type: 'qr';\n  readonly value: Expr;\n  readonly size?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "Rdt",
+   "kind": "interface",
+   "declaration": "export interface Rdt {\n  readonly rdtVersion: typeof RDT_VERSION;\n  readonly page: RdtPage;\n  readonly header?: RdtRegion;\n  readonly footer?: RdtRegion;\n  readonly body: readonly RdtNode[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "RDT_VERSION",
+   "kind": "const",
+   "declaration": "const RDT_VERSION: \"1\"",
+   "signatures": []
+  },
+  {
+   "name": "RdtBarcode",
+   "kind": "interface",
+   "declaration": "export interface RdtBarcode extends RdtBase {\n  readonly kind: 'barcode';\n  readonly value: string;\n  readonly format: 'code128' | 'code39' | 'ean13';\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtBase",
+   "kind": "interface",
+   "declaration": "export interface RdtBase {\n  readonly id: string;\n  readonly name?: string;\n  readonly style: ResolvedStyle;\n  readonly width?: SizeSpec;\n  readonly height?: SizeSpec;\n  readonly frame?: Frame;\n  readonly break?: BreakSettings;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtCell",
+   "kind": "interface",
+   "declaration": "export interface RdtCell {\n  readonly text: string;\n  readonly bound: boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtColumn",
+   "kind": "interface",
+   "declaration": "export interface RdtColumn {\n  readonly id: string;\n  readonly header: string;\n  readonly width?: ColumnWidth;\n  readonly align?: Alignment;\n  readonly style: ResolvedStyle;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtContainerBase",
+   "kind": "interface",
+   "declaration": "export interface RdtContainerBase extends RdtBase {\n  readonly children: readonly RdtNode[];\n  readonly gap?: number;\n  readonly align?: Alignment | 'stretch';\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtDivider",
+   "kind": "interface",
+   "declaration": "export interface RdtDivider extends RdtBase {\n  readonly kind: 'divider';\n  readonly thickness?: number;\n  readonly color?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtFixed",
+   "kind": "interface",
+   "declaration": "export interface RdtFixed extends RdtContainerBase {\n  readonly kind: 'fixed';\n  readonly size: { readonly w: number; readonly h: number };\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtFooterCell",
+   "kind": "interface",
+   "declaration": "export interface RdtFooterCell extends RdtCell {\n  readonly span: number;\n  readonly align?: Alignment;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtFooterRow",
+   "kind": "interface",
+   "declaration": "export interface RdtFooterRow {\n  readonly cells: readonly RdtFooterCell[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtGrid",
+   "kind": "interface",
+   "declaration": "export interface RdtGrid extends RdtContainerBase {\n  readonly kind: 'grid';\n  readonly columns: readonly TrackSpec[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtImage",
+   "kind": "interface",
+   "declaration": "export interface RdtImage extends RdtBase {\n  readonly kind: 'image';\n  readonly src: string;\n  readonly alt?: string;\n  readonly fit?: 'contain' | 'cover' | 'fill' | 'none';\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtNode",
+   "kind": "type",
+   "declaration": "export type RdtNode =\n  | RdtText\n  | RdtImage\n  | RdtDivider\n  | RdtShape\n  | RdtPageNumber\n  | RdtQr\n  | RdtBarcode\n  | RdtStack\n  | RdtRow\n  | RdtGrid\n  | RdtFixed\n  | RdtSection\n  | RdtTable;",
+   "signatures": []
+  },
+  {
+   "name": "RdtPage",
+   "kind": "interface",
+   "declaration": "export interface RdtPage {\n  readonly width: number;\n  readonly height: number;\n  readonly orientation: 'portrait' | 'landscape';\n  readonly margins: SpacingBox;\n  readonly direction: 'ltr' | 'rtl';\n  readonly mode: 'flow' | 'fixed';\n  readonly locale: string;\n  readonly background?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtPageNumber",
+   "kind": "interface",
+   "declaration": "export interface RdtPageNumber extends RdtBase {\n  readonly kind: 'pageNumber';\n  readonly format?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtQr",
+   "kind": "interface",
+   "declaration": "export interface RdtQr extends RdtBase {\n  readonly kind: 'qr';\n  readonly value: string;\n  readonly size?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtRegion",
+   "kind": "interface",
+   "declaration": "export interface RdtRegion {\n  readonly height: number;\n  readonly children: readonly RdtNode[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtRow",
+   "kind": "interface",
+   "declaration": "export interface RdtRow extends RdtContainerBase {\n  readonly kind: 'row';\n  readonly justify?: Alignment | 'between';\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtRun",
+   "kind": "interface",
+   "declaration": "export interface RdtRun {\n  readonly text: string;\n  readonly bound: boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtSection",
+   "kind": "interface",
+   "declaration": "export interface RdtSection extends RdtContainerBase {\n  readonly kind: 'section';\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtShape",
+   "kind": "interface",
+   "declaration": "export interface RdtShape extends RdtBase {\n  readonly kind: 'shape';\n  readonly shape: 'rect' | 'ellipse' | 'line';\n  readonly fill?: string;\n  readonly stroke?: string;\n  readonly strokeWidth?: number;\n  readonly radius?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtStack",
+   "kind": "interface",
+   "declaration": "export interface RdtStack extends RdtContainerBase {\n  readonly kind: 'stack';\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtTable",
+   "kind": "interface",
+   "declaration": "export interface RdtTable extends RdtBase {\n  readonly kind: 'table';\n  readonly columns: readonly RdtColumn[];\n  readonly rows: readonly RdtTableRow[];\n  readonly footer: readonly RdtFooterRow[];\n  readonly repeatHeader: boolean;\n  readonly zebra: boolean;\n  readonly rowBreak: 'avoid' | 'auto';\n  readonly emptyText?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtTableRow",
+   "kind": "interface",
+   "declaration": "export interface RdtTableRow {\n  readonly cells: readonly RdtCell[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtText",
+   "kind": "interface",
+   "declaration": "export interface RdtText extends RdtBase {\n  readonly kind: 'text';\n  readonly runs: readonly RdtRun[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "registerComponent",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "registerComponent(registry: Registry, definition: ComponentDefinition): Registration",
+     "parameters": [
+      {
+       "name": "registry",
+       "type": "Registry",
+       "optional": false
+      },
+      {
+       "name": "definition",
+       "type": "ComponentDefinition",
+       "optional": false
+      }
+     ],
+     "returns": "Registration"
+    }
+   ]
+  },
+  {
+   "name": "registerFormatter",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "registerFormatter(registry: FormatterMap, name: string, formatter: Formatter): Diagnostic | undefined",
+     "parameters": [
+      {
+       "name": "registry",
+       "type": "FormatterMap",
+       "optional": false
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "formatter",
+       "type": "Formatter",
+       "optional": false
+      }
+     ],
+     "returns": "Diagnostic | undefined"
+    }
+   ]
+  },
+  {
+   "name": "Registration",
+   "kind": "interface",
+   "declaration": "export interface Registration {\n  readonly registered: boolean;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "Registry",
+   "kind": "interface",
+   "declaration": "export interface Registry {\n  get(type: string): ComponentDefinition | undefined;\n  has(type: string): boolean;\n  types(): readonly string[];\n  register(definition: ComponentDefinition): boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RepeaterNode",
+   "kind": "interface",
+   "declaration": "export interface RepeaterNode extends NodeBase {\n  readonly type: 'repeater';\n  readonly source: Expr;\n  readonly as?: string;\n  readonly children: readonly TemplateNode[];\n  readonly empty?: readonly TemplateNode[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "resolveColorValue",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "resolveColorValue(value: Color, ctx: StyleContext, pointer: string): string | undefined",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "Color",
+       "optional": false
+      },
+      {
+       "name": "ctx",
+       "type": "StyleContext",
+       "optional": false
+      },
+      {
+       "name": "pointer",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "string | undefined"
+    }
+   ]
+  },
+  {
+   "name": "resolveConfig",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "resolveConfig(layers: ConfigLayers, limits?: Limits): ConfigResolution",
+     "parameters": [
+      {
+       "name": "layers",
+       "type": "ConfigLayers",
+       "optional": false
+      },
+      {
+       "name": "limits",
+       "type": "Limits",
+       "optional": true
+      }
+     ],
+     "returns": "ConfigResolution"
+    }
+   ]
+  },
+  {
+   "name": "ResolvedBorder",
+   "kind": "interface",
+   "declaration": "export interface ResolvedBorder {\n  readonly width?: number;\n  readonly color?: string;\n  readonly style?: 'solid' | 'dashed' | 'dotted' | 'none';\n  readonly radius?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ResolvedStyle",
+   "kind": "interface",
+   "declaration": "export interface ResolvedStyle {\n  readonly fontSize?: number;\n  readonly fontWeight?: number | 'normal' | 'bold';\n  readonly fontStyle?: 'normal' | 'italic';\n  readonly fontFamily?: string;\n  readonly color?: string;\n  readonly background?: string;\n  readonly textAlign?: 'start' | 'end' | 'center' | 'justify';\n  readonly lineHeight?: number;\n  readonly letterSpacing?: number;\n  readonly padding?: SpacingBox;\n  readonly margin?: SpacingBox;\n  readonly border?: ResolvedBorder;\n  readonly opacity?: number;\n  readonly direction?: 'ltr' | 'rtl';\n  readonly whiteSpace?: 'normal' | 'nowrap' | 'pre-wrap';\n  readonly overflowWrap?: 'normal' | 'anywhere' | 'break-word';\n  readonly textDecoration?: 'none' | 'underline' | 'line-through';\n}",
+   "signatures": []
+  },
+  {
+   "name": "ResolveFacet",
+   "kind": "type",
+   "declaration": "export type ResolveFacet = (props: JsonObject) => JsonObject | undefined;",
+   "signatures": []
+  },
+  {
+   "name": "resolvePageDimensions",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "resolvePageDimensions(page: Pick<EffectivePage, \"size\" | \"orientation\">): PageDimensions",
+     "parameters": [
+      {
+       "name": "page",
+       "type": "Pick<EffectivePage, \"size\" | \"orientation\">",
+       "optional": false
+      }
+     ],
+     "returns": "PageDimensions"
+    }
+   ]
+  },
+  {
+   "name": "resolveSchemaPath",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "resolveSchemaPath(schema: JsonObject, path: string): JsonObject | undefined",
+     "parameters": [
+      {
+       "name": "schema",
+       "type": "JsonObject",
+       "optional": false
+      },
+      {
+       "name": "path",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "JsonObject | undefined"
+    }
+   ]
+  },
+  {
+   "name": "resolveSegments",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "resolveSegments(schema: JsonObject, segments: readonly PathSegment[]): SchemaResolution",
+     "parameters": [
+      {
+       "name": "schema",
+       "type": "JsonObject",
+       "optional": false
+      },
+      {
+       "name": "segments",
+       "type": "readonly PathSegment[]",
+       "optional": false
+      }
+     ],
+     "returns": "SchemaResolution"
+    }
+   ]
+  },
+  {
+   "name": "resolveStyleLayer",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "resolveStyleLayer(layer: Style, ctx: StyleContext, pointer: string): ResolvedStyle",
+     "parameters": [
+      {
+       "name": "layer",
+       "type": "Style",
+       "optional": false
+      },
+      {
+       "name": "ctx",
+       "type": "StyleContext",
+       "optional": false
+      },
+      {
+       "name": "pointer",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "ResolvedStyle"
+    }
+   ]
+  },
+  {
+   "name": "rootScope",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "rootScope(data: JsonValue, props?: JsonValue | undefined): Scope",
+     "parameters": [
+      {
+       "name": "data",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "props",
+       "type": "JsonValue | undefined",
+       "optional": true
+      }
+     ],
+     "returns": "Scope"
+    }
+   ]
+  },
+  {
+   "name": "RowNode",
+   "kind": "interface",
+   "declaration": "export interface RowNode extends NodeBase {\n  readonly type: 'row';\n  readonly children: readonly TemplateNode[];\n  readonly gap?: number;\n  readonly align?: Alignment | 'stretch';\n  readonly justify?: Alignment | 'between';\n}",
+   "signatures": []
+  },
+  {
+   "name": "SchemaCheck",
+   "kind": "interface",
+   "declaration": "export interface SchemaCheck {\n  readonly valid: boolean;\n  readonly issues: readonly SchemaIssue[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "SchemaIssue",
+   "kind": "interface",
+   "declaration": "export interface SchemaIssue {\n  readonly pointer: string;\n  readonly keyword: string;\n  readonly message: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "SchemaValidator",
+   "kind": "interface",
+   "declaration": "export interface SchemaValidator {\n  check(instance: unknown, maxIssues: number): SchemaCheck;\n}",
+   "signatures": []
+  },
+  {
+   "name": "SchemaValidatorFactory",
+   "kind": "type",
+   "declaration": "export type SchemaValidatorFactory = (schema: JsonObject) => SchemaValidator;",
+   "signatures": []
+  },
+  {
+   "name": "SchemaVersion",
+   "kind": "interface",
+   "declaration": "export interface SchemaVersion {\n  readonly major: number;\n  readonly minor: number;\n  readonly patch: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "Scope",
+   "kind": "interface",
+   "declaration": "export interface Scope {\n  readonly root: JsonValue;\n  readonly current: JsonValue;\n  readonly parent?: Scope | undefined;\n  readonly index?: number | undefined;\n  readonly rows?: JsonValue[] | undefined;\n  readonly props?: JsonValue | undefined;\n}",
+   "signatures": []
+  },
+  {
+   "name": "SectionConfig",
+   "kind": "interface",
+   "declaration": "export interface SectionConfig {\n  readonly direction?: 'ltr' | 'rtl';\n  readonly tokens?: Readonly<Record<string, string | number>>;\n  readonly style?: Style;\n}",
+   "signatures": []
+  },
+  {
+   "name": "SectionEntry",
+   "kind": "interface",
+   "declaration": "export interface SectionEntry {\n  readonly scope: ConfigScope;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "SectionNode",
+   "kind": "interface",
+   "declaration": "export interface SectionNode extends NodeBase {\n  readonly type: 'section';\n  readonly children: readonly TemplateNode[];\n  readonly config?: SectionConfig;\n}",
+   "signatures": []
+  },
+  {
+   "name": "SemanticOptions",
+   "kind": "interface",
+   "declaration": "export interface SemanticOptions {\n  readonly limits?: Limits;\n  readonly registry?: Registry;\n  readonly formatters?: ReadonlyMap<string, unknown>;\n  readonly allowProps?: boolean;\n  readonly allowSlots?: boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "Severity",
+   "kind": "type",
+   "declaration": "export type Severity = 'error' | 'warning' | 'info';",
+   "signatures": []
+  },
+  {
+   "name": "Sha256",
+   "kind": "class",
+   "declaration": "export class Sha256 {\n  private readonly state = new Uint32Array(INITIAL_STATE);\n  private readonly block = new Uint8Array(64);\n  private readonly words = new Uint32Array(64);\n  private blockLength = 0;\n  private totalBytes = 0;\n  private pendingHighSurrogate = 0;\n  private finished = false;\n\n  updateBytes(bytes: Uint8Array): void {\n    this.assertOpen();\n    for (let i = 0; i < bytes.length; i += 1) this.pushByte(bytes[i] ?? 0);\n  }\n\n  updateString(text: string): void {\n    this.assertOpen();\n    for (let i = 0; i < text.length; i += 1) {\n      const unit = text.charCodeAt(i);\n      if (this.pendingHighSurrogate !== 0) {\n        const high = this.pendingHighSurrogate;\n        this.pendingHighSurrogate = 0;\n        if (unit >= 0xdc00 && unit <= 0xdfff) {\n          this.writeCodePoint(0x10000 + ((high - 0xd800) << 10) + (unit - 0xdc00));\n          continue;\n        }\n        this.writeCodePoint(REPLACEMENT_CHARACTER);\n      }\n      if (unit < 0x80) {\n        this.pushByte(unit);\n      } else if (unit >= 0xd800 && unit <= 0xdbff) {\n        this.pendingHighSurrogate = unit;\n      } else if (unit >= 0xdc00 && unit <= 0xdfff) {\n        this.writeCodePoint(REPLACEMENT_CHARACTER);\n      } else {\n        this.writeCodePoint(unit);\n      }\n    }\n  }\n\n  digestHex(): string {\n    this.assertOpen();\n    if (this.pendingHighSurrogate !== 0) {\n      this.pendingHighSurrogate = 0;\n      this.writeCodePoint(REPLACEMENT_CHARACTER);\n    }\n    this.finished = true;\n    const bitLengthHigh = Math.floor(this.totalBytes / 0x20000000);\n    const bitLengthLow = (this.totalBytes << 3) >>> 0;\n    this.pushPadding(0x80);\n    while (this.blockLength !== 56) this.pushPadding(0);\n    this.pushLengthWord(bitLengthHigh);\n    this.pushLengthWord(bitLengthLow);\n    let hex = '';\n    for (let i = 0; i < 8; i += 1) {\n      const word = this.state[i] ?? 0;\n      for (let shift = 28; shift >= 0; shift -= 4) hex += HEX.charAt((word >>> shift) & 0xf);\n    }\n    return hex;\n  }\n\n  private assertOpen(): void {\n    if (this.finished) throw new Error('Sha256 instance is already finalized');\n  }\n\n  private writeCodePoint(codePoint: number): void {\n    if (codePoint < 0x80) {\n      this.pushByte(codePoint);\n    } else if (codePoint < 0x800) {\n      this.pushByte(0xc0 | (codePoint >> 6));\n      this.pushByte(0x80 | (codePoint & 0x3f));\n    } else if (codePoint < 0x10000) {\n      this.pushByte(0xe0 | (codePoint >> 12));\n      this.pushByte(0x80 | ((codePoint >> 6) & 0x3f));\n      this.pushByte(0x80 | (codePoint & 0x3f));\n    } else {\n      this.pushByte(0xf0 | (codePoint >> 18));\n      this.pushByte(0x80 | ((codePoint >> 12) & 0x3f));\n      this.pushByte(0x80 | ((codePoint >> 6) & 0x3f));\n      this.pushByte(0x80 | (codePoint & 0x3f));\n    }\n  }\n\n  private pushByte(byte: number): void {\n    this.block[this.blockLength] = byte;\n    this.blockLength += 1;\n    this.totalBytes += 1;\n    if (this.blockLength === 64) this.compress();\n  }\n\n  private pushPadding(byte: number): void {\n    this.block[this.blockLength] = byte;\n    this.blockLength += 1;\n    if (this.blockLength === 64) this.compress();\n  }\n\n  private pushLengthWord(word: number): void {\n    this.pushPadding((word >>> 24) & 0xff);\n    this.pushPadding((word >>> 16) & 0xff);\n    this.pushPadding((word >>> 8) & 0xff);\n    this.pushPadding(word & 0xff);\n  }\n\n  private compress(): void {\n    const w = this.words;\n    const block = this.block;\n    for (let i = 0; i < 16; i += 1) {\n      const offset = i * 4;\n      w[i] =\n        (((block[offset] ?? 0) << 24) |\n          ((block[offset + 1] ?? 0) << 16) |\n          ((block[offset + 2] ?? 0) << 8) |\n          (block[offset + 3] ?? 0)) >>>\n        0;\n    }\n    for (let i = 16; i < 64; i += 1) {\n      const w15 = w[i - 15] ?? 0;\n      const w2 = w[i - 2] ?? 0;\n      const s0 = ((w15 >>> 7) | (w15 << 25)) ^ ((w15 >>> 18) | (w15 << 14)) ^ (w15 >>> 3);\n      const s1 = ((w2 >>> 17) | (w2 << 15)) ^ ((w2 >>> 19) | (w2 << 13)) ^ (w2 >>> 10);\n      w[i] = ((w[i - 16] ?? 0) + s0 + (w[i - 7] ?? 0) + s1) >>> 0;\n    }\n    const s = this.state;\n    let a = s[0] ?? 0;\n    let b = s[1] ?? 0;\n    let c = s[2] ?? 0;\n    let d = s[3] ?? 0;\n    let e = s[4] ?? 0;\n    let f = s[5] ?? 0;\n    let g = s[6] ?? 0;\n    let h = s[7] ?? 0;\n    for (let i = 0; i < 64; i += 1) {\n      const sum1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));\n      const choose = (e & f) ^ (~e & g);\n      const temp1 = (h + sum1 + choose + (ROUND_CONSTANTS[i] ?? 0) + (w[i] ?? 0)) >>> 0;\n      const sum0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));\n      const majority = (a & b) ^ (a & c) ^ (b & c);\n      const temp2 = (sum0 + majority) >>> 0;\n      h = g;\n      g = f;\n      f = e;\n      e = (d + temp1) >>> 0;\n      d = c;\n      c = b;\n      b = a;\n      a = (temp1 + temp2) >>> 0;\n    }\n    s[0] = ((s[0] ?? 0) + a) >>> 0;\n    s[1] = ((s[1] ?? 0) + b) >>> 0;\n    s[2] = ((s[2] ?? 0) + c) >>> 0;\n    s[3] = ((s[3] ?? 0) + d) >>> 0;\n    s[4] = ((s[4] ?? 0) + e) >>> 0;\n    s[5] = ((s[5] ?? 0) + f) >>> 0;\n    s[6] = ((s[6] ?? 0) + g) >>> 0;\n    s[7] = ((s[7] ?? 0) + h) >>> 0;\n    this.blockLength = 0;\n  }\n}",
+   "signatures": []
+  },
+  {
+   "name": "sha256Hex",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "sha256Hex(text: string): string",
+     "parameters": [
+      {
+       "name": "text",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "ShapeNode",
+   "kind": "interface",
+   "declaration": "export interface ShapeNode extends NodeBase {\n  readonly type: 'shape';\n  readonly shape: 'rect' | 'ellipse' | 'line';\n  readonly fill?: Color;\n  readonly stroke?: Color;\n  readonly strokeWidth?: number;\n  readonly radius?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "SizeSpec",
+   "kind": "type",
+   "declaration": "export type SizeSpec = number | string;",
+   "signatures": []
+  },
+  {
+   "name": "Spacing",
+   "kind": "type",
+   "declaration": "export type Spacing = number | readonly number[];",
+   "signatures": []
+  },
+  {
+   "name": "SpacingBox",
+   "kind": "type",
+   "declaration": "export type SpacingBox = readonly [number, number, number, number];",
+   "signatures": []
+  },
+  {
+   "name": "StackNode",
+   "kind": "interface",
+   "declaration": "export interface StackNode extends NodeBase {\n  readonly type: 'stack';\n  readonly children: readonly TemplateNode[];\n  readonly gap?: number;\n  readonly align?: Alignment | 'stretch';\n}",
+   "signatures": []
+  },
+  {
+   "name": "StructureOptions",
+   "kind": "interface",
+   "declaration": "export interface StructureOptions {\n  readonly limits?: Limits;\n  readonly validator?: SchemaValidator;\n}",
+   "signatures": []
+  },
+  {
+   "name": "StructureResult",
+   "kind": "interface",
+   "declaration": "export interface StructureResult {\n  readonly valid: boolean;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "Style",
+   "kind": "interface",
+   "declaration": "export interface Style {\n  readonly fontSize?: number | TokenRef;\n  readonly fontWeight?: number | 'normal' | 'bold';\n  readonly fontStyle?: 'normal' | 'italic';\n  readonly fontFamily?: string | TokenRef;\n  readonly color?: Color;\n  readonly background?: Color;\n  readonly textAlign?: 'start' | 'end' | 'center' | 'justify';\n  readonly lineHeight?: number;\n  readonly letterSpacing?: number;\n  readonly padding?: Spacing;\n  readonly margin?: Spacing;\n  readonly border?: Border;\n  readonly opacity?: number;\n  readonly direction?: 'ltr' | 'rtl';\n  readonly whiteSpace?: 'normal' | 'nowrap' | 'pre-wrap';\n  readonly overflowWrap?: 'normal' | 'anywhere' | 'break-word';\n  readonly textDecoration?: 'none' | 'underline' | 'line-through';\n}",
+   "signatures": []
+  },
+  {
+   "name": "StyleContext",
+   "kind": "interface",
+   "declaration": "export interface StyleContext {\n  readonly tokens: TokenMap;\n  readonly locks: LockSet;\n  readonly enforceLocks: boolean;\n  readonly diagnostics: Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "StyledNode",
+   "kind": "interface",
+   "declaration": "export interface StyledNode {\n  readonly style?: Style | undefined;\n  readonly styleRef?: string | undefined;\n  readonly styleWhen?: readonly StyleWhen[] | undefined;\n}",
+   "signatures": []
+  },
+  {
+   "name": "StyleResolution",
+   "kind": "interface",
+   "declaration": "export interface StyleResolution {\n  readonly style: ResolvedStyle;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "StyleResolver",
+   "kind": "interface",
+   "declaration": "export interface StyleResolver {\n  resolve(node: StyledNode, pointer: string, evaluate: ConditionEvaluator): StyleResolution;\n}",
+   "signatures": []
+  },
+  {
+   "name": "StyleWhen",
+   "kind": "interface",
+   "declaration": "export interface StyleWhen {\n  readonly when: Expr;\n  readonly style: Style;\n}",
+   "signatures": []
+  },
+  {
+   "name": "TableColumn",
+   "kind": "interface",
+   "declaration": "export interface TableColumn {\n  readonly id: string;\n  readonly header: string;\n  readonly cell?: Expr;\n  readonly width?: ColumnWidth;\n  readonly align?: Alignment;\n  readonly visible?: Expr;\n  readonly style?: Style;\n}",
+   "signatures": []
+  },
+  {
+   "name": "TableEmptyState",
+   "kind": "interface",
+   "declaration": "export interface TableEmptyState {\n  readonly mode: 'hide' | 'message' | 'showHeader';\n  readonly text?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "TableFooterCell",
+   "kind": "interface",
+   "declaration": "export interface TableFooterCell {\n  readonly text?: string;\n  readonly expr?: Expr;\n  readonly span?: number;\n  readonly align?: Alignment;\n}",
+   "signatures": []
+  },
+  {
+   "name": "TableFooterRow",
+   "kind": "interface",
+   "declaration": "export interface TableFooterRow {\n  readonly cells: readonly TableFooterCell[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "TableNode",
+   "kind": "interface",
+   "declaration": "export interface TableNode extends NodeBase {\n  readonly type: 'table';\n  readonly source: Expr;\n  readonly columns: readonly TableColumn[];\n  readonly footer?: readonly TableFooterRow[];\n  readonly repeatHeader?: boolean;\n  readonly zebra?: boolean;\n  readonly emptyState?: TableEmptyState;\n  readonly rowBreak?: 'avoid' | 'auto';\n}",
+   "signatures": []
+  },
+  {
+   "name": "Template",
+   "kind": "interface",
+   "declaration": "export interface Template {\n  readonly schemaVersion: string;\n  readonly id?: string;\n  readonly name?: string;\n  readonly description?: string;\n  readonly config?: TemplateConfig;\n  readonly styles?: Readonly<Record<string, Style>>;\n  readonly imports?: readonly ImportRef[];\n  readonly page?: PageFurniture;\n  readonly body: readonly TemplateNode[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "TEMPLATE_SCHEMA",
+   "kind": "const",
+   "declaration": "const TEMPLATE_SCHEMA: JsonObject",
+   "signatures": []
+  },
+  {
+   "name": "TEMPLATE_SCHEMA_VERSION",
+   "kind": "const",
+   "declaration": "const TEMPLATE_SCHEMA_VERSION: \"1.0.0\"",
+   "signatures": []
+  },
+  {
+   "name": "TemplateConfig",
+   "kind": "interface",
+   "declaration": "export interface TemplateConfig {\n  readonly page?: PageConfig;\n  readonly locale?: string;\n  readonly missingData?: 'blank' | 'placeholder' | 'warn' | 'error';\n  readonly tokens?: Readonly<Record<string, string | number>>;\n  readonly theme?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "TemplateNode",
+   "kind": "type",
+   "declaration": "export type TemplateNode =\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | StackNode\n  | RowNode\n  | GridNode\n  | FixedNode\n  | SectionNode\n  | TableNode\n  | RepeaterNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | ComponentNode\n  | SlotNode;",
+   "signatures": []
+  },
+  {
+   "name": "TemplateValidation",
+   "kind": "interface",
+   "declaration": "export interface TemplateValidation {\n  readonly valid: boolean;\n  readonly template: Template | undefined;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "TextNode",
+   "kind": "interface",
+   "declaration": "export interface TextNode extends NodeBase {\n  readonly type: 'text';\n  readonly content: readonly Expr[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "TextResult",
+   "kind": "interface",
+   "declaration": "export interface TextResult {\n  readonly text: string;\n  readonly state: BindingState;\n  readonly failed: boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "TokenMap",
+   "kind": "type",
+   "declaration": "export type TokenMap = Readonly<Record<string, string | number>>;",
+   "signatures": []
+  },
+  {
+   "name": "TokenRef",
+   "kind": "interface",
+   "declaration": "export interface TokenRef {\n  readonly token: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "TraceEntry",
+   "kind": "interface",
+   "declaration": "export interface TraceEntry {\n  readonly pointer: string;\n  readonly label: string;\n  readonly kind: 'literal' | 'path' | 'call';\n  readonly valueType: ValueType;\n  readonly state: BindingState;\n  readonly usedFallback: boolean;\n  readonly outcome: BindingOutcome;\n  readonly preview: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "TrackSpec",
+   "kind": "type",
+   "declaration": "export type TrackSpec = number | string;",
+   "signatures": []
+  },
+  {
+   "name": "unescapePointerSegment",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "unescapePointerSegment(segment: string): string",
+     "parameters": [
+      {
+       "name": "segment",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "validateAgainst",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "validateAgainst(validator: SchemaValidator, input: unknown, limits: Limits): StructureResult",
+     "parameters": [
+      {
+       "name": "validator",
+       "type": "SchemaValidator",
+       "optional": false
+      },
+      {
+       "name": "input",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "limits",
+       "type": "Limits",
+       "optional": false
+      }
+     ],
+     "returns": "StructureResult"
+    }
+   ]
+  },
+  {
+   "name": "validateApplicationConfig",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "validateApplicationConfig(input: unknown, options?: StructureOptions): StructureResult",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "StructureOptions",
+       "optional": true
+      }
+     ],
+     "returns": "StructureResult"
+    }
+   ]
+  },
+  {
+   "name": "validateTemplate",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "validateTemplate(input: unknown, options?: ValidateTemplateOptions): TemplateValidation",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "ValidateTemplateOptions",
+       "optional": true
+      }
+     ],
+     "returns": "TemplateValidation"
+    }
+   ]
+  },
+  {
+   "name": "ValidateTemplateOptions",
+   "kind": "type",
+   "declaration": "export type ValidateTemplateOptions = StructureOptions &\n  Omit<SemanticOptions, 'limits'> & { readonly dataSchema?: DataSchema };",
+   "signatures": []
+  },
+  {
+   "name": "validateTemplateSemantics",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "validateTemplateSemantics(template: Template, options?: SemanticOptions): readonly Diagnostic[]",
+     "parameters": [
+      {
+       "name": "template",
+       "type": "Template",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "SemanticOptions",
+       "optional": true
+      }
+     ],
+     "returns": "readonly Diagnostic[]"
+    }
+   ]
+  },
+  {
+   "name": "validateTemplateStructure",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "validateTemplateStructure(input: unknown, options?: StructureOptions): StructureResult",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "StructureOptions",
+       "optional": true
+      }
+     ],
+     "returns": "StructureResult"
+    }
+   ]
+  },
+  {
+   "name": "Value",
+   "kind": "type",
+   "declaration": "export type Value = JsonValue | undefined;",
+   "signatures": []
+  },
+  {
+   "name": "ValueType",
+   "kind": "type",
+   "declaration": "export type ValueType = 'undefined' | 'null' | 'string' | 'number' | 'boolean' | 'array' | 'object';",
+   "signatures": []
+  }
+ ],
+ "render": [
+  {
+   "name": "AssetResolver",
+   "kind": "interface",
+   "declaration": "export interface AssetResolver {\n  resolve(id: string): ResolvedAsset | undefined;\n  resolveUrl?(url: string): ResolvedAsset | undefined;\n  allowRemote?(url: string): boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "barcodeBars",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "barcodeBars(format: BarcodeFormat, value: string): Bars | undefined",
+     "parameters": [
+      {
+       "name": "format",
+       "type": "BarcodeFormat",
+       "optional": false
+      },
+      {
+       "name": "value",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "Bars | undefined"
+    }
+   ]
+  },
+  {
+   "name": "BarcodeFormat",
+   "kind": "type",
+   "declaration": "export type BarcodeFormat = 'code128' | 'code39' | 'ean13';",
+   "signatures": []
+  },
+  {
+   "name": "barcodeSvg",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "barcodeSvg(bars: Bars, label: string, startsWithBar?: boolean): string",
+     "parameters": [
+      {
+       "name": "bars",
+       "type": "Bars",
+       "optional": false
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "startsWithBar",
+       "type": "boolean",
+       "optional": true
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "Bars",
+   "kind": "interface",
+   "declaration": "export interface Bars {\n  readonly modules: number;\n  readonly runs: readonly number[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "base64",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "base64(bytes: Uint8Array<ArrayBufferLike>): string",
+     "parameters": [
+      {
+       "name": "bytes",
+       "type": "Uint8Array<ArrayBufferLike>",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "createFontRegistry",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createFontRegistry(): FontRegistry",
+     "parameters": [],
+     "returns": "FontRegistry"
+    }
+   ]
+  },
+  {
+   "name": "createStyleSheet",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createStyleSheet(prefix?: string): StyleSheet",
+     "parameters": [
+      {
+       "name": "prefix",
+       "type": "string",
+       "optional": true
+      }
+     ],
+     "returns": "StyleSheet"
+    }
+   ]
+  },
+  {
+   "name": "DEFAULT_MAX_IMAGE_BYTES",
+   "kind": "const",
+   "declaration": "const DEFAULT_MAX_IMAGE_BYTES: number",
+   "signatures": []
+  },
+  {
+   "name": "encodeQr",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "encodeQr(text: string): QrSymbol | undefined",
+     "parameters": [
+      {
+       "name": "text",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "QrSymbol | undefined"
+    }
+   ]
+  },
+  {
+   "name": "escapeHtml",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "escapeHtml(value: string): string",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "escapeText",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "escapeText(value: string): string",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "FontFace",
+   "kind": "interface",
+   "declaration": "export interface FontFace {\n  readonly family: string;\n  readonly weight?: number;\n  readonly style?: 'normal' | 'italic';\n  readonly format: FontFormat;\n  readonly data: Uint8Array;\n  readonly unicodeRange?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "fontFaceCss",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "fontFaceCss(registry: FontRegistry | undefined, families: ReadonlySet<string>): string",
+     "parameters": [
+      {
+       "name": "registry",
+       "type": "FontRegistry | undefined",
+       "optional": false
+      },
+      {
+       "name": "families",
+       "type": "ReadonlySet<string>",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "FontFormat",
+   "kind": "type",
+   "declaration": "export type FontFormat = 'woff2' | 'woff' | 'truetype' | 'opentype';",
+   "signatures": []
+  },
+  {
+   "name": "FontRegistry",
+   "kind": "interface",
+   "declaration": "export interface FontRegistry {\n  register(face: FontFace): Diagnostic | undefined;\n  faces(): readonly FontFace[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "imageSource",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "imageSource(reference: string, resolver: AssetResolver | undefined, maxBytes: number): ImageSource",
+     "parameters": [
+      {
+       "name": "reference",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "resolver",
+       "type": "AssetResolver | undefined",
+       "optional": false
+      },
+      {
+       "name": "maxBytes",
+       "type": "number",
+       "optional": false
+      }
+     ],
+     "returns": "ImageSource"
+    }
+   ]
+  },
+  {
+   "name": "ImageSource",
+   "kind": "type",
+   "declaration": "export type ImageSource =\n  | { readonly ok: true; readonly src: string }\n  | {\n      readonly ok: false;\n      readonly code: 'ASSET_NOT_FOUND' | 'ASSET_REJECTED';\n      readonly message: string;\n    };",
+   "signatures": []
+  },
+  {
+   "name": "matchesMime",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "matchesMime(mime: string, bytes: Uint8Array<ArrayBufferLike>): boolean",
+     "parameters": [
+      {
+       "name": "mime",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "bytes",
+       "type": "Uint8Array<ArrayBufferLike>",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "MAX_FONT_BYTES",
+   "kind": "const",
+   "declaration": "const MAX_FONT_BYTES: number",
+   "signatures": []
+  },
+  {
+   "name": "PdfLayout",
+   "kind": "interface",
+   "declaration": "export interface PdfLayout {\n  readonly width: number;\n  readonly height: number;\n  readonly margins: {\n    readonly top: number;\n    readonly right: number;\n    readonly bottom: number;\n    readonly left: number;\n  };\n  readonly headerTemplate: string | undefined;\n  readonly footerTemplate: string | undefined;\n  readonly fonts: readonly string[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "QR_MAX_BYTES",
+   "kind": "const",
+   "declaration": "const QR_MAX_BYTES: 213",
+   "signatures": []
+  },
+  {
+   "name": "qrSvg",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "qrSvg(symbol: QrSymbol, label: string): string",
+     "parameters": [
+      {
+       "name": "symbol",
+       "type": "QrSymbol",
+       "optional": false
+      },
+      {
+       "name": "label",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "QrSymbol",
+   "kind": "interface",
+   "declaration": "export interface QrSymbol {\n  readonly version: number;\n  readonly size: number;\n  readonly mask: number;\n  readonly modules: readonly (readonly boolean[])[];\n  readonly functions: readonly (readonly boolean[])[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "render",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "render(rdt: unknown, options: RenderOptions): RenderResult",
+     "parameters": [
+      {
+       "name": "rdt",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "RenderOptions",
+       "optional": false
+      }
+     ],
+     "returns": "RenderResult"
+    }
+   ]
+  },
+  {
+   "name": "RENDER_DEPENDS_ON",
+   "kind": "const",
+   "declaration": "const RENDER_DEPENDS_ON: \"ds:core\"",
+   "signatures": []
+  },
+  {
+   "name": "RENDER_MODULE_ID",
+   "kind": "const",
+   "declaration": "const RENDER_MODULE_ID: \"ds:render\"",
+   "signatures": []
+  },
+  {
+   "name": "RenderOptions",
+   "kind": "interface",
+   "declaration": "export interface RenderOptions {\n  readonly target: RenderTarget;\n  readonly title?: string;\n  readonly lang?: string;\n  readonly assets?: AssetResolver;\n  readonly maxImageBytes?: number;\n  readonly fonts?: FontRegistry;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RenderResult",
+   "kind": "interface",
+   "declaration": "export interface RenderResult {\n  readonly html: string;\n  readonly diagnostics: readonly Diagnostic[];\n  readonly pdf: PdfLayout | undefined;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RenderTarget",
+   "kind": "type",
+   "declaration": "export type RenderTarget = 'screen' | 'print' | 'pdf';",
+   "signatures": []
+  },
+  {
+   "name": "ResolvedAsset",
+   "kind": "type",
+   "declaration": "export type ResolvedAsset =\n  | { readonly kind: 'bytes'; readonly mime: string; readonly bytes: Uint8Array }\n  | { readonly kind: 'url'; readonly url: string };",
+   "signatures": []
+  },
+  {
+   "name": "styleCss",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "styleCss(style: ResolvedStyle): StyleCss",
+     "parameters": [
+      {
+       "name": "style",
+       "type": "ResolvedStyle",
+       "optional": false
+      }
+     ],
+     "returns": "StyleCss"
+    }
+   ]
+  },
+  {
+   "name": "StyleCss",
+   "kind": "interface",
+   "declaration": "export interface StyleCss {\n  readonly declarations: string;\n  readonly rejected: readonly string[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "StyleSheet",
+   "kind": "interface",
+   "declaration": "export interface StyleSheet {\n  className(declarations: string): string;\n  css(): string;\n}",
+   "signatures": []
+  }
+ ],
+ "designer": [
+  {
+   "name": "addArg",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "addArg(expr: Expr, at: ExprAt): EditResult",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "at",
+       "type": "ExprAt",
+       "optional": false
+      }
+     ],
+     "returns": "EditResult"
+    }
+   ]
+  },
+  {
+   "name": "addImport",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "addImport(document: JsonValue, ref: string): RewriteResult",
+     "parameters": [
+      {
+       "name": "document",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "ref",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "RewriteResult"
+    }
+   ]
+  },
+  {
+   "name": "allColumns",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "allColumns(table: JsonObject): readonly JsonObject[]",
+     "parameters": [
+      {
+       "name": "table",
+       "type": "JsonObject",
+       "optional": false
+      }
+     ],
+     "returns": "readonly JsonObject[]"
+    }
+   ]
+  },
+  {
+   "name": "applyOp",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "applyOp(doc: JsonValue, op: PatchOp): ApplyResult",
+     "parameters": [
+      {
+       "name": "doc",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "op",
+       "type": "PatchOp",
+       "optional": false
+      }
+     ],
+     "returns": "ApplyResult"
+    }
+   ]
+  },
+  {
+   "name": "applyPatch",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "applyPatch(doc: JsonValue, patch: Patch): PatchResult",
+     "parameters": [
+      {
+       "name": "doc",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "patch",
+       "type": "Patch",
+       "optional": false
+      }
+     ],
+     "returns": "PatchResult"
+    }
+   ]
+  },
+  {
+   "name": "ApplyResult",
+   "kind": "type",
+   "declaration": "export type ApplyResult =\n  | { readonly ok: true; readonly doc: JsonValue; readonly inverse: PatchOp }\n  | { readonly ok: false; readonly reason: string };",
+   "signatures": []
+  },
+  {
+   "name": "arityOf",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "arityOf(name: string): { readonly min: number; readonly max: number; }",
+     "parameters": [
+      {
+       "name": "name",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "{ readonly min: number; readonly max: number; }"
+    }
+   ]
+  },
+  {
+   "name": "Box",
+   "kind": "interface",
+   "declaration": "export interface Box {\n  readonly x: number;\n  readonly y: number;\n  readonly w: number;\n  readonly h: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "buildCanvasHtml",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "buildCanvasHtml(input: CanvasInput): CanvasOutput",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "CanvasInput",
+       "optional": false
+      }
+     ],
+     "returns": "CanvasOutput"
+    }
+   ]
+  },
+  {
+   "name": "buildIndex",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "buildIndex(doc: JsonValue): NodeIndex",
+     "parameters": [
+      {
+       "name": "doc",
+       "type": "JsonValue",
+       "optional": false
+      }
+     ],
+     "returns": "NodeIndex"
+    }
+   ]
+  },
+  {
+   "name": "BUILTIN_FORMATTER_DESCRIPTORS",
+   "kind": "const",
+   "declaration": "const BUILTIN_FORMATTER_DESCRIPTORS: readonly FormatterDescriptor[]",
+   "signatures": []
+  },
+  {
+   "name": "Bump",
+   "kind": "type",
+   "declaration": "export type Bump = 'major' | 'minor' | 'patch';",
+   "signatures": []
+  },
+  {
+   "name": "bumpVersion",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "bumpVersion(version: string | undefined, bump: Bump): string",
+     "parameters": [
+      {
+       "name": "version",
+       "type": "string | undefined",
+       "optional": false
+      },
+      {
+       "name": "bump",
+       "type": "Bump",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "CanvasInput",
+   "kind": "interface",
+   "declaration": "export interface CanvasInput {\n  readonly template: Template | undefined;\n  readonly data: unknown;\n  readonly target: RenderTarget;\n  readonly registry?: Registry;\n  readonly formatters?: FormatterRegistry;\n  readonly limits?: Limits;\n  readonly components?: ComponentStore;\n  readonly migrations?: MigrationRegistry;\n  readonly sampleProps?: JsonValue;\n  readonly componentDocument?: JsonValue;\n  readonly lang?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "CanvasOutput",
+   "kind": "interface",
+   "declaration": "export interface CanvasOutput {\n  readonly html: string;\n  readonly ok: boolean;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "CappedSample",
+   "kind": "interface",
+   "declaration": "export interface CappedSample {\n  readonly data: JsonValue;\n  readonly truncations: readonly Truncation[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "capSample",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "capSample(sample: JsonValue, cap: number): CappedSample",
+     "parameters": [
+      {
+       "name": "sample",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "cap",
+       "type": "number",
+       "optional": false
+      }
+     ],
+     "returns": "CappedSample"
+    }
+   ]
+  },
+  {
+   "name": "Catalog",
+   "kind": "interface",
+   "declaration": "export interface Catalog {\n  entries(): Iterable<CatalogEntry>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "CatalogEntry",
+   "kind": "interface",
+   "declaration": "export interface CatalogEntry {\n  readonly id: string;\n  readonly kind: 'template' | 'component';\n  readonly ref?: string;\n  readonly template: JsonValue;\n}",
+   "signatures": []
+  },
+  {
+   "name": "columnAtPosition",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "columnAtPosition(columns: readonly MappedColumn[], position: number): MappedColumn | undefined",
+     "parameters": [
+      {
+       "name": "columns",
+       "type": "readonly MappedColumn[]",
+       "optional": false
+      },
+      {
+       "name": "position",
+       "type": "number",
+       "optional": false
+      }
+     ],
+     "returns": "MappedColumn | undefined"
+    }
+   ]
+  },
+  {
+   "name": "Command",
+   "kind": "type",
+   "declaration": "export type Command =\n  | {\n      readonly kind: 'insert';\n      readonly container: ContainerRef;\n      readonly index?: number;\n      readonly node: JsonObject;\n    }\n  | {\n      readonly kind: 'insertType';\n      readonly container: ContainerRef;\n      readonly index?: number;\n      readonly type: string;\n    }\n  | { readonly kind: 'delete'; readonly ids: readonly string[] }\n  | { readonly kind: 'duplicate'; readonly id: string }\n  | {\n      readonly kind: 'move';\n      readonly id: string;\n      readonly container: ContainerRef;\n      readonly index: number;\n    }\n  | {\n      readonly kind: 'set';\n      readonly target: SetTarget;\n      readonly path: readonly string[];\n      readonly value: JsonValue | undefined;\n    }\n  | { readonly kind: 'wrap'; readonly ids: readonly string[]; readonly type: string }\n  | { readonly kind: 'unwrap'; readonly id: string }\n  | { readonly kind: 'replaceDocument'; readonly document: JsonValue }\n  | { readonly kind: 'batch'; readonly commands: readonly Command[]; readonly label?: string };",
+   "signatures": []
+  },
+  {
+   "name": "COMPONENT_NAME",
+   "kind": "const",
+   "declaration": "const COMPONENT_NAME: RegExp",
+   "signatures": []
+  },
+  {
+   "name": "COMPONENT_NODE_FACTORIES",
+   "kind": "const",
+   "declaration": "const COMPONENT_NODE_FACTORIES: Readonly<Record<string, () => JsonObject>>",
+   "signatures": []
+  },
+  {
+   "name": "ComponentLibrary",
+   "kind": "interface",
+   "declaration": "export interface ComponentLibrary {\n  list(): readonly ComponentSummary[];\n  get(name: string, version: string): PublishedComponent | undefined;\n  publish(request: PublishRequest): PublishOutcome;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ComponentSummary",
+   "kind": "interface",
+   "declaration": "export interface ComponentSummary {\n  readonly name: string;\n  readonly versions: readonly VersionInfo[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "containerPointer",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "containerPointer(index: NodeIndex, container: ContainerRef): string | undefined",
+     "parameters": [
+      {
+       "name": "index",
+       "type": "NodeIndex",
+       "optional": false
+      },
+      {
+       "name": "container",
+       "type": "ContainerRef",
+       "optional": false
+      }
+     ],
+     "returns": "string | undefined"
+    }
+   ]
+  },
+  {
+   "name": "ContainerRef",
+   "kind": "type",
+   "declaration": "export type ContainerRef =\n  | { readonly kind: 'body' }\n  | { readonly kind: 'header' }\n  | { readonly kind: 'footer' }\n  | { readonly kind: 'node'; readonly id: string; readonly list: 'children' | 'empty' }\n  | { readonly kind: 'slot'; readonly id: string; readonly name: string };",
+   "signatures": []
+  },
+  {
+   "name": "contentHash",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "contentHash(value: JsonValue): string | undefined",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "JsonValue",
+       "optional": false
+      }
+     ],
+     "returns": "string | undefined"
+    }
+   ]
+  },
+  {
+   "name": "createDataContext",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createDataContext(options: DataContextOptions): DataContext",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "DataContextOptions",
+       "optional": false
+      }
+     ],
+     "returns": "DataContext"
+    }
+   ]
+  },
+  {
+   "name": "createEditor",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createEditor(options: EditorOptions): Editor",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "EditorOptions",
+       "optional": false
+      }
+     ],
+     "returns": "Editor"
+    }
+   ]
+  },
+  {
+   "name": "createMemoryLibrary",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createMemoryLibrary(initial?: readonly PublishedComponent[]): ComponentLibrary",
+     "parameters": [
+      {
+       "name": "initial",
+       "type": "readonly PublishedComponent[]",
+       "optional": true
+      }
+     ],
+     "returns": "ComponentLibrary"
+    }
+   ]
+  },
+  {
+   "name": "DataContext",
+   "kind": "interface",
+   "declaration": "export interface DataContext {\n  readonly sample: JsonValue;\n  readonly schema: DataSchema | undefined;\n  readonly schemaSource: SchemaSource;\n  readonly props: JsonValue | undefined;\n  readonly propsSchema: DataSchema | undefined;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "DataContextOptions",
+   "kind": "interface",
+   "declaration": "export interface DataContextOptions {\n  readonly sampleData: unknown;\n  readonly dataSchema?: DataSchema;\n  readonly limits?: Limits;\n  readonly sampleLimit?: number;\n  readonly sampleProps?: JsonValue;\n}",
+   "signatures": []
+  },
+  {
+   "name": "declaredSlots",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "declaredSlots(library: ComponentLibrary | undefined, ref: unknown): readonly string[]",
+     "parameters": [
+      {
+       "name": "library",
+       "type": "ComponentLibrary | undefined",
+       "optional": false
+      },
+      {
+       "name": "ref",
+       "type": "unknown",
+       "optional": false
+      }
+     ],
+     "returns": "readonly string[]"
+    }
+   ]
+  },
+  {
+   "name": "DEFAULT_FRAME",
+   "kind": "const",
+   "declaration": "const DEFAULT_FRAME: { readonly x: 10; readonly y: 10; readonly w: 50; readonly h: 12; }",
+   "signatures": []
+  },
+  {
+   "name": "DEFAULT_MESSAGES",
+   "kind": "const",
+   "declaration": "const DEFAULT_MESSAGES: Messages",
+   "signatures": []
+  },
+  {
+   "name": "DEFAULT_NODE_FACTORIES",
+   "kind": "const",
+   "declaration": "const DEFAULT_NODE_FACTORIES: Readonly<Record<string, () => JsonObject>>",
+   "signatures": []
+  },
+  {
+   "name": "defaultCall",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "defaultCall(fn: \"number\" | \"ne\" | \"add\" | \"sub\" | \"mul\" | \"div\" | \"mod\" | \"round\" | \"abs\" | \"min\" | \"max\" | \"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"and\" | \"or\" | \"not\" | \"if\" | \"coalesce\" | \"exists\" | \"isEmpty\" | \"contains\" | \"in\" | \"concat\" | \"upper\" | \"lower\" | \"trim\" | \"length\" | \"substr\" | \"sum\" | \"avg\" | \"count\" | \"format\"): CallExpr",
+     "parameters": [
+      {
+       "name": "fn",
+       "type": "\"number\" | \"ne\" | \"add\" | \"sub\" | \"mul\" | \"div\" | \"mod\" | \"round\" | \"abs\" | \"min\" | \"max\" | \"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"and\" | \"or\" | \"not\" | \"if\" | \"coalesce\" | \"exists\" | \"isEmpty\" | \"contains\" | \"in\" | \"concat\" | \"upper\" | \"lower\" | \"trim\" | \"length\" | \"substr\" | \"sum\" | \"avg\" | \"count\" | \"format\"",
+       "optional": false
+      }
+     ],
+     "returns": "CallExpr"
+    }
+   ]
+  },
+  {
+   "name": "Dependent",
+   "kind": "interface",
+   "declaration": "export interface Dependent {\n  readonly id: string;\n  readonly kind: 'template' | 'component';\n  readonly direct: boolean;\n  readonly via: readonly string[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "describeFormatter",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "describeFormatter(name: string, extra?: readonly FormatterDescriptor[]): FormatterDescriptor | undefined",
+     "parameters": [
+      {
+       "name": "name",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "extra",
+       "type": "readonly FormatterDescriptor[]",
+       "optional": true
+      }
+     ],
+     "returns": "FormatterDescriptor | undefined"
+    }
+   ]
+  },
+  {
+   "name": "Designer",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "Designer(props: DesignerProps): Element",
+     "parameters": [
+      {
+       "name": "props",
+       "type": "DesignerProps",
+       "optional": false
+      }
+     ],
+     "returns": "Element"
+    }
+   ]
+  },
+  {
+   "name": "DESIGNER_MODULE_ID",
+   "kind": "const",
+   "declaration": "const DESIGNER_MODULE_ID: \"ds:designer\"",
+   "signatures": []
+  },
+  {
+   "name": "DesignerProps",
+   "kind": "interface",
+   "declaration": "export interface DesignerProps {\n  readonly editor?: Editor;\n  readonly defaultTemplate?: unknown;\n  readonly onChange?: (template: JsonValue, patch: Patch) => void;\n  readonly sampleData?: unknown;\n  readonly dataSchema?: DataSchema;\n  readonly onSampleDataChange?: (data: unknown) => void;\n  readonly formatterDescriptors?: readonly FormatterDescriptor[];\n  readonly previewRows?: number;\n  readonly registry?: Registry;\n  readonly formatters?: FormatterRegistry;\n  readonly factories?: NodeDefaults;\n  readonly locks?: readonly string[];\n  readonly messages?: Partial<Messages>;\n  readonly direction?: 'ltr' | 'rtl';\n  readonly readOnly?: boolean;\n  readonly initialFit?: 'width' | 'page';\n  readonly target?: RenderTarget;\n  readonly library?: ComponentLibrary;\n  readonly catalog?: Catalog;\n  readonly migrations?: MigrationRegistry;\n  readonly mode?: 'template' | 'component';\n  readonly sampleProps?: JsonValue;\n  readonly migration?: MigrationOutcome;\n  readonly onPublish?: (published: PublishedComponent) => void;\n  readonly onOpenVersion?: (published: PublishedComponent) => void;\n}",
+   "signatures": []
+  },
+  {
+   "name": "Dragged",
+   "kind": "type",
+   "declaration": "export type Dragged =\n  { readonly kind: 'new'; readonly type: string } | { readonly kind: 'move'; readonly id: string };",
+   "signatures": []
+  },
+  {
+   "name": "DropTarget",
+   "kind": "type",
+   "declaration": "export type DropTarget =\n  | {\n      readonly ok: true;\n      readonly container: ContainerRef;\n      readonly index: number;\n      readonly indicator: Box;\n      readonly fixedAt: Point | undefined;\n    }\n  | { readonly ok: false; readonly reason: string };",
+   "signatures": []
+  },
+  {
+   "name": "Editor",
+   "kind": "interface",
+   "declaration": "export interface Editor {\n  readonly limits: Limits;\n  readonly component: boolean;\n  getState(): EditorState;\n  subscribe(listener: (state: EditorState, patch: Patch) => void): () => void;\n  execute(command: Command, options?: ExecuteOptions): ExecuteResult;\n  undo(): boolean;\n  redo(): boolean;\n  select(ids: readonly string[]): void;\n  markSaved(): void;\n}",
+   "signatures": []
+  },
+  {
+   "name": "EditorOptions",
+   "kind": "interface",
+   "declaration": "export interface EditorOptions {\n  readonly template: unknown;\n  readonly registry?: Registry;\n  readonly formatters?: FormatterRegistry;\n  readonly limits?: Limits;\n  readonly component?: boolean;\n  readonly factories?: NodeDefaults;\n  readonly maxHistory?: number;\n  readonly maxOps?: number;\n  readonly coalesceMs?: number;\n  readonly now?: () => number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "EditorState",
+   "kind": "interface",
+   "declaration": "export interface EditorState {\n  readonly document: JsonValue;\n  readonly template: Template | undefined;\n  readonly valid: boolean;\n  readonly diagnostics: readonly Diagnostic[];\n  readonly index: NodeIndex;\n  readonly selection: readonly string[];\n  readonly canUndo: boolean;\n  readonly canRedo: boolean;\n  readonly dirty: boolean;\n  readonly revision: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "EditResult",
+   "kind": "type",
+   "declaration": "export type EditResult =\n  { readonly ok: true; readonly value: Expr } | { readonly ok: false; readonly reason: string };",
+   "signatures": []
+  },
+  {
+   "name": "ExecuteOptions",
+   "kind": "interface",
+   "declaration": "export interface ExecuteOptions {\n  readonly coalesceKey?: string;\n  readonly label?: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "executePublish",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "executePublish(library: ComponentLibrary, plan: PublishPlan, template: JsonValue, publishedAt: string): PublishOutcome",
+     "parameters": [
+      {
+       "name": "library",
+       "type": "ComponentLibrary",
+       "optional": false
+      },
+      {
+       "name": "plan",
+       "type": "PublishPlan",
+       "optional": false
+      },
+      {
+       "name": "template",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "publishedAt",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "PublishOutcome"
+    }
+   ]
+  },
+  {
+   "name": "ExecuteResult",
+   "kind": "type",
+   "declaration": "export type ExecuteResult =\n  | { readonly ok: true; readonly patch: Patch; readonly changed: boolean }\n  | { readonly ok: false; readonly reason: string; readonly diagnostics: readonly Diagnostic[] };",
+   "signatures": []
+  },
+  {
+   "name": "exprAt",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "exprAt(expr: Expr, at: ExprAt): Expr | undefined",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "at",
+       "type": "ExprAt",
+       "optional": false
+      }
+     ],
+     "returns": "Expr | undefined"
+    }
+   ]
+  },
+  {
+   "name": "ExprAt",
+   "kind": "type",
+   "declaration": "export type ExprAt = readonly ExprStep[];",
+   "signatures": []
+  },
+  {
+   "name": "ExprKind",
+   "kind": "type",
+   "declaration": "export type ExprKind = 'literal' | 'path' | 'call';",
+   "signatures": []
+  },
+  {
+   "name": "ExprStep",
+   "kind": "type",
+   "declaration": "export type ExprStep = number | 'of' | 'fallback';",
+   "signatures": []
+  },
+  {
+   "name": "FieldKind",
+   "kind": "type",
+   "declaration": "export type FieldKind =\n  'text' | 'number' | 'integer' | 'select' | 'boolean' | 'color' | 'size' | 'json';",
+   "signatures": []
+  },
+  {
+   "name": "FieldSpec",
+   "kind": "interface",
+   "declaration": "export interface FieldSpec {\n  readonly key: string;\n  readonly kind: FieldKind;\n  readonly options?: readonly string[];\n  readonly min?: number;\n  readonly max?: number;\n  readonly required: boolean;\n  readonly expression?: true;\n}",
+   "signatures": []
+  },
+  {
+   "name": "filterChoices",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "filterChoices(choices: readonly PathChoice[], query: string, limit?: number): readonly PathChoice[]",
+     "parameters": [
+      {
+       "name": "choices",
+       "type": "readonly PathChoice[]",
+       "optional": false
+      },
+      {
+       "name": "query",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "limit",
+       "type": "number",
+       "optional": true
+      }
+     ],
+     "returns": "readonly PathChoice[]"
+    }
+   ]
+  },
+  {
+   "name": "findDependents",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "findDependents(catalog: Catalog, ref: string): readonly Dependent[]",
+     "parameters": [
+      {
+       "name": "catalog",
+       "type": "Catalog",
+       "optional": false
+      },
+      {
+       "name": "ref",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "readonly Dependent[]"
+    }
+   ]
+  },
+  {
+   "name": "FormatOption",
+   "kind": "interface",
+   "declaration": "export interface FormatOption {\n  readonly key: string;\n  readonly label: string;\n  readonly kind: OptionKind;\n  readonly options?: readonly string[];\n  readonly min?: number;\n  readonly max?: number;\n  readonly required: boolean;\n  readonly pattern?: string;\n  readonly fallback?: string | number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "FormatterDescriptor",
+   "kind": "interface",
+   "declaration": "export interface FormatterDescriptor {\n  readonly name: string;\n  readonly label: string;\n  readonly valueKind: FormatValueKind;\n  readonly options: readonly FormatOption[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "FrameValue",
+   "kind": "interface",
+   "declaration": "export interface FrameValue {\n  readonly x: number;\n  readonly y: number;\n  readonly w: number;\n  readonly h: number;\n  readonly rotate?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "FUNCTION_DESCRIPTORS",
+   "kind": "const",
+   "declaration": "const FUNCTION_DESCRIPTORS: Readonly<Record<\"number\" | \"ne\" | \"add\" | \"sub\" | \"mul\" | \"div\" | \"mod\" | \"round\" | \"abs\" | \"min\" | \"max\" | \"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"and\" | \"or\" | \"not\" | \"if\" | \"coalesce\" | \"exists\" | \"isEmpty\" | \"contains\" | \"in\" | \"concat\" | \"upper\" | \"lower\" | \"trim\" | \"length\" | \"substr\" | \"sum\" | \"avg\" | \"count\" | \"format\", FunctionDescriptor>>",
+   "signatures": []
+  },
+  {
+   "name": "FUNCTION_GROUPS",
+   "kind": "const",
+   "declaration": "const FUNCTION_GROUPS: readonly FunctionGroup[]",
+   "signatures": []
+  },
+  {
+   "name": "FunctionDescriptor",
+   "kind": "interface",
+   "declaration": "export interface FunctionDescriptor {\n  readonly group: FunctionGroup;\n  readonly label: string;\n  readonly help: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "FunctionGroup",
+   "kind": "type",
+   "declaration": "export type FunctionGroup =\n  'arithmetic' | 'comparison' | 'logic' | 'presence' | 'text' | 'aggregate' | 'format';",
+   "signatures": []
+  },
+  {
+   "name": "functionsIn",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "functionsIn(group: FunctionGroup): readonly (\"number\" | \"ne\" | \"add\" | \"sub\" | \"mul\" | \"div\" | \"mod\" | \"round\" | \"abs\" | \"min\" | \"max\" | \"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"and\" | \"or\" | \"not\" | \"if\" | \"coalesce\" | \"exists\" | \"isEmpty\" | \"contains\" | \"in\" | \"concat\" | \"upper\" | \"lower\" | \"trim\" | \"length\" | \"substr\" | \"sum\" | \"avg\" | \"count\" | \"format\")[]",
+     "parameters": [
+      {
+       "name": "group",
+       "type": "FunctionGroup",
+       "optional": false
+      }
+     ],
+     "returns": "readonly (\"number\" | \"ne\" | \"add\" | \"sub\" | \"mul\" | \"div\" | \"mod\" | \"round\" | \"abs\" | \"min\" | \"max\" | \"eq\" | \"gt\" | \"gte\" | \"lt\" | \"lte\" | \"and\" | \"or\" | \"not\" | \"if\" | \"coalesce\" | \"exists\" | \"isEmpty\" | \"contains\" | \"in\" | \"concat\" | \"upper\" | \"lower\" | \"trim\" | \"length\" | \"substr\" | \"sum\" | \"avg\" | \"count\" | \"format\")[]"
+    }
+   ]
+  },
+  {
+   "name": "GeoItem",
+   "kind": "interface",
+   "declaration": "export interface GeoItem {\n  readonly id: string;\n  readonly box: Box;\n}",
+   "signatures": []
+  },
+  {
+   "name": "Geometry",
+   "kind": "interface",
+   "declaration": "export interface Geometry {\n  readonly items: readonly GeoItem[];\n  readonly regions: {\n    readonly header?: Box;\n    readonly body?: Box;\n    readonly footer?: Box;\n  };\n}",
+   "signatures": []
+  },
+  {
+   "name": "Guide",
+   "kind": "interface",
+   "declaration": "export interface Guide {\n  readonly axis: 'x' | 'y';\n  readonly at: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "Handle",
+   "kind": "type",
+   "declaration": "export type Handle = 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'nw';",
+   "signatures": []
+  },
+  {
+   "name": "Impact",
+   "kind": "type",
+   "declaration": "export type Impact =\n  | {\n      readonly ok: true;\n      readonly document: JsonValue;\n      readonly before: readonly Diagnostic[];\n      readonly after: readonly Diagnostic[];\n      readonly added: readonly Diagnostic[];\n      readonly resolved: readonly Diagnostic[];\n    }\n  | { readonly ok: false; readonly reason: string };",
+   "signatures": []
+  },
+  {
+   "name": "ImpactInput",
+   "kind": "interface",
+   "declaration": "export interface ImpactInput {\n  readonly document: JsonValue;\n  readonly from: string;\n  readonly to: string;\n  readonly library: ComponentLibrary;\n  readonly data: JsonValue;\n  readonly component?: boolean;\n  readonly registry?: Registry;\n  readonly migrations?: MigrationRegistry;\n}",
+   "signatures": []
+  },
+  {
+   "name": "importsOf",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "importsOf(document: JsonValue): JsonValue[]",
+     "parameters": [
+      {
+       "name": "document",
+       "type": "JsonValue",
+       "optional": false
+      }
+     ],
+     "returns": "JsonValue[]"
+    }
+   ]
+  },
+  {
+   "name": "insertionIndex",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "insertionIndex(children: readonly Box[], point: Point): number",
+     "parameters": [
+      {
+       "name": "children",
+       "type": "readonly Box[]",
+       "optional": false
+      },
+      {
+       "name": "point",
+       "type": "Point",
+       "optional": false
+      }
+     ],
+     "returns": "number"
+    }
+   ]
+  },
+  {
+   "name": "isDescendantOrSelf",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isDescendantOrSelf(index: NodeIndex, ancestorId: string, id: string): boolean",
+     "parameters": [
+      {
+       "name": "index",
+       "type": "NodeIndex",
+       "optional": false
+      },
+      {
+       "name": "ancestorId",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "isExpr",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isExpr(value: unknown): boolean",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "unknown",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "isPending",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isPending(outcome: MigrationOutcome | undefined, document: JsonValue): boolean",
+     "parameters": [
+      {
+       "name": "outcome",
+       "type": "MigrationOutcome | undefined",
+       "optional": false
+      },
+      {
+       "name": "document",
+       "type": "JsonValue",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "isValidExpression",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isValidExpression(expr: unknown): boolean",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "unknown",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "kindOf",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "kindOf(expr: Expr | undefined): ExprKind",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr | undefined",
+       "optional": false
+      }
+     ],
+     "returns": "ExprKind"
+    }
+   ]
+  },
+  {
+   "name": "latestVersion",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "latestVersion(summary: ComponentSummary | undefined): string | undefined",
+     "parameters": [
+      {
+       "name": "summary",
+       "type": "ComponentSummary | undefined",
+       "optional": false
+      }
+     ],
+     "returns": "string | undefined"
+    }
+   ]
+  },
+  {
+   "name": "libraryEntries",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "libraryEntries(library: ComponentLibrary): CatalogEntry[]",
+     "parameters": [
+      {
+       "name": "library",
+       "type": "ComponentLibrary",
+       "optional": false
+      }
+     ],
+     "returns": "CatalogEntry[]"
+    }
+   ]
+  },
+  {
+   "name": "libraryStore",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "libraryStore(library: ComponentLibrary): ComponentStore",
+     "parameters": [
+      {
+       "name": "library",
+       "type": "ComponentLibrary",
+       "optional": false
+      }
+     ],
+     "returns": "ComponentStore"
+    }
+   ]
+  },
+  {
+   "name": "MappedColumn",
+   "kind": "interface",
+   "declaration": "export interface MappedColumn {\n  readonly id: string;\n  readonly position: number;\n  readonly column: JsonObject;\n}",
+   "signatures": []
+  },
+  {
+   "name": "mapRdtId",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "mapRdtId(rdtId: string, index: NodeIndex, prefix?: string | undefined): string | undefined",
+     "parameters": [
+      {
+       "name": "rdtId",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "index",
+       "type": "NodeIndex",
+       "optional": false
+      },
+      {
+       "name": "prefix",
+       "type": "string | undefined",
+       "optional": true
+      }
+     ],
+     "returns": "string | undefined"
+    }
+   ]
+  },
+  {
+   "name": "Messages",
+   "kind": "interface",
+   "declaration": "export interface Messages {\n  readonly ui: UiMessages;\n  readonly content: ContentMessages;\n  readonly migration: MigrationMessages;\n  readonly library: LibraryMessages;\n  readonly table: TableMessages;\n  readonly expression: ExpressionMessages;\n  readonly undo: string;\n  readonly redo: string;\n  readonly delete: string;\n  readonly duplicate: string;\n  readonly toolbox: string;\n  readonly layers: string;\n  readonly inspector: string;\n  readonly json: string;\n  readonly problems: string;\n  readonly canvas: string;\n  readonly page: string;\n  readonly regions: string;\n  readonly header: string;\n  readonly footer: string;\n  readonly body: string;\n  readonly noSelection: string;\n  readonly noProblems: string;\n  readonly apply: string;\n  readonly revert: string;\n  readonly zoom: string;\n  readonly target: string;\n  readonly style: string;\n  readonly frame: string;\n  readonly size: string;\n  readonly properties: string;\n  readonly name: string;\n  readonly wrap: string;\n  readonly unwrap: string;\n  readonly moveUp: string;\n  readonly moveDown: string;\n  readonly indent: string;\n  readonly outdent: string;\n  readonly locked: string;\n  readonly refused: string;\n  readonly inserted: string;\n  readonly moved: string;\n  readonly deleted: string;\n  readonly undone: string;\n  readonly redone: string;\n  readonly invalidJson: string;\n  readonly applied: string;\n  readonly dragHandle: string;\n  readonly data: string;\n  readonly sampleData: string;\n  readonly schemaSupplied: string;\n  readonly schemaInferred: string;\n  readonly schemaNone: string;\n  readonly bindingPaths: string;\n  readonly missingData: string;\n  readonly canvasTruncated: string;\n  readonly loadFile: string;\n  readonly sampleInvalid: string;\n  readonly resizeLayers: string;\n  readonly resizeInspector: string;\n  readonly nodeTypes: Readonly<Record<string, string>>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "MigrationOutcome",
+   "kind": "interface",
+   "declaration": "export interface MigrationOutcome {\n  readonly status: MigrationStatus;\n  readonly original: JsonValue;\n  readonly document: JsonValue;\n  readonly applied: readonly { readonly from: string; readonly to: string }[];\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "MigrationStatus",
+   "kind": "type",
+   "declaration": "export type MigrationStatus = 'current' | 'migrated' | 'failed';",
+   "signatures": []
+  },
+  {
+   "name": "moveCommandIndex",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "moveCommandIndex(index: NodeIndex, id: string, container: ContainerRef, position: number): number",
+     "parameters": [
+      {
+       "name": "index",
+       "type": "NodeIndex",
+       "optional": false
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "container",
+       "type": "ContainerRef",
+       "optional": false
+      },
+      {
+       "name": "position",
+       "type": "number",
+       "optional": false
+      }
+     ],
+     "returns": "number"
+    }
+   ]
+  },
+  {
+   "name": "moveFrame",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "moveFrame(start: FrameValue, dx: number, dy: number, targets: SnapTargets | undefined, snap: boolean, tolerance?: number): SnapResult",
+     "parameters": [
+      {
+       "name": "start",
+       "type": "FrameValue",
+       "optional": false
+      },
+      {
+       "name": "dx",
+       "type": "number",
+       "optional": false
+      },
+      {
+       "name": "dy",
+       "type": "number",
+       "optional": false
+      },
+      {
+       "name": "targets",
+       "type": "SnapTargets | undefined",
+       "optional": false
+      },
+      {
+       "name": "snap",
+       "type": "boolean",
+       "optional": false
+      },
+      {
+       "name": "tolerance",
+       "type": "number",
+       "optional": true
+      }
+     ],
+     "returns": "SnapResult"
+    }
+   ]
+  },
+  {
+   "name": "NodeDefaults",
+   "kind": "type",
+   "declaration": "export type NodeDefaults = Readonly<Record<string, () => JsonObject>>;",
+   "signatures": []
+  },
+  {
+   "name": "NodeEntry",
+   "kind": "interface",
+   "declaration": "export interface NodeEntry {\n  readonly id: string;\n  readonly type: string;\n  readonly pointer: string;\n  readonly listPointer: string;\n  readonly index: number;\n  readonly container: ContainerRef;\n  readonly depth: number;\n  readonly node: JsonObject;\n}",
+   "signatures": []
+  },
+  {
+   "name": "nodeFields",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "nodeFields(type: string): readonly FieldSpec[]",
+     "parameters": [
+      {
+       "name": "type",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "readonly FieldSpec[]"
+    }
+   ]
+  },
+  {
+   "name": "NodeIndex",
+   "kind": "interface",
+   "declaration": "export interface NodeIndex {\n  readonly entries: ReadonlyMap<string, NodeEntry>;\n  readonly truncated: boolean;\n  readonly duplicates: readonly string[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "NodeScope",
+   "kind": "interface",
+   "declaration": "export interface NodeScope {\n  readonly schema: SchemaScope;\n  readonly data: Scope | undefined;\n  readonly depth: number;\n  readonly hasRows: boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "nudgeFrame",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "nudgeFrame(start: FrameValue, key: string, big: boolean): FrameValue | undefined",
+     "parameters": [
+      {
+       "name": "start",
+       "type": "FrameValue",
+       "optional": false
+      },
+      {
+       "name": "key",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "big",
+       "type": "boolean",
+       "optional": false
+      }
+     ],
+     "returns": "FrameValue | undefined"
+    }
+   ]
+  },
+  {
+   "name": "OF_FUNCTIONS",
+   "kind": "const",
+   "declaration": "const OF_FUNCTIONS: ReadonlySet<string>",
+   "signatures": []
+  },
+  {
+   "name": "ParsedValue",
+   "kind": "type",
+   "declaration": "export type ParsedValue =\n  | { readonly ok: true; readonly value: JsonValue | undefined }\n  | { readonly ok: false; readonly message: string };",
+   "signatures": []
+  },
+  {
+   "name": "parseFieldValue",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "parseFieldValue(field: FieldSpec, input: string): ParsedValue",
+     "parameters": [
+      {
+       "name": "field",
+       "type": "FieldSpec",
+       "optional": false
+      },
+      {
+       "name": "input",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "ParsedValue"
+    }
+   ]
+  },
+  {
+   "name": "Patch",
+   "kind": "type",
+   "declaration": "export type Patch = readonly PatchOp[];",
+   "signatures": []
+  },
+  {
+   "name": "PatchOp",
+   "kind": "type",
+   "declaration": "export type PatchOp =\n  | { readonly op: 'add'; readonly path: string; readonly value: JsonValue }\n  | { readonly op: 'remove'; readonly path: string }\n  | { readonly op: 'replace'; readonly path: string; readonly value: JsonValue };",
+   "signatures": []
+  },
+  {
+   "name": "PatchResult",
+   "kind": "type",
+   "declaration": "export type PatchResult =\n  | { readonly ok: true; readonly doc: JsonValue; readonly inverse: Patch }\n  | { readonly ok: false; readonly reason: string };",
+   "signatures": []
+  },
+  {
+   "name": "PathChoice",
+   "kind": "interface",
+   "declaration": "export interface PathChoice {\n  readonly path: string;\n  readonly type: string;\n  readonly group: 'current' | 'root' | 'parent' | 'special';\n}",
+   "signatures": []
+  },
+  {
+   "name": "pathChoices",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "pathChoices(scope: NodeScope): readonly PathChoice[]",
+     "parameters": [
+      {
+       "name": "scope",
+       "type": "NodeScope",
+       "optional": false
+      }
+     ],
+     "returns": "readonly PathChoice[]"
+    }
+   ]
+  },
+  {
+   "name": "PinStatus",
+   "kind": "interface",
+   "declaration": "export interface PinStatus {\n  readonly ref: string;\n  readonly name: string;\n  readonly version: string | undefined;\n  readonly latest: string | undefined;\n  readonly known: boolean;\n  readonly newer: boolean;\n  readonly versions: readonly string[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "pinStatuses",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "pinStatuses(document: JsonValue, library: ComponentLibrary): readonly PinStatus[]",
+     "parameters": [
+      {
+       "name": "document",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "library",
+       "type": "ComponentLibrary",
+       "optional": false
+      }
+     ],
+     "returns": "readonly PinStatus[]"
+    }
+   ]
+  },
+  {
+   "name": "Plan",
+   "kind": "type",
+   "declaration": "export type Plan =\n  | {\n      readonly ok: true;\n      readonly ops: readonly PatchOp[];\n      readonly selection: readonly string[] | undefined;\n    }\n  | { readonly ok: false; readonly reason: string };",
+   "signatures": []
+  },
+  {
+   "name": "planCommand",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "planCommand(doc: JsonValue, command: Command, context?: PlanContext): Plan",
+     "parameters": [
+      {
+       "name": "doc",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "command",
+       "type": "Command",
+       "optional": false
+      },
+      {
+       "name": "context",
+       "type": "PlanContext",
+       "optional": true
+      }
+     ],
+     "returns": "Plan"
+    }
+   ]
+  },
+  {
+   "name": "PlanContext",
+   "kind": "interface",
+   "declaration": "export interface PlanContext {\n  readonly factories?: NodeDefaults;\n  readonly maxOps?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "planInstance",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "planInstance(document: JsonValue, index: NodeIndex, ref: string, props?: readonly string[]): InstancePlan",
+     "parameters": [
+      {
+       "name": "document",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "index",
+       "type": "NodeIndex",
+       "optional": false
+      },
+      {
+       "name": "ref",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "props",
+       "type": "readonly string[]",
+       "optional": true
+      }
+     ],
+     "returns": "InstancePlan"
+    }
+   ]
+  },
+  {
+   "name": "planPublish",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "planPublish(input: PublishInput): PlanResult",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "PublishInput",
+       "optional": false
+      }
+     ],
+     "returns": "PlanResult"
+    }
+   ]
+  },
+  {
+   "name": "PlanResult",
+   "kind": "type",
+   "declaration": "export type PlanResult =\n  | { readonly ok: true; readonly plan: PublishPlan }\n  | { readonly ok: false; readonly reason: string; readonly diagnostics: readonly Diagnostic[] };",
+   "signatures": []
+  },
+  {
+   "name": "Point",
+   "kind": "interface",
+   "declaration": "export interface Point {\n  readonly x: number;\n  readonly y: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "prepareTemplate",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "prepareTemplate(input: unknown, migrations: MigrationRegistry | undefined, registry?: Registry): MigrationOutcome",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "migrations",
+       "type": "MigrationRegistry | undefined",
+       "optional": false
+      },
+      {
+       "name": "registry",
+       "type": "Registry",
+       "optional": true
+      }
+     ],
+     "returns": "MigrationOutcome"
+    }
+   ]
+  },
+  {
+   "name": "Preview",
+   "kind": "interface",
+   "declaration": "export interface Preview {\n  readonly state: PreviewState;\n  readonly text: string;\n  readonly valueType: string;\n  readonly value: Value;\n  readonly binding: string;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "previewExpression",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "previewExpression(expr: Expr, scope: Scope | undefined, options: PreviewOptions): Preview",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "scope",
+       "type": "Scope | undefined",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "PreviewOptions",
+       "optional": false
+      }
+     ],
+     "returns": "Preview"
+    }
+   ]
+  },
+  {
+   "name": "PreviewOptions",
+   "kind": "interface",
+   "declaration": "export interface PreviewOptions {\n  readonly purpose: PreviewPurpose;\n  readonly policy?: MissingPolicy;\n  readonly placeholder?: string;\n  readonly formatters?: FormatterRegistry;\n  readonly limits?: Limits;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PreviewPurpose",
+   "kind": "type",
+   "declaration": "export type PreviewPurpose = 'text' | 'condition' | 'value' | 'collection';",
+   "signatures": []
+  },
+  {
+   "name": "previewRepin",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "previewRepin(input: ImpactInput): Impact",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "ImpactInput",
+       "optional": false
+      }
+     ],
+     "returns": "Impact"
+    }
+   ]
+  },
+  {
+   "name": "PreviewState",
+   "kind": "type",
+   "declaration": "export type PreviewState = 'unavailable' | 'invalid' | 'ok' | 'failed';",
+   "signatures": []
+  },
+  {
+   "name": "propNames",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "propNames(template: JsonValue): readonly string[]",
+     "parameters": [
+      {
+       "name": "template",
+       "type": "JsonValue",
+       "optional": false
+      }
+     ],
+     "returns": "readonly string[]"
+    }
+   ]
+  },
+  {
+   "name": "PublishedComponent",
+   "kind": "interface",
+   "declaration": "export interface PublishedComponent {\n  readonly name: string;\n  readonly version: string;\n  readonly template: JsonValue;\n  readonly hash: string;\n  readonly notes: string;\n  readonly publishedAt: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PublishInput",
+   "kind": "interface",
+   "declaration": "export interface PublishInput {\n  readonly library: ComponentLibrary;\n  readonly name: string;\n  readonly template: JsonValue;\n  readonly bump: Bump;\n  readonly notes: string;\n  readonly registry?: Registry;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PublishOutcome",
+   "kind": "type",
+   "declaration": "export type PublishOutcome =\n  | { readonly ok: true; readonly published: PublishedComponent }\n  | { readonly ok: false; readonly reason: string };",
+   "signatures": []
+  },
+  {
+   "name": "PublishPlan",
+   "kind": "interface",
+   "declaration": "export interface PublishPlan {\n  readonly name: string;\n  readonly version: string;\n  readonly previous: string | undefined;\n  readonly hash: string;\n  readonly bump: Bump;\n  readonly dependencies: readonly string[];\n  readonly notes: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PublishRequest",
+   "kind": "interface",
+   "declaration": "export interface PublishRequest {\n  readonly name: string;\n  readonly version: string;\n  readonly template: JsonValue;\n  readonly notes: string;\n  readonly publishedAt: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "referencesOf",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "referencesOf(template: JsonValue): readonly string[]",
+     "parameters": [
+      {
+       "name": "template",
+       "type": "JsonValue",
+       "optional": false
+      }
+     ],
+     "returns": "readonly string[]"
+    }
+   ]
+  },
+  {
+   "name": "removeArg",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "removeArg(expr: Expr, at: ExprAt, index: number): EditResult",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "at",
+       "type": "ExprAt",
+       "optional": false
+      },
+      {
+       "name": "index",
+       "type": "number",
+       "optional": false
+      }
+     ],
+     "returns": "EditResult"
+    }
+   ]
+  },
+  {
+   "name": "repin",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "repin(document: JsonValue, from: string, to: string): RewriteResult",
+     "parameters": [
+      {
+       "name": "document",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "from",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "to",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "RewriteResult"
+    }
+   ]
+  },
+  {
+   "name": "repinAll",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "repinAll(document: JsonValue, name: string, to: string): RewriteResult",
+     "parameters": [
+      {
+       "name": "document",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "to",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "RewriteResult"
+    }
+   ]
+  },
+  {
+   "name": "replaceAt",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "replaceAt(expr: Expr, at: ExprAt, value: Expr): EditResult",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "at",
+       "type": "ExprAt",
+       "optional": false
+      },
+      {
+       "name": "value",
+       "type": "Expr",
+       "optional": false
+      }
+     ],
+     "returns": "EditResult"
+    }
+   ]
+  },
+  {
+   "name": "resizeFrame",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "resizeFrame(start: FrameValue, handle: Handle, dx: number, dy: number, targets: SnapTargets | undefined, snap: boolean, tolerance?: number): SnapResult",
+     "parameters": [
+      {
+       "name": "start",
+       "type": "FrameValue",
+       "optional": false
+      },
+      {
+       "name": "handle",
+       "type": "Handle",
+       "optional": false
+      },
+      {
+       "name": "dx",
+       "type": "number",
+       "optional": false
+      },
+      {
+       "name": "dy",
+       "type": "number",
+       "optional": false
+      },
+      {
+       "name": "targets",
+       "type": "SnapTargets | undefined",
+       "optional": false
+      },
+      {
+       "name": "snap",
+       "type": "boolean",
+       "optional": false
+      },
+      {
+       "name": "tolerance",
+       "type": "number",
+       "optional": true
+      }
+     ],
+     "returns": "SnapResult"
+    }
+   ]
+  },
+  {
+   "name": "resolveDrop",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "resolveDrop(geometry: Geometry, index: NodeIndex, point: Point, dragged: Dragged): DropTarget",
+     "parameters": [
+      {
+       "name": "geometry",
+       "type": "Geometry",
+       "optional": false
+      },
+      {
+       "name": "index",
+       "type": "NodeIndex",
+       "optional": false
+      },
+      {
+       "name": "point",
+       "type": "Point",
+       "optional": false
+      },
+      {
+       "name": "dragged",
+       "type": "Dragged",
+       "optional": false
+      }
+     ],
+     "returns": "DropTarget"
+    }
+   ]
+  },
+  {
+   "name": "rewriteReferences",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "rewriteReferences(document: JsonValue, match: (ref: string) => string | undefined): RewriteResult",
+     "parameters": [
+      {
+       "name": "document",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "match",
+       "type": "(ref: string) => string | undefined",
+       "optional": false
+      }
+     ],
+     "returns": "RewriteResult"
+    }
+   ]
+  },
+  {
+   "name": "RewriteResult",
+   "kind": "interface",
+   "declaration": "export interface RewriteResult {\n  readonly document: JsonValue;\n  readonly changed: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "rotateFrame",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "rotateFrame(start: FrameValue, pointer: { readonly x: number; readonly y: number; }, stepDegrees: number): FrameValue",
+     "parameters": [
+      {
+       "name": "start",
+       "type": "FrameValue",
+       "optional": false
+      },
+      {
+       "name": "pointer",
+       "type": "{ readonly x: number; readonly y: number; }",
+       "optional": false
+      },
+      {
+       "name": "stepDegrees",
+       "type": "number",
+       "optional": false
+      }
+     ],
+     "returns": "FrameValue"
+    }
+   ]
+  },
+  {
+   "name": "SchemaScope",
+   "kind": "interface",
+   "declaration": "export interface SchemaScope {\n  readonly root: DataSchema | undefined;\n  readonly current: DataSchema | undefined;\n  readonly parents: readonly (DataSchema | undefined)[];\n  readonly rows: DataSchema | undefined;\n  readonly props: DataSchema | undefined;\n}",
+   "signatures": []
+  },
+  {
+   "name": "SchemaSource",
+   "kind": "type",
+   "declaration": "export type SchemaSource = 'supplied' | 'inferred' | 'none';",
+   "signatures": []
+  },
+  {
+   "name": "scopeFor",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "scopeFor(context: DataContext, index: NodeIndex, id: string, site?: ScopeSite): NodeScope",
+     "parameters": [
+      {
+       "name": "context",
+       "type": "DataContext",
+       "optional": false
+      },
+      {
+       "name": "index",
+       "type": "NodeIndex",
+       "optional": false
+      },
+      {
+       "name": "id",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "site",
+       "type": "ScopeSite",
+       "optional": true
+      }
+     ],
+     "returns": "NodeScope"
+    }
+   ]
+  },
+  {
+   "name": "ScopeSite",
+   "kind": "type",
+   "declaration": "export type ScopeSite = 'node' | 'row' | 'rows';",
+   "signatures": []
+  },
+  {
+   "name": "setFallback",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "setFallback(expr: Expr, at: ExprAt, fallback: Expr | undefined): EditResult",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "at",
+       "type": "ExprAt",
+       "optional": false
+      },
+      {
+       "name": "fallback",
+       "type": "Expr | undefined",
+       "optional": false
+      }
+     ],
+     "returns": "EditResult"
+    }
+   ]
+  },
+  {
+   "name": "setFunction",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "setFunction(expr: Expr, at: ExprAt, fn: string): EditResult",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "at",
+       "type": "ExprAt",
+       "optional": false
+      },
+      {
+       "name": "fn",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "EditResult"
+    }
+   ]
+  },
+  {
+   "name": "setLiteral",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "setLiteral(expr: Expr, at: ExprAt, value: string | number | boolean | null): EditResult",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "at",
+       "type": "ExprAt",
+       "optional": false
+      },
+      {
+       "name": "value",
+       "type": "string | number | boolean | null",
+       "optional": false
+      }
+     ],
+     "returns": "EditResult"
+    }
+   ]
+  },
+  {
+   "name": "setOf",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "setOf(expr: Expr, at: ExprAt, of: Expr | undefined): EditResult",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "at",
+       "type": "ExprAt",
+       "optional": false
+      },
+      {
+       "name": "of",
+       "type": "Expr | undefined",
+       "optional": false
+      }
+     ],
+     "returns": "EditResult"
+    }
+   ]
+  },
+  {
+   "name": "setPath",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "setPath(expr: Expr, at: ExprAt, path: string): EditResult",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "at",
+       "type": "ExprAt",
+       "optional": false
+      },
+      {
+       "name": "path",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "EditResult"
+    }
+   ]
+  },
+  {
+   "name": "SetTarget",
+   "kind": "type",
+   "declaration": "export type SetTarget =\n  { readonly kind: 'template' } | { readonly kind: 'node'; readonly id: string };",
+   "signatures": []
+  },
+  {
+   "name": "slotNames",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "slotNames(template: JsonValue): readonly string[]",
+     "parameters": [
+      {
+       "name": "template",
+       "type": "JsonValue",
+       "optional": false
+      }
+     ],
+     "returns": "readonly string[]"
+    }
+   ]
+  },
+  {
+   "name": "snapMove",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "snapMove(frame: FrameValue, targets: SnapTargets, tolerance?: number): SnapResult",
+     "parameters": [
+      {
+       "name": "frame",
+       "type": "FrameValue",
+       "optional": false
+      },
+      {
+       "name": "targets",
+       "type": "SnapTargets",
+       "optional": false
+      },
+      {
+       "name": "tolerance",
+       "type": "number",
+       "optional": true
+      }
+     ],
+     "returns": "SnapResult"
+    }
+   ]
+  },
+  {
+   "name": "SnapResult",
+   "kind": "interface",
+   "declaration": "export interface SnapResult {\n  readonly frame: FrameValue;\n  readonly guides: readonly Guide[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "SnapTargets",
+   "kind": "interface",
+   "declaration": "export interface SnapTargets {\n  readonly xs: readonly number[];\n  readonly ys: readonly number[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "snapTargetsFor",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "snapTargetsFor(container: { readonly w: number; readonly h: number; }, others: readonly FrameValue[]): SnapTargets",
+     "parameters": [
+      {
+       "name": "container",
+       "type": "{ readonly w: number; readonly h: number; }",
+       "optional": false
+      },
+      {
+       "name": "others",
+       "type": "readonly FrameValue[]",
+       "optional": false
+      }
+     ],
+     "returns": "SnapTargets"
+    }
+   ]
+  },
+  {
+   "name": "sortVersions",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "sortVersions(versions: readonly string[]): string[]",
+     "parameters": [
+      {
+       "name": "versions",
+       "type": "readonly string[]",
+       "optional": false
+      }
+     ],
+     "returns": "string[]"
+    }
+   ]
+  },
+  {
+   "name": "styleFields",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "styleFields(): readonly FieldSpec[]",
+     "parameters": [],
+     "returns": "readonly FieldSpec[]"
+    }
+   ]
+  },
+  {
+   "name": "summarize",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "summarize(value: Value, limit?: number): string",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "Value",
+       "optional": false
+      },
+      {
+       "name": "limit",
+       "type": "number",
+       "optional": true
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "Truncation",
+   "kind": "interface",
+   "declaration": "export interface Truncation {\n  readonly path: string;\n  readonly total: number;\n  readonly shown: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "uniqueAlias",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "uniqueAlias(imports: readonly JsonValue[], name: string): string",
+     "parameters": [
+      {
+       "name": "imports",
+       "type": "readonly JsonValue[]",
+       "optional": false
+      },
+      {
+       "name": "name",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "unknownPathIn",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "unknownPathIn(expr: Expr, scope: NodeScope): boolean",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "scope",
+       "type": "NodeScope",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "unwrapCall",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "unwrapCall(expr: Expr, at: ExprAt): EditResult",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "at",
+       "type": "ExprAt",
+       "optional": false
+      }
+     ],
+     "returns": "EditResult"
+    }
+   ]
+  },
+  {
+   "name": "upgradeAllToLatest",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "upgradeAllToLatest(document: JsonValue, library: ComponentLibrary): { document: JsonValue; changed: number; }",
+     "parameters": [
+      {
+       "name": "document",
+       "type": "JsonValue",
+       "optional": false
+      },
+      {
+       "name": "library",
+       "type": "ComponentLibrary",
+       "optional": false
+      }
+     ],
+     "returns": "{ document: JsonValue; changed: number; }"
+    }
+   ]
+  },
+  {
+   "name": "VersionInfo",
+   "kind": "interface",
+   "declaration": "export interface VersionInfo {\n  readonly version: string;\n  readonly hash: string;\n  readonly notes: string;\n  readonly publishedAt: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "visibleColumns",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "visibleColumns(table: JsonObject, rowsScope: Scope | undefined, options?: VisibleOptions): readonly MappedColumn[]",
+     "parameters": [
+      {
+       "name": "table",
+       "type": "JsonObject",
+       "optional": false
+      },
+      {
+       "name": "rowsScope",
+       "type": "Scope | undefined",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "VisibleOptions",
+       "optional": true
+      }
+     ],
+     "returns": "readonly MappedColumn[]"
+    }
+   ]
+  },
+  {
+   "name": "wrapInCall",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "wrapInCall(expr: Expr, at: ExprAt, fn: string): EditResult",
+     "parameters": [
+      {
+       "name": "expr",
+       "type": "Expr",
+       "optional": false
+      },
+      {
+       "name": "at",
+       "type": "ExprAt",
+       "optional": false
+      },
+      {
+       "name": "fn",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "EditResult"
+    }
+   ]
+  }
+ ],
+ "pdf": [
+  {
+   "name": "createPdfClient",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createPdfClient(options: PdfClientOptions): PdfClient",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "PdfClientOptions",
+       "optional": false
+      }
+     ],
+     "returns": "PdfClient"
+    }
+   ]
+  },
+  {
+   "name": "FetchInit",
+   "kind": "interface",
+   "declaration": "export interface FetchInit {\n  readonly method: 'POST';\n  readonly headers: Readonly<Record<string, string>>;\n  readonly body: string;\n  readonly signal?: unknown;\n}",
+   "signatures": []
+  },
+  {
+   "name": "FetchLike",
+   "kind": "type",
+   "declaration": "export type FetchLike = (url: string, init: FetchInit) => Promise<ResponseLike>;",
+   "signatures": []
+  },
+  {
+   "name": "MAX_TIMEOUT_MS",
+   "kind": "const",
+   "declaration": "const MAX_TIMEOUT_MS: 300000",
+   "signatures": []
+  },
+  {
+   "name": "MIN_TIMEOUT_MS",
+   "kind": "const",
+   "declaration": "const MIN_TIMEOUT_MS: 1000",
+   "signatures": []
+  },
+  {
+   "name": "PDF_DEPENDS_ON",
+   "kind": "const",
+   "declaration": "const PDF_DEPENDS_ON: \"ds:core\"",
+   "signatures": []
+  },
+  {
+   "name": "PDF_MODULE_ID",
+   "kind": "const",
+   "declaration": "const PDF_MODULE_ID: \"ds:pdf\"",
+   "signatures": []
+  },
+  {
+   "name": "PdfClient",
+   "kind": "interface",
+   "declaration": "export interface PdfClient {\n  render(request: unknown): Promise<PdfResult>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PdfClientOptions",
+   "kind": "interface",
+   "declaration": "export interface PdfClientOptions {\n  readonly endpoint: string;\n  readonly fetch: FetchLike;\n  readonly headers?: Readonly<Record<string, string>>;\n  readonly timeoutMs?: number;\n  readonly maxRequestChars?: number;\n  readonly maxResponseBytes?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PdfJobOptions",
+   "kind": "interface",
+   "declaration": "export interface PdfJobOptions {\n  readonly title?: string;\n  readonly lang?: string;\n  readonly timeoutMs?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PdfRequest",
+   "kind": "interface",
+   "declaration": "export interface PdfRequest {\n  readonly rdt: unknown;\n  readonly options?: PdfJobOptions;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PdfResult",
+   "kind": "type",
+   "declaration": "export type PdfResult =\n  | { readonly ok: true; readonly pdf: Uint8Array; readonly pages: number | undefined }\n  | {\n      readonly ok: false;\n      readonly status: number | undefined;\n      readonly diagnostics: readonly Diagnostic[];\n    };",
+   "signatures": []
+  },
+  {
+   "name": "RequestValidation",
+   "kind": "interface",
+   "declaration": "export interface RequestValidation {\n  readonly request: PdfRequest | undefined;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "ResponseLike",
+   "kind": "interface",
+   "declaration": "export interface ResponseLike {\n  readonly ok: boolean;\n  readonly status: number;\n  readonly headers: { get(name: string): string | null };\n  arrayBuffer(): Promise<ArrayBuffer>;\n  text(): Promise<string>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "validatePdfRequest",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "validatePdfRequest(input: unknown): RequestValidation",
+     "parameters": [
+      {
+       "name": "input",
+       "type": "unknown",
+       "optional": false
+      }
+     ],
+     "returns": "RequestValidation"
+    }
+   ]
+  }
+ ],
+ "server": [
+  {
+   "name": "ASSET_MIME_TYPES",
+   "kind": "const",
+   "declaration": "const ASSET_MIME_TYPES: readonly string[]",
+   "signatures": []
+  },
+  {
+   "name": "AssetData",
+   "kind": "interface",
+   "declaration": "export interface AssetData {\n  readonly mime: string;\n  readonly bytes: Uint8Array;\n}",
+   "signatures": []
+  },
+  {
+   "name": "assetResolverFor",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "assetResolverFor(store: AssetStore, sources: readonly string[], maxAssets?: number): Promise<AssetResolver>",
+     "parameters": [
+      {
+       "name": "store",
+       "type": "AssetStore",
+       "optional": false
+      },
+      {
+       "name": "sources",
+       "type": "readonly string[]",
+       "optional": false
+      },
+      {
+       "name": "maxAssets",
+       "type": "number",
+       "optional": true
+      }
+     ],
+     "returns": "Promise<AssetResolver>"
+    }
+   ]
+  },
+  {
+   "name": "AssetStore",
+   "kind": "interface",
+   "declaration": "export interface AssetStore {\n  list(): Promise<StorageResult<readonly AssetSummary[]>>;\n  get(id: string): Promise<StorageResult<AssetData>>;\n  put(id: string, asset: AssetData): Promise<StorageResult<AssetSummary>>;\n  delete(id: string): Promise<StorageResult<null>>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "AssetSummary",
+   "kind": "interface",
+   "declaration": "export interface AssetSummary {\n  readonly id: string;\n  readonly mime: string;\n  readonly size: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "BrowserLike",
+   "kind": "interface",
+   "declaration": "export interface BrowserLike {\n  newContext(options: ContextOptionsLike): Promise<ContextLike>;\n  close(): Promise<void>;\n  isConnected(): boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "checkAsset",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "checkAsset(asset: AssetData, limits: StorageLimits): StorageResult<AssetData>",
+     "parameters": [
+      {
+       "name": "asset",
+       "type": "AssetData",
+       "optional": false
+      },
+      {
+       "name": "limits",
+       "type": "StorageLimits",
+       "optional": false
+      }
+     ],
+     "returns": "StorageResult<AssetData>"
+    }
+   ]
+  },
+  {
+   "name": "checkComponentName",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "checkComponentName(name: string): StorageResult<string>",
+     "parameters": [
+      {
+       "name": "name",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "StorageResult<string>"
+    }
+   ]
+  },
+  {
+   "name": "checkId",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "checkId(id: string): StorageResult<string>",
+     "parameters": [
+      {
+       "name": "id",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "StorageResult<string>"
+    }
+   ]
+  },
+  {
+   "name": "checkPublish",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "checkPublish(request: ComponentPublishRequest, limits: StorageLimits): StorageResult<{ readonly template: JsonValue; readonly hash: string; }>",
+     "parameters": [
+      {
+       "name": "request",
+       "type": "ComponentPublishRequest",
+       "optional": false
+      },
+      {
+       "name": "limits",
+       "type": "StorageLimits",
+       "optional": false
+      }
+     ],
+     "returns": "StorageResult<{ readonly template: JsonValue; readonly hash: string; }>"
+    }
+   ]
+  },
+  {
+   "name": "checkTemplate",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "checkTemplate(value: unknown, limits: StorageLimits): StorageResult<JsonValue>",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "limits",
+       "type": "StorageLimits",
+       "optional": false
+      }
+     ],
+     "returns": "StorageResult<JsonValue>"
+    }
+   ]
+  },
+  {
+   "name": "checkVersion",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "checkVersion(version: string): StorageResult<string>",
+     "parameters": [
+      {
+       "name": "version",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "StorageResult<string>"
+    }
+   ]
+  },
+  {
+   "name": "collectImageSources",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "collectImageSources(rdt: unknown): readonly string[]",
+     "parameters": [
+      {
+       "name": "rdt",
+       "type": "unknown",
+       "optional": false
+      }
+     ],
+     "returns": "readonly string[]"
+    }
+   ]
+  },
+  {
+   "name": "COMPONENT_NAME",
+   "kind": "const",
+   "declaration": "const COMPONENT_NAME: RegExp",
+   "signatures": []
+  },
+  {
+   "name": "ComponentPublishRequest",
+   "kind": "interface",
+   "declaration": "export interface ComponentPublishRequest {\n  readonly name: string;\n  readonly version: string;\n  readonly template: JsonValue;\n  readonly notes: string;\n  readonly publishedAt: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ComponentStorage",
+   "kind": "interface",
+   "declaration": "export interface ComponentStorage {\n  list(): Promise<StorageResult<readonly ComponentSummary[]>>;\n  get(name: string, version: string): Promise<StorageResult<StoredComponent>>;\n  publish(request: ComponentPublishRequest): Promise<StorageResult<StoredComponent>>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ComponentSummary",
+   "kind": "interface",
+   "declaration": "export interface ComponentSummary {\n  readonly name: string;\n  readonly versions: readonly ComponentVersion[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "ComponentVersion",
+   "kind": "interface",
+   "declaration": "export interface ComponentVersion {\n  readonly version: string;\n  readonly hash: string;\n  readonly notes: string;\n  readonly publishedAt: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ContextLike",
+   "kind": "interface",
+   "declaration": "export interface ContextLike {\n  route(url: string, handler: (route: RouteLike) => unknown): Promise<unknown>;\n  newPage(): Promise<PageLike>;\n  close(): Promise<void>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ContextOptionsLike",
+   "kind": "interface",
+   "declaration": "export interface ContextOptionsLike {\n  acceptDownloads: boolean;\n  serviceWorkers: 'block';\n  viewport: { width: number; height: number };\n}",
+   "signatures": []
+  },
+  {
+   "name": "countPages",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "countPages(bytes: Uint8Array<ArrayBufferLike>): number",
+     "parameters": [
+      {
+       "name": "bytes",
+       "type": "Uint8Array<ArrayBufferLike>",
+       "optional": false
+      }
+     ],
+     "returns": "number"
+    }
+   ]
+  },
+  {
+   "name": "createFileStorage",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createFileStorage(options: FileStorageOptions): Promise<Storage>",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "FileStorageOptions",
+       "optional": false
+      }
+     ],
+     "returns": "Promise<Storage>"
+    }
+   ]
+  },
+  {
+   "name": "createHostHandler",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createHostHandler(options: HostOptions): HostHandler",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "HostOptions",
+       "optional": false
+      }
+     ],
+     "returns": "HostHandler"
+    }
+   ]
+  },
+  {
+   "name": "createMemoryStorage",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createMemoryStorage(options?: MemoryStorageOptions): Storage",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "MemoryStorageOptions",
+       "optional": true
+      }
+     ],
+     "returns": "Storage"
+    }
+   ]
+  },
+  {
+   "name": "createNodeNetwork",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createNodeNetwork(): NetworkAdapter",
+     "parameters": [],
+     "returns": "NetworkAdapter"
+    }
+   ]
+  },
+  {
+   "name": "createPdfHandler",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createPdfHandler(service: PdfService, options?: HandlerOptions): (request: HttpRequestLike, response: HttpResponseLike) => void",
+     "parameters": [
+      {
+       "name": "service",
+       "type": "PdfService",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "HandlerOptions",
+       "optional": true
+      }
+     ],
+     "returns": "(request: HttpRequestLike, response: HttpResponseLike) => void"
+    }
+   ]
+  },
+  {
+   "name": "createPdfHttpServer",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createPdfHttpServer(service: PdfService, options?: HandlerOptions): HttpServerLike",
+     "parameters": [
+      {
+       "name": "service",
+       "type": "PdfService",
+       "optional": false
+      },
+      {
+       "name": "options",
+       "type": "HandlerOptions",
+       "optional": true
+      }
+     ],
+     "returns": "HttpServerLike"
+    }
+   ]
+  },
+  {
+   "name": "createPdfService",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createPdfService(options: PdfServiceOptions): PdfService",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "PdfServiceOptions",
+       "optional": false
+      }
+     ],
+     "returns": "PdfService"
+    }
+   ]
+  },
+  {
+   "name": "DEFAULT_HOST_LIMITS",
+   "kind": "const",
+   "declaration": "const DEFAULT_HOST_LIMITS: HostLimits",
+   "signatures": []
+  },
+  {
+   "name": "DEFAULT_SERVICE_LIMITS",
+   "kind": "const",
+   "declaration": "const DEFAULT_SERVICE_LIMITS: ServiceLimits",
+   "signatures": []
+  },
+  {
+   "name": "DEFAULT_STORAGE_LIMITS",
+   "kind": "const",
+   "declaration": "const DEFAULT_STORAGE_LIMITS: StorageLimits",
+   "signatures": []
+  },
+  {
+   "name": "DOCUMENT_CSP",
+   "kind": "const",
+   "declaration": "const DOCUMENT_CSP: \"default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'none'; base-uri 'none'; form-action 'none'\"",
+   "signatures": []
+  },
+  {
+   "name": "failure",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "failure<T>(code: StorageErrorCode, message: string): StorageResult<T>",
+     "parameters": [
+      {
+       "name": "code",
+       "type": "StorageErrorCode",
+       "optional": false
+      },
+      {
+       "name": "message",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "StorageResult<T>"
+    }
+   ]
+  },
+  {
+   "name": "fetchRemoteImage",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "fetchRemoteImage(url: string, network: NetworkAdapter, maxBytes: number, timeoutMs: number): Promise<RemoteImage>",
+     "parameters": [
+      {
+       "name": "url",
+       "type": "string",
+       "optional": false
+      },
+      {
+       "name": "network",
+       "type": "NetworkAdapter",
+       "optional": false
+      },
+      {
+       "name": "maxBytes",
+       "type": "number",
+       "optional": false
+      },
+      {
+       "name": "timeoutMs",
+       "type": "number",
+       "optional": false
+      }
+     ],
+     "returns": "Promise<RemoteImage>"
+    }
+   ]
+  },
+  {
+   "name": "FileOperations",
+   "kind": "interface",
+   "declaration": "export interface FileOperations {\n  readonly writeFile: (path: string, data: string | Uint8Array) => Promise<void>;\n  readonly rename: (from: string, to: string) => Promise<void>;\n  readonly rm: (path: string) => Promise<void>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "FileStorageOptions",
+   "kind": "interface",
+   "declaration": "export interface FileStorageOptions {\n  readonly directory: string;\n  readonly limits?: Partial<StorageLimits>;\n  readonly now?: () => string;\n  readonly operations?: Partial<FileOperations>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "HandlerOptions",
+   "kind": "interface",
+   "declaration": "export interface HandlerOptions {\n  readonly maxBodyBytes?: number;\n  readonly authorize?: (\n    headers: Readonly<Record<string, string | string[] | undefined>>,\n  ) => boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "HostHandler",
+   "kind": "type",
+   "declaration": "export type HostHandler = (request: HostRequestLike, response: HttpResponseLike) => void;",
+   "signatures": []
+  },
+  {
+   "name": "HostLimits",
+   "kind": "interface",
+   "declaration": "export interface HostLimits {\n  readonly maxJsonBytes: number;\n  readonly maxAssetBytes: number;\n  readonly maxComponentDepth: number;\n  readonly maxComponents: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "HostOptions",
+   "kind": "interface",
+   "declaration": "export interface HostOptions {\n  readonly storage: Storage;\n  readonly pdf: PdfService;\n  readonly authorize?: (request: HostRequestLike) => boolean | Promise<boolean>;\n  readonly ready?: () => boolean | Promise<boolean>;\n  readonly limits?: Partial<HostLimits>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "HostRequestLike",
+   "kind": "interface",
+   "declaration": "export interface HostRequestLike extends HttpRequestLike {\n  readonly url?: string | undefined;\n}",
+   "signatures": []
+  },
+  {
+   "name": "HttpRequestLike",
+   "kind": "interface",
+   "declaration": "export interface HttpRequestLike {\n  readonly method?: string | undefined;\n  readonly headers: Readonly<Record<string, string | string[] | undefined>>;\n  readonly socket: { destroy(): void };\n  on(event: 'data', listener: (chunk: Uint8Array) => void): unknown;\n  on(event: 'end' | 'error', listener: () => void): unknown;\n}",
+   "signatures": []
+  },
+  {
+   "name": "HttpResponseLike",
+   "kind": "interface",
+   "declaration": "export interface HttpResponseLike {\n  readonly headersSent: boolean;\n  setHeader(name: string, value: string): unknown;\n  writeHead(status: number, headers?: Record<string, string>): unknown;\n  end(body?: string | Uint8Array): unknown;\n  once(event: 'finish', listener: () => void): unknown;\n}",
+   "signatures": []
+  },
+  {
+   "name": "HttpServerLike",
+   "kind": "interface",
+   "declaration": "export interface HttpServerLike {\n  listen(port: number, host: string, listener?: () => void): unknown;\n  close(listener?: () => void): unknown;\n  address(): string | { readonly port: number } | null;\n}",
+   "signatures": []
+  },
+  {
+   "name": "isPdf",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isPdf(bytes: Uint8Array<ArrayBufferLike>): boolean",
+     "parameters": [
+      {
+       "name": "bytes",
+       "type": "Uint8Array<ArrayBufferLike>",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "isPrivateAddress",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "isPrivateAddress(address: string): boolean",
+     "parameters": [
+      {
+       "name": "address",
+       "type": "string",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
+   "name": "JobLog",
+   "kind": "interface",
+   "declaration": "export interface JobLog {\n  readonly id: number;\n  readonly status: number;\n  readonly ms: number;\n  readonly bytes: number;\n  readonly pages: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "LaunchOptions",
+   "kind": "interface",
+   "declaration": "export interface LaunchOptions {\n  readonly args?: readonly string[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "launchPlaywright",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "launchPlaywright(options?: LaunchOptions): Promise<BrowserLike>",
+     "parameters": [
+      {
+       "name": "options",
+       "type": "LaunchOptions",
+       "optional": true
+      }
+     ],
+     "returns": "Promise<BrowserLike>"
+    }
+   ]
+  },
+  {
+   "name": "MemoryStorageOptions",
+   "kind": "interface",
+   "declaration": "export interface MemoryStorageOptions {\n  readonly limits?: Partial<StorageLimits>;\n  readonly now?: () => string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "NetworkAdapter",
+   "kind": "interface",
+   "declaration": "export interface NetworkAdapter {\n  lookup(hostname: string): Promise<readonly string[]>;\n  get(request: {\n    readonly address: string;\n    readonly hostname: string;\n    readonly port: number;\n    readonly path: string;\n    readonly timeoutMs: number;\n    readonly maxBytes: number;\n  }): Promise<RemoteResponse>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PageLike",
+   "kind": "interface",
+   "declaration": "export interface PageLike {\n  goto(url: string, options: { waitUntil: 'load'; timeout: number }): Promise<unknown>;\n  evaluate(expression: string): Promise<unknown>;\n  pdf(options: PdfOptionsLike): Promise<Uint8Array>;\n  on(event: 'crash', handler: () => void): unknown;\n  close(): Promise<void>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PdfFeatures",
+   "kind": "interface",
+   "declaration": "export interface PdfFeatures {\n  readonly tagged: boolean;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PdfOptionsLike",
+   "kind": "interface",
+   "declaration": "export interface PdfOptionsLike {\n  preferCSSPageSize: boolean;\n  printBackground: boolean;\n  displayHeaderFooter: boolean;\n  tagged: boolean;\n  headerTemplate: string;\n  footerTemplate: string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PdfService",
+   "kind": "interface",
+   "declaration": "export interface PdfService {\n  render(request: unknown, assets?: AssetResolver): Promise<ServiceResult>;\n  stats(): ServiceStats;\n  close(): Promise<void>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "PdfServiceOptions",
+   "kind": "interface",
+   "declaration": "export interface PdfServiceOptions {\n  readonly launchBrowser: () => Promise<BrowserLike>;\n  readonly assets?: AssetResolver;\n  readonly fonts?: FontRegistry;\n  readonly limits?: Partial<ServiceLimits>;\n  readonly features?: Partial<PdfFeatures>;\n  readonly network?: NetworkAdapter;\n  readonly log?: (entry: JobLog) => void;\n}",
+   "signatures": []
+  },
+  {
+   "name": "prepareAssets",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "prepareAssets(rdt: unknown, base: AssetResolver | undefined, network: NetworkAdapter, maxRemoteBytes: number): Promise<AssetResolver | undefined>",
+     "parameters": [
+      {
+       "name": "rdt",
+       "type": "unknown",
+       "optional": false
+      },
+      {
+       "name": "base",
+       "type": "AssetResolver | undefined",
+       "optional": false
+      },
+      {
+       "name": "network",
+       "type": "NetworkAdapter",
+       "optional": false
+      },
+      {
+       "name": "maxRemoteBytes",
+       "type": "number",
+       "optional": false
+      }
+     ],
+     "returns": "Promise<AssetResolver | undefined>"
+    }
+   ]
+  },
+  {
+   "name": "RemoteImage",
+   "kind": "type",
+   "declaration": "export type RemoteImage =\n  | { readonly ok: true; readonly mime: string; readonly bytes: Uint8Array }\n  | { readonly ok: false; readonly reason: string };",
+   "signatures": []
+  },
+  {
+   "name": "RemoteResponse",
+   "kind": "interface",
+   "declaration": "export interface RemoteResponse {\n  readonly status: number;\n  readonly contentType: string;\n  readonly body: Uint8Array;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RequestLike",
+   "kind": "interface",
+   "declaration": "export interface RequestLike {\n  url(): string;\n}",
+   "signatures": []
+  },
+  {
+   "name": "resolverForDocument",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "resolverForDocument(store: AssetStore, rdt: unknown): Promise<AssetResolver>",
+     "parameters": [
+      {
+       "name": "store",
+       "type": "AssetStore",
+       "optional": false
+      },
+      {
+       "name": "rdt",
+       "type": "unknown",
+       "optional": false
+      }
+     ],
+     "returns": "Promise<AssetResolver>"
+    }
+   ]
+  },
+  {
+   "name": "RouteLike",
+   "kind": "interface",
+   "declaration": "export interface RouteLike {\n  request(): RequestLike;\n  fulfill(options: {\n    status: number;\n    contentType: string;\n    headers: Record<string, string>;\n    body: string;\n  }): Promise<void>;\n  abort(): Promise<void>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "SERVER_DEPENDS_ON",
+   "kind": "const",
+   "declaration": "const SERVER_DEPENDS_ON: \"ds:core\"",
+   "signatures": []
+  },
+  {
+   "name": "SERVER_MODULE_ID",
+   "kind": "const",
+   "declaration": "const SERVER_MODULE_ID: \"ds:server\"",
+   "signatures": []
+  },
+  {
+   "name": "ServiceLimits",
+   "kind": "interface",
+   "declaration": "export interface ServiceLimits {\n  readonly concurrency: number;\n  readonly queueSize: number;\n  readonly jobTimeoutMs: number;\n  readonly maxRequestChars: number;\n  readonly maxPdfBytes: number;\n  readonly recycleAfterJobs: number;\n  readonly maxRemoteImageBytes: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ServiceResult",
+   "kind": "type",
+   "declaration": "export type ServiceResult =\n  | { readonly ok: true; readonly pdf: Uint8Array; readonly pages: number }\n  | {\n      readonly ok: false;\n      readonly status: number;\n      readonly diagnostics: readonly Diagnostic[];\n    };",
+   "signatures": []
+  },
+  {
+   "name": "ServiceStats",
+   "kind": "interface",
+   "declaration": "export interface ServiceStats {\n  readonly running: number;\n  readonly queued: number;\n  readonly launches: number;\n  readonly completed: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "sizeOf",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "sizeOf(value: JsonValue): number",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "JsonValue",
+       "optional": false
+      }
+     ],
+     "returns": "number"
+    }
+   ]
+  },
+  {
+   "name": "Storage",
+   "kind": "interface",
+   "declaration": "export interface Storage {\n  readonly templates: TemplateStore;\n  readonly components: ComponentStorage;\n  readonly assets: AssetStore;\n}",
+   "signatures": []
+  },
+  {
+   "name": "STORAGE_ID",
+   "kind": "const",
+   "declaration": "const STORAGE_ID: RegExp",
+   "signatures": []
+  },
+  {
+   "name": "StorageErrorCode",
+   "kind": "type",
+   "declaration": "export type StorageErrorCode =\n  | 'INVALID_ID'\n  | 'INVALID_VALUE'\n  | 'NOT_FOUND'\n  | 'CONFLICT'\n  | 'ALREADY_EXISTS'\n  | 'TOO_LARGE'\n  | 'LIMIT_EXCEEDED'\n  | 'IO_ERROR';",
+   "signatures": []
+  },
+  {
+   "name": "StorageLimits",
+   "kind": "interface",
+   "declaration": "export interface StorageLimits {\n  readonly maxTemplateBytes: number;\n  readonly maxAssetBytes: number;\n  readonly maxNotesChars: number;\n  readonly maxItems: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "StorageResult",
+   "kind": "type",
+   "declaration": "export type StorageResult<T> =\n  | { readonly ok: true; readonly value: T }\n  | { readonly ok: false; readonly code: StorageErrorCode; readonly message: string };",
+   "signatures": []
+  },
+  {
+   "name": "StoredComponent",
+   "kind": "interface",
+   "declaration": "export interface StoredComponent extends ComponentVersion {\n  readonly name: string;\n  readonly template: JsonValue;\n}",
+   "signatures": []
+  },
+  {
+   "name": "StoredTemplate",
+   "kind": "interface",
+   "declaration": "export interface StoredTemplate extends TemplateSummary {\n  readonly template: JsonValue;\n}",
+   "signatures": []
+  },
+  {
+   "name": "success",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "success<T>(value: T): StorageResult<T>",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "T",
+       "optional": false
+      }
+     ],
+     "returns": "StorageResult<T>"
+    }
+   ]
+  },
+  {
+   "name": "TemplateStore",
+   "kind": "interface",
+   "declaration": "export interface TemplateStore {\n  list(): Promise<StorageResult<readonly TemplateSummary[]>>;\n  get(id: string): Promise<StorageResult<StoredTemplate>>;\n  save(\n    id: string,\n    template: JsonValue,\n    expectedRevision: number,\n  ): Promise<StorageResult<StoredTemplate>>;\n  delete(id: string): Promise<StorageResult<null>>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "TemplateSummary",
+   "kind": "interface",
+   "declaration": "export interface TemplateSummary {\n  readonly id: string;\n  readonly revision: number;\n  readonly updatedAt: string;\n}",
+   "signatures": []
+  }
+ ]
+}

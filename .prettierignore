@@ -4,3 +4,4 @@ validation/fonts/
 dist/
 coverage/
 host-dist/
+docs/center/api.generated.json
