@@ -432,7 +432,7 @@ describe('independent scrolling', () => {
 });
 
 describe('inspector width adaptation', () => {
-  it('stacks property labels above their inputs when the panel is narrow', async () => {
+  it('stacks property labels above their inputs at every panel width', async () => {
     const page = await open(1400, 900);
     try {
       await page.evaluate(() => {
@@ -452,7 +452,7 @@ describe('inspector width adaptation', () => {
           getComputedStyle(document.querySelector('.dsd-field') ?? document.body)
             .gridTemplateColumns,
       );
-      expect(wide.split(' ').length).toBe(2);
+      expect(wide.split(' ').length).toBe(1);
     } finally {
       await page.close();
     }

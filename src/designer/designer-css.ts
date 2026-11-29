@@ -166,10 +166,10 @@ const FORMS = `
 .dsd-group-head{~d;~a;gap:6px;width:100%;padding:9px 12px;border:0;background:transparent;~t;font:inherit;~s;~m;text-align:start;~u}
 .dsd-group-head .dsd-icon{~c}
 .dsd-group-body{padding:2px 12px 12px}
-.dsd-field{display:grid;grid-template-columns:minmax(72px,104px) minmax(0,1fr);gap:6px 10px;~a;margin-block-end:6px}
+.dsd-field{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;~a;margin-block-end:10px}
 .dsd-field>span:first-child,.dsd-field>label{~c;~s}
 .dsd-field input,.dsd-field select,.dsd-field textarea{width:100%}
-.dsd-field .dsd-error{grid-column:2;color:var(--d);~z}
+.dsd-field .dsd-error{grid-column:1;color:var(--d);~z}
 .dsd-identity{~d;~a;gap:8px;padding:12px;~e;~h}
 .dsd-identity strong{font-size:13px}
 .dsd-panel>.dsd-identity{margin:-12px -12px 0}
@@ -196,7 +196,6 @@ const FORMS = `
 .dsd-rule,.dsd-column,.dsd-footer-row{margin-block:8px;padding:8px;~B;border-radius:8px;~b}
 .dsd-column[data-selected=true]{border-color:var(--d);box-shadow:0 0 0 1px var(--d)}
 .dsd-footer-cell{~d;~x;gap:6px;~a;margin-block:6px}
-@container (max-width:290px){.dsd-field{grid-template-columns:1fr}.dsd-field .dsd-error{grid-column:1}}
 `;
 
 const SHORT: Readonly<Record<string, string>> = {
