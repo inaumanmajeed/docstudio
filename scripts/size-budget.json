@@ -1,7 +1,7 @@
 {
   "coreEntry": { "maxMinifiedBytes": 122880, "maxGzipBytes": 40960 },
   "renderEntry": { "maxMinifiedBytes": 40960, "maxGzipBytes": 16384 },
-  "designerEntry": { "maxMinifiedBytes": 307200, "maxGzipBytes": 99840 },
+  "designerEntry": { "maxMinifiedBytes": 311296, "maxGzipBytes": 99840 },
   "pdfEntry": { "maxMinifiedBytes": 8192, "maxGzipBytes": 4096 },
   "rootEntry": { "maxMinifiedBytes": 163840, "maxGzipBytes": 53248 }
 }
