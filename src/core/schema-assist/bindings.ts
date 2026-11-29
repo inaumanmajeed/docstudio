@@ -196,7 +196,10 @@ export function checkBindings(
         break;
       }
       case 'table': {
-        const source = checkExpression(node.source, at('source'), context, 'collection');
+        const source =
+          node.source === undefined
+            ? UNKNOWN
+            : checkExpression(node.source, at('source'), context, 'collection');
         const rowContext = itemContext(context, source);
         const tableContext: SchemaContext = { ...context, rows: rowContext.rows };
         node.columns.forEach((column, index) => {
@@ -213,19 +216,18 @@ export function checkBindings(
             );
           }
         });
-        (node.footer ?? []).forEach((row, rowIndex) => {
-          row.cells.forEach((cell, cellIndex) => {
-            if (cell.expr === undefined) return;
-            const cellPointer = appendPointer(
-              appendPointer(
-                appendPointer(appendPointer(at('footer'), rowIndex), 'cells'),
-                cellIndex,
-              ),
-              'expr',
-            );
-            checkExpression(cell.expr, cellPointer, tableContext, 'text');
+        for (const key of ['rows', 'footer'] as const) {
+          (node[key] ?? []).forEach((row, rowIndex) => {
+            row.cells.forEach((cell, cellIndex) => {
+              if (cell.expr === undefined) return;
+              const cellPointer = appendPointer(
+                appendPointer(appendPointer(appendPointer(at(key), rowIndex), 'cells'), cellIndex),
+                'expr',
+              );
+              checkExpression(cell.expr, cellPointer, tableContext, 'text');
+            });
           });
-        });
+        }
         break;
       }
       case 'stack':

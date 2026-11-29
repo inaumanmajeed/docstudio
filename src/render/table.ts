@@ -47,6 +47,25 @@ function columnStyle(env: Env, column: Record2, pointer: string): string {
   return result.declarations;
 }
 
+function styleDeclarations(env: Env, value: unknown, pointer: string): string {
+  if (!isRecord(value)) return '';
+  const result = styleCss(value satisfies ResolvedStyle);
+  for (const property of result.rejected) {
+    warn(
+      env,
+      'UNSAFE_STYLE_VALUE',
+      `style property "${property}" was rejected`,
+      `${pointer}/style/${property}`,
+    );
+  }
+  return result.declarations;
+}
+
+function spanOf(value: unknown, remaining: number): number {
+  const requested = typeof value === 'number' && Number.isInteger(value) ? value : 1;
+  return Math.max(1, Math.min(requested, remaining));
+}
+
 function cellHtml(env: Env, cell: unknown, pointer: string): string {
   if (!isRecord(cell)) return '';
   const text = textOf(cell['text']);
@@ -110,39 +129,59 @@ export function renderTable(
     const width = widthCss(column['width']);
     html += width === undefined ? '<col>' : `<col ${classAttr(env, 'ds-col', [`width:${width}`])}>`;
   });
+  const headerBase = styleDeclarations(env, node['headerStyle'], `${pointer}/headerStyle`);
   html += '</colgroup><thead><tr>';
   columns.forEach((column, index) => {
-    html += `<th ${cellClass('ds-th', index)} scope="col">${escapeHtml(textOf(column['header']))}</th>`;
+    const own = styleDeclarations(
+      env,
+      column['headerStyle'],
+      `${pointer}/columns/${String(index)}/headerStyle`,
+    );
+    html += `<th ${classAttr(env, 'ds-th', [colCss[index] ?? '', headerBase, own])} scope="col">${escapeHtml(textOf(column['header']))}</th>`;
   });
   html += '</tr></thead><tbody class="ds-body">';
   if (rows.length === 0 && typeof node['emptyText'] === 'string') {
     html += `<tr><td class="ds-td ds-empty" colspan="${String(columnCount)}">${escapeHtml(node['emptyText'])}</td></tr>`;
   }
   rows.forEach((row, rowIndex) => {
+    const at = `${pointer}/rows/${String(rowIndex)}`;
+    const rowStyle = isRecord(row) ? styleDeclarations(env, row['style'], at) : '';
     const cells = isRecord(row) ? listOf(row['cells']) : [];
-    html += '<tr>';
-    for (let index = 0; index < columnCount; index += 1) {
-      html += `<td ${cellClass('ds-td', index)}>${cellHtml(env, cells[index], `${pointer}/rows/${String(rowIndex)}/cells/${String(index)}`)}</td>`;
-    }
+    html += rowStyle === '' ? '<tr>' : `<tr ${classAttr(env, 'ds-tr', [rowStyle])}>`;
+    let used = 0;
+    cells.forEach((cell, cellIndex) => {
+      if (used >= columnCount) return;
+      const record = isRecord(cell) ? cell : {};
+      const span = spanOf(record['span'], columnCount - used);
+      const align = alignCss(record['align']) ?? '';
+      const own = styleDeclarations(env, record['style'], `${at}/cells/${String(cellIndex)}`);
+      const attributes = classAttr(env, 'ds-td', [colCss[used] ?? '', align, own]);
+      const inner = cellHtml(env, cell, `${at}/cells/${String(cellIndex)}`);
+      const filled = inner === '' && record['span'] !== undefined ? '&nbsp;' : inner;
+      html += `<td ${attributes}${span > 1 ? ` colspan="${String(span)}"` : ''}>${filled}</td>`;
+      used += span;
+    });
+    for (; used < columnCount; used += 1) html += `<td ${cellClass('ds-td', used)}></td>`;
     html += '</tr>';
   });
   html += '</tbody>';
   if (footer.length > 0) {
     html += '<tbody class="ds-footer">';
     footer.forEach((row, rowIndex) => {
-      html += '<tr>';
+      const at = `${pointer}/footer/${String(rowIndex)}`;
+      const rowStyle = isRecord(row) ? styleDeclarations(env, row['style'], at) : '';
+      html += rowStyle === '' ? '<tr>' : `<tr ${classAttr(env, 'ds-tr', [rowStyle])}>`;
       let used = 0;
       const cells = isRecord(row) ? listOf(row['cells']) : [];
       cells.forEach((cell, cellIndex) => {
         if (!isRecord(cell) || used >= columnCount) return;
-        const requested =
-          typeof cell['span'] === 'number' && Number.isInteger(cell['span']) ? cell['span'] : 1;
-        const span = Math.max(1, Math.min(requested, columnCount - used));
+        const span = spanOf(cell['span'], columnCount - used);
         const align =
           alignCss(cell['align']) ??
           colCss[used]?.split(';').find((part) => part.startsWith('text-align')) ??
           '';
-        html += `<td ${classAttr(env, 'ds-td', [align])} colspan="${String(span)}">${cellHtml(env, cell, `${pointer}/footer/${String(rowIndex)}/cells/${String(cellIndex)}`)}</td>`;
+        const own = styleDeclarations(env, cell['style'], `${at}/cells/${String(cellIndex)}`);
+        html += `<td ${classAttr(env, 'ds-td', [align, own])} colspan="${String(span)}">${cellHtml(env, cell, `${at}/cells/${String(cellIndex)}`)}</td>`;
         used += span;
       });
       html += '</tr>';

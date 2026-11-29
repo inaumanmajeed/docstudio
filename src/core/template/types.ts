@@ -163,17 +163,27 @@ export interface TableColumn {
   readonly align?: Alignment;
   readonly visible?: Expr;
   readonly style?: Style;
+  readonly headerStyle?: Style;
 }
 
-export interface TableFooterCell {
+export interface TableCell {
   readonly text?: string;
   readonly expr?: Expr;
   readonly span?: number;
   readonly align?: Alignment;
+  readonly style?: Style;
+}
+
+export type TableFooterCell = TableCell;
+
+export interface TableBodyRow {
+  readonly cells: readonly TableCell[];
+  readonly style?: Style;
 }
 
 export interface TableFooterRow {
   readonly cells: readonly TableFooterCell[];
+  readonly style?: Style;
 }
 
 export interface TableEmptyState {
@@ -183,8 +193,10 @@ export interface TableEmptyState {
 
 export interface TableNode extends NodeBase {
   readonly type: 'table';
-  readonly source: Expr;
+  readonly source?: Expr;
   readonly columns: readonly TableColumn[];
+  readonly headerStyle?: Style;
+  readonly rows?: readonly TableBodyRow[];
   readonly footer?: readonly TableFooterRow[];
   readonly repeatHeader?: boolean;
   readonly zebra?: boolean;

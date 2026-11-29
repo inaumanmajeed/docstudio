@@ -61,6 +61,8 @@ export type {
   StyleWhen,
   TableColumn,
   TableEmptyState,
+  TableBodyRow,
+  TableCell,
   TableFooterCell,
   TableFooterRow,
   TableNode,

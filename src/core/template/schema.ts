@@ -164,8 +164,17 @@ const NODE_DEFINITIONS: Record<string, JsonObject> = {
     {
       source: ref('expr'),
       columns: arrayOf(ref('tableColumn'), { minItems: 1, maxItems: 200 }),
+      headerStyle: ref('style'),
+      rows: arrayOf(
+        closed({ cells: arrayOf(ref('tableCell'), { maxItems: 200 }), style: ref('style') }, [
+          'cells',
+        ]),
+        { maxItems: 1000 },
+      ),
       footer: arrayOf(
-        closed({ cells: arrayOf(ref('tableFooterCell'), { maxItems: 200 }) }, ['cells']),
+        closed({ cells: arrayOf(ref('tableCell'), { maxItems: 200 }), style: ref('style') }, [
+          'cells',
+        ]),
         {
           maxItems: 100,
         },
@@ -178,7 +187,7 @@ const NODE_DEFINITIONS: Record<string, JsonObject> = {
       ),
       rowBreak: choice('avoid', 'auto'),
     },
-    ['source', 'columns'],
+    ['columns'],
   ),
   repeater: nodeDef(
     'repeater',
@@ -352,14 +361,16 @@ const DEFINITIONS: Record<string, JsonObject> = {
       align: choice('start', 'center', 'end'),
       visible: ref('expr'),
       style: ref('style'),
+      headerStyle: ref('style'),
     },
     ['id', 'header'],
   ),
-  tableFooterCell: closed({
+  tableCell: closed({
     text: string({ maxLength: 1024 }),
     expr: ref('expr'),
     span: integer({ minimum: 1, maximum: 200 }),
     align: choice('start', 'center', 'end'),
+    style: ref('style'),
   }),
   region: closed({ height: number({ exclusiveMinimum: 0, maximum: 1000 }), children: children() }, [
     'height',
