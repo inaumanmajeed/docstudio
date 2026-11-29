@@ -75,6 +75,7 @@ async function start(root: HTMLElement): Promise<void> {
         <button type="button" onClick={() => void download()}>
           Download PDF
         </button>
+        <a href="/docs">Documentation</a>
         <span role="status" aria-live="polite">
           {status}
         </span>

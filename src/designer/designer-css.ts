@@ -177,9 +177,9 @@ const FORMS = `
 .dsd-actions{~d;~x;gap:6px;padding:10px 12px;~e;margin:0 -12px 8px}
 .dsd-json{width:100%;min-height:320px;font:12px/1.5 ui-monospace,monospace;resize:vertical;~h}
 .dsd-diag{margin:0;padding:0;~i;~d;~k;gap:6px}
-.dsd-diag li{~d;~x;gap:4px 8px;~a;padding:8px 10px;~B;~r;~h;~s;border-inline-start-width:3px}
-.dsd-diag .dsd-sev-error{border-inline-start-color:var(--d);background:var(--do)}
-.dsd-diag .dsd-sev-warning{border-inline-start-color:var(--w);background:var(--wo)}
+.dsd-diag li{~d;~x;gap:4px 8px;~a;padding:8px 10px;~B;~r;~h;~s}
+.dsd-diag .dsd-sev-error{border-color:var(--d);background:var(--do)}
+.dsd-diag .dsd-sev-warning{border-color:var(--w);background:var(--wo)}
 .dsd-sev-error{color:var(--d)}
 .dsd-sev-warning{color:var(--w)}
 .dsd-expr{~d;~k;gap:6px;padding:8px;~B;~r;~h}
