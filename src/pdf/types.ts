@@ -30,7 +30,7 @@ export type FetchLike = (url: string, init: FetchInit) => Promise<ResponseLike>;
 
 export interface PdfClientOptions {
   readonly endpoint: string;
-  readonly fetch: FetchLike;
+  readonly fetch?: FetchLike;
   readonly headers?: Readonly<Record<string, string>>;
   readonly timeoutMs?: number;
   readonly maxRequestChars?: number;

@@ -5428,7 +5428,7 @@
   {
    "name": "PdfClientOptions",
    "kind": "interface",
-   "declaration": "export interface PdfClientOptions {\n  readonly endpoint: string;\n  readonly fetch: FetchLike;\n  readonly headers?: Readonly<Record<string, string>>;\n  readonly timeoutMs?: number;\n  readonly maxRequestChars?: number;\n  readonly maxResponseBytes?: number;\n}",
+   "declaration": "export interface PdfClientOptions {\n  readonly endpoint: string;\n  readonly fetch?: FetchLike;\n  readonly headers?: Readonly<Record<string, string>>;\n  readonly timeoutMs?: number;\n  readonly maxRequestChars?: number;\n  readonly maxResponseBytes?: number;\n}",
    "signatures": []
   },
   {
