@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed. Needs the owner's approval before the budget change is kept.
+Accepted by the owner in the working session of 2026-11-29, together with ADR 0041.
 
 ## Context
 
