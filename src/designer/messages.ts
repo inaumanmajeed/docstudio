@@ -195,6 +195,11 @@ export interface UiMessages {
   readonly fitWidth: string;
   readonly fitPage: string;
   readonly dropInside: string;
+  readonly tipScreen: string;
+  readonly tipPrint: string;
+  readonly tipPdf: string;
+  readonly addTo: string;
+  readonly marginNote: string;
   readonly groupContent: string;
   readonly groupLayout: string;
   readonly groupLogic: string;
@@ -471,6 +476,11 @@ export const DEFAULT_UI_MESSAGES: UiMessages = {
   fitWidth: 'Fit width',
   fitPage: 'Fit page',
   dropInside: 'Drop inside the page',
+  tipScreen: 'Screen: on-screen preview',
+  tipPrint: 'Print: browser print layout',
+  tipPdf: 'PDF: header and footer print in the margins',
+  addTo: 'Insert into',
+  marginNote: 'Header and footer print in the page margins and are not shown in this preview.',
   groupContent: 'Content',
   groupLayout: 'Layout',
   groupLogic: 'Logic',

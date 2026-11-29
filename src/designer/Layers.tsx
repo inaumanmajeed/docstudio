@@ -302,6 +302,38 @@ function LayerRow(props: {
   );
 }
 
+function RegionHeading(props: {
+  readonly region: 'header' | 'body' | 'footer';
+  readonly label: string;
+}): React.JSX.Element {
+  const ctx = useDesigner();
+  const id = `region:${props.region}`;
+  const droppable = useDroppable({
+    id: `row:${id}`,
+    data: { kind: 'region', zone: props.region, layerId: id },
+  });
+  const active = ctx.targetRegion === props.region;
+  const over = ctx.layerDrop?.id === id;
+  return (
+    <h3 className="dsd-region">
+      <button
+        type="button"
+        ref={droppable.setNodeRef}
+        className={`dsd-btn dsd-regionbtn${over ? ' dsd-drop-inside' : ''}`}
+        aria-pressed={active}
+        title={`${ctx.messages.ui.addTo}: ${props.label}`}
+        disabled={ctx.readOnly}
+        onClick={() => {
+          ctx.editor.select([]);
+          ctx.setTargetRegion(active ? undefined : props.region);
+        }}
+      >
+        {props.label}
+      </button>
+    </h3>
+  );
+}
+
 export function Layers(props: {
   readonly hidden: ReadonlySet<string>;
   readonly toggleHidden: (id: string) => void;
@@ -322,7 +354,7 @@ export function Layers(props: {
       <h2>{ctx.messages.layers}</h2>
       {groups.map((group) => (
         <div key={group.key}>
-          <h3 className="dsd-region">{labels[group.key]}</h3>
+          <RegionHeading region={group.key} label={labels[group.key]} />
           <ul role="tree" className="dsd-tree" aria-label={labels[group.key]}>
             {group.nodes.map((node) => (
               <LayerRow

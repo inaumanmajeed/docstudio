@@ -30,6 +30,7 @@ export interface SegmentOption<T extends string> {
   readonly value: T;
   readonly label: string;
   readonly icon?: IconName;
+  readonly tip?: string;
 }
 
 export function Segmented<T extends string>(props: {
@@ -47,7 +48,7 @@ export function Segmented<T extends string>(props: {
           role="radio"
           aria-checked={props.value === option.value}
           className="dsd-seg-item"
-          title={option.label}
+          title={option.tip ?? option.label}
           onClick={() => {
             props.onChange(option.value);
           }}

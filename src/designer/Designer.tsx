@@ -135,6 +135,10 @@ function regionTarget(
   }
   const owner: unknown = Reflect.get(data, 'owner');
   const layerId: unknown = Reflect.get(data, 'layerId');
+  const zone: unknown = Reflect.get(data, 'zone');
+  if (typeof layerId === 'string' && (zone === 'header' || zone === 'footer' || zone === 'body')) {
+    return { container: { kind: zone }, layerId };
+  }
   const slot: unknown = Reflect.get(data, 'slot');
   if (typeof owner !== 'string' || typeof layerId !== 'string') return undefined;
   return typeof slot === 'string'
@@ -215,6 +219,9 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   const [endWidth, setEndWidth] = useState<number>(defaults.end);
   const [narrow, setNarrow] = useState(() => isNarrow());
   const userSized = useRef(false);
+  const [targetRegion, setTargetRegion] = useState<'header' | 'body' | 'footer' | undefined>(
+    undefined,
+  );
   const canvasApi = useRef<CanvasApi | undefined>(undefined);
   const lastResolved = useRef<Resolved | undefined>(undefined);
   const migration = props.migration ?? prepared;
@@ -494,6 +501,8 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     announce,
     canvasApi,
     initialFit: props.initialFit,
+    targetRegion,
+    setTargetRegion,
     closeDrawers: () => {
       if (!narrow) return;
       setStartOpen(false);
@@ -539,6 +548,9 @@ export function Designer(props: DesignerProps): React.JSX.Element {
       if (frame !== 0) cancelAnimationFrame(frame);
     };
   }, []);
+  useEffect(() => {
+    if (state.selection.length > 0) setTargetRegion(undefined);
+  }, [state.selection]);
   const bucketStart = defaults.start;
   const bucketEnd = defaults.end;
   useEffect(() => {
@@ -675,9 +687,9 @@ export function Designer(props: DesignerProps): React.JSX.Element {
               label={messages.target}
               value={target}
               options={[
-                { value: 'screen', label: ui.viewScreen, icon: 'monitor' },
-                { value: 'print', label: ui.viewPrint, icon: 'print' },
-                { value: 'pdf', label: ui.viewPdf, icon: 'pdf' },
+                { value: 'screen', label: ui.viewScreen, icon: 'monitor', tip: ui.tipScreen },
+                { value: 'print', label: ui.viewPrint, icon: 'print', tip: ui.tipPrint },
+                { value: 'pdf', label: ui.viewPdf, icon: 'pdf', tip: ui.tipPdf },
               ]}
               onChange={setTarget}
             />

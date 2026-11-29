@@ -3,7 +3,7 @@ const TOKENS = `
 `;
 
 const BASE = `
-.dsd-root{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);height:100%;min-height:0;~l;font:13px/1.45 system-ui,sans-serif;~t;~g;}
+.dsd-root{overflow:hidden;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr);height:100%;min-height:0;~l;font:13px/1.45 system-ui,sans-serif;~t;~g;}
 .dsd-root *{box-sizing:border-box}
 .dsd-root h2,.dsd-root h3{margin:0}
 .dsd-root code{font:12px ui-monospace,monospace;~g;padding:1px 5px;border-radius:4px;~t}
@@ -41,7 +41,7 @@ const SHELL = `
 .dsd-main[data-start=closed]>.dsd-side:not(.dsd-right),.dsd-main[data-end=closed]>.dsd-right,.dsd-main[data-start=closed]>.dsd-splitter:nth-child(2),.dsd-main[data-end=closed]>.dsd-splitter:nth-child(4){visibility:hidden;~v}
 .dsd-splitter{background:linear-gradient(var(--l),var(--l)) center/1px 100% no-repeat;cursor:col-resize;~y}
 .dsd-splitter:focus-visible{outline:2px solid var(--a);outline-offset:-2px;background-color:var(--ao)}
-.dsd-side{~d;~k;min-height:0;min-width:0;overflow:auto;~b;container-type:inline-size}
+.dsd-side{~d;~k;min-height:0;min-width:0;overflow:auto;~b;container-type:inline-size;~l}
 .dsd-side:not(.dsd-right){overflow:hidden}
 .dsd-toolbox{flex:0 1 auto;max-height:55%;overflow:auto;min-height:96px}
 .dsd-layers{flex:1 1 0;min-height:120px;overflow:auto;border-block-end:0}
@@ -97,6 +97,8 @@ const TOOLS = `
 .dsd-row-name{flex:1;min-width:0;~v;text-overflow:ellipsis;~n}
 .dsd-row-act{width:24px;height:24px}
 .dsd-region{~d;~a;gap:6px;margin:10px 0 4px;~z;~m;text-transform:uppercase;letter-spacing:.06em;~c}
+.dsd-regionbtn{border:0;background:none;box-shadow:none;~m;text-transform:uppercase;letter-spacing:.06em;padding:0 6px;min-height:24px}
+.dsd-regionbtn[aria-pressed=true]{~o;color:var(--as)}
 .dsd-badge{margin-inline-start:auto;padding:0 6px;border-radius:9px;background:var(--do);color:var(--d);~z;~m;line-height:16px}
 .dsd-drop-before{box-shadow:inset 0 2px 0 var(--a)}
 .dsd-drop-after{box-shadow:inset 0 -2px 0 var(--a)}

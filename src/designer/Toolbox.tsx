@@ -15,7 +15,10 @@ function ToolItem(props: { readonly type: string }): React.JSX.Element {
   });
   const label = typeLabel(ctx.messages, props.type);
   const insert = (): void => {
-    const where = insertTarget(state.index, state.selection[0]);
+    const where =
+      ctx.targetRegion !== undefined && state.selection.length === 0
+        ? { container: { kind: ctx.targetRegion }, index: undefined }
+        : insertTarget(state.index, state.selection[0]);
     const result = ctx.editor.execute({
       kind: 'insertType',
       container: where.container,

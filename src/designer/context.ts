@@ -64,6 +64,8 @@ export interface DesignerContextValue {
   readonly hiddenIds: ReadonlySet<string>;
   readonly announce: (message: string) => void;
   readonly closeDrawers: () => void;
+  readonly targetRegion: 'header' | 'body' | 'footer' | undefined;
+  readonly setTargetRegion: (region: 'header' | 'body' | 'footer' | undefined) => void;
   readonly initialFit: 'width' | 'page' | undefined;
   readonly canvasApi: { current: CanvasApi | undefined };
   readonly dragging: boolean;

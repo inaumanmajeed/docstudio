@@ -96,6 +96,18 @@ function frameOf(node: JsonObject, box: Box | undefined, pxPerMm: number): Frame
   return { x, y, w, h, ...(rotate === undefined ? {} : { rotate }) };
 }
 
+function hasRegionContent(document: JsonValue): boolean {
+  if (!isJsonObject(document)) return false;
+  const page = document['page'];
+  if (!isJsonObject(page)) return false;
+  return ['header', 'footer'].some((key) => {
+    const region = page[key];
+    return (
+      isJsonObject(region) && Array.isArray(region['children']) && region['children'].length > 0
+    );
+  });
+}
+
 function isEmptyDocument(document: JsonValue): boolean {
   if (!isJsonObject(document)) return false;
   const body = document['body'];
@@ -630,6 +642,11 @@ export function Canvas(): React.JSX.Element {
         }}
         data-drop={ctx.dragging && drop !== undefined ? (drop.ok ? 'ok' : 'refused') : undefined}
       >
+        {target !== 'screen' && hasRegionContent(state.document) ? (
+          <div className="dsd-note" role="status" data-testid="margin-note">
+            {messages.ui.marginNote}
+          </div>
+        ) : null}
         {ctx.truncations.length > 0 ? (
           <div className="dsd-note" role="status" data-testid="canvas-truncated">
             {messages.canvasTruncated}{' '}
