@@ -24,3 +24,5 @@ Text appears in a different font than expected, or letters are missing in the PD
 ## Limitation
 
 The browser preview can only show fonts installed on your computer.
+
+The PDF header and footer use the same font families as the body. If a family is not registered with the PDF service, Chromium falls back to its own default and the header and footer can look different from the body. Register every family the template uses.

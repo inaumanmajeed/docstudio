@@ -111,13 +111,13 @@ export function renderNode(
                 : escapeText(part),
           )
           .join('');
-        return `<span ${classAttr(env, 'ds-pagenumber', css)}${id}>${html}</span>`;
+        return `<div ${classAttr(env, 'ds-pagenumber', css)}${id}>${html}</div>`;
       }
       if (env.region !== undefined && env.target === 'print') {
         env.pageNumbers.push(format);
         return '';
       }
-      return `<span ${classAttr(env, 'ds-pagenumber', css)}${id}>${escapeText(format.replaceAll('{n}', '1').replaceAll('{total}', '1'))}</span>`;
+      return `<div ${classAttr(env, 'ds-pagenumber', css)}${id}>${escapeText(format.replaceAll('{n}', '1').replaceAll('{total}', '1'))}</div>`;
     }
     case 'qr': {
       const value = textOf(input['value']);
