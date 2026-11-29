@@ -1,10 +1,14 @@
-# Document Studio
+# DocStudio
 
-Document Studio is a generic visual designer and rendering engine for document and report templates.
+**Design. Compose. Render.**
 
-Users design templates visually, the templates are stored as JSON, and a rendering pipeline combines a template with arbitrary JSON data to produce a finished document as HTML, print output, or PDF. The project is not tied to any one domain. Reports, invoices, receipts, certificates, forms, labels, statements and clinical documents are all expected to be expressed as templates.
+A declarative visual document composition and rendering engine.
 
-## Capabilities (planned)
+DocStudio is a developer-focused document composition platform that combines visual template design, structured document schemas, dynamic data binding, expressions, reusable components, document compilation, layout processing and multi-format rendering. Templates are stored as JSON, arbitrary JSON data is merged into them, and the result is rendered through a shared pipeline to HTML, print output or PDF.
+
+It is not exclusively a PDF generator, a hospital reporting tool, a form builder or a React component library. It stays generic and extensible: reports, invoices, receipts, certificates, forms, labels, statements, clinical documents and any other structured document are expressed as templates and extensions.
+
+## Capabilities
 
 - Visual template designer with a paper-sized canvas, toolbox, inspector, layers and undo/redo.
 - Flow layouts (stacks, rows, grids) and fixed-position regions in the same document model.
@@ -18,32 +22,56 @@ Users design templates visually, the templates are stored as JSON, and a renderi
 
 A template and a data object are compiled by a framework-independent core into a resolved document tree. A renderer turns that tree into HTML and CSS. The designer preview and the PDF output use the same renderer, so what is previewed is what is produced.
 
-| Package | Responsibility |
-| --- | --- |
-| `core` | Template schema, validation, migrations, configuration, binding, expressions, compilation |
-| `render` | Resolved tree to HTML and CSS |
-| `designer` | React visual editor |
-| `pdf-service` | Isolated server-side PDF generation |
+The product is published as a single npm package, `docstudio`, with internal modules exposed as subpath exports.
 
-## Current status
+| Entry point          | Responsibility                                                                            |
+| -------------------- | ----------------------------------------------------------------------------------------- |
+| `docstudio/core`     | Template schema, validation, migrations, configuration, binding, expressions, compilation |
+| `docstudio/render`   | Resolved tree to HTML and CSS                                                             |
+| `docstudio/designer` | React visual editor                                                                       |
+| `docstudio/pdf`      | Browser-safe PDF client surface                                                           |
+| `docstudio/server`   | Node-only PDF service built on Playwright and Chromium                                    |
+| `docstudio`          | Lightweight root entry: core and render                                                   |
 
-The repository is in its initial state. No application code has been released. Work proceeds in phases on dedicated branches and is delivered to `main` through reviewed pull requests.
+## Install
 
-## Roadmap
+```bash
+npm install docstudio
+```
 
-| Phase | Scope |
-| --- | --- |
-| 0 | Technical validation of pagination, right-to-left text, headers and footers, preview parity, fixed layout, expressions, dependencies and designer build-versus-adopt |
-| 1 | Core engine |
-| 2 | HTML renderer and PDF output |
-| 3 | Visual designer |
-| 4 | Dynamic data and tables |
-| 5 | Reusable components and template lifecycle |
-| 6 | Integration and production readiness |
+Requirements:
 
-## Development philosophy
+- Node 20.19 or later, ESM only.
+- `docstudio/designer` needs `react` and `react-dom` 18 or later and `@dnd-kit/core` 6.3.1 or later (peer dependencies).
+- `docstudio/server` needs `playwright` 1.50 or later and a Chromium installed with `npx playwright install chromium` (peer dependency).
+- The package has one runtime dependency, `@cfworker/json-schema`, and runs no install scripts.
 
-- Validate risky assumptions with evidence before building on them.
-- Keep the core generic and free of domain-specific behaviour.
-- Treat templates and data as untrusted input.
-- Make small, reviewed changes that pass automated checks.
+## Quick start
+
+```ts
+import { compile } from 'docstudio/core';
+import { render } from 'docstudio/render';
+
+const template = {
+  schemaVersion: '1.0.0',
+  body: [{ id: 'hello', type: 'text', content: ['Hello ', { path: 'name' }] }],
+};
+
+const compiled = compile({ template, data: { name: 'Ada' } });
+if (compiled.tree === undefined) throw new Error(JSON.stringify(compiled.diagnostics));
+const { html } = render(compiled.tree, { target: 'screen' });
+```
+
+For PDF output, send the compiled tree to a service built with `createPdfService` from `docstudio/server`, or request it from a browser with `createPdfClient` from `docstudio/pdf`. Register the fonts your template uses with the service.
+
+## Documentation
+
+The documentation center (UI architecture, user guide, developer docs and a generated API reference) lives in the repository under `docs/center` and is served by the example host at `/docs`. See the repository for the full guides.
+
+## Status
+
+Version 0.1.0 is the first release candidate. The template schema version is 1.0.0. Browser support for the designer is Chromium; Firefox and WebKit are partially tested. See the support policy in the repository.
+
+## License
+
+MIT. Copyright (c) 2026 Nauman Majeed.

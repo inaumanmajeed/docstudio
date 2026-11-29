@@ -1,0 +1,38 @@
+import { type DataSchema, type MigrationRegistry, type FormatterRegistry, type JsonValue, type Registry } from '../core/index.js';
+import type { RenderTarget } from '../render/index.js';
+import { type MigrationOutcome } from './migration.js';
+import type { ComponentLibrary, PublishedComponent } from './library.js';
+import type { Catalog } from './references.js';
+import type { FormatterDescriptor } from './descriptors.js';
+import { type Editor } from './editor.js';
+import { type NodeDefaults } from './factory.js';
+import { type Messages } from './messages.js';
+import type { Patch } from './json-patch.js';
+export interface DesignerProps {
+    readonly editor?: Editor;
+    readonly defaultTemplate?: unknown;
+    readonly onChange?: (template: JsonValue, patch: Patch) => void;
+    readonly sampleData?: unknown;
+    readonly dataSchema?: DataSchema;
+    readonly onSampleDataChange?: (data: unknown) => void;
+    readonly formatterDescriptors?: readonly FormatterDescriptor[];
+    readonly previewRows?: number;
+    readonly registry?: Registry;
+    readonly formatters?: FormatterRegistry;
+    readonly factories?: NodeDefaults;
+    readonly locks?: readonly string[];
+    readonly messages?: Partial<Messages>;
+    readonly direction?: 'ltr' | 'rtl';
+    readonly readOnly?: boolean;
+    readonly initialFit?: 'width' | 'page';
+    readonly target?: RenderTarget;
+    readonly library?: ComponentLibrary;
+    readonly catalog?: Catalog;
+    readonly migrations?: MigrationRegistry;
+    readonly mode?: 'template' | 'component';
+    readonly sampleProps?: JsonValue;
+    readonly migration?: MigrationOutcome;
+    readonly onPublish?: (published: PublishedComponent) => void;
+    readonly onOpenVersion?: (published: PublishedComponent) => void;
+}
+export declare function Designer(props: DesignerProps): React.JSX.Element;

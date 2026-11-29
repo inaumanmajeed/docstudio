@@ -1,0 +1,18 @@
+export declare const RENDER_MODULE_ID: "ds:render";
+export declare const RENDER_DEPENDS_ON: "ds:core";
+export { escapeHtml, escapeText } from './escape.js';
+export { styleCss } from './style-css.js';
+export type { StyleCss } from './style-css.js';
+export { createStyleSheet } from './stylesheet.js';
+export type { StyleSheet } from './stylesheet.js';
+export { render } from './render.js';
+export type { RenderOptions, RenderResult, RenderTarget } from './types.js';
+export { encodeQr, qrSvg, QR_MAX_BYTES } from './qr.js';
+export type { QrSymbol } from './qr.js';
+export { barcodeBars, barcodeSvg } from './barcode.js';
+export type { BarcodeFormat, Bars } from './barcode.js';
+export { base64, imageSource, matchesMime, DEFAULT_MAX_IMAGE_BYTES } from './assets.js';
+export type { AssetResolver, ImageSource, ResolvedAsset } from './assets.js';
+export { createFontRegistry, fontFaceCss, MAX_FONT_BYTES } from './fonts.js';
+export type { FontFace, FontFormat, FontRegistry } from './fonts.js';
+export type { PdfLayout } from './types.js';
