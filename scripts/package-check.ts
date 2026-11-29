@@ -54,9 +54,13 @@ async function main(): Promise<void> {
   );
   const tarball = join(work, info['filename']);
   const stray = filePaths.filter(
-    (p) => !(p.startsWith('dist/') || p === 'package.json' || p === 'README.md'),
+    (p) => !(p.startsWith('dist/') || p === 'package.json' || p === 'README.md' || p === 'LICENSE'),
   );
-  check('tarball contains only dist, package.json, README', stray.length === 0, stray.join(', '));
+  check(
+    'tarball contains only dist, package.json, README, LICENSE',
+    stray.length === 0,
+    stray.join(', '),
+  );
   check(
     'tarball has no tests or sources',
     !filePaths.some((p) => /\.(test|bench|fixture)\./.test(p) || p.startsWith('src/')),

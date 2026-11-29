@@ -196,7 +196,7 @@ describe('no accidental overflow', () => {
       try {
         const widths = await page.evaluate(() => ({
           ruler: document.querySelector('[data-testid="ruler-x"]')?.getBoundingClientRect().width,
-          canvas: document.querySelector('[data-testid="canvas"]')?.getBoundingClientRect().width,
+          canvas: document.querySelector('[data-testid="canvas"]')?.clientWidth,
         }));
         expect(Math.abs((widths.ruler ?? 0) - (widths.canvas ?? 1)), String(width)).toBeLessThan(2);
       } finally {
