@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build } from 'esbuild';
+import { chromium, type Page } from 'playwright';
 import { evaluateRelease } from './readiness.js';
 
 interface Row {
@@ -47,7 +48,7 @@ function walk(directory: string): string[] {
 
 const root = run('git', ['rev-parse', '--show-toplevel'], process.cwd()).trim();
 const work = mkdtempSync(join(tmpdir(), 'ds-rehearse-'));
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 
 function stage(): string {
   const directory = join(work, 'stage');
@@ -83,6 +84,111 @@ function documentedExports(): Record<string, readonly string[]> {
     );
   }
   return result;
+}
+
+async function evaluateJson(tab: Page, expression: string): Promise<unknown> {
+  const text: unknown = await tab.evaluate(`(async () => JSON.stringify(await (${expression})))()`);
+  return typeof text === 'string' ? JSON.parse(text) : undefined;
+}
+
+async function exerciseActions(bundle: string): Promise<Row[]> {
+  const results: Row[] = [];
+  const add = (name: string, ok: boolean, detail = ''): void => {
+    results.push({ name, ok, detail });
+  };
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>consumer</title></head><body style="margin:0"><div id="root"></div><script>${bundle.replaceAll('</script', '<\\/script')}</script></body></html>`;
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ viewport: { width: 1500, height: 900 } });
+    await context.addInitScript(
+      'window.__prints = []; window.print = function () { if (window === window.top) return; window.top.__prints.push(document.documentElement.outerHTML); window.dispatchEvent(new Event("afterprint")); };',
+    );
+    const tab = await context.newPage();
+    const errors: string[] = [];
+    const requests: string[] = [];
+    tab.on('pageerror', (error) => errors.push(String(error)));
+    tab.on('request', (request) => requests.push(request.url()));
+    await tab.setContent(html);
+    await tab.waitForSelector('[data-testid="designer"]');
+    add('packaged Designer mounts in a browser', true);
+    const buttons = await tab.locator('.dsd-actions button').allTextContents();
+    add(
+      'packaged Designer shows View, Print and Submit from onSubmit alone',
+      buttons.join('|') === 'View|Print|Submit',
+      buttons.join('|'),
+    );
+    await tab.getByRole('button', { name: 'View', exact: true }).click();
+    const dialog = tab.getByRole('dialog');
+    await dialog.waitFor();
+    const frame = dialog.frameLocator('iframe');
+    await frame.locator('[data-ds-id="hello"]').waitFor();
+    const viewText = (await frame.locator('body').textContent()) ?? '';
+    add(
+      'View renders the document in a modal without designer controls',
+      viewText.includes('Hello') &&
+        viewText.includes('Ada') &&
+        (await frame.locator('.dsd-root').count()) === 0,
+    );
+    await tab.keyboard.press('Escape');
+    await tab.getByRole('button', { name: 'Print', exact: true }).click();
+    await tab.waitForFunction('window.__prints.length === 1');
+    const printed = await evaluateJson(tab, 'window.__prints[0]');
+    add(
+      'Print sends only the rendered document to the browser print dialog',
+      typeof printed === 'string' &&
+        printed.includes('@page') &&
+        printed.includes('Ada') &&
+        !printed.includes('dsd-root'),
+    );
+    await tab.getByRole('button', { name: 'Submit', exact: true }).click();
+    await tab.waitForFunction('window.__submitted.length === 1');
+    const payload = await evaluateJson(tab, 'window.__submitted[0]');
+    add(
+      'Submit calls back with only the template and the data',
+      isRecord(payload) &&
+        Object.keys(payload).sort().join(',') === 'data,template' &&
+        JSON.stringify(payload).includes('"name":"Ada"'),
+    );
+    const direct = await evaluateJson(
+      tab,
+      `(async () => {
+        const good = window.__renderDocument({ schemaVersion: '1.0.0', body: [{ id: 'a', type: 'text', content: ['Direct ', { path: 'who' }] }] }, { who: 'Grace' });
+        const broken = window.__renderDocument({ nonsense: true }, {});
+        await window.__printHtml('<p>direct print</p>');
+        return { ok: good.ok, html: good.html, brokenOk: broken.ok };
+      })()`,
+    );
+    add(
+      'renderDocument works in the browser and reports a broken template',
+      isRecord(direct) &&
+        direct['ok'] === true &&
+        String(direct['html']).includes('Grace') &&
+        direct['brokenOk'] === false,
+    );
+    const prints = await evaluateJson(tab, 'window.__prints.length');
+    add(
+      'printHtml prints through the browser and cleans up its frame',
+      prints === 2 && (await tab.locator('iframe[title="Print document"]').count()) === 0,
+    );
+    const external = requests.filter(
+      (url) => !url.startsWith('data:') && !url.startsWith('about:') && !url.startsWith('blob:'),
+    );
+    add(
+      'the packaged browser workflow makes no network request',
+      external.length === 0,
+      external.slice(0, 3).join(', '),
+    );
+    add(
+      'no browser errors in the packaged workflow',
+      errors.length === 0,
+      errors.slice(0, 2).join(' | '),
+    );
+  } catch (error) {
+    add('packaged browser workflow completed', false, String(error).slice(0, 400));
+  } finally {
+    await browser.close();
+  }
+  return results;
 }
 
 async function main(): Promise<void> {
@@ -176,7 +282,7 @@ async function main(): Promise<void> {
     const documented = ${JSON.stringify(documented)};
     const missing = [];
     for (const [module, names] of Object.entries(documented)) {
-      const loaded = await import('docstudio/' + module);
+      const loaded = await import(module === 'root' ? 'docstudio' : 'docstudio/' + module);
       for (const name of names) if (!(name in loaded)) missing.push(module + '.' + name);
     }
     const root = await import('docstudio');
@@ -200,10 +306,12 @@ async function main(): Promise<void> {
   const examplesDirectory = join(root, 'examples', 'docs', 'src');
   const names = readdirSync(examplesDirectory).filter((name) => /\.tsx?$/.test(name));
   for (const name of names) {
-    const text = readFileSync(join(examplesDirectory, name), 'utf8').replace(
-      /'\.\.\/\.\.\/\.\.\/src\/(core|render|designer|pdf|server)\/index\.js'/g,
-      "'docstudio/$1'",
-    );
+    const text = readFileSync(join(examplesDirectory, name), 'utf8')
+      .replace(
+        /'\.\.\/\.\.\/\.\.\/src\/(core|render|designer|pdf|server)\/index\.js'/g,
+        "'docstudio/$1'",
+      )
+      .replace(/'\.\.\/\.\.\/\.\.\/src\/index\.js'/g, "'docstudio'");
     writeFileSync(join(sources, name), text);
   }
   writeFileSync(
@@ -297,6 +405,61 @@ async function main(): Promise<void> {
     () => 'refused',
   );
   check('docstudio/server is refused in a browser bundle', serverBrowser === 'refused');
+  const appSource = `
+    import { createRoot } from 'react-dom/client';
+    import { Designer } from 'docstudio/designer';
+    import { renderDocument } from 'docstudio';
+    import { printHtml } from 'docstudio/pdf';
+
+    const template = {
+      schemaVersion: '1.0.0',
+      body: [{ id: 'hello', type: 'text', content: ['Hello ', { path: 'name' }] }],
+    };
+    globalThis.__submitted = [];
+    globalThis.__renderDocument = renderDocument;
+    globalThis.__printHtml = printHtml;
+    const mount = document.getElementById('root');
+    createRoot(mount).render(
+      <div style={{ height: '100vh' }}>
+        <Designer
+          defaultTemplate={template}
+          sampleData={{ name: 'Ada' }}
+          onSubmit={(payload) => {
+            globalThis.__submitted.push(payload);
+          }}
+        />
+      </div>,
+    );
+  `;
+  writeFileSync(join(consumer, 'app.jsx'), appSource);
+  const appBundle = await build({
+    entryPoints: [join(consumer, 'app.jsx')],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    platform: 'browser',
+    jsx: 'automatic',
+    minify: true,
+    define: { 'process.env.NODE_ENV': '"production"' },
+    absWorkingDir: consumer,
+    logLevel: 'silent',
+  }).then(
+    (result) => result.outputFiles.map((file) => file.text).join(''),
+    (error: unknown) => {
+      check('consumer app bundles for the browser', false, String(error).slice(0, 300));
+      return undefined;
+    },
+  );
+  if (appBundle !== undefined) {
+    check(
+      'consumer app bundles for the browser without Playwright, the server module or Node imports',
+      !/playwright|docstudio\/server|"node:/.test(appBundle),
+      `${String(appBundle.length)} bytes`,
+    );
+    const outcome = await exerciseActions(appBundle);
+    for (const entry of outcome) check(entry.name, entry.ok, entry.detail);
+  }
+
   const total = statSync(tarball).size;
   check('tarball file written', total > 0, tarball);
   rmSync(join(consumer, 'node_modules'), { recursive: true, force: true });
