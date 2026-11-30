@@ -18,11 +18,17 @@ declare global {
 }
 
 async function start(root: HTMLElement): Promise<void> {
-  const token = new URLSearchParams(window.location.search).get('token') ?? undefined;
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('token') ?? undefined;
+  const componentMode = params.get('mode') === 'component';
   const client = createHostClient('', token);
   const loaded = await client.loadTemplate(TEMPLATE_ID);
   const registry = createDefaultRegistry();
-  const editor = createEditor({ template: loaded?.template ?? EMPTY, registry });
+  const editor = createEditor({
+    template: componentMode ? EMPTY : (loaded?.template ?? EMPTY),
+    registry,
+    component: componentMode,
+  });
   const library = createMemoryLibrary(await client.loadLibrary());
   const state: { revision: number; status: string; sampleData: unknown } = {
     revision: loaded?.revision ?? 0,
@@ -75,6 +81,9 @@ async function start(root: HTMLElement): Promise<void> {
         <button type="button" onClick={() => void download()}>
           Download PDF
         </button>
+        <a href={componentMode ? '/' : '/?mode=component'}>
+          {componentMode ? 'Template mode' : 'Component authoring mode'}
+        </a>
         <a href="/docs">Documentation</a>
         <span role="status" aria-live="polite">
           {status}
@@ -94,6 +103,7 @@ async function start(root: HTMLElement): Promise<void> {
   createRoot(root).render(
     <Designer
       initialFit="page"
+      mode={componentMode ? 'component' : 'template'}
       editor={editor}
       registry={registry}
       library={library}
