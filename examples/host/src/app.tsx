@@ -6,6 +6,7 @@ import {
   createEditor,
   createMemoryLibrary,
   type PublishedComponent,
+  type DocumentPayload,
 } from '../../../src/designer/index.js';
 import { createHostClient } from './client.js';
 
@@ -112,6 +113,20 @@ async function start(root: HTMLElement): Promise<void> {
         state.sampleData = value;
       }}
       onPublish={publish}
+      actions={{}}
+      {...(componentMode
+        ? {}
+        : {
+            onSubmit: async ({ template }: DocumentPayload): Promise<void> => {
+              const outcome = await client.saveTemplate(TEMPLATE_ID, template, state.revision);
+              if (!outcome.ok) {
+                state.status = `save failed: ${outcome.code}`;
+                throw new Error(outcome.code);
+              }
+              state.revision = outcome.revision;
+              state.status = `saved revision ${String(outcome.revision)}`;
+            },
+          })}
     />,
   );
 }

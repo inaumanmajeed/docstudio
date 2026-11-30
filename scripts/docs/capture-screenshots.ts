@@ -37,6 +37,11 @@ const REGIONS: readonly Region[] = [
   },
 ];
 
+async function openLayers(page: Page): Promise<void> {
+  const head = page.locator('.dsd-layers > .dsd-group > .dsd-group-head');
+  if ((await head.getAttribute('aria-expanded')) === 'false') await head.click();
+}
+
 async function loadTemplate(page: Page, file: string, data: unknown): Promise<void> {
   await page.getByRole('tab', { name: 'JSON' }).click();
   await page
@@ -68,6 +73,7 @@ async function main(): Promise<void> {
       readFileSync(join(root, 'tests', 'golden', 'invoice.data.json'), 'utf8'),
     );
     await loadTemplate(page, 'invoice.template.json', invoiceData);
+    await openLayers(page);
     await page.locator('[data-layer="title"]').click();
     await page.waitForTimeout(600);
     await page.screenshot({ path: join(assets, 'ui-overview.png') });

@@ -6,13 +6,13 @@ All modules ship inside the single `docstudio` package as folders under `src/`.
 
 - `core`: template schema and types, validation, schema versioning and migration, configuration resolution, binding, expression evaluation, component registry contracts, composite expansion, compilation, RDT. Pure functions over JSON. No React, DOM, browser APIs or Node-only APIs. It runs unchanged in Node, browsers and workers.
 - `render`: RDT to HTML and CSS for `screen`, `print` and `pdf` targets. Escapes all text. Serializes only whitelisted style properties. Never imports the designer.
-- `designer`: React editor. Edits the template tree through commands (patch-based history). Reuses `render` for the canvas so preview and output share code.
+- `designer`: React editor. Edits the template tree through commands (patch-based history). Reuses `render` for the canvas so preview and output share code, and `pdf` for the browser print helper.
 - `pdf`: browser-safe client surface for requesting PDFs. Never imports Playwright or Node built-ins.
 - `server`: Node-only PDF service around Playwright and Chromium. Owns queueing, limits and font loading. Never imports React or the designer.
 
 ## Direction
 
-`core` imports nothing. `render` imports `core`. `designer` imports `core` and `render`. `pdf` imports `core`. `server` imports `core`, `render` and `pdf`. The root entry imports `core` and `render`. Imports across modules go through the target module's `index` only. `pnpm run policy` fails on violations, deep imports and self-imports through the package name.
+`core` imports nothing. `render` imports `core`. `designer` imports `core`, `render` and `pdf` (the browser-safe printing helper only, ADR 0043). `pdf` imports `core`. `server` imports `core`, `render` and `pdf`. The root entry imports `core` and `render`. Imports across modules go through the target module's `index` only. `pnpm run policy` fails on violations, deep imports and self-imports through the package name.
 
 ## Approved design principles
 

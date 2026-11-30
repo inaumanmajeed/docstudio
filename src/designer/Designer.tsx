@@ -68,10 +68,12 @@ import {
 } from './panel-layout.js';
 import { Splitter } from './Splitter.js';
 import { visibleColumns } from './table-map.js';
+import { ActionBar } from './ActionBar.js';
+import type { ActionHandlers } from './actions.js';
 import { Toolbox } from './Toolbox.js';
 import { TooltipLayer } from './TooltipLayer.js';
 
-export interface DesignerProps {
+export interface DesignerProps extends ActionHandlers {
   readonly editor?: Editor;
   readonly defaultTemplate?: unknown;
   readonly onChange?: (template: JsonValue, patch: Patch) => void;
@@ -709,6 +711,12 @@ export function Designer(props: DesignerProps): React.JSX.Element {
               onChange={setTarget}
             />
             <span className="dsd-spacer" />
+            <ActionBar
+              {...(props.actions === undefined ? {} : { actions: props.actions })}
+              {...(props.onView === undefined ? {} : { onView: props.onView })}
+              {...(props.onPrint === undefined ? {} : { onPrint: props.onPrint })}
+              {...(props.onSubmit === undefined ? {} : { onSubmit: props.onSubmit })}
+            />
             <span
               className="dsd-status"
               data-state={state.dirty ? 'unsaved' : 'saved'}

@@ -71,12 +71,55 @@ function withCanvasChrome(html: string): string {
   return at < 0 ? html : `${html.slice(0, at)}${CANVAS_CHROME}${html.slice(at)}`;
 }
 
+interface Pipeline {
+  readonly template: unknown;
+  readonly data: unknown;
+  readonly target: RenderTarget;
+  readonly registry?: Registry;
+  readonly formatters?: FormatterRegistry;
+  readonly limits?: Limits;
+  readonly components?: ComponentStore;
+  readonly migrations?: MigrationRegistry;
+  readonly lang?: string;
+}
+
+interface PipelineResult {
+  readonly html: string | undefined;
+  readonly compiledOk: boolean;
+  readonly diagnostics: readonly Diagnostic[];
+}
+
+function runPipeline(input: Pipeline): PipelineResult {
+  const compiled = compile({
+    template: input.template,
+    data: input.data,
+    ...(input.registry === undefined ? {} : { registry: input.registry }),
+    ...(input.formatters === undefined ? {} : { formatters: input.formatters }),
+    ...(input.limits === undefined ? {} : { limits: input.limits }),
+    ...(input.components === undefined ? {} : { components: input.components }),
+    ...(input.migrations === undefined ? {} : { migrations: input.migrations }),
+  });
+  if (compiled.tree === undefined) {
+    return { html: undefined, compiledOk: false, diagnostics: compiled.diagnostics };
+  }
+  const rendered = render(compiled.tree, {
+    target: input.target,
+    ...(input.lang === undefined ? {} : { lang: input.lang }),
+  });
+  return {
+    html: rendered.html,
+    compiledOk: compiled.ok,
+    diagnostics: [...compiled.diagnostics, ...rendered.diagnostics],
+  };
+}
+
 export function buildCanvasHtml(input: CanvasInput): CanvasOutput {
   if (input.template === undefined) return { html: EMPTY_PAGE, ok: false, diagnostics: [] };
   const componentDocument = input.componentDocument;
-  const compiled = compile({
+  const result = runPipeline({
     template: componentDocument === undefined ? input.template : previewHost(input.sampleProps),
     data: input.data ?? {},
+    target: input.target,
     ...(input.registry === undefined ? {} : { registry: input.registry }),
     ...(input.formatters === undefined ? {} : { formatters: input.formatters }),
     ...(input.limits === undefined ? {} : { limits: input.limits }),
@@ -86,18 +129,43 @@ export function buildCanvasHtml(input: CanvasInput): CanvasOutput {
         : { components: input.components }
       : { components: previewStore(componentDocument, input.components) }),
     ...(input.migrations === undefined ? {} : { migrations: input.migrations }),
-  });
-  if (compiled.tree === undefined) {
-    return { html: EMPTY_PAGE, ok: false, diagnostics: compiled.diagnostics };
-  }
-  const rendered = render(compiled.tree, {
-    target: input.target,
     ...(input.lang === undefined ? {} : { lang: input.lang }),
   });
+  if (result.html === undefined) {
+    return { html: EMPTY_PAGE, ok: false, diagnostics: result.diagnostics };
+  }
   return {
-    html: withCanvasChrome(rendered.html),
-    ok: compiled.ok,
-    diagnostics: [...compiled.diagnostics, ...rendered.diagnostics],
+    html: withCanvasChrome(result.html),
+    ok: result.compiledOk,
+    diagnostics: result.diagnostics,
+  };
+}
+
+export interface DocumentOutput {
+  readonly ok: boolean;
+  readonly html: string;
+  readonly diagnostics: readonly Diagnostic[];
+}
+
+export interface DocumentOutputOptions {
+  readonly registry: Registry;
+  readonly limits: Limits;
+  readonly formatters?: FormatterRegistry;
+  readonly components?: ComponentStore;
+  readonly migrations?: MigrationRegistry;
+}
+
+export function buildDocumentOutput(
+  template: JsonValue,
+  data: JsonValue,
+  options: DocumentOutputOptions,
+): DocumentOutput {
+  const result = runPipeline({ template, data, target: 'print', ...options });
+  if (result.html === undefined) return { ok: false, html: '', diagnostics: result.diagnostics };
+  return {
+    ok: !result.diagnostics.some((entry) => entry.severity === 'error'),
+    html: result.html,
+    diagnostics: result.diagnostics,
   };
 }
 

@@ -20,7 +20,7 @@ A component cannot be published or inserted, or its content is missing.
 
 ## Solution
 
-- Fix the name: letters, digits, dot, underscore, hyphen, starting with a letter.
+- Fix the name: letters, digits, underscore or hyphen, starting with a letter, at most 64 characters. A dot is not allowed.
 - Change the component, then publish.
 - Pin and publish dependencies first.
 - Use **View** to confirm which versions exist.

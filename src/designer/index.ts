@@ -4,13 +4,12 @@ export type { ApplyResult, Patch, PatchOp, PatchResult } from './json-patch.js';
 export { applyOp, applyPatch } from './json-patch.js';
 
 export type { ContainerRef, NodeEntry, NodeIndex } from './model.js';
-export { buildIndex, containerPointer, isDescendantOrSelf, mapRdtId } from './model.js';
+export { buildIndex } from './model.js';
 
 export type { NodeDefaults } from './factory.js';
-export { DEFAULT_FRAME, DEFAULT_NODE_FACTORIES } from './factory.js';
+export { DEFAULT_NODE_FACTORIES } from './factory.js';
 
-export type { Command, Plan, PlanContext, SetTarget } from './commands.js';
-export { planCommand } from './commands.js';
+export type { Command, SetTarget } from './commands.js';
 
 export type {
   Editor,
@@ -22,52 +21,28 @@ export type {
 export { createEditor } from './editor.js';
 
 export type { DesignerProps } from './Designer.js';
+export type { ActionHandlers, ActionOption, DesignerActions, DocumentPayload } from './actions.js';
 export { Designer } from './Designer.js';
 export type { Messages } from './messages.js';
 export { DEFAULT_MESSAGES } from './messages.js';
-export type { Box, DropTarget, Dragged, Geometry, GeoItem, Point } from './geometry.js';
-export { insertionIndex, moveCommandIndex, resolveDrop } from './geometry.js';
-export type { FrameValue, Guide, Handle, SnapResult, SnapTargets } from './frame-math.js';
-export {
-  moveFrame,
-  nudgeFrame,
-  resizeFrame,
-  rotateFrame,
-  snapMove,
-  snapTargetsFor,
-} from './frame-math.js';
-export type { FieldKind, FieldSpec, ParsedValue } from './schema-fields.js';
-export { nodeFields, parseFieldValue, styleFields } from './schema-fields.js';
+
 export type { CanvasInput, CanvasOutput } from './canvas-html.js';
 export { buildCanvasHtml } from './canvas-html.js';
-export type {
-  FormatOption,
-  FormatterDescriptor,
-  FunctionDescriptor,
-  FunctionGroup,
-} from './descriptors.js';
+export type { FormatOption, FormatterDescriptor, FunctionDescriptor } from './descriptors.js';
 export {
   BUILTIN_FORMATTER_DESCRIPTORS,
   FUNCTION_DESCRIPTORS,
-  FUNCTION_GROUPS,
-  OF_FUNCTIONS,
-  arityOf,
   describeFormatter,
-  functionsIn,
 } from './descriptors.js';
-export type { EditResult, ExprAt, ExprKind, ExprStep } from './expression-edit.js';
+export type { EditResult } from './expression-edit.js';
 export {
   addArg,
   defaultCall,
-  exprAt,
-  isExpr,
   isValidExpression,
-  kindOf,
   removeArg,
   replaceAt,
   setFallback,
   setFunction,
-  setLiteral,
   setOf,
   setPath,
   unwrapCall,
@@ -79,28 +54,18 @@ export type {
   DataContextOptions,
   NodeScope,
   PathChoice,
-  SchemaScope,
   SchemaSource,
-  ScopeSite,
   Truncation,
 } from './data-context.js';
-export {
-  capSample,
-  createDataContext,
-  filterChoices,
-  pathChoices,
-  scopeFor,
-  unknownPathIn,
-} from './data-context.js';
+export { capSample, createDataContext, pathChoices, scopeFor } from './data-context.js';
 export type {
   Preview,
   PreviewOptions,
   PreviewPurpose,
   PreviewState,
 } from './expression-preview.js';
-export { previewExpression, summarize } from './expression-preview.js';
-export type { MappedColumn } from './table-map.js';
-export { allColumns, columnAtPosition, visibleColumns } from './table-map.js';
+export { previewExpression } from './expression-preview.js';
+
 export type {
   Bump,
   ComponentLibrary,
@@ -129,11 +94,10 @@ export {
   repin,
   repinAll,
   rewriteReferences,
-  uniqueAlias,
 } from './references.js';
 export type { Impact, ImpactInput, PinStatus } from './upgrade.js';
 export { libraryEntries, pinStatuses, previewRepin, upgradeAllToLatest } from './upgrade.js';
-export { declaredSlots, importsOf, planInstance, propNames, slotNames } from './component-info.js';
+export { declaredSlots, planInstance, propNames, slotNames } from './component-info.js';
 export { COMPONENT_NODE_FACTORIES } from './factory.js';
 export type { MigrationOutcome, MigrationStatus } from './migration.js';
 export { isPending, prepareTemplate } from './migration.js';

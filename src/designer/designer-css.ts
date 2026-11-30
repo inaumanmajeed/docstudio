@@ -198,6 +198,15 @@ const FORMS = `
 .dsd-range output{min-width:34px;text-align:end;~t;~s}
 .dsd-tooltip{position:fixed;z-index:40;width:max-content;max-width:260px;padding:5px 9px;border-radius:6px;background:#101828;color:#fff;font-size:12px;line-height:1.35;font-weight:500;box-shadow:var(--pp);pointer-events:none;transform:translateX(-50%);overflow-wrap:anywhere}
 .dsd-tooltip[data-above=true]{transform:translate(-50%,-100%)}
+.dsd-action{height:30px;min-height:30px;padding-inline:12px}
+.dsd-modal{position:fixed;inset:0;z-index:35;~d;~q;align-items:center;padding:24px;background:#10182873}
+.dsd-modal-card{~d;~k;width:min(1000px,100%);height:min(94vh,100%);~b;border-radius:12px;box-shadow:var(--pp);~v}
+.dsd-modal-head{~d;~a;gap:12px;padding:10px 16px;~e;flex:none}
+.dsd-modal-head h2{~z;~m;~c;text-transform:uppercase;letter-spacing:.07em;margin:0}
+.dsd-modal-slot{flex:1 1 auto;min-height:0;~d}
+.dsd-modal-frame{flex:1 1 auto;min-height:0;width:100%;border:0;background:#e6e6e6}
+.dsd-modal .dsd-alert{margin:12px 16px 0;flex:none;max-height:40%;overflow:auto}
+@media (max-width:700px){.dsd-modal{padding:0}.dsd-modal-card{height:100%;border-radius:0}}
 .dsd-suggest{~d;~x;~a;gap:4px;margin-block-end:8px}
 .dsd-chip-btn{min-height:24px;padding:0 8px;~s}
 .dsd-library>li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:end;padding:10px;~B;border-radius:8px;~b}

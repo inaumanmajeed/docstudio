@@ -2,7 +2,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_LIMITS, NODE_TYPES, compile, validateTemplate } from '../../src/core/index.js';
-import { DEFAULT_NODE_FACTORIES, nodeFields } from '../../src/designer/index.js';
+import { DEFAULT_NODE_FACTORIES } from '../../src/designer/index.js';
+import { nodeFields } from '../../src/designer/schema-fields.js';
 import { findAttribution, findEmDashes } from '../../scripts/policy/text-rules.js';
 import { apiFile, extractApi, serialize } from '../../scripts/docs/extract-api.js';
 import {
@@ -219,7 +220,7 @@ describe('API reference coverage', () => {
     const modules = articles
       .flatMap((article) => (article.module === undefined ? [] : [article.module]))
       .sort();
-    expect(modules).toEqual(['core', 'designer', 'pdf', 'render', 'server']);
+    expect(modules).toEqual(['core', 'designer', 'pdf', 'render', 'root', 'server']);
   });
 });
 

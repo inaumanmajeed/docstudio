@@ -4,7 +4,8 @@
     "render": "Never throws. Problems are returned as diagnostics.",
     "pdf": "Never throws. Failures are returned as diagnostics.",
     "designer": "Pure functions return result objects with ok, reason and diagnostics instead of throwing.",
-    "server": "Storage and service functions return failure results instead of throwing."
+    "server": "Storage and service functions return failure results instead of throwing.",
+    "root": "Never throws. Problems are returned as diagnostics."
   },
   "modules": {
     "core": {
@@ -358,6 +359,11 @@
       },
       "validatePdfRequest": {
         "purpose": "Validates a PDF request body and returns the typed request with diagnostics."
+      },
+      "printHtml": {
+        "purpose": "Prints an HTML document through the browser print dialog in a hidden frame and removes the frame afterwards.",
+        "example": "browser-print",
+        "errors": "Rejects when there is no browser document or when printing throws."
       }
     },
     "designer": {
@@ -367,17 +373,11 @@
       "addImport": {
         "purpose": "Adds a pinned component import to a document with a unique alias."
       },
-      "allColumns": {
-        "purpose": "Returns every column of a table node, visible or not."
-      },
       "applyOp": {
         "purpose": "Applies one patch operation to a JSON document and returns the new document or an error."
       },
       "applyPatch": {
         "purpose": "Applies a list of patch operations to a JSON document as one unit."
-      },
-      "arityOf": {
-        "purpose": "Returns the minimum and maximum argument count of an expression function."
       },
       "buildCanvasHtml": {
         "purpose": "Compiles a template with sample data and renders it to the HTML shown in the sandboxed canvas frame."
@@ -394,17 +394,11 @@
       "capSample": {
         "purpose": "Caps every collection in sample data to a number of rows for the canvas preview."
       },
-      "columnAtPosition": {
-        "purpose": "Finds the mapped column at a position among the visible columns."
-      },
       "COMPONENT_NAME": {
         "purpose": "The regular expression a reusable component name must match."
       },
       "COMPONENT_NODE_FACTORIES": {
         "purpose": "Node factories used in component authoring mode, including the slot node."
-      },
-      "containerPointer": {
-        "purpose": "Returns the JSON Pointer of the list a container reference points to."
       },
       "contentHash": {
         "purpose": "Returns the content hash of a template used for published versions."
@@ -423,9 +417,6 @@
       },
       "declaredSlots": {
         "purpose": "Lists the slot names a library component declares."
-      },
-      "DEFAULT_FRAME": {
-        "purpose": "The default frame (x 10, y 10, width 50, height 12 millimetres) given to a node dropped into a fixed region."
       },
       "DEFAULT_MESSAGES": {
         "purpose": "The default English messages of the designer; override parts through the messages prop."
@@ -451,44 +442,17 @@
         "purpose": "Publishes a planned component version to a library and returns the outcome.",
         "example": "library"
       },
-      "exprAt": {
-        "purpose": "Reads the sub-expression at a position inside an expression."
-      },
-      "filterChoices": {
-        "purpose": "Filters data path suggestions by a query and a limit."
-      },
       "findDependents": {
         "purpose": "Lists the templates and components that depend, directly or transitively, on a component reference."
       },
       "FUNCTION_DESCRIPTORS": {
         "purpose": "Descriptions of every expression function used by the expression editor."
       },
-      "FUNCTION_GROUPS": {
-        "purpose": "The groups the expression editor offers, such as arithmetic, comparison and text."
-      },
-      "functionsIn": {
-        "purpose": "Lists the functions in one group."
-      },
-      "importsOf": {
-        "purpose": "Returns the imports array of a document."
-      },
-      "insertionIndex": {
-        "purpose": "Computes the child index at which a dropped node would be inserted for a pointer position."
-      },
-      "isDescendantOrSelf": {
-        "purpose": "Tells whether a node is the same as or inside another node."
-      },
-      "isExpr": {
-        "purpose": "Type guard for expression values."
-      },
       "isPending": {
         "purpose": "Tells whether a migration outcome still waits for the author to accept it."
       },
       "isValidExpression": {
         "purpose": "Checks an expression with the core parser."
-      },
-      "kindOf": {
-        "purpose": "Returns whether an expression is a fixed value, a path or a call."
       },
       "latestVersion": {
         "purpose": "Returns the newest version of a library component summary."
@@ -499,35 +463,11 @@
       "libraryStore": {
         "purpose": "Adapts a component library to the component store the compiler reads."
       },
-      "mapRdtId": {
-        "purpose": "Maps an id in the resolved tree back to a node id in the template."
-      },
-      "moveCommandIndex": {
-        "purpose": "Adjusts a drop position into the index a move command expects."
-      },
-      "moveFrame": {
-        "purpose": "Moves a fixed-region frame by a delta, snapping to edges and centres within a tolerance in millimetres."
-      },
-      "nodeFields": {
-        "purpose": "Lists the inspector fields of a node type, derived from the template schema."
-      },
-      "nudgeFrame": {
-        "purpose": "Moves a frame one arrow-key step, or returns undefined for other keys."
-      },
-      "OF_FUNCTIONS": {
-        "purpose": "The aggregate functions that accept a per item expression."
-      },
-      "parseFieldValue": {
-        "purpose": "Parses and validates text typed into an inspector field."
-      },
       "pathChoices": {
         "purpose": "Lists the data paths available at a node scope for suggestions."
       },
       "pinStatuses": {
         "purpose": "Reports for each pinned component reference whether a newer version exists."
-      },
-      "planCommand": {
-        "purpose": "Plans an editor command as patch operations with inverses without applying it."
       },
       "planInstance": {
         "purpose": "Plans the insertion of a component instance with its props."
@@ -563,17 +503,8 @@
       "replaceAt": {
         "purpose": "Replaces the sub-expression at a position inside an expression."
       },
-      "resizeFrame": {
-        "purpose": "Resizes a frame from a handle with snapping and a minimum size."
-      },
-      "resolveDrop": {
-        "purpose": "Resolves where a dragged node or tool would be inserted for a pointer position over the canvas."
-      },
       "rewriteReferences": {
         "purpose": "Rewrites component references through a mapping function."
-      },
-      "rotateFrame": {
-        "purpose": "Rotates a frame towards a pointer in fixed steps."
       },
       "scopeFor": {
         "purpose": "Computes the data scope of a node for suggestions and previews."
@@ -584,9 +515,6 @@
       "setFunction": {
         "purpose": "Changes the function of a call expression."
       },
-      "setLiteral": {
-        "purpose": "Sets a fixed value expression."
-      },
       "setOf": {
         "purpose": "Sets or clears the per item expression of an aggregate call."
       },
@@ -596,35 +524,14 @@
       "slotNames": {
         "purpose": "Lists the slot names a component template declares."
       },
-      "snapMove": {
-        "purpose": "Snaps a moved frame to the nearest edges and centres and returns every aligned guide."
-      },
-      "snapTargetsFor": {
-        "purpose": "Collects the edge and centre coordinates of a region and its sibling frames that frames can snap to."
-      },
       "sortVersions": {
         "purpose": "Sorts version texts from oldest to newest."
-      },
-      "styleFields": {
-        "purpose": "Lists the inspector fields for node styles."
-      },
-      "summarize": {
-        "purpose": "Formats an evaluated value as a short text for previews."
-      },
-      "uniqueAlias": {
-        "purpose": "Picks an import alias that is not used yet."
-      },
-      "unknownPathIn": {
-        "purpose": "Tells whether an expression uses a path that is not in the data schema."
       },
       "unwrapCall": {
         "purpose": "Replaces a call expression with one of its arguments."
       },
       "upgradeAllToLatest": {
         "purpose": "Moves every pinned component to its latest version and counts the changes."
-      },
-      "visibleColumns": {
-        "purpose": "Returns the table columns that are visible for the current sample rows."
       },
       "wrapInCall": {
         "purpose": "Wraps an expression in a function call."
@@ -738,6 +645,13 @@
       },
       "success": {
         "purpose": "Builds a successful storage result."
+      }
+    },
+    "root": {
+      "renderDocument": {
+        "purpose": "Compiles and renders a template with data in one call and returns ok, html and the merged diagnostics.",
+        "example": "render-document",
+        "errors": "Never throws. A template that cannot be compiled returns ok false and empty html."
       }
     }
   }

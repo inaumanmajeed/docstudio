@@ -122,13 +122,32 @@ for (const bad of ['/dist/core/index.js', '/src/core/index.ts', '/nope']) {
   try { await import('docstudio' + bad); failures[bad] = 'resolved'; }
   catch (e) { failures[bad] = e.code ?? 'error'; }
 }
-process.stdout.write(JSON.stringify({ out, failures }));
+const rootEntry = await import('docstudio');
+const { renderDocument } = rootEntry;
+const rendered = renderDocument(
+  { schemaVersion: '1.0.0', body: [{ id: 'a', type: 'text', content: ['Hi ', { path: 'name' }] }] },
+  { name: 'Ada' },
+);
+const broken = renderDocument({ nonsense: true }, {});
+const consumerChecks = {
+  renderOk: rendered.ok && rendered.html.includes('<bdi>Ada</bdi>'),
+  renderBroken: broken.ok === false && broken.html === '',
+  rootHasRenderDocument: typeof rootEntry.renderDocument === 'function',
+};
+process.stdout.write(JSON.stringify({ out, failures, consumerChecks }));
 `,
   );
   const runtimeRaw: unknown = JSON.parse(run('node', ['runtime.mjs'], consumer));
   const runtime = isRecord(runtimeRaw) ? runtimeRaw : {};
   const out = isRecord(runtime['out']) ? runtime['out'] : {};
   const failures = isRecord(runtime['failures']) ? runtime['failures'] : {};
+  const consumerChecks = isRecord(runtime['consumerChecks']) ? runtime['consumerChecks'] : {};
+  check(
+    'renderDocument works from the packed package in Node',
+    consumerChecks['renderOk'] === true &&
+      consumerChecks['renderBroken'] === true &&
+      consumerChecks['rootHasRenderDocument'] === true,
+  );
   check(
     'every subpath resolves in Node',
     ['root', 'core', 'render', 'designer', 'pdf', 'server'].every((k) => Array.isArray(out[k])),
@@ -137,9 +156,21 @@ process.stdout.write(JSON.stringify({ out, failures }));
     const value = out[key];
     return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
   };
-  const expectedRoot = [...new Set([...names('core'), ...names('render')])].sort();
   check(
-    'root entry exposes exactly the core and render exports',
+    'the packed entries export the 0.2.0 helpers and none of the removed internals',
+    names('root').includes('renderDocument') &&
+      !names('render').includes('renderDocument') &&
+      names('pdf').includes('printHtml') &&
+      names('designer').includes('Designer') &&
+      !['planCommand', 'resolveDrop', 'moveFrame', 'nodeFields'].some((name) =>
+        names('designer').some((entry) => entry === name),
+      ),
+  );
+  const expectedRoot = [
+    ...new Set([...names('core'), ...names('render'), 'renderDocument']),
+  ].sort();
+  check(
+    'root entry exposes exactly the core and render exports and renderDocument',
     JSON.stringify(names('root')) === JSON.stringify(expectedRoot),
     `${String(names('root').length)} names`,
   );
@@ -170,6 +201,26 @@ export const ids: readonly string[] = [
 ];
 `,
   );
+  writeFileSync(
+    join(consumer, 'actions.tsx'),
+    `import { Designer, type DesignerActions, type DocumentPayload } from 'docstudio/designer';
+import { renderDocument, type RenderedDocument } from 'docstudio';
+import { printHtml as printFromPdf } from 'docstudio/pdf';
+
+const actions: DesignerActions = { view: true, print: false, submit: { label: 'Save' } };
+const save = async (payload: DocumentPayload): Promise<void> => {
+  const { template, data } = payload;
+  const result: RenderedDocument = renderDocument(template, data, { target: 'print' });
+  if (!result.ok) throw new Error(result.diagnostics[0]?.message ?? 'not ok');
+  await printFromPdf(result.html);
+};
+
+export const element = (
+  <Designer actions={actions} onSubmit={save} onView={(payload) => void payload.data} onPrint={(payload) => void payload.template} />
+);
+export const bare = <Designer />;
+`,
+  );
   const tsc = join(root, 'node_modules/.bin/tsc');
   for (const [label, moduleKind, resolution] of [
     ['NodeNext', 'NodeNext', 'NodeNext'],
@@ -187,8 +238,9 @@ export const ids: readonly string[] = [
           target: 'ES2022',
           lib: ['ES2022', 'DOM', 'DOM.Iterable'],
           types: ['react'],
+          jsx: 'react-jsx',
         },
-        files: ['types.ts'],
+        files: ['types.ts', 'actions.tsx'],
       }),
     );
     try {
@@ -259,6 +311,35 @@ export const ids: readonly string[] = [
       platform: 'browser',
       mustContain: ['ds:designer'],
       mustNotContain: [...others(['ds:designer']), 'playwright', '"node:'],
+    },
+    {
+      name: 'renderDocument from the root entry (browser)',
+      source: `import { renderDocument } from 'docstudio'; globalThis.x = renderDocument;`,
+      platform: 'browser',
+      mustContain: ['INVALID_RDT', 'SCHEMA_VIOLATION'],
+      mustNotContain: [...others(['ds:core', 'ds:render']), 'react', 'playwright', '"node:'],
+    },
+    {
+      name: 'render alone stays free of the compile pipeline (browser, tree-shaken)',
+      source: `import { render } from 'docstudio/render'; globalThis.x = render;`,
+      platform: 'browser',
+      mustContain: ['INVALID_RDT'],
+      mustNotContain: ['SCHEMA_VIOLATION', 'cfworker', 'react', 'playwright', '"node:'],
+    },
+    {
+      name: 'printHtml from the pdf entry (browser)',
+      source: `import { printHtml } from 'docstudio/pdf'; globalThis.x = printHtml;`,
+      platform: 'browser',
+      mustContain: ['allow-same-origin allow-modals'],
+      mustNotContain: [...others(['ds:pdf']), 'react', 'playwright', '"node:', 'fetch('],
+    },
+    {
+      name: 'designer with the built-in actions (browser)',
+      source: `import { Designer } from 'docstudio/designer'; globalThis.x = Designer;`,
+      platform: 'browser',
+      external: ['react', 'react-dom', 'react/jsx-runtime', 'react-dom/client', '@dnd-kit/core'],
+      mustContain: ['Document preview', 'allow-same-origin allow-modals'],
+      mustNotContain: ['playwright', '"node:', 'docstudio/server'],
     },
     {
       name: 'server entry in a Node bundle resolves to the real module',

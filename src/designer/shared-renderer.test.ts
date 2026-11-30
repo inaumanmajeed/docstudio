@@ -60,7 +60,19 @@ describe('the designer shares the renderer', () => {
         value: (match[1] ?? '').trim(),
       })),
     );
-    expect(assignments).toEqual([{ file: 'Canvas.tsx', value: 'output.html' }]);
+    expect(assignments).toEqual([
+      { file: 'Canvas.tsx', value: 'output.html' },
+      { file: 'PreviewDialog.tsx', value: 'html' },
+    ]);
+  });
+
+  it('feeds the preview dialog only with the output of the canvas builder module', () => {
+    const dialog = readFileSync(join(DIRECTORY, 'PreviewDialog.tsx'), 'utf8');
+    const bar = readFileSync(join(DIRECTORY, 'ActionBar.tsx'), 'utf8');
+    expect(importsOf(dialog)).toContain('./canvas-html.js');
+    expect(importsOf(bar)).toContain('./canvas-html.js');
+    expect(importsOf(dialog).some((specifier) => specifier.startsWith('../render/'))).toBe(false);
+    expect(importsOf(bar).some((specifier) => specifier.startsWith('../render/'))).toBe(false);
   });
 
   it('reads render output for content from no other module', () => {

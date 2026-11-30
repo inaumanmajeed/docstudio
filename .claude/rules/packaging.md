@@ -6,7 +6,7 @@ The product is one npm package named `docstudio`. This is permanent.
 - Internal modules under `src/` are exposed only through the `exports` map: `.`, `./core`, `./render`, `./designer`, `./pdf`, `./server`, `./package.json`. Add a new entry point only through an ADR.
 - ESM only. `sideEffects` is `false`. `files` is exactly `dist` and `README.md`.
 - `./server` has a `node` target and a `null` default so that no browser bundle can resolve it.
-- The root entry exposes core and render only. It must never pull in the designer, React, Playwright or Node built-ins.
+- The root entry exposes core and render, plus the one-call `renderDocument` helper (ADR 0045). It must never pull in the designer, React, Playwright or Node built-ins.
 - Runtime `dependencies` stay empty unless an ADR approves an entry in `scripts/policy/packaging-rules.ts`. React, React DOM and Playwright are optional peers and never installed implicitly.
 - No install scripts (`preinstall`, `install`, `postinstall`) in the published package.
 - Chromium is never bundled. The `pdf` entry is browser-safe and never imports Playwright.

@@ -28,16 +28,16 @@
       "x": 0,
       "y": 94,
       "w": 264,
-      "h": 443
+      "h": 483
     },
     {
       "id": "layers",
       "label": "Layers panel",
       "article": "ui-layers",
       "x": 0,
-      "y": 537,
+      "y": 577,
       "w": 264,
-      "h": 363
+      "h": 534
     },
     {
       "id": "ruler",
@@ -45,14 +45,14 @@
       "article": "ui-rulers",
       "x": 292,
       "y": 94,
-      "w": 802,
+      "w": 797,
       "h": 22
     },
     {
       "id": "canvas",
       "label": "Canvas and document page",
       "article": "ui-canvas",
-      "x": 451,
+      "x": 448,
       "y": 144,
       "w": 484,
       "h": 685

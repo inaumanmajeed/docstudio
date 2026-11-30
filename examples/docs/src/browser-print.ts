@@ -1,20 +1,14 @@
-import { compile } from '../../../src/core/index.js';
-import { render } from '../../../src/render/index.js';
+import { printHtml, type PrintOptions } from '../../../src/pdf/index.js';
+import { renderDocument } from '../../../src/index.js';
 
-export function printTemplate(
-  host: HTMLElement,
+export async function printReport(
   template: unknown,
   data: unknown,
-): HTMLIFrameElement {
-  const compiled = compile({ template, data });
-  if (compiled.tree === undefined) throw new Error('the template did not compile');
-  const html = render(compiled.tree, { target: 'print' }).html;
-  const frame = host.ownerDocument.createElement('iframe');
-  frame.setAttribute('sandbox', 'allow-same-origin allow-modals');
-  frame.srcdoc = html;
-  frame.addEventListener('load', () => {
-    frame.contentWindow?.print();
-  });
-  host.appendChild(frame);
-  return frame;
+  options?: PrintOptions,
+): Promise<void> {
+  const result = renderDocument(template, data, { target: 'print' });
+  if (!result.ok) {
+    throw new Error(result.diagnostics.map((item) => item.message).join('; '));
+  }
+  await printHtml(result.html, options);
 }

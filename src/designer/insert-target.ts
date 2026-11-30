@@ -15,3 +15,16 @@ export function insertTarget(index: NodeIndex, selectedId: string | undefined): 
   }
   return { container: entry.container, index: entry.index + 1 };
 }
+
+export type Region = 'header' | 'body' | 'footer';
+
+export function resolveInsertTarget(
+  index: NodeIndex,
+  selection: readonly string[],
+  region: Region | undefined,
+): InsertTarget {
+  if (region !== undefined && selection.length === 0) {
+    return { container: { kind: region }, index: undefined };
+  }
+  return insertTarget(index, selection[0]);
+}

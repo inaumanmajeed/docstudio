@@ -2,7 +2,7 @@ import { writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import ts from 'typescript';
 
-export const MODULES = ['core', 'render', 'designer', 'pdf', 'server'] as const;
+export const MODULES = ['core', 'render', 'designer', 'pdf', 'server', 'root'] as const;
 export type ModuleName = (typeof MODULES)[number];
 
 export type SymbolKind = 'function' | 'const' | 'class' | 'interface' | 'type';
@@ -80,7 +80,10 @@ function declarationText(symbol: ts.Symbol): string {
 function collect(moduleName: ModuleName): ApiSymbol[] {
   const config = ts.readConfigFile(join(root, 'tsconfig.json'), (path) => ts.sys.readFile(path));
   const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
-  const entry = join(root, 'src', moduleName, 'index.ts');
+  const entry =
+    moduleName === 'root'
+      ? join(root, 'src', 'index.ts')
+      : join(root, 'src', moduleName, 'index.ts');
   const program = ts.createProgram([entry], { ...parsed.options, noEmit: true });
   const checker = program.getTypeChecker();
   const source = program.getSourceFile(entry);
@@ -91,6 +94,14 @@ function collect(moduleName: ModuleName): ApiSymbol[] {
   for (const exported of checker.getExportsOfModule(moduleSymbol)) {
     const real =
       exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
+    if (
+      moduleName === 'root' &&
+      !(real.declarations ?? []).some((item) =>
+        item.getSourceFile().fileName.endsWith('/src/document.ts'),
+      )
+    ) {
+      continue;
+    }
     const kind = kindOf(real);
     const name = exported.getName();
     let signatures: ApiSignature[] = [];
@@ -119,6 +130,7 @@ export function extractApi(): ApiData {
     designer: collect('designer'),
     pdf: collect('pdf'),
     server: collect('server'),
+    root: collect('root'),
   };
 }
 

@@ -24,6 +24,12 @@ import { run as pdfService } from '../../examples/docs/src/pdf-service.js';
 import { run as pdfClient } from '../../examples/docs/src/pdf-client.js';
 import { startHost } from '../../examples/docs/src/host-storage.js';
 import { createDesignerElement } from '../../examples/docs/src/designer-embed.js';
+import { run as renderDocumentExample } from '../../examples/docs/src/render-document.js';
+import { printReport } from '../../examples/docs/src/browser-print.js';
+import {
+  createCustomDesigner,
+  createMinimalDesigner,
+} from '../../examples/docs/src/designer-actions.js';
 
 function textOf(node: unknown): string {
   return JSON.stringify(node);
@@ -211,5 +217,58 @@ describe('documentation examples run against the real implementation', () => {
       });
       await running.pdf.close();
     }
+  });
+
+  it('render-document renders data in one call', () => {
+    expect(renderDocumentExample()).toContain('<bdi>Ada</bdi>');
+  });
+
+  it('browser-print prints the rendered document through the print helper', async () => {
+    const calls: string[] = [];
+    const listeners = new Map<string, () => void>();
+    const frame = {
+      style: { cssText: '' },
+      srcdoc: '',
+      contentWindow: {
+        focus: () => undefined,
+        print: () => {
+          calls.push('print');
+          listeners.get('afterprint')?.();
+        },
+        addEventListener: (name: string, listener: () => void) => {
+          listeners.set(name, listener);
+        },
+      },
+      setAttribute: () => undefined,
+      addEventListener: (_name: string, listener: () => void) => {
+        queueMicrotask(listener);
+      },
+      remove: () => {
+        calls.push('removed');
+      },
+    };
+    await printReport(
+      { schemaVersion: '1.0.0', body: [{ id: 'a', type: 'text', content: ['Hi'] }] },
+      {},
+      { document: { createElement: () => frame, body: { append: () => undefined } } },
+    );
+    expect(calls).toEqual(['print', 'removed']);
+    expect(frame.srcdoc).toContain('Hi');
+    await expect(printReport({ nonsense: true }, {})).rejects.toThrow();
+  });
+
+  it('designer actions examples pass the documented props', () => {
+    const propOf = (element: object, key: string): unknown => {
+      const props: unknown = Reflect.get(element, 'props');
+      return typeof props === 'object' && props !== null ? Reflect.get(props, key) : undefined;
+    };
+    const minimal = createMinimalDesigner(() => Promise.resolve());
+    expect(typeof propOf(minimal, 'onSubmit')).toBe('function');
+    const custom = createCustomDesigner(
+      () => undefined,
+      () => undefined,
+    );
+    expect(propOf(custom, 'actions')).toEqual({ print: false, submit: { label: 'Save report' } });
+    expect(typeof propOf(custom, 'onView')).toBe('function');
   });
 });

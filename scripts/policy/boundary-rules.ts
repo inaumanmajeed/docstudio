@@ -5,7 +5,7 @@ export type ModuleName = 'core' | 'render' | 'designer' | 'pdf' | 'server' | 'ro
 export const ALLOWED_MODULE_DEPS: Readonly<Record<ModuleName, readonly ModuleName[]>> = {
   core: [],
   render: ['core'],
-  designer: ['core', 'render'],
+  designer: ['core', 'render', 'pdf'],
   pdf: ['core'],
   server: ['core', 'render', 'pdf'],
   root: ['core', 'render'],

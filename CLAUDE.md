@@ -42,7 +42,7 @@ Roadmap: `docs/roadmap/phases.md`.
 ## Repository structure
 
 ```
-src/index.ts       package root entry: core and render only
+src/index.ts       package root entry: core and render, plus renderDocument (ADR 0045)
 src/core           schema, validation, migration, config, binding, expressions, compile
 src/render         RDT to HTML/CSS
 src/designer       React visual editor
@@ -63,7 +63,7 @@ Published entry points: `docstudio`, `docstudio/core`, `docstudio/render`, `docs
 ```
 core      imports nothing; no React, DOM, browser or Node-only APIs
 render    core
-designer  core, render, React (optional peer)
+designer  core, render, pdf (browser-safe print helper), React (optional peer)
 pdf       core; browser-safe; never Playwright or Node built-ins
 server    core, render, pdf; Node and Playwright (optional peer) only; never React
 index     core, render

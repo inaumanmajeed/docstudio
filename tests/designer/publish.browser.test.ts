@@ -181,6 +181,26 @@ describe('publishing', () => {
   });
 });
 
+describe('component names', () => {
+  it('refuses a dot in the name and explains the allowed characters', async () => {
+    const page = await open(CARD_EDIT);
+    try {
+      await page.getByLabel('Component name', { exact: true }).fill('demo.block');
+      await expect(
+        page.getByLabel('Component name', { exact: true }).getAttribute('aria-invalid'),
+      ).resolves.toBe('true');
+      await page.getByRole('button', { name: 'Check', exact: true }).click();
+      const refusal = await page.getByTestId('publish-refusal').textContent();
+      expect(refusal).toContain('letters, digits, underscore or hyphen');
+      await page.getByLabel('Component name', { exact: true }).fill('demo-block');
+      await page.getByRole('button', { name: 'Check', exact: true }).click();
+      await expect(page.getByTestId('publish-plan').count()).resolves.toBe(1);
+    } finally {
+      await page.close();
+    }
+  });
+});
+
 describe('versions', () => {
   it('opens a published version in a read only designer where editing is blocked', async () => {
     const page = await open(CARD_1, { readOnly: true });

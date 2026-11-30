@@ -204,6 +204,22 @@ export interface ContentMessages {
   readonly repeaterRows: string;
 }
 
+export interface ActionMessages {
+  readonly group: string;
+  readonly view: string;
+  readonly print: string;
+  readonly submit: string;
+  readonly previewTitle: string;
+  readonly close: string;
+  readonly cannotRender: string;
+  readonly warnings: string;
+  readonly printed: string;
+  readonly printFailed: string;
+  readonly submitted: string;
+  readonly submitFailed: string;
+  readonly submitting: string;
+}
+
 export interface UiMessages {
   readonly togglePanelStart: string;
   readonly togglePanelEnd: string;
@@ -241,6 +257,7 @@ export interface Messages {
   readonly content: ContentMessages;
   readonly migration: MigrationMessages;
   readonly library: LibraryMessages;
+  readonly actions: ActionMessages;
   readonly table: TableMessages;
   readonly expression: ExpressionMessages;
   readonly undo: string;
@@ -736,6 +753,21 @@ export const DEFAULT_MESSAGES: Messages = {
   sampleInvalid: 'The sample data is not valid',
   resizeLayers: 'Resize layers panel',
   resizeInspector: 'Resize inspector panel',
+  actions: {
+    group: 'Document actions',
+    view: 'View',
+    print: 'Print',
+    submit: 'Submit',
+    previewTitle: 'Document preview',
+    close: 'Close',
+    cannotRender: 'The document cannot be rendered',
+    warnings: 'warnings',
+    printed: 'Sent to the printer',
+    printFailed: 'The document could not be printed',
+    submitted: 'Submitted',
+    submitFailed: 'Submit failed',
+    submitting: 'Submitting',
+  },
   nodeTypes: {
     text: 'Text',
     image: 'Image',

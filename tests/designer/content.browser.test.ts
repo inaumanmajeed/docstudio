@@ -1,7 +1,7 @@
 import type { Browser, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { JsonValue } from '../../src/core/index.js';
-import { styleFields } from '../../src/designer/index.js';
+import { styleFields } from '../../src/designer/schema-fields.js';
 import { launch, openDesigner, pick } from './support.js';
 
 const SAMPLE: JsonValue = { customer: { name: 'Ada' }, total: 42.5 };

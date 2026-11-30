@@ -15,6 +15,8 @@ import {
   prepareTemplate,
   type Editor,
   type CatalogEntry,
+  type DesignerActions,
+  type DocumentPayload,
   type PublishedComponent,
 } from '../../src/designer/index.js';
 
@@ -40,9 +42,19 @@ interface Boot {
   readonly initialFit?: 'width' | 'page';
   readonly catalog?: CatalogEntry[];
   readonly themes?: string[];
+  readonly actions?: DesignerActions;
+  readonly handlers?: {
+    readonly submit?: 'ok' | 'fail' | 'slow';
+    readonly view?: boolean;
+    readonly print?: boolean;
+  };
 }
 
 declare global {
+  var __prints: string[] | undefined;
+  var __submitted: DocumentPayload[] | undefined;
+  var __viewed: DocumentPayload[] | undefined;
+  var __printRequested: DocumentPayload[] | undefined;
   var __boot: Boot | undefined;
   var __editor: Editor | undefined;
   var __sampleChanges: unknown[] | undefined;
@@ -50,6 +62,9 @@ declare global {
   var __setNodeValue: ((id: string, key: string, text: string) => boolean) | undefined;
 }
 
+globalThis.__submitted = [];
+globalThis.__viewed = [];
+globalThis.__printRequested = [];
 const boot = globalThis.__boot;
 const mountPoint = document.getElementById('root');
 if (boot === undefined || mountPoint === null) throw new Error('harness is not configured');
@@ -112,6 +127,36 @@ createRoot(mountPoint).render(
     }}
     {...(boot.catalog === undefined ? {} : { catalog: { entries: () => boot.catalog ?? [] } })}
     {...(boot.themes === undefined ? {} : { themes: boot.themes })}
+    {...(boot.actions === undefined ? {} : { actions: boot.actions })}
+    {...(boot.handlers?.submit === undefined
+      ? {}
+      : {
+          onSubmit: (payload: DocumentPayload) => {
+            globalThis.__submitted?.push(payload);
+            const mode = boot.handlers?.submit;
+            if (mode === 'fail') return Promise.reject(new Error('rejected'));
+            if (mode === 'slow') {
+              return new Promise<void>((resolve) => {
+                setTimeout(resolve, 600);
+              });
+            }
+            return undefined;
+          },
+        })}
+    {...(boot.handlers?.view === true
+      ? {
+          onView: (payload: DocumentPayload) => {
+            globalThis.__viewed?.push(payload);
+          },
+        }
+      : {})}
+    {...(boot.handlers?.print === true
+      ? {
+          onPrint: (payload: DocumentPayload) => {
+            globalThis.__printRequested?.push(payload);
+          },
+        }
+      : {})}
     {...(boot.readOnly === true ? { readOnly: true } : {})}
     {...(boot.initialFit === undefined ? {} : { initialFit: boot.initialFit })}
     onPublish={(published) => {

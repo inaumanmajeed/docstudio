@@ -1,6 +1,6 @@
 # Designer (Phase 3)
 
-Public from `docstudio/designer`: `Designer`, `createEditor`, `applyPatch`, `applyOp`, `planCommand`, `buildCanvasHtml`, the geometry and frame helpers, `DEFAULT_MESSAGES` and the types `Editor`, `EditorState`, `EditorOptions`, `Command`, `Patch`, `DesignerProps` and `Messages`. React and React DOM are optional peers; `@dnd-kit/core` 6.x is an optional peer. Decisions: ADR 0005 and 0020 to 0023.
+Public from `docstudio/designer`: `Designer`, `createEditor`, `applyPatch`, `applyOp`, `buildCanvasHtml`, `DEFAULT_MESSAGES` and the types `Editor`, `EditorState`, `EditorOptions`, `Command`, `Patch`, `DesignerProps` and `Messages`. React and React DOM are optional peers; `@dnd-kit/core` 6.x is an optional peer. Decisions: ADR 0005 and 0020 to 0023.
 
 ## Host contract
 
@@ -79,11 +79,11 @@ Chromium, headless, one run on the development machine; the tests assert the bud
 | 10,000 flat nodes       | 7.3 s | 221 ms         | 1.1 s          | 4.6 s          | 30 s, 1 s, 5 s                            |
 | 10,000 at default limit | 5.8 s | not applicable | not applicable | not applicable | refused with `LIMIT_EXCEEDED`, responsive |
 
-Size of `docstudio/designer` with React and dnd-kit external: see `scripts/size-budget.json` for the enforced budgets (393,216 bytes minified and 122,880 bytes gzip, ADR 0036 and 0037); `pnpm run package:check` prints the current size.
+Size of `docstudio/designer` with React and dnd-kit external: see `scripts/size-budget.json` for the enforced budgets (384,000 bytes minified and 120,000 bytes gzip, ADR 0036 to 0042); `pnpm run package:check` prints the current size.
 
 ## Data, expressions and tables (Phase 4)
 
-Decisions: ADR 0024 to 0027. New props of `Designer`: `dataSchema`, `onSampleDataChange`, `formatterDescriptors` and `previewRows` (default 50). New exports of `docstudio/designer`: `createDataContext`, `scopeFor`, `pathChoices`, `capSample`, `previewExpression`, the expression operations (`setPath`, `setFunction`, `addArg`, `removeArg`, `wrapInCall`, `unwrapCall`, `setFallback`, `setOf`, `replaceAt`, `isValidExpression`), `FUNCTION_DESCRIPTORS`, `BUILTIN_FORMATTER_DESCRIPTORS`, the formatting operations and `visibleColumns`.
+Decisions: ADR 0024 to 0027. New props of `Designer`: `dataSchema`, `onSampleDataChange`, `formatterDescriptors` and `previewRows` (default 50). New exports of `docstudio/designer`: `createDataContext`, `scopeFor`, `pathChoices`, `capSample`, `previewExpression`, the expression operations (`setPath`, `setFunction`, `addArg`, `removeArg`, `wrapInCall`, `unwrapCall`, `setFallback`, `setOf`, `replaceAt`, `isValidExpression`), `FUNCTION_DESCRIPTORS`, `BUILTIN_FORMATTER_DESCRIPTORS`, and the formatting operations. `visibleColumns` was exported at that time and was removed from the public API in 0.2.0.
 
 ### Sample data and schema
 

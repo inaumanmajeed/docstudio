@@ -2,7 +2,7 @@ import { EmptyState, Group } from './ui/primitives.js';
 import { useMemo, useState } from 'react';
 import { useDesigner, useEditorState } from './context.js';
 import { importsOf, planInstance, propNames } from './component-info.js';
-import { insertTarget } from './insert-target.js';
+import { resolveInsertTarget } from './insert-target.js';
 import {
   COMPONENT_NAME,
   latestVersion,
@@ -70,7 +70,7 @@ export function LibraryPanel(props: {
     const ref = `${componentName}@${version}`;
     const current = ctx.editor.getState();
     const planned = planInstance(current.document, current.index, ref, propNames(record.template));
-    const where = insertTarget(current.index, current.selection[0]);
+    const where = resolveInsertTarget(current.index, current.selection, ctx.targetRegion);
     const imports = importsOf(planned.document);
     const importsChanged = JSON.stringify(imports) !== JSON.stringify(importsOf(current.document));
     const result = ctx.editor.execute({

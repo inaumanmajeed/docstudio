@@ -17,7 +17,7 @@ Build the template as usual. Read a prop with the data path `$props.title`. Mark
 :::steps
 
 1. Open the **Library** tab. The **Publish this component** form is enabled in authoring mode.
-2. Enter a **Component name**: letters, digits, dot, underscore or hyphen, starting with a letter.
+2. Enter a **Component name**: letters, digits, underscore or hyphen, starting with a letter, at most 64 characters. A dot is not allowed.
 3. Choose **Version change**: major, minor or patch. The first publish is version 1.0.0.
 4. Add **Release notes**.
 5. Press **Check**. It shows the next version, the previous version, the content hash and the dependencies.

@@ -51,6 +51,9 @@ export interface OpenOptions {
   readonly viewport?: { readonly width: number; readonly height: number };
   readonly collapsedAccordions?: boolean;
   readonly themes?: readonly string[];
+  readonly actions?: unknown;
+  readonly initScript?: string;
+  readonly handlers?: { submit?: 'ok' | 'fail' | 'slow'; view?: boolean; print?: boolean };
 }
 
 export async function openDesigner(browser: Browser, options: OpenOptions): Promise<Page> {
@@ -58,6 +61,7 @@ export async function openDesigner(browser: Browser, options: OpenOptions): Prom
     viewport: options.viewport ?? { width: 1600, height: 1000 },
     ...(options.touch === true ? { hasTouch: true } : {}),
   });
+  if (options.initScript !== undefined) await context.addInitScript(options.initScript);
   const page = await context.newPage();
   const boot = JSON.stringify({
     template: options.template,
@@ -76,6 +80,8 @@ export async function openDesigner(browser: Browser, options: OpenOptions): Prom
     ...(options.initialFit === undefined ? {} : { initialFit: options.initialFit }),
     ...(options.catalog === undefined ? {} : { catalog: options.catalog }),
     ...(options.themes === undefined ? {} : { themes: options.themes }),
+    ...(options.actions === undefined ? {} : { actions: options.actions }),
+    ...(options.handlers === undefined ? {} : { handlers: options.handlers }),
   }).replaceAll('<', '\\u003c');
   const bundle = await bundleHarness();
   await page.setContent(

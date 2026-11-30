@@ -74,7 +74,10 @@ function reachesName(library: ComponentLibrary, start: readonly string[], target
 }
 
 export function planPublish(input: PublishInput): PlanResult {
-  if (!COMPONENT_NAME.test(input.name)) return refuse('the component name is not valid');
+  if (!COMPONENT_NAME.test(input.name))
+    return refuse(
+      'the component name is not valid: use letters, digits, underscore or hyphen, start with a letter and use at most 64 characters',
+    );
   if (input.notes.length > MAX_NOTES) return refuse('the notes are too long');
   const checked = validateTemplate(input.template, {
     registry: input.registry ?? createDefaultRegistry(),

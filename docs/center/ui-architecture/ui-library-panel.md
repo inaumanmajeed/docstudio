@@ -27,11 +27,11 @@ Each is one undo step and changes only the named references.
 
 The **Publish this component** form is enabled only when the designer is in component authoring mode (the host passes `mode: 'component'`). The form asks for:
 
-| Field          | Meaning                                                             |
-| -------------- | ------------------------------------------------------------------- |
-| Component name | Letters, digits, dot, underscore and hyphen, starting with a letter |
-| Version change | Major, minor or patch. The next version is computed                 |
-| Release notes  | Free text                                                           |
+| Field          | Meaning                                                                               |
+| -------------- | ------------------------------------------------------------------------------------- |
+| Component name | Letters, digits, underscore and hyphen, starting with a letter, at most 64 characters |
+| Version change | Major, minor or patch. The next version is computed                                   |
+| Release notes  | Free text                                                                             |
 
 **Check** validates the component and shows the next version, the previous version, the content hash and the dependencies. **Publish** stores the version. A published version is immutable: it can never be changed or removed, and a component cannot depend on itself.
 

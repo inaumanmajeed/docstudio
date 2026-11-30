@@ -864,6 +864,14 @@
               "source": "docs/center/developer/api-render.md"
             },
             {
+              "id": "api-root",
+              "title": "docstudio",
+              "summary": "The package root: everything from core and render, plus renderDocument.",
+              "keywords": ["root", "renderDocument", "compile", "render", "one call"],
+              "module": "root",
+              "source": "docs/center/developer/api-root.md"
+            },
+            {
               "id": "api-designer",
               "title": "docstudio/designer",
               "summary": "The React designer, headless editor and editing helpers.",
@@ -1100,6 +1108,22 @@
               "source": "docs/center/developer/ex-designer-host.md"
             },
             {
+              "id": "ex-actions",
+              "title": "Built-in actions: View, Print and Submit",
+              "summary": "Add View, Print and Submit to the designer toolbar with a few lines.",
+              "keywords": [
+                "actions",
+                "view",
+                "print",
+                "submit",
+                "preview",
+                "onSubmit",
+                "renderDocument",
+                "printHtml"
+              ],
+              "source": "docs/center/developer/ex-actions.md"
+            },
+            {
               "id": "ex-errors",
               "title": "Error handling and diagnostics",
               "summary": "Read diagnostics and handle failures.",
@@ -1125,6 +1149,13 @@
               "summary": "Untrusted templates and data, expressions, rendering and the PDF service.",
               "keywords": ["security", "untrusted", "csp", "ssrf", "expressions"],
               "source": "docs/architecture/security.md"
+            },
+            {
+              "id": "adv-upgrade-0-2",
+              "title": "Upgrading from 0.1.0 to 0.2.0",
+              "summary": "What is new, what was removed and how to migrate.",
+              "keywords": ["upgrade", "migration", "breaking", "0.2.0", "removed", "exports"],
+              "source": "docs/center/developer/adv-upgrade-0-2.md"
             },
             {
               "id": "adv-extension",

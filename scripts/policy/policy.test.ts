@@ -172,6 +172,18 @@ describe('module boundaries', () => {
       ]),
     ).toEqual([]);
   });
+  it('lets the designer use the pdf module but not the other way round', () => {
+    expect(
+      checkBoundaries([
+        { path: 'src/designer/a.ts', content: `import { x } from '../pdf/index.js'` },
+      ]),
+    ).toEqual([]);
+    expect(
+      checkBoundaries([
+        { path: 'src/pdf/b.ts', content: `import { x } from '../designer/index.js'` },
+      ]),
+    ).toHaveLength(1);
+  });
   it('keeps framework and server-only code out of the light modules', () => {
     const problems = checkBoundaries([
       { path: 'src/core/a.ts', content: `import r from 'react'` },

@@ -4,6 +4,15 @@ All notable changes are recorded here. The project is unreleased; entries descri
 
 ## Unreleased
 
+### 0.2.0 (breaking, not released)
+
+- Designer: optional built-in action group with View (modal preview of the rendered document), Print (browser print dialog, no server) and Submit (`onSubmit({ template, data })`), configurable with `actions`, `onView`, `onPrint` and `onSubmit`.
+- `renderDocument(template, data, options)` in `docstudio` compiles and renders in one call. `printHtml(html)` in `docstudio/pdf` prints a document through the browser and cleans up.
+- Designer UI: accordion panels with shared rules, themed tooltips, a bind popover on the canvas label, a Theme drop-down (`themes` prop), range sliders for 0 to 1 fields, 5 px scrollbars, full-height JSON, Problems and Data tabs, and library panel redesign (ADR 0042 raises the designer size budget to 384,000 bytes minified).
+- Library: Insert follows the chosen Header, Body or Footer target. The JSON tab accepts props and slots in component authoring mode. The component name rule is documented correctly (no dot).
+- Breaking: 56 internal designer exports are removed, the `onOpenVersion` prop is removed and several `messages.library` strings change. See `docs/development/api-audit-0.2.0.md`, the upgrade guide in the documentation center and ADR 0044.
+- The designer may import the browser-safe `pdf` module (ADR 0043). `renderDocument` is exported from the root entry (ADR 0045).
+
 ### Release candidate 0.1.0
 
 - Documentation center served by the example host at `/docs`: UI architecture, user guide, developer docs and a generated API reference.

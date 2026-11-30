@@ -1,6 +1,6 @@
 import { useDraggable } from '@dnd-kit/core';
 import { useDesigner, useEditorState } from './context.js';
-import { insertTarget } from './insert-target.js';
+import { resolveInsertTarget } from './insert-target.js';
 import { typeLabel } from './messages.js';
 import { Icon, typeIcon } from './ui/icons.js';
 import { Group } from './ui/primitives.js';
@@ -15,10 +15,7 @@ function ToolItem(props: { readonly type: string }): React.JSX.Element {
   });
   const label = typeLabel(ctx.messages, props.type);
   const insert = (): void => {
-    const where =
-      ctx.targetRegion !== undefined && state.selection.length === 0
-        ? { container: { kind: ctx.targetRegion }, index: undefined }
-        : insertTarget(state.index, state.selection[0]);
+    const where = resolveInsertTarget(state.index, state.selection, ctx.targetRegion);
     const result = ctx.editor.execute({
       kind: 'insertType',
       container: where.container,

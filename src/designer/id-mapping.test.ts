@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { compile } from '../core/index.js';
 import { render } from '../render/index.js';
 import { loadGolden } from './golden.fixture.js';
-import { buildIndex, mapRdtId } from './index.js';
+import { buildIndex, mapRdtId } from './model.js';
 
 describe('rendered ids map back to template nodes', () => {
   for (const name of ['invoice', 'certificate', 'flow-report', 'rtl-statement']) {
