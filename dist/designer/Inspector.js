@@ -79,8 +79,22 @@ function PageInspector(props) {
     };
     const fields = useMemo(() => templateFields(), []);
     const lockOf = (path) => ctx.locks.isLocked(path.slice(path[0] === 'config' ? 1 : 0));
-    const render = (path, spec, label) => {
+    const render = (path, base, label) => {
         const locked = lockOf(path);
+        const current = valueAt(state.document, path);
+        const spec = base.key === 'theme'
+            ? {
+                ...base,
+                kind: 'select',
+                required: false,
+                options: [
+                    ...ctx.themes,
+                    ...(typeof current === 'string' && current !== '' && !ctx.themes.includes(current)
+                        ? [current]
+                        : []),
+                ],
+            }
+            : base;
         return (_jsx(Field, { spec: spec, label: label ?? labelFor(messages, spec.key), value: valueAt(state.document, path), disabled: ctx.readOnly || locked, ...(locked ? { title: messages.locked } : {}), ...(UNIT_FOR_KEY[spec.key] === undefined ? {} : { unit: UNIT_FOR_KEY[spec.key] }), ...(PAGE_DEFAULTS[spec.key] === undefined ? {} : { placeholder: PAGE_DEFAULTS[spec.key] }), onCommit: (value) => {
                 commit(path, value);
             } }, path.join('.')));

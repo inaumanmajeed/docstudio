@@ -68,6 +68,14 @@ function FieldBase(props) {
                     ? {}
                     : { placeholder: props.placeholder }), options: (spec.options ?? []).map((option) => ({ value: option, label: option })), disabled: props.disabled, invalid: invalid, onChange: change }));
     }
+    else if (numeric && spec.min === 0 && spec.max === 1) {
+        const shownValue = draft === '' ? (props.placeholder ?? '1') : draft;
+        control = (_jsxs("div", { className: "dsd-range", "data-invalid": invalid, children: [_jsx("input", { id: id, type: "range", min: 0, max: 1, step: 0.05, disabled: props.disabled, value: Number.parseFloat(shownValue) || 0, style: {
+                        background: `linear-gradient(to right, var(--a) ${String((Number.parseFloat(shownValue) || 0) * 100)}%, var(--l) ${String((Number.parseFloat(shownValue) || 0) * 100)}%)`,
+                    }, onChange: (event) => {
+                        change(roundStep(Number.parseFloat(event.target.value)));
+                    } }), _jsx("output", { htmlFor: id, children: shownValue })] }));
+    }
     else if (spec.kind === 'boolean') {
         control = (_jsx("input", { ...common, className: "dsd-switch", type: "checkbox", role: "switch", checked: draft === 'true', onChange: (event) => {
                 change(event.target.checked ? 'true' : 'false');

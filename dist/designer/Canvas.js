@@ -1,6 +1,7 @@
-import { jsx as _jsx, jsxs as _jsxs, Fragment as _Fragment } from "react/jsx-runtime";
+import { jsx as _jsx, Fragment as _Fragment, jsxs as _jsxs } from "react/jsx-runtime";
 import { useDraggable, useDroppable } from '@dnd-kit/core';
 import { useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState, } from 'react';
+import { BindPopover } from './BindPopover.js';
 import { buildCanvasHtml, FRAME_CSP } from './canvas-html.js';
 import { useDesigner, useEditorState } from './context.js';
 import { FrameEditor } from './FrameEditor.js';
@@ -31,7 +32,19 @@ function MoveHandle(props) {
         id: `canvas-node:${props.id}`,
         data: { kind: 'node', id: props.id },
     });
-    return (_jsx("div", { ref: setNodeRef, className: "dsd-move-handle", style: { left: props.box.x, top: props.box.y }, ...attributes, ...listeners, "aria-label": props.label, children: props.id }));
+    const element = useRef(null);
+    const [anchor, setAnchor] = useState(undefined);
+    const close = useCallback(() => {
+        setAnchor(undefined);
+    }, []);
+    return (_jsxs(_Fragment, { children: [_jsx("div", { ref: (node) => {
+                    element.current = node;
+                    setNodeRef(node);
+                }, className: "dsd-move-handle", style: { left: props.box.x, top: props.box.y }, ...attributes, ...listeners, "aria-label": props.label, "data-bindable": props.bindable ? 'true' : undefined, onClick: () => {
+                    if (props.bindable && element.current !== null) {
+                        setAnchor(element.current.getBoundingClientRect());
+                    }
+                }, children: props.id }), anchor === undefined ? null : (_jsx(BindPopover, { nodeId: props.id, anchor: anchor, onClose: close }))] }));
 }
 function frameOf(node, box, pxPerMm) {
     const raw = node['frame'];
@@ -153,7 +166,7 @@ export function Canvas() {
         const frame = host.ownerDocument.createElement('iframe');
         frame.setAttribute('sandbox', 'allow-same-origin');
         frame.setAttribute('csp', FRAME_CSP);
-        frame.title = messages.canvas;
+        frame.setAttribute('aria-label', messages.canvas);
         frame.tabIndex = -1;
         frame.style.width = `${String(DEFAULT_PAGE_WIDTH)}px`;
         const onLoad = () => {
@@ -494,5 +507,5 @@ export function Canvas() {
                                             : frameEditor, frameEditor === undefined &&
                                             only !== undefined &&
                                             firstBox !== undefined &&
-                                            !ctx.readOnly ? (_jsx(MoveHandle, { id: only, box: firstBox, label: messages.dragHandle })) : null, drop?.ok === true ? (_jsx("div", { className: "dsd-indicator", "data-testid": "drop-indicator", style: boxStyle(drop.indicator) })) : null] })] }) })] })] }));
+                                            !ctx.readOnly ? (_jsx(MoveHandle, { id: only, box: firstBox, label: messages.dragHandle, bindable: onlyEntry?.type === 'text' })) : null, drop?.ok === true ? (_jsx("div", { className: "dsd-indicator", "data-testid": "drop-indicator", style: boxStyle(drop.indicator) })) : null] })] }) })] })] }));
 }

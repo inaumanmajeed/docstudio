@@ -111,6 +111,8 @@ export interface TableMessages {
 }
 export interface LibraryMessages {
     readonly pinsTitle: string;
+    readonly components: string;
+    readonly newVersionOf: string;
     readonly statusCurrent: string;
     readonly statusNewer: string;
     readonly statusUnknown: string;
@@ -125,10 +127,6 @@ export interface LibraryMessages {
     readonly problemsAfter: string;
     readonly newProblems: string;
     readonly resolvedProblems: string;
-    readonly usedBy: string;
-    readonly noDependents: string;
-    readonly direct: string;
-    readonly through: string;
     readonly majorWarning: string;
     readonly noPins: string;
     readonly applied: string;
@@ -145,9 +143,6 @@ export interface LibraryMessages {
     readonly dependencies: string;
     readonly none: string;
     readonly versions: string;
-    readonly view: string;
-    readonly closeView: string;
-    readonly readOnlyJson: string;
     readonly publishedAs: string;
     readonly cannotPublish: string;
     readonly notesLabel: string;
@@ -204,6 +199,21 @@ export interface ContentMessages {
     readonly addEmptyText: string;
     readonly repeaterRows: string;
 }
+export interface ActionMessages {
+    readonly group: string;
+    readonly view: string;
+    readonly print: string;
+    readonly submit: string;
+    readonly previewTitle: string;
+    readonly close: string;
+    readonly cannotRender: string;
+    readonly warnings: string;
+    readonly printed: string;
+    readonly printFailed: string;
+    readonly submitted: string;
+    readonly submitFailed: string;
+    readonly submitting: string;
+}
 export interface UiMessages {
     readonly togglePanelStart: string;
     readonly togglePanelEnd: string;
@@ -240,6 +250,7 @@ export interface Messages {
     readonly content: ContentMessages;
     readonly migration: MigrationMessages;
     readonly library: LibraryMessages;
+    readonly actions: ActionMessages;
     readonly table: TableMessages;
     readonly expression: ExpressionMessages;
     readonly undo: string;
@@ -284,6 +295,9 @@ export interface Messages {
     readonly invalidJson: string;
     readonly applied: string;
     readonly dragHandle: string;
+    readonly bindValue: string;
+    readonly noBindablePaths: string;
+    readonly noTheme: string;
     readonly data: string;
     readonly sampleData: string;
     readonly schemaSupplied: string;

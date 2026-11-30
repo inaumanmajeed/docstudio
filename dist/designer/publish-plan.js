@@ -30,7 +30,7 @@ function reachesName(library, start, target) {
 }
 export function planPublish(input) {
     if (!COMPONENT_NAME.test(input.name))
-        return refuse('the component name is not valid');
+        return refuse('the component name is not valid: use letters, digits, underscore or hyphen, start with a letter and use at most 64 characters');
     if (input.notes.length > MAX_NOTES)
         return refuse('the notes are too long');
     const checked = validateTemplate(input.template, {
