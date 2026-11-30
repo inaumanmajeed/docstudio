@@ -29,9 +29,9 @@ The product is published as a single npm package, `docstudio`, with internal mod
 | `docstudio/core`     | Template schema, validation, migrations, configuration, binding, expressions, compilation |
 | `docstudio/render`   | Resolved tree to HTML and CSS                                                             |
 | `docstudio/designer` | React visual editor                                                                       |
-| `docstudio/pdf`      | Browser-safe PDF client surface                                                           |
+| `docstudio/pdf`      | Browser-safe PDF client and browser printing (`printHtml`)                                |
 | `docstudio/server`   | Node-only PDF service built on Playwright and Chromium                                    |
-| `docstudio`          | Lightweight root entry: core and render                                                   |
+| `docstudio`          | Lightweight root entry: core, render and `renderDocument`                                 |
 
 ## Install
 
@@ -62,6 +62,25 @@ if (compiled.tree === undefined) throw new Error(JSON.stringify(compiled.diagnos
 const { html } = render(compiled.tree, { target: 'screen' });
 ```
 
+In one call, with the compile step included:
+
+```ts
+import { renderDocument } from 'docstudio';
+
+const result = renderDocument(template, { name: 'Ada' }, { target: 'print' });
+if (!result.ok) throw new Error(result.diagnostics.map((item) => item.message).join('; '));
+```
+
+Add the designer with built-in View, Print and Submit actions. They work in the browser and need no server:
+
+```tsx
+import { Designer } from 'docstudio/designer';
+
+<Designer onSubmit={({ template, data }) => save(template, data)} />;
+```
+
+To print a rendered document from any browser code, use `printHtml(result.html)` from `docstudio/pdf`.
+
 For PDF output, send the compiled tree to a service built with `createPdfService` from `docstudio/server`, or request it from a browser with `createPdfClient` from `docstudio/pdf`. Register the fonts your template uses with the service.
 
 ## Documentation
@@ -70,7 +89,7 @@ The documentation center (UI architecture, user guide, developer docs and a gene
 
 ## Status
 
-Version 0.1.0 is the first release candidate. The template schema version is 1.0.0. Browser support for the designer is Chromium; Firefox and WebKit are partially tested. See the support policy in the repository.
+Version 0.2.0 adds the built-in designer actions, `renderDocument` and `printHtml`, and removes internal designer exports (see the upgrade guide in the documentation center). The template schema version is 1.0.0. Browser support for the designer is Chromium; Firefox and WebKit are partially tested. See the support policy in the repository.
 
 ## License
 
