@@ -112,12 +112,10 @@
     "docs:api": "tsx scripts/docs/extract-api.ts",
     "docs:screenshots": "tsx scripts/docs/capture-screenshots.ts",
     "docs:check": "vitest run tests/docs/docs-center.test.ts",
-    "medical:setup": "tsx scripts/integration/setup-medical.ts",
-    "medical:dev": "npm --prefix examples/integration/medical-report-studio run dev",
-    "medical:e2e": "npm --prefix examples/integration/medical-report-studio run e2e",
-    "medical:typecheck": "npm --prefix examples/integration/medical-report-studio run typecheck",
     "test:performance": "vitest run --project performance",
-    "release:rehearse": "tsx scripts/release/rehearse.ts"
+    "release:rehearse": "tsx scripts/release/rehearse.ts",
+    "medical:dev": "npm --prefix examples/integration/medical-report-studio run dev",
+    "medical:e2e": "npm --prefix validation/medical-report-studio run e2e"
   },
   "devDependencies": {
     "@dnd-kit/core": "6.3.1",

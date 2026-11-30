@@ -1,6 +1,6 @@
 # Getting started
 
-Install with `npm install docstudio` once version 0.1.0 is published. Until then these steps describe the package as it is built from this repository (`pnpm run medical:setup` packs and installs it into a consumer project).
+Install with `npm install docstudio`. A complete frontend example that consumes the published package is `examples/integration/medical-report-studio`.
 
 ## Compile and render a document
 
