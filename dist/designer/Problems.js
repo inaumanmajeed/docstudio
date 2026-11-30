@@ -16,7 +16,7 @@ export function DiagnosticList(props) {
 export function Problems() {
     const ctx = useDesigner();
     const state = useEditorState(ctx.editor);
-    return (_jsxs("section", { className: "dsd-panel", "aria-label": ctx.messages.problems, children: [_jsx("h2", { children: ctx.messages.problems }), _jsx(DiagnosticList, { diagnostics: [...state.diagnostics, ...ctx.compileDiagnostics, ...ctx.bindingDiagnostics], index: state.index, empty: ctx.messages.noProblems, onSelect: (id) => {
-                    ctx.editor.select([id]);
-                } })] }));
+    return (_jsx("section", { className: "dsd-panel dsd-fill", "aria-label": ctx.messages.problems, children: _jsx(DiagnosticList, { diagnostics: [...state.diagnostics, ...ctx.compileDiagnostics, ...ctx.bindingDiagnostics], index: state.index, empty: ctx.messages.noProblems, onSelect: (id) => {
+                ctx.editor.select([id]);
+            } }) }));
 }

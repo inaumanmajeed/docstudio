@@ -4,6 +4,7 @@ import { listBindingPaths, rootScope } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
 import { createDataContext } from './data-context.js';
 import { previewEnvironment, previewExpression } from './expression-preview.js';
+import { Group } from './ui/primitives.js';
 const MAX_FILE_BYTES = 10_000_000;
 const MAX_LISTED_PATHS = 200;
 const MISSING_SAMPLE = { present: 'text', empty: null, object: { a: 1 } };
@@ -25,7 +26,7 @@ function MissingDataPreview() {
             formatters,
         }),
     }));
-    return (_jsxs("div", { children: [_jsx("h3", { children: ctx.messages.missingData }), _jsx("p", { "data-testid": "missing-policy", children: policy }), _jsx("table", { className: "dsd-table", children: _jsx("tbody", { children: rows.map((row) => (_jsxs("tr", { children: [_jsx("th", { scope: "row", children: row.label }), _jsx("td", { "data-testid": `missing-${row.path}`, children: row.preview.text === '' ? '(empty)' : row.preview.text }), _jsx("td", { children: row.preview.binding }), _jsx("td", { children: row.preview.diagnostics.map((d) => d.code).join(', ') })] }, row.path))) }) })] }));
+    return (_jsxs("div", { children: [_jsx("p", { "data-testid": "missing-policy", children: policy }), _jsx("table", { className: "dsd-table", children: _jsx("tbody", { children: rows.map((row) => (_jsxs("tr", { children: [_jsx("th", { scope: "row", children: row.label }), _jsx("td", { "data-testid": `missing-${row.path}`, children: row.preview.text === '' ? '(empty)' : row.preview.text }), _jsx("td", { children: row.preview.binding }), _jsx("td", { children: row.preview.diagnostics.map((d) => d.code).join(', ') })] }, row.path))) }) })] }));
 }
 export function DataPanel() {
     const ctx = useDesigner();
@@ -76,9 +77,9 @@ export function DataPanel() {
         : data.schemaSource === 'inferred'
             ? messages.schemaInferred
             : messages.schemaNone;
-    return (_jsxs("section", { className: "dsd-panel", "aria-label": messages.data, children: [_jsx("h2", { children: messages.data }), _jsxs("label", { children: [messages.sampleData, _jsx("textarea", { className: "dsd-json", spellCheck: false, dir: "ltr", value: draft, readOnly: ctx.readOnly, "aria-label": messages.sampleData, onChange: (event) => {
+    return (_jsxs("section", { className: "dsd-panel dsd-fill", "aria-label": messages.data, children: [_jsxs(Group, { title: messages.sampleData, defaultOpen: true, children: [_jsx("textarea", { className: "dsd-json", spellCheck: false, dir: "ltr", value: draft, readOnly: ctx.readOnly, "aria-label": messages.sampleData, onChange: (event) => {
                             setDraft(event.target.value);
-                        } })] }), _jsxs("div", { className: "dsd-btnrow", children: [_jsx("button", { type: "button", className: "dsd-btn dsd-primary", disabled: ctx.readOnly || draft === formatted, onClick: apply, children: messages.apply }), _jsxs("label", { className: "dsd-btn", children: [messages.loadFile, _jsx("input", { type: "file", accept: "application/json,.json", hidden: true, disabled: ctx.readOnly, onChange: (event) => {
-                                    load(event.target.files?.[0]);
-                                } })] })] }), problem === undefined ? null : (_jsx("p", { className: "dsd-error", role: "alert", children: problem })), data.diagnostics.length > 0 ? (_jsx("p", { className: "dsd-error", role: "alert", children: data.diagnostics.map((entry) => entry.message).join('; ') })) : null, _jsx("p", { "data-testid": "schema-source", children: sourceLabel }), _jsx("h3", { children: messages.bindingPaths }), _jsx("ul", { className: "dsd-paths", "aria-label": messages.bindingPaths, children: paths.map((entry) => (_jsxs("li", { children: [_jsx("code", { children: entry.path }), _jsx("span", { className: "dsd-muted", children: entry.type })] }, entry.path))) }), _jsx(MissingDataPreview, {})] }));
+                        } }), _jsxs("div", { className: "dsd-btnrow", children: [_jsx("button", { type: "button", className: "dsd-btn dsd-primary", disabled: ctx.readOnly || draft === formatted, onClick: apply, children: messages.apply }), _jsxs("label", { className: "dsd-btn", children: [messages.loadFile, _jsx("input", { type: "file", accept: "application/json,.json", hidden: true, disabled: ctx.readOnly, onChange: (event) => {
+                                            load(event.target.files?.[0]);
+                                        } })] })] }), problem === undefined ? null : (_jsx("p", { className: "dsd-error", role: "alert", children: problem })), data.diagnostics.length > 0 ? (_jsx("p", { className: "dsd-error", role: "alert", children: data.diagnostics.map((entry) => entry.message).join('; ') })) : null] }), _jsxs(Group, { title: messages.bindingPaths, defaultOpen: false, children: [_jsx("p", { "data-testid": "schema-source", children: sourceLabel }), _jsx("ul", { className: "dsd-paths", "aria-label": messages.bindingPaths, children: paths.map((entry) => (_jsxs("li", { children: [_jsx("code", { children: entry.path }), _jsx("span", { className: "dsd-muted", children: entry.type })] }, entry.path))) })] }), _jsx(Group, { title: messages.missingData, defaultOpen: false, children: _jsx(MissingDataPreview, {}) })] }));
 }

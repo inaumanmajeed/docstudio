@@ -1,6 +1,6 @@
 {
   "name": "docstudio",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A declarative visual document composition and rendering engine",
   "license": "MIT",
   "author": "Nauman Majeed",

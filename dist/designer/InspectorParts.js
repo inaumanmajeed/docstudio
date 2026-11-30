@@ -11,25 +11,24 @@ export function valueAt(root, path) {
     }
     return current;
 }
-const CLOSED_BY_DEFAULT = ['border', 'spacing', 'advanced'];
 export function Section(props) {
     return (_jsx(Group, { title: props.title, open: props.open(props.id), onToggle: () => {
             props.toggle(props.id);
         }, children: props.children }));
 }
 export function useSections() {
-    const [closed, setClosed] = useState(new Set(CLOSED_BY_DEFAULT));
+    const [intent, setIntent] = useState(new Map());
+    const rendered = [];
+    const isOpen = (key) => intent.get(key) ?? rendered[0] === key;
     return {
-        open: (key) => !closed.has(key),
+        open: (key) => {
+            if (!rendered.includes(key))
+                rendered.push(key);
+            return isOpen(key);
+        },
         toggle: (key) => {
-            setClosed((previous) => {
-                const next = new Set(previous);
-                if (next.has(key))
-                    next.delete(key);
-                else
-                    next.add(key);
-                return next;
-            });
+            const next = !isOpen(key);
+            setIntent((previous) => new Map(previous).set(key, next));
         },
     };
 }

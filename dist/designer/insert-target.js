@@ -8,3 +8,9 @@ export function insertTarget(index, selectedId) {
     }
     return { container: entry.container, index: entry.index + 1 };
 }
+export function resolveInsertTarget(index, selection, region) {
+    if (region !== undefined && selection.length === 0) {
+        return { container: { kind: region }, index: undefined };
+    }
+    return insertTarget(index, selection[0]);
+}

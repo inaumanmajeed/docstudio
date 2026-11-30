@@ -22,4 +22,17 @@ export declare const PREVIEW_INSTANCE = "preview";
 export declare const PREVIEW_NAME = "previewComponent";
 export declare const PREVIEW_VERSION = "1.0.0";
 export declare function buildCanvasHtml(input: CanvasInput): CanvasOutput;
+export interface DocumentOutput {
+    readonly ok: boolean;
+    readonly html: string;
+    readonly diagnostics: readonly Diagnostic[];
+}
+export interface DocumentOutputOptions {
+    readonly registry: Registry;
+    readonly limits: Limits;
+    readonly formatters?: FormatterRegistry;
+    readonly components?: ComponentStore;
+    readonly migrations?: MigrationRegistry;
+}
+export declare function buildDocumentOutput(template: JsonValue, data: JsonValue, options: DocumentOutputOptions): DocumentOutput;
 export declare const FRAME_CSP = "default-src 'none'; style-src 'unsafe-inline'; img-src data: https:; font-src data:";

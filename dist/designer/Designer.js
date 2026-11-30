@@ -25,9 +25,12 @@ import { Problems } from './Problems.js';
 import { END_LIMITS, NARROW_QUERY, START_LIMITS, fitPanels, maxFor, panelDefaults, } from './panel-layout.js';
 import { Splitter } from './Splitter.js';
 import { visibleColumns } from './table-map.js';
+import { ActionBar } from './ActionBar.js';
 import { Toolbox } from './Toolbox.js';
+import { TooltipLayer } from './TooltipLayer.js';
 const EMPTY_TEMPLATE = { schemaVersion: '1.0.0', body: [] };
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+const NO_THEMES = [];
 const DEFAULT_PREVIEW_ROWS = 50;
 const NO_DESCRIPTORS = [];
 function dragSource(data) {
@@ -132,6 +135,19 @@ export function Designer(props) {
     const onChange = props.onChange;
     const onSampleDataChange = props.onSampleDataChange;
     const incomingSample = props.sampleData;
+    useEffect(() => {
+        if (!dragging)
+            return;
+        const release = (event) => {
+            if (event.buttons !== 0)
+                return;
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
+        };
+        document.addEventListener('pointermove', release, true);
+        return () => {
+            document.removeEventListener('pointermove', release, true);
+        };
+    }, [dragging]);
     useEffect(() => {
         setSampleDataState(incomingSample);
     }, [incomingSample]);
@@ -368,6 +384,7 @@ export function Designer(props) {
         canvasData: capped.data,
         truncations: capped.truncations,
         previewRows,
+        themes: props.themes ?? NO_THEMES,
         bindingDiagnostics,
         formatterDescriptors: props.formatterDescriptors ?? NO_DESCRIPTORS,
         readOnly,
@@ -495,7 +512,7 @@ export function Designer(props) {
                                             { value: 'screen', label: ui.viewScreen, icon: 'monitor', tip: ui.tipScreen },
                                             { value: 'print', label: ui.viewPrint, icon: 'print', tip: ui.tipPrint },
                                             { value: 'pdf', label: ui.viewPdf, icon: 'pdf', tip: ui.tipPdf },
-                                        ], onChange: setTarget }), _jsx("span", { className: "dsd-spacer" }), _jsx("span", { className: "dsd-status", "data-state": state.dirty ? 'unsaved' : 'saved', "aria-label": state.dirty ? 'unsaved changes' : undefined, children: state.dirty ? ui.unsaved : ui.saved }), _jsx(IconButton, { icon: "panelRight", label: ui.togglePanelEnd, pressed: endOpen, onClick: () => {
+                                        ], onChange: setTarget }), _jsx("span", { className: "dsd-spacer" }), _jsx(ActionBar, { ...(props.actions === undefined ? {} : { actions: props.actions }), ...(props.onView === undefined ? {} : { onView: props.onView }), ...(props.onPrint === undefined ? {} : { onPrint: props.onPrint }), ...(props.onSubmit === undefined ? {} : { onSubmit: props.onSubmit }) }), _jsx("span", { className: "dsd-status", "data-state": state.dirty ? 'unsaved' : 'saved', "aria-label": state.dirty ? 'unsaved changes' : undefined, children: state.dirty ? ui.unsaved : ui.saved }), _jsx(IconButton, { icon: "panelRight", label: ui.togglePanelEnd, pressed: endOpen, onClick: () => {
                                             if (!endOpen && isNarrow())
                                                 setStartOpen(false);
                                             setEndOpen((value) => !value);
@@ -517,9 +534,9 @@ export function Designer(props) {
                                             setEndWidth(value);
                                         } }), _jsxs("div", { className: "dsd-side dsd-right", children: [_jsx("div", { className: "dsd-tabs", role: "tablist", children: tabs.map((item) => (_jsx("button", { type: "button", role: "tab", className: "dsd-tab", "aria-selected": tab === item.id, onClick: () => {
                                                         setTab(item.id);
-                                                    }, children: item.label }, item.id))) }), tab === 'inspector' ? _jsx(Inspector, {}) : null, tab === 'data' ? _jsx(DataPanel, {}) : null, tab === 'library' ? (_jsx(LibraryPanel, { onPublish: props.onPublish, onOpenVersion: props.onOpenVersion })) : null, tab === 'json' ? _jsx(JsonView, {}) : null, tab === 'problems' ? _jsx(Problems, {}) : null] })] }), _jsx(DragOverlay, { dropAnimation: null, children: activeSource === undefined ? null : (_jsxs("div", { className: "dsd-ghost", "data-testid": "drag-ghost", children: [_jsx(Icon, { name: typeIcon(activeSource.kind === 'tool'
+                                                    }, children: item.label }, item.id))) }), tab === 'inspector' ? _jsx(Inspector, {}) : null, tab === 'data' ? _jsx(DataPanel, {}) : null, tab === 'library' ? _jsx(LibraryPanel, { onPublish: props.onPublish }) : null, tab === 'json' ? _jsx(JsonView, {}) : null, tab === 'problems' ? _jsx(Problems, {}) : null] })] }), _jsx(DragOverlay, { dropAnimation: null, children: activeSource === undefined ? null : (_jsxs("div", { className: "dsd-ghost", "data-testid": "drag-ghost", children: [_jsx(Icon, { name: typeIcon(activeSource.kind === 'tool'
                                                 ? activeSource.type
                                                 : (state.index.entries.get(activeSource.id)?.type ?? 'component')), size: 16 }), _jsx("span", { children: activeSource.kind === 'tool'
                                                 ? typeLabel(messages, activeSource.type)
-                                                : `${typeLabel(messages, state.index.entries.get(activeSource.id)?.type ?? '')} ${activeSource.id}` })] })) })] }), _jsx("div", { className: "dsd-live", role: "status", "aria-live": "polite", children: announcement })] })] }));
+                                                : `${typeLabel(messages, state.index.entries.get(activeSource.id)?.type ?? '')} ${activeSource.id}` })] })) })] }), _jsx(TooltipLayer, {}), _jsx("div", { className: "dsd-live", role: "status", "aria-live": "polite", children: announcement })] })] }));
 }

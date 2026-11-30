@@ -1,5 +1,6 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useDraggable, useDroppable } from '@dnd-kit/core';
+import { useId, useState } from 'react';
 import { useDesigner, useEditorState } from './context.js';
 import { declaredSlots } from './component-info.js';
 import { scopeFor } from './data-context.js';
@@ -8,6 +9,7 @@ import { previewExpression } from './expression-preview.js';
 import { isJsonObject } from './model.js';
 import { typeLabel } from './messages.js';
 import { Icon, typeIcon } from './ui/icons.js';
+import { Group } from './ui/primitives.js';
 function layerList(list, depth, slotsOf = () => []) {
     if (!Array.isArray(list) || depth > 64)
         return [];
@@ -212,19 +214,29 @@ function LayerRow(props) {
                             props.toggleHidden(node.id);
                         }, children: _jsx(Icon, { name: hidden ? 'eyeOff' : 'eye', size: 14 }) })) : null, count > 0 ? _jsx("span", { className: "dsd-badge", children: count }) : null] }), node.children.length > 0 ? (_jsx("ul", { role: "group", className: "dsd-tree", children: node.children.map((child) => (_jsx(LayerRow, { node: child, pointers: props.pointers, hidden: props.hidden, toggleHidden: props.toggleHidden }, child.id))) })) : null] }));
 }
-function RegionHeading(props) {
+function RegionSection(props) {
     const ctx = useDesigner();
     const id = `region:${props.region}`;
     const droppable = useDroppable({
         id: `row:${id}`,
         data: { kind: 'region', zone: props.region, layerId: id },
     });
+    const [open, setOpen] = useState(props.region === 'body');
+    const bodyId = useId();
     const active = ctx.targetRegion === props.region;
     const over = ctx.layerDrop?.id === id;
-    return (_jsx("h3", { className: "dsd-region", children: _jsx("button", { type: "button", ref: droppable.setNodeRef, className: `dsd-btn dsd-regionbtn${over ? ' dsd-drop-inside' : ''}`, "aria-pressed": active, title: `${ctx.messages.ui.addTo}: ${props.label}`, disabled: ctx.readOnly, onClick: () => {
-                ctx.editor.select([]);
-                ctx.setTargetRegion(active ? undefined : props.region);
-            }, children: props.label }) }));
+    return (_jsxs("div", { className: "dsd-group dsd-region-group", "data-open": open, children: [_jsxs("button", { type: "button", ref: droppable.setNodeRef, className: `dsd-group-head dsd-region-head${over ? ' dsd-drop-inside' : ''}`, "aria-expanded": open, "aria-controls": bodyId, "aria-pressed": active, title: `${ctx.messages.ui.addTo}: ${props.label}`, disabled: ctx.readOnly, onClick: () => {
+                    ctx.editor.select([]);
+                    if (open) {
+                        setOpen(false);
+                        if (active)
+                            ctx.setTargetRegion(undefined);
+                    }
+                    else {
+                        setOpen(true);
+                        ctx.setTargetRegion(props.region);
+                    }
+                }, children: [_jsx(Icon, { name: open ? 'chevronDown' : 'chevronRight', size: 14 }), _jsx("span", { children: props.label })] }), _jsx("div", { id: bodyId, className: "dsd-group-body", hidden: !open, children: props.children })] }));
 }
 export function Layers(props) {
     const ctx = useDesigner();
@@ -238,5 +250,5 @@ export function Layers(props) {
         body: ctx.messages.body,
         footer: ctx.messages.footer,
     };
-    return (_jsxs("section", { className: "dsd-panel dsd-layers", "aria-label": ctx.messages.layers, children: [_jsx("h2", { children: ctx.messages.layers }), groups.map((group) => (_jsxs("div", { children: [_jsx(RegionHeading, { region: group.key, label: labels[group.key] }), _jsx("ul", { role: "tree", className: "dsd-tree", "aria-label": labels[group.key], children: group.nodes.map((node) => (_jsx(LayerRow, { node: node, pointers: pointers, hidden: props.hidden, toggleHidden: props.toggleHidden }, node.id))) })] }, group.key)))] }));
+    return (_jsx("section", { className: "dsd-panel dsd-layers", "aria-label": ctx.messages.layers, children: _jsx(Group, { title: ctx.messages.layers, defaultOpen: false, children: groups.map((group) => (_jsx(RegionSection, { region: group.key, label: labels[group.key], children: _jsx("ul", { role: "tree", className: "dsd-tree", "aria-label": labels[group.key], children: group.nodes.map((node) => (_jsx(LayerRow, { node: node, pointers: pointers, hidden: props.hidden, toggleHidden: props.toggleHidden }, node.id))) }) }, group.key))) }) }));
 }

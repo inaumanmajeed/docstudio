@@ -1,7 +1,7 @@
 import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import { useDraggable } from '@dnd-kit/core';
 import { useDesigner, useEditorState } from './context.js';
-import { insertTarget } from './insert-target.js';
+import { resolveInsertTarget } from './insert-target.js';
 import { typeLabel } from './messages.js';
 import { Icon, typeIcon } from './ui/icons.js';
 import { Group } from './ui/primitives.js';
@@ -15,9 +15,7 @@ function ToolItem(props) {
     });
     const label = typeLabel(ctx.messages, props.type);
     const insert = () => {
-        const where = ctx.targetRegion !== undefined && state.selection.length === 0
-            ? { container: { kind: ctx.targetRegion }, index: undefined }
-            : insertTarget(state.index, state.selection[0]);
+        const where = resolveInsertTarget(state.index, state.selection, ctx.targetRegion);
         const result = ctx.editor.execute({
             kind: 'insertType',
             container: where.container,
@@ -51,5 +49,5 @@ export function Toolbox() {
             items: types.filter((type) => !CONTENT.has(type) && !LAYOUT.has(type) && !DATA.has(type)),
         },
     ].filter((category) => category.items.length > 0);
-    return (_jsxs("section", { className: "dsd-panel dsd-toolbox", "aria-label": ctx.messages.toolbox, children: [_jsx("h2", { children: ctx.messages.toolbox }), categories.map((category) => (_jsx(Group, { title: category.label, children: _jsx("div", { className: "dsd-tools", children: category.items.map((type) => (_jsx(ToolItem, { type: type }, type))) }) }, category.label)))] }));
+    return (_jsx("section", { className: "dsd-panel dsd-toolbox", "aria-label": ctx.messages.toolbox, children: _jsx(Group, { title: ctx.messages.toolbox, defaultOpen: true, children: categories.map((category) => (_jsx(Group, { title: category.label, children: _jsx("div", { className: "dsd-tools", children: category.items.map((type) => (_jsx(ToolItem, { type: type }, type))) }) }, category.label))) }) }));
 }

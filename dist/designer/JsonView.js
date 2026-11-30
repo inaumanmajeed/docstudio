@@ -32,6 +32,7 @@ export function JsonView() {
         const checked = validateTemplate(parsed.value, {
             registry: ctx.registry,
             limits: editor.limits,
+            ...(ctx.mode === 'component' ? { allowProps: true, allowSlots: true } : {}),
             ...(ctx.formatters === undefined ? {} : { formatters: ctx.formatters }),
         });
         if (!checked.valid) {
@@ -45,7 +46,7 @@ export function JsonView() {
         if (result.ok)
             ctx.announce(messages.applied);
     };
-    return (_jsxs("section", { className: "dsd-panel", "aria-label": messages.json, children: [_jsx("h2", { children: messages.json }), _jsx("textarea", { className: "dsd-json", spellCheck: false, dir: "ltr", value: draft, readOnly: ctx.readOnly, "aria-label": messages.json, onChange: (event) => {
+    return (_jsxs("section", { className: "dsd-panel dsd-fill", "aria-label": messages.json, children: [_jsx("textarea", { className: "dsd-json", spellCheck: false, dir: "ltr", value: draft, readOnly: ctx.readOnly, "aria-label": messages.json, onChange: (event) => {
                     setDraft(event.target.value);
                 } }), _jsxs("div", { className: "dsd-btnrow", children: [_jsx("button", { type: "button", className: "dsd-btn dsd-primary", disabled: ctx.readOnly || draft === formatted, onClick: apply, children: messages.apply }), _jsx("button", { type: "button", className: "dsd-btn", disabled: draft === formatted, onClick: () => {
                             setDraft(formatted);

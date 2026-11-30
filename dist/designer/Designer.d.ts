@@ -8,7 +8,8 @@ import { type Editor } from './editor.js';
 import { type NodeDefaults } from './factory.js';
 import { type Messages } from './messages.js';
 import type { Patch } from './json-patch.js';
-export interface DesignerProps {
+import type { ActionHandlers } from './actions.js';
+export interface DesignerProps extends ActionHandlers {
     readonly editor?: Editor;
     readonly defaultTemplate?: unknown;
     readonly onChange?: (template: JsonValue, patch: Patch) => void;
@@ -17,6 +18,7 @@ export interface DesignerProps {
     readonly onSampleDataChange?: (data: unknown) => void;
     readonly formatterDescriptors?: readonly FormatterDescriptor[];
     readonly previewRows?: number;
+    readonly themes?: readonly string[];
     readonly registry?: Registry;
     readonly formatters?: FormatterRegistry;
     readonly factories?: NodeDefaults;
@@ -33,6 +35,5 @@ export interface DesignerProps {
     readonly sampleProps?: JsonValue;
     readonly migration?: MigrationOutcome;
     readonly onPublish?: (published: PublishedComponent) => void;
-    readonly onOpenVersion?: (published: PublishedComponent) => void;
 }
 export declare function Designer(props: DesignerProps): React.JSX.Element;
