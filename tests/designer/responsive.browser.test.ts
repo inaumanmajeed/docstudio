@@ -380,35 +380,29 @@ describe('view targets', () => {
 });
 
 describe('independent scrolling', () => {
-  it('scrolls the toolbox and layers separately and keeps the inspector independent', async () => {
+  it('scrolls the left panel and keeps the inspector independent', async () => {
     const page = await open(1400, 500);
     try {
       const scrollers = await page.evaluate(() => {
-        const toolbox = document.querySelector('.dsd-toolbox');
-        const layers = document.querySelector('.dsd-layers');
         const left = document.querySelector('.dsd-side:not(.dsd-right)');
         const right = document.querySelector('.dsd-right');
-        if (toolbox === null || layers === null || left === null || right === null) {
-          throw new Error('missing');
-        }
+        if (left === null || right === null) throw new Error('missing');
         return {
-          toolbox: getComputedStyle(toolbox).overflowY,
-          layers: getComputedStyle(layers).overflowY,
           left: getComputedStyle(left).overflowY,
           right: getComputedStyle(right).overflowY,
         };
       });
-      expect(scrollers).toEqual({ toolbox: 'auto', layers: 'auto', left: 'hidden', right: 'auto' });
+      expect(scrollers).toEqual({ left: 'auto', right: 'auto' });
       const moved = await page.evaluate(() => {
-        const toolbox = document.querySelector('.dsd-toolbox');
-        const layers = document.querySelector('.dsd-layers');
-        if (toolbox === null || layers === null) throw new Error('missing');
-        const before = layers.scrollTop;
-        toolbox.scrollTop = 80;
-        return { toolbox: toolbox.scrollTop, layersChanged: layers.scrollTop !== before };
+        const left = document.querySelector('.dsd-side:not(.dsd-right)');
+        const right = document.querySelector('.dsd-right');
+        if (left === null || right === null) throw new Error('missing');
+        const before = right.scrollTop;
+        left.scrollTop = 80;
+        return { left: left.scrollTop, rightChanged: right.scrollTop !== before };
       });
-      expect(moved.toolbox).toBeGreaterThan(0);
-      expect(moved.layersChanged).toBe(false);
+      expect(moved.left).toBeGreaterThan(0);
+      expect(moved.rightChanged).toBe(false);
     } finally {
       await page.close();
     }

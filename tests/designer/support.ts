@@ -49,6 +49,8 @@ export interface OpenOptions {
   readonly touch?: boolean;
   readonly catalog?: readonly unknown[];
   readonly viewport?: { readonly width: number; readonly height: number };
+  readonly collapsedAccordions?: boolean;
+  readonly themes?: readonly string[];
 }
 
 export async function openDesigner(browser: Browser, options: OpenOptions): Promise<Page> {
@@ -73,6 +75,7 @@ export async function openDesigner(browser: Browser, options: OpenOptions): Prom
     ...(options.readOnly === true ? { readOnly: true } : {}),
     ...(options.initialFit === undefined ? {} : { initialFit: options.initialFit }),
     ...(options.catalog === undefined ? {} : { catalog: options.catalog }),
+    ...(options.themes === undefined ? {} : { themes: options.themes }),
   }).replaceAll('<', '\\u003c');
   const bundle = await bundleHarness();
   await page.setContent(
@@ -83,6 +86,11 @@ export async function openDesigner(browser: Browser, options: OpenOptions): Prom
     const frame = document.querySelector('iframe');
     return frame?.contentDocument?.readyState === 'complete' && frame.srcdoc.length > 0;
   });
+  if (options.collapsedAccordions !== true) {
+    await page.addStyleTag({
+      content: '.dsd-root .dsd-group-body[hidden]{display:block!important}',
+    });
+  }
   return page;
 }
 

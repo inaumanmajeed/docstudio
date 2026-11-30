@@ -1,16 +1,16 @@
 # Toolbox
 
-The toolbox is the list of components you can insert. It is the top part of the left panel and is grouped in three accordions that can be collapsed.
+The toolbox is the list of components you can insert. It is the top part of the left panel. The Toolbox itself and its three categories are accordions that can be collapsed.
 
 ## Categories
 
 ![The left panel with the toolbox categories and the layers tree](asset:ui-left-panel.png)
 
-| Category | Components                                                 |
-| -------- | ---------------------------------------------------------- |
-| Content  | Barcode, Divider, Image, Page number, QR code, Shape, Text |
-| Layout   | Fixed region, Grid, Row, Section, Stack                    |
-| Data     | Repeater, Table                                            |
+| Category | Components                                               |
+| -------- | -------------------------------------------------------- |
+| Content  | Barcode, Divider, Image, Pg number, QR code, Shape, Text |
+| Layout   | Fixed region, Grid, Row, Section, Stack                  |
+| Data     | Repeater, Table                                          |
 
 Every component is described in [Toolbox component reference](article:ui-components).
 

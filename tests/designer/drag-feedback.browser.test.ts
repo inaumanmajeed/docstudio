@@ -161,20 +161,17 @@ describe('inspector accordions', () => {
         ]),
       );
       const style = page.getByRole('button', { name: 'Appearance', exact: true });
-      await expect(style.getAttribute('aria-expanded')).resolves.toBe('true');
-      await style.click();
       await expect(style.getAttribute('aria-expanded')).resolves.toBe('false');
-      await expect(
-        page.locator('.dsd-group[data-open="false"] .dsd-group-body').first().isHidden(),
-      ).resolves.toBe(true);
+      await style.click();
+      await expect(style.getAttribute('aria-expanded')).resolves.toBe('true');
       await page.locator('[data-tool="divider"]').click();
       await expect(
         page.getByRole('button', { name: 'Appearance', exact: true }).getAttribute('aria-expanded'),
-      ).resolves.toBe('false');
+      ).resolves.toBe('true');
       await page.getByRole('button', { name: 'Appearance', exact: true }).click();
       await expect(
         page.getByRole('button', { name: 'Appearance', exact: true }).getAttribute('aria-expanded'),
-      ).resolves.toBe('true');
+      ).resolves.toBe('false');
     } finally {
       await page.close();
     }

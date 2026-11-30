@@ -2,6 +2,8 @@
 
 The JSON tab shows the whole template as formatted JSON. It is the most direct way to see exactly what DocStudio will store, and to make changes the inspector does not offer, such as a custom page size.
 
+The text area fills the full height of the panel.
+
 ## Reading
 
 The text always reflects the current template. Every edit made elsewhere updates it. The structure follows the [template schema](article:ref-template).

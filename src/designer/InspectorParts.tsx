@@ -15,7 +15,6 @@ export function valueAt(
   return current;
 }
 
-const CLOSED_BY_DEFAULT = ['border', 'spacing', 'advanced'];
 export interface PanelProps {
   readonly open: (key: string) => boolean;
   readonly toggle: (key: string) => void;
@@ -42,16 +41,17 @@ export function Section(
 }
 
 export function useSections(): PanelProps {
-  const [closed, setClosed] = useState<ReadonlySet<string>>(new Set(CLOSED_BY_DEFAULT));
+  const [intent, setIntent] = useState<ReadonlyMap<string, boolean>>(new Map());
+  const rendered: string[] = [];
+  const isOpen = (key: string): boolean => intent.get(key) ?? rendered[0] === key;
   return {
-    open: (key) => !closed.has(key),
+    open: (key) => {
+      if (!rendered.includes(key)) rendered.push(key);
+      return isOpen(key);
+    },
     toggle: (key) => {
-      setClosed((previous) => {
-        const next = new Set(previous);
-        if (next.has(key)) next.delete(key);
-        else next.add(key);
-        return next;
-      });
+      const next = !isOpen(key);
+      setIntent((previous) => new Map(previous).set(key, next));
     },
   };
 }

@@ -19,7 +19,7 @@ import { Designer, createEditor } from 'docstudio/designer';
 
 ## Props that matter
 
-`defaultTemplate` or `editor`, `sampleData`, `registry`, `formatters`, `dataSchema`, `onChange`, `onSampleDataChange`, `locks`, `messages`, `direction`, `readOnly`, `initialFit`, `library`, `catalog`, `migrations`, `mode`, `sampleProps`, `onPublish`, `onOpenVersion`. See the `DesignerProps` entry below and [Designer reference](article:ref-designer).
+`defaultTemplate` or `editor`, `sampleData`, `registry`, `formatters`, `dataSchema`, `onChange`, `onSampleDataChange`, `locks`, `messages`, `direction`, `readOnly`, `initialFit`, `themes`, `library`, `catalog`, `migrations`, `mode`, `sampleProps`, `onPublish`. The `themes` prop lists the theme names offered in the Theme dropdown. `mode` only applies when the designer creates its own editor: when you pass `editor`, create it with `createEditor({ component: true })` for component authoring. See the `DesignerProps` entry below and [Designer reference](article:ref-designer).
 
 ## Reference
 

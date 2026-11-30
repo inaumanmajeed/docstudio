@@ -104,6 +104,28 @@ function FieldBase(props: FieldProps): React.JSX.Element {
         onChange={change}
       />
     );
+  } else if (numeric && spec.min === 0 && spec.max === 1) {
+    const shownValue = draft === '' ? (props.placeholder ?? '1') : draft;
+    control = (
+      <div className="dsd-range" data-invalid={invalid}>
+        <input
+          id={id}
+          type="range"
+          min={0}
+          max={1}
+          step={0.05}
+          disabled={props.disabled}
+          value={Number.parseFloat(shownValue) || 0}
+          style={{
+            background: `linear-gradient(to right, var(--a) ${String((Number.parseFloat(shownValue) || 0) * 100)}%, var(--l) ${String((Number.parseFloat(shownValue) || 0) * 100)}%)`,
+          }}
+          onChange={(event) => {
+            change(roundStep(Number.parseFloat(event.target.value)));
+          }}
+        />
+        <output htmlFor={id}>{shownValue}</output>
+      </div>
+    );
   } else if (spec.kind === 'boolean') {
     control = (
       <input

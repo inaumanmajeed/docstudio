@@ -39,6 +39,7 @@ interface Boot {
   readonly readOnly?: boolean;
   readonly initialFit?: 'width' | 'page';
   readonly catalog?: CatalogEntry[];
+  readonly themes?: string[];
 }
 
 declare global {
@@ -46,7 +47,6 @@ declare global {
   var __editor: Editor | undefined;
   var __sampleChanges: unknown[] | undefined;
   var __published: PublishedComponent[] | undefined;
-  var __opened: PublishedComponent[] | undefined;
   var __setNodeValue: ((id: string, key: string, text: string) => boolean) | undefined;
 }
 
@@ -84,7 +84,6 @@ const editor = createEditor({
 globalThis.__editor = editor;
 globalThis.__sampleChanges = [];
 globalThis.__published = [];
-globalThis.__opened = [];
 globalThis.__setNodeValue = (id, key, text) => {
   const parsed: unknown = JSON.parse(text);
   if (!isJsonValue(parsed)) return false;
@@ -112,13 +111,11 @@ createRoot(mountPoint).render(
       globalThis.__sampleChanges?.push(value);
     }}
     {...(boot.catalog === undefined ? {} : { catalog: { entries: () => boot.catalog ?? [] } })}
+    {...(boot.themes === undefined ? {} : { themes: boot.themes })}
     {...(boot.readOnly === true ? { readOnly: true } : {})}
     {...(boot.initialFit === undefined ? {} : { initialFit: boot.initialFit })}
     onPublish={(published) => {
       globalThis.__published?.push(published);
-    }}
-    onOpenVersion={(published) => {
-      globalThis.__opened?.push(published);
     }}
   />,
 );

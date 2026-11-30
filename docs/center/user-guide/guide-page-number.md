@@ -10,7 +10,7 @@ In the **footer** (or header) of multi-page documents.
 
 ## Insert
 
-Click **Footer** in the Layers panel to target it, then click **Page number** in the toolbox.
+Click **Footer** in the Layers panel to target it, then click **Pg number** in the toolbox (the page number component).
 
 ## Configure
 

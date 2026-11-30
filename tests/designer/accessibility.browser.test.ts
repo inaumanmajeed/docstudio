@@ -83,7 +83,7 @@ describe.each(['ltr', 'rtl'] as const)('accessibility with %s chrome', (directio
         return {
           lang: document.documentElement.lang,
           title: document.title,
-          frameTitle: frame?.title ?? '',
+          frameTitle: frame?.getAttribute('aria-label') ?? '',
           unlabeledRegions,
           duplicateIds: ids.filter((id, i) => ids.indexOf(id) !== i),
           hasToolbar: document.querySelector('[role="toolbar"][aria-label]') !== null,

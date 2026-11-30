@@ -6,7 +6,7 @@ When flow content does not fit one page it continues on the next page, in Print 
 
 ## Page numbers
 
-Add a **Page number** to the footer. Use `Page {n} of {total}`. See [Page number](article:guide-page-number).
+Add a **Pg number** (page number) to the footer. Use `Page {n} of {total}`. See [Page number](article:guide-page-number).
 
 ## Header and footer
 

@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import type { JsonObject, JsonValue } from '../core/index.js';
+import { BindPopover } from './BindPopover.js';
 import { buildCanvasHtml, FRAME_CSP } from './canvas-html.js';
 import { useDesigner, useEditorState } from './context.js';
 import { FrameEditor } from './FrameEditor.js';
@@ -65,22 +66,42 @@ function MoveHandle(props: {
   readonly id: string;
   readonly box: Box;
   readonly label: string;
+  readonly bindable: boolean;
 }): React.JSX.Element {
   const { attributes, listeners, setNodeRef } = useDraggable({
     id: `canvas-node:${props.id}`,
     data: { kind: 'node', id: props.id },
   });
+  const element = useRef<HTMLDivElement | null>(null);
+  const [anchor, setAnchor] = useState<DOMRect | undefined>(undefined);
+  const close = useCallback(() => {
+    setAnchor(undefined);
+  }, []);
   return (
-    <div
-      ref={setNodeRef}
-      className="dsd-move-handle"
-      style={{ left: props.box.x, top: props.box.y }}
-      {...attributes}
-      {...listeners}
-      aria-label={props.label}
-    >
-      {props.id}
-    </div>
+    <>
+      <div
+        ref={(node) => {
+          element.current = node;
+          setNodeRef(node);
+        }}
+        className="dsd-move-handle"
+        style={{ left: props.box.x, top: props.box.y }}
+        {...attributes}
+        {...listeners}
+        aria-label={props.label}
+        data-bindable={props.bindable ? 'true' : undefined}
+        onClick={() => {
+          if (props.bindable && element.current !== null) {
+            setAnchor(element.current.getBoundingClientRect());
+          }
+        }}
+      >
+        {props.id}
+      </div>
+      {anchor === undefined ? null : (
+        <BindPopover nodeId={props.id} anchor={anchor} onClose={close} />
+      )}
+    </>
   );
 }
 
@@ -214,7 +235,7 @@ export function Canvas(): React.JSX.Element {
     const frame = host.ownerDocument.createElement('iframe');
     frame.setAttribute('sandbox', 'allow-same-origin');
     frame.setAttribute('csp', FRAME_CSP);
-    frame.title = messages.canvas;
+    frame.setAttribute('aria-label', messages.canvas);
     frame.tabIndex = -1;
     frame.style.width = `${String(DEFAULT_PAGE_WIDTH)}px`;
     const onLoad = (): void => {
@@ -702,7 +723,12 @@ export function Canvas(): React.JSX.Element {
               only !== undefined &&
               firstBox !== undefined &&
               !ctx.readOnly ? (
-                <MoveHandle id={only} box={firstBox} label={messages.dragHandle} />
+                <MoveHandle
+                  id={only}
+                  box={firstBox}
+                  label={messages.dragHandle}
+                  bindable={onlyEntry?.type === 'text'}
+                />
               ) : null}
               {drop?.ok === true ? (
                 <div

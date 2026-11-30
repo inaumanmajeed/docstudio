@@ -19,7 +19,7 @@ With nothing selected, open **Page regions** in the inspector and set **header h
 
 ## Page numbers
 
-Add a **Page number** to the footer with a format such as `Page {n} of {total}`.
+Add a **Pg number** (page number) to the footer with a format such as `Page {n} of {total}`.
 
 ## How it appears
 

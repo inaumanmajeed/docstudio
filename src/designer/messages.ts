@@ -113,6 +113,8 @@ export interface TableMessages {
 
 export interface LibraryMessages {
   readonly pinsTitle: string;
+  readonly components: string;
+  readonly newVersionOf: string;
   readonly statusCurrent: string;
   readonly statusNewer: string;
   readonly statusUnknown: string;
@@ -127,10 +129,6 @@ export interface LibraryMessages {
   readonly problemsAfter: string;
   readonly newProblems: string;
   readonly resolvedProblems: string;
-  readonly usedBy: string;
-  readonly noDependents: string;
-  readonly direct: string;
-  readonly through: string;
   readonly majorWarning: string;
   readonly noPins: string;
   readonly applied: string;
@@ -147,9 +145,6 @@ export interface LibraryMessages {
   readonly dependencies: string;
   readonly none: string;
   readonly versions: string;
-  readonly view: string;
-  readonly closeView: string;
-  readonly readOnlyJson: string;
   readonly publishedAs: string;
   readonly cannotPublish: string;
   readonly notesLabel: string;
@@ -290,6 +285,9 @@ export interface Messages {
   readonly invalidJson: string;
   readonly applied: string;
   readonly dragHandle: string;
+  readonly bindValue: string;
+  readonly noBindablePaths: string;
+  readonly noTheme: string;
   readonly data: string;
   readonly sampleData: string;
   readonly schemaSupplied: string;
@@ -469,6 +467,8 @@ export const DEFAULT_TABLE_MESSAGES: TableMessages = {
 
 export const DEFAULT_LIBRARY_MESSAGES: LibraryMessages = {
   pinsTitle: 'Pinned components',
+  components: 'Components',
+  newVersionOf: 'New version of',
   statusCurrent: 'Up to date',
   statusNewer: 'Newer version available',
   statusUnknown: 'Not in the library',
@@ -483,10 +483,6 @@ export const DEFAULT_LIBRARY_MESSAGES: LibraryMessages = {
   problemsAfter: 'Problems after',
   newProblems: 'New problems',
   resolvedProblems: 'Resolved problems',
-  usedBy: 'Used by',
-  noDependents: 'Nothing uses this version',
-  direct: 'direct',
-  through: 'through',
   majorWarning: 'Dependents of the previous version',
   noPins: 'This document uses no components',
   applied: 'Applied',
@@ -503,9 +499,6 @@ export const DEFAULT_LIBRARY_MESSAGES: LibraryMessages = {
   dependencies: 'Depends on',
   none: 'none',
   versions: 'Versions',
-  view: 'View',
-  closeView: 'Close view',
-  readOnlyJson: 'Published template (read only)',
   publishedAs: 'Published',
   cannotPublish: 'Publishing is only available when editing a component',
   notesLabel: 'Release notes',
@@ -728,6 +721,9 @@ export const DEFAULT_MESSAGES: Messages = {
   invalidJson: 'The JSON is not valid',
   applied: 'Applied',
   dragHandle: 'Drag to reorder',
+  bindValue: 'Bind to a data field',
+  noBindablePaths: 'No data fields. Load sample data in the Data tab.',
+  noTheme: 'No theme',
   data: 'Data',
   sampleData: 'Sample data',
   schemaSupplied: 'Schema supplied by the host',
@@ -752,7 +748,7 @@ export const DEFAULT_MESSAGES: Messages = {
     section: 'Section',
     table: 'Table',
     repeater: 'Repeater',
-    pageNumber: 'Page number',
+    pageNumber: 'Pg number',
     qr: 'QR code',
     barcode: 'Barcode',
   },

@@ -1,4 +1,4 @@
-import { EmptyState } from './ui/primitives.js';
+import { EmptyState, Group } from './ui/primitives.js';
 import { useMemo, useState } from 'react';
 import { useDesigner, useEditorState } from './context.js';
 import { importsOf, planInstance, propNames } from './component-info.js';
@@ -13,7 +13,7 @@ import {
 import { PinsPanel } from './PinsPanel.js';
 import { executePublish, planPublish, type PlanResult } from './publish-plan.js';
 import { findDependents, type Dependent } from './references.js';
-import { libraryEntries } from './upgrade.js';
+import { libraryEntries, pinStatuses } from './upgrade.js';
 import { Select } from './ui/Select.js';
 
 function shortHash(hash: string): string {
@@ -26,9 +26,15 @@ function isBump(value: string): value is Bump {
   return BUMPS.some((bump) => bump === value);
 }
 
+function formatPublished(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? value
+    : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+}
+
 export function LibraryPanel(props: {
   readonly onPublish: ((published: PublishedComponent) => void) | undefined;
-  readonly onOpenVersion: ((published: PublishedComponent) => void) | undefined;
 }): React.JSX.Element {
   const ctx = useDesigner();
   const t = ctx.messages.library;
@@ -42,16 +48,14 @@ export function LibraryPanel(props: {
   const [notes, setNotes] = useState('');
   const [plan, setPlan] = useState<PlanResult | undefined>(undefined);
   const [outcome, setOutcome] = useState<string | undefined>(undefined);
-  const [viewing, setViewing] = useState<PublishedComponent | undefined>(undefined);
-  const [usedBy, setUsedBy] = useState<
-    { readonly ref: string; readonly list: readonly Dependent[] } | undefined
-  >(undefined);
   const summaries = useMemo(() => library?.list() ?? [], [library, revision]);
   const needle = query.trim().toLowerCase();
   const shown = summaries.filter(
     (entry) => needle === '' || entry.name.toLowerCase().includes(needle),
   );
   const canPublish = ctx.mode === 'component' && !ctx.readOnly;
+  const hasPins = library !== undefined && pinStatuses(state.document, library).length > 0;
+
   const dependentsOf = (ref: string): readonly Dependent[] =>
     library === undefined
       ? []
@@ -137,238 +141,194 @@ export function LibraryPanel(props: {
 
   return (
     <section className="dsd-panel" aria-label={t.tab}>
-      <h2>{t.tab}</h2>
-      <label>
-        {t.search}
-        <input
-          type="search"
-          aria-label={t.search}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-          }}
-        />
-      </label>
-      {shown.length === 0 ? <EmptyState icon="component" title={t.empty} /> : null}
-      <ul className="dsd-library" aria-label={t.tab}>
-        {shown.map((entry) => {
-          const versions = sortVersions(entry.versions.map((item) => item.version));
-          const version = chosen[entry.name] ?? latestVersion(entry) ?? '';
-          const info = entry.versions.find((item) => item.version === version);
-          return (
-            <li key={entry.name} data-component={entry.name}>
-              <strong>{entry.name}</strong>
-              <label>
-                {t.version}
-                <Select
-                  label={`${entry.name} ${t.version}`}
-                  value={version}
-                  options={[...versions].reverse().map((item) => ({ value: item, label: item }))}
-                  onChange={(next) => {
-                    setChosen({ ...chosen, [entry.name]: next });
-                  }}
-                />
-              </label>
-              <button
-                type="button"
-                className="dsd-btn"
-                aria-label={`${t.insert} ${entry.name}`}
-                disabled={ctx.readOnly || version === ''}
-                onClick={() => {
-                  insert(entry.name, version);
-                }}
-              >
-                {t.insert}
-              </button>
-              <button
-                type="button"
-                className="dsd-btn"
-                aria-label={`${t.view} ${entry.name} ${version}`}
-                disabled={version === ''}
-                onClick={() => {
-                  const record = library?.get(entry.name, version);
-                  setViewing(record);
-                  if (record !== undefined) props.onOpenVersion?.(record);
-                }}
-              >
-                {t.view}
-              </button>
-              {info === undefined ? null : (
-                <p className="dsd-muted">
-                  {info.notes === '' ? '' : `${info.notes} `}
-                  {`${t.hash} ${shortHash(info.hash)}`}
-                </p>
-              )}
-              <ul aria-label={`${entry.name} ${t.versions}`} className="dsd-versions">
-                {[...entry.versions].reverse().map((item) => (
-                  <li key={item.version} data-version={item.version}>
-                    {`${item.version} ${item.publishedAt}`}{' '}
-                    <button
-                      type="button"
-                      className="dsd-btn"
-                      aria-label={`${t.usedBy} ${entry.name}@${item.version}`}
-                      onClick={() => {
-                        const ref = `${entry.name}@${item.version}`;
-                        setUsedBy({ ref, list: dependentsOf(ref) });
-                      }}
-                    >
-                      {t.usedBy}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          );
-        })}
-      </ul>
-      {usedBy === undefined ? null : (
-        <div role="group" aria-label={`${t.usedBy} ${usedBy.ref}`} data-testid="dependents">
-          <h3>{`${t.usedBy} ${usedBy.ref}`}</h3>
-          {usedBy.list.length === 0 ? <p>{t.noDependents}</p> : null}
-          <ul>
-            {usedBy.list.map((entry) => (
-              <li key={entry.id} data-dependent={entry.id} data-direct={String(entry.direct)}>
-                {entry.direct
-                  ? `${entry.id} (${t.direct})`
-                  : `${entry.id} (${t.through} ${entry.via.join(', ')})`}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <PinsPanel />
-      {viewing === undefined ? null : (
-        <div role="group" aria-label={t.readOnlyJson} data-testid="version-view">
-          <h3>{`${viewing.name}@${viewing.version}`}</h3>
-          <p className="dsd-muted">{`${t.hash} ${viewing.hash}`}</p>
-          <textarea
-            className="dsd-json"
-            readOnly
-            dir="ltr"
-            aria-label={t.readOnlyJson}
-            value={JSON.stringify(viewing.template, null, 2)}
-          />
-          <button
-            type="button"
-            className="dsd-btn"
-            onClick={() => {
-              setViewing(undefined);
-            }}
-          >
-            {t.closeView}
-          </button>
-        </div>
-      )}
-      <div role="group" aria-label={t.publishTitle} data-testid="publish-form">
-        <h3>{t.publishTitle}</h3>
-        {canPublish ? null : <p>{t.cannotPublish}</p>}
+      <Group title={t.components} defaultOpen={!canPublish}>
         <label>
-          {t.publishName}
+          {t.search}
           <input
-            type="text"
-            list="dsd-component-names"
-            aria-label={t.publishName}
-            dir="ltr"
-            value={name}
-            disabled={!canPublish}
-            aria-invalid={name !== '' && !COMPONENT_NAME.test(name)}
+            type="search"
+            aria-label={t.search}
+            value={query}
             onChange={(event) => {
-              setName(event.target.value);
-              setPlan(undefined);
-            }}
-          />
-          <datalist id="dsd-component-names">
-            {summaries.map((entry) => (
-              <option key={entry.name} value={entry.name} />
-            ))}
-          </datalist>
-        </label>
-        <label>
-          {t.bump}
-          <Select
-            label={t.bump}
-            value={bump}
-            disabled={!canPublish}
-            options={[
-              { value: 'major', label: t.major },
-              { value: 'minor', label: t.minor },
-              { value: 'patch', label: t.patch },
-            ]}
-            onChange={(next) => {
-              if (isBump(next)) setBump(next);
-              setPlan(undefined);
+              setQuery(event.target.value);
             }}
           />
         </label>
-        <label>
-          {t.notesLabel}
-          <textarea
-            aria-label={t.notesLabel}
-            value={notes}
-            disabled={!canPublish}
-            onChange={(event) => {
-              setNotes(event.target.value);
-              setPlan(undefined);
-            }}
-          />
-        </label>
-        <button
-          type="button"
-          className="dsd-btn"
-          disabled={!canPublish}
-          onClick={() => {
-            check();
-          }}
-        >
-          {t.check}
-        </button>{' '}
-        <button
-          type="button"
-          className="dsd-btn"
-          disabled={!canPublish || name === ''}
-          onClick={publish}
-        >
-          {t.publishAction}
-        </button>
-        {plan === undefined ? null : plan.ok ? (
-          <dl data-testid="publish-plan">
-            <dt>{t.nextVersion}</dt>
-            <dd data-testid="plan-version">{plan.plan.version}</dd>
-            <dt>{t.previousVersion}</dt>
-            <dd data-testid="plan-previous">{plan.plan.previous ?? t.none}</dd>
-            <dt>{t.hash}</dt>
-            <dd data-testid="plan-hash">{shortHash(plan.plan.hash)}</dd>
-            {plan.plan.bump === 'major' && plan.plan.previous !== undefined ? (
-              <>
-                <dt>{t.majorWarning}</dt>
-                <dd data-testid="plan-dependents">
-                  {String(dependentsOf(`${plan.plan.name}@${plan.plan.previous}`).length)}
-                </dd>
-              </>
-            ) : null}
-            <dt>{t.dependencies}</dt>
-            <dd data-testid="plan-dependencies">
-              {plan.plan.dependencies.length === 0 ? t.none : plan.plan.dependencies.join(', ')}
-            </dd>
-          </dl>
-        ) : (
-          <div className="dsd-error" role="alert" data-testid="publish-refusal">
-            {`${ctx.messages.refused}: ${plan.reason}`}
-            {plan.diagnostics.length > 0 ? (
-              <ul>
-                {plan.diagnostics.map((entry, position) => (
-                  <li key={position}>{`${entry.code} ${entry.path}`}</li>
+        {shown.length === 0 ? <EmptyState icon="component" title={t.empty} /> : null}
+        <ul className="dsd-library" aria-label={t.tab}>
+          {shown.map((entry) => {
+            const versions = sortVersions(entry.versions.map((item) => item.version));
+            const version = chosen[entry.name] ?? latestVersion(entry) ?? '';
+            const info = entry.versions.find((item) => item.version === version);
+            return (
+              <li key={entry.name} data-component={entry.name} data-versions={versions.join(',')}>
+                <strong>{entry.name}</strong>
+                <label>
+                  {t.version}
+                  <Select
+                    label={`${entry.name} ${t.version}`}
+                    value={version}
+                    options={[...versions].reverse().map((item) => ({ value: item, label: item }))}
+                    onChange={(next) => {
+                      setChosen({ ...chosen, [entry.name]: next });
+                    }}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="dsd-btn"
+                  aria-label={`${t.insert} ${entry.name}`}
+                  disabled={ctx.readOnly || version === ''}
+                  onClick={() => {
+                    insert(entry.name, version);
+                  }}
+                >
+                  {t.insert}
+                </button>
+                {info === undefined ? null : (
+                  <p className="dsd-muted">
+                    {info.notes === ''
+                      ? formatPublished(info.publishedAt)
+                      : `${info.notes} · ${formatPublished(info.publishedAt)}`}
+                  </p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Group>
+      {hasPins ? (
+        <Group title={t.pinsTitle} defaultOpen={false}>
+          <PinsPanel />
+        </Group>
+      ) : null}
+      {ctx.mode === 'component' ? (
+        <Group title={t.publishTitle} defaultOpen={canPublish}>
+          <div role="group" aria-label={t.publishTitle} data-testid="publish-form">
+            <h3>{t.publishTitle}</h3>
+            {canPublish ? null : <p>{t.cannotPublish}</p>}
+            <label>
+              {t.publishName}
+              <input
+                type="text"
+                aria-label={t.publishName}
+                dir="ltr"
+                value={name}
+                disabled={!canPublish}
+                aria-invalid={name !== '' && !COMPONENT_NAME.test(name)}
+                onChange={(event) => {
+                  setName(event.target.value);
+                  setPlan(undefined);
+                }}
+              />
+            </label>
+            {summaries.length === 0 || !canPublish ? null : (
+              <div className="dsd-suggest" role="group" aria-label={t.newVersionOf}>
+                <span className="dsd-muted">{t.newVersionOf}</span>
+                {summaries.map((entry) => (
+                  <button
+                    key={entry.name}
+                    type="button"
+                    className="dsd-btn dsd-chip-btn"
+                    onClick={() => {
+                      setName(entry.name);
+                      setPlan(undefined);
+                    }}
+                  >
+                    {entry.name}
+                  </button>
                 ))}
-              </ul>
-            ) : null}
+              </div>
+            )}
+            <label>
+              {t.bump}
+              <Select
+                label={t.bump}
+                value={bump}
+                disabled={!canPublish}
+                options={[
+                  { value: 'major', label: t.major },
+                  { value: 'minor', label: t.minor },
+                  { value: 'patch', label: t.patch },
+                ]}
+                onChange={(next) => {
+                  if (isBump(next)) setBump(next);
+                  setPlan(undefined);
+                }}
+              />
+            </label>
+            <label>
+              {t.notesLabel}
+              <textarea
+                aria-label={t.notesLabel}
+                value={notes}
+                disabled={!canPublish}
+                onChange={(event) => {
+                  setNotes(event.target.value);
+                  setPlan(undefined);
+                }}
+              />
+            </label>
+            <div className="dsd-btnrow">
+              <button
+                type="button"
+                className="dsd-btn"
+                disabled={!canPublish}
+                onClick={() => {
+                  check();
+                }}
+              >
+                {t.check}
+              </button>
+              <button
+                type="button"
+                className="dsd-btn dsd-primary"
+                disabled={!canPublish || name === ''}
+                onClick={publish}
+              >
+                {t.publishAction}
+              </button>
+            </div>
+            {plan === undefined ? null : plan.ok ? (
+              <dl data-testid="publish-plan">
+                <dt>{t.nextVersion}</dt>
+                <dd data-testid="plan-version">{plan.plan.version}</dd>
+                <dt>{t.previousVersion}</dt>
+                <dd data-testid="plan-previous">{plan.plan.previous ?? t.none}</dd>
+                <dt>{t.hash}</dt>
+                <dd data-testid="plan-hash">{shortHash(plan.plan.hash)}</dd>
+                {plan.plan.bump === 'major' && plan.plan.previous !== undefined ? (
+                  <>
+                    <dt>{t.majorWarning}</dt>
+                    <dd data-testid="plan-dependents">
+                      {String(dependentsOf(`${plan.plan.name}@${plan.plan.previous}`).length)}
+                    </dd>
+                  </>
+                ) : null}
+                <dt>{t.dependencies}</dt>
+                <dd data-testid="plan-dependencies">
+                  {plan.plan.dependencies.length === 0 ? t.none : plan.plan.dependencies.join(', ')}
+                </dd>
+              </dl>
+            ) : (
+              <div className="dsd-error" role="alert" data-testid="publish-refusal">
+                {`${ctx.messages.refused}: ${plan.reason}`}
+                {plan.diagnostics.length > 0 ? (
+                  <ul>
+                    {plan.diagnostics.map((entry, position) => (
+                      <li key={position}>{`${entry.code} ${entry.path}`}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+            )}
+            {outcome === undefined ? null : (
+              <p role="status" data-testid="publish-outcome">
+                {outcome}
+              </p>
+            )}
           </div>
-        )}
-        {outcome === undefined ? null : (
-          <p role="status" data-testid="publish-outcome">
-            {outcome}
-          </p>
-        )}
-      </div>
+        </Group>
+      ) : null}
     </section>
   );
 }

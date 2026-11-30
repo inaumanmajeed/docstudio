@@ -1,12 +1,12 @@
 # Layers panel
 
-The Layers panel is the lower part of the left panel. It shows the document as a tree and is the most reliable way to select, reorder and find elements.
+The Layers panel is the lower part of the left panel. It is an accordion that is closed by default. Open it once and it stays open while you work. It shows the document as a tree and is the most reliable way to select, reorder and find elements.
 
 ## Regions
 
-The tree has three regions in this order: **Header**, **Body** and **Footer**. The Body always exists. A header or footer appears with content after you add something to it. The region labels are buttons:
+The tree has three regions in this order: **Header**, **Body** and **Footer**. The Body always exists. A header or footer appears with content after you add something to it. Each region is an accordion. Body starts open, Header and Footer start closed. The region labels are buttons:
 
-- Click a label to make it the target of the next toolbox click. The label is highlighted until you select an element or click it again.
+- Click a label to open the region and make it the target of the next toolbox click. The label is highlighted until you select an element or click it again, which also closes the region.
 - Drag a tool or an existing layer onto a label to put it in that region.
 
 ## Rows
@@ -19,7 +19,7 @@ Each row shows a drag grip, a type icon, a name (`Type (id)` or the name you gav
 | Red number         | Count of problems on that element or inside it                                                 |
 | Small eye-off mark | The element is hidden by its condition for the current sample data                             |
 
-Children are indented under their container. A repeater shows an **Empty state** region and a reusable component shows one region per slot.
+Children are indented slightly under their container so the tree stays compact. A repeater shows an **Empty state** region and a reusable component shows one region per slot.
 
 ## Selecting
 

@@ -26,7 +26,7 @@ The designer talks to a `ComponentLibrary` port with `list`, `get` and `publish`
 
 ## Host callbacks
 
-The designer calls `onChange`, `onSampleDataChange`, `onPublish` and `onOpenVersion`, and accepts `messages`, `locks`, `formatterDescriptors`, `catalog` and `migrations`.
+The designer calls `onChange`, `onSampleDataChange` and `onPublish`, and accepts `messages`, `locks`, `formatterDescriptors`, `catalog` and `migrations`.
 
 ## Not extension points
 

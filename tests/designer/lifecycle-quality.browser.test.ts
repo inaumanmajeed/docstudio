@@ -90,8 +90,6 @@ describe.each(['ltr', 'rtl'] as const)(
         const problems: string[] = [];
         await page.getByRole('tab', { name: 'Library' }).click();
         problems.push(...(await unnamed(page)).map((role) => `library:${role}`));
-        await page.getByRole('button', { name: 'Used by card@1.0.0', exact: true }).click();
-        await page.getByRole('button', { name: 'View card 1.1.0', exact: true }).click();
         await pick(page, 'card Target version', '1.1.0');
         await page.getByRole('button', { name: 'Preview impact card@1.0.0', exact: true }).click();
         problems.push(...(await unnamed(page)).map((role) => `library-open:${role}`));
@@ -205,9 +203,7 @@ describe('right to left with Arabic component text', () => {
       await page.getByRole('tab', { name: 'Library' }).click();
       await expect(page.locator('[data-layer="inst::slot:main"]').count()).resolves.toBe(1);
       await expect(page.getByTestId('designer').getAttribute('dir')).resolves.toBe('rtl');
-      await expect(page.getByLabel('Component name', { exact: true }).isDisabled()).resolves.toBe(
-        true,
-      );
+      await expect(page.getByLabel('Component name', { exact: true }).count()).resolves.toBe(0);
     } finally {
       await page.close();
     }
@@ -257,13 +253,6 @@ describe('performance of the lifecycle editors', () => {
         await page.getByRole('tab', { name: 'Library' }).click();
         await page.locator('[data-component="comp199"]').waitFor();
         const tabMs = Date.now() - tabStart;
-        const usedStart = Date.now();
-        await page
-          .locator('[data-component="comp0"]')
-          .getByRole('button', { name: 'Used by comp0@1.0.0', exact: true })
-          .click();
-        await page.getByTestId('dependents').waitFor();
-        const usedMs = Date.now() - usedStart;
         const impactStart = Date.now();
         await pick(page, 'comp0 Target version', '1.5.0');
         await page.getByRole('button', { name: 'Preview impact comp0@1.0.0', exact: true }).click();
@@ -287,13 +276,11 @@ describe('performance of the lifecycle editors', () => {
           instances: 100,
           loadMs,
           tabMs,
-          usedMs,
           impactMs,
           upgradeMs,
         };
         expect(loadMs).toBeLessThan(10_000);
         expect(tabMs).toBeLessThan(3_000);
-        expect(usedMs).toBeLessThan(3_000);
         expect(impactMs).toBeLessThan(3_000);
         expect(upgradeMs).toBeLessThan(5_000);
       } finally {

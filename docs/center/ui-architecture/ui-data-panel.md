@@ -2,6 +2,8 @@
 
 The Data tab is where you provide the sample data that the canvas uses. The sample data is not part of the template: the host keeps it and your template will later be merged with real data.
 
+The tab is made of three accordions: **Sample data** (open), **Binding paths** (closed, with the schema line) and **Missing data** (closed). Open any of them; several can stay open.
+
 ## Sample data editor
 
 ![The Data tab](asset:ui-data.png)

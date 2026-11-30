@@ -187,33 +187,6 @@ describe('pinned components', () => {
 });
 
 describe('dependents', () => {
-  it('lists direct and transitive dependents of a version', async () => {
-    const page = await open();
-    try {
-      await page.getByRole('button', { name: 'Used by card@1.0.0', exact: true }).click();
-      const list = page.getByTestId('dependents');
-      await expect(
-        list.locator('[data-dependent="tpl-b"]').getAttribute('data-direct'),
-      ).resolves.toBe('true');
-      await expect(
-        list.locator('[data-dependent="wrap@1.0.0"]').getAttribute('data-direct'),
-      ).resolves.toBe('true');
-      await expect(
-        list.locator('[data-dependent="tpl-a"]').getAttribute('data-direct'),
-      ).resolves.toBe('false');
-      await expect(list.locator('[data-dependent="tpl-a"]').textContent()).resolves.toContain(
-        'through wrap@1.0.0',
-      );
-      await expect(list.locator('[data-dependent="tpl-c"]').count()).resolves.toBe(0);
-      await page.getByRole('button', { name: 'Used by card@2.0.0', exact: true }).click();
-      await expect(page.getByTestId('dependents').textContent()).resolves.toContain(
-        'Nothing uses this version',
-      );
-    } finally {
-      await page.close();
-    }
-  });
-
   it('warns about the dependents of the previous version before a major publish', async () => {
     const page = await openDesigner(browser, {
       template: card([{ id: 'x', type: 'text', content: ['new'] }], 'main'),

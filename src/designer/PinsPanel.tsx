@@ -118,38 +118,40 @@ export function PinsPanel(): React.JSX.Element | null {
                       }}
                     />
                   </label>
-                  <button
-                    type="button"
-                    className="dsd-btn"
-                    aria-label={`${t.previewImpact} ${status.ref}`}
-                    onClick={() => {
-                      preview(status);
-                    }}
-                  >
-                    {t.previewImpact}
-                  </button>
-                  <button
-                    type="button"
-                    className="dsd-btn"
-                    aria-label={`${goingUp ? t.upgrade : t.rollback} ${status.ref}`}
-                    disabled={ctx.readOnly || !status.known}
-                    onClick={() => {
-                      apply(status, false);
-                    }}
-                  >
-                    {goingUp ? t.upgrade : t.rollback}
-                  </button>
-                  <button
-                    type="button"
-                    className="dsd-btn"
-                    aria-label={`${t.moveAll} ${status.name}`}
-                    disabled={ctx.readOnly || !status.known}
-                    onClick={() => {
-                      apply(status, true);
-                    }}
-                  >
-                    {t.moveAll}
-                  </button>
+                  <div className="dsd-pin-actions">
+                    <button
+                      type="button"
+                      className="dsd-btn"
+                      aria-label={`${t.previewImpact} ${status.ref}`}
+                      onClick={() => {
+                        preview(status);
+                      }}
+                    >
+                      {t.previewImpact}
+                    </button>
+                    <button
+                      type="button"
+                      className="dsd-btn"
+                      aria-label={`${goingUp ? t.upgrade : t.rollback} ${status.ref}`}
+                      disabled={ctx.readOnly || !status.known}
+                      onClick={() => {
+                        apply(status, false);
+                      }}
+                    >
+                      {goingUp ? t.upgrade : t.rollback}
+                    </button>
+                    <button
+                      type="button"
+                      className="dsd-btn"
+                      aria-label={`${t.moveAll} ${status.name}`}
+                      disabled={ctx.readOnly || !status.known}
+                      onClick={() => {
+                        apply(status, true);
+                      }}
+                    >
+                      {t.moveAll}
+                    </button>
+                  </div>
                 </>
               )}
               {shown?.ref !== status.ref ? null : shown.impact.ok ? (

@@ -401,7 +401,7 @@ describe('toolbox layout', () => {
         expect(tile.lines, tile.name ?? '').toBeLessThanOrEqual(1);
         expect(tile.overflow, tile.name ?? '').toBeLessThanOrEqual(0);
       }
-      expect(tiles.map((tile) => tile.text)).toContain('Page number');
+      expect(tiles.map((tile) => tile.text)).toContain('Pg number');
       expect(tiles.map((tile) => tile.text)).toContain('Fixed region');
     } finally {
       await page.close();

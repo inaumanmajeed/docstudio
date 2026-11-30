@@ -7,7 +7,7 @@ The Inspector is the first tab of the right panel. It edits the page when nothin
 The header shows **Page** and the document name. Four sections appear:
 
 - **Page**: paper size, orientation, margins (one value or each side), direction, mode and background. Defaults of the engine are shown as placeholders, for example `A4` and `15 mm`. See [Page size, orientation, margins and direction](article:ui-page-model).
-- **Language and data**: locale, theme and what to do when data is missing.
+- **Language and data**: locale, theme and what to do when data is missing. Theme is a dropdown with the theme names the host passes in the `themes` prop of the Designer. Without that prop only the default is offered.
 - **Document**: name and description.
 - **Header and footer**: the height of each region, shown once it exists.
 
@@ -24,7 +24,7 @@ The header shows an icon, the element type, its id (or its name) and a tag, **Fi
 | Unwrap        | Replaces a container by its children. Only for containers             |
 | Delete        | Removes the element                                                   |
 
-The settings are grouped in sections. A section only appears when the element supports it, and no section is empty. Click a section header to collapse or expand it. The open or closed state is remembered while you select other elements. Border, Spacing and Advanced start collapsed.
+The settings are grouped in sections. A section only appears when the element supports it, and no section is empty. Click a section header to collapse or expand it. The open or closed state is remembered while you select other elements. Only the first section starts open and several sections can be open at once. Opening one never closes another.
 
 | Section           | Shown for                                            | Contents                                                                                                                    |
 | ----------------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |

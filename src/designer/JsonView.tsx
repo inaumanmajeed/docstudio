@@ -38,6 +38,7 @@ export function JsonView(): React.JSX.Element {
     const checked = validateTemplate(parsed.value, {
       registry: ctx.registry,
       limits: editor.limits,
+      ...(ctx.mode === 'component' ? { allowProps: true, allowSlots: true } : {}),
       ...(ctx.formatters === undefined ? {} : { formatters: ctx.formatters }),
     });
     if (!checked.valid) {
@@ -56,8 +57,7 @@ export function JsonView(): React.JSX.Element {
     if (result.ok) ctx.announce(messages.applied);
   };
   return (
-    <section className="dsd-panel" aria-label={messages.json}>
-      <h2>{messages.json}</h2>
+    <section className="dsd-panel dsd-fill" aria-label={messages.json}>
       <textarea
         className="dsd-json"
         spellCheck={false}

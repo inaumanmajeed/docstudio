@@ -1,4 +1,5 @@
 import { useDraggable, useDroppable } from '@dnd-kit/core';
+import { useId, useState } from 'react';
 import type { JsonValue } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
 import { declaredSlots } from './component-info.js';
@@ -8,6 +9,7 @@ import { previewExpression } from './expression-preview.js';
 import { isJsonObject, type NodeEntry } from './model.js';
 import { typeLabel } from './messages.js';
 import { Icon, typeIcon } from './ui/icons.js';
+import { Group } from './ui/primitives.js';
 
 export interface LayerNode {
   readonly id: string;
@@ -312,9 +314,10 @@ function LayerRow(props: {
   );
 }
 
-function RegionHeading(props: {
+function RegionSection(props: {
   readonly region: 'header' | 'body' | 'footer';
   readonly label: string;
+  readonly children: React.ReactNode;
 }): React.JSX.Element {
   const ctx = useDesigner();
   const id = `region:${props.region}`;
@@ -322,25 +325,39 @@ function RegionHeading(props: {
     id: `row:${id}`,
     data: { kind: 'region', zone: props.region, layerId: id },
   });
+  const [open, setOpen] = useState(props.region === 'body');
+  const bodyId = useId();
   const active = ctx.targetRegion === props.region;
   const over = ctx.layerDrop?.id === id;
   return (
-    <h3 className="dsd-region">
+    <div className="dsd-group dsd-region-group" data-open={open}>
       <button
         type="button"
         ref={droppable.setNodeRef}
-        className={`dsd-btn dsd-regionbtn${over ? ' dsd-drop-inside' : ''}`}
+        className={`dsd-group-head dsd-region-head${over ? ' dsd-drop-inside' : ''}`}
+        aria-expanded={open}
+        aria-controls={bodyId}
         aria-pressed={active}
         title={`${ctx.messages.ui.addTo}: ${props.label}`}
         disabled={ctx.readOnly}
         onClick={() => {
           ctx.editor.select([]);
-          ctx.setTargetRegion(active ? undefined : props.region);
+          if (open) {
+            setOpen(false);
+            if (active) ctx.setTargetRegion(undefined);
+          } else {
+            setOpen(true);
+            ctx.setTargetRegion(props.region);
+          }
         }}
       >
-        {props.label}
+        <Icon name={open ? 'chevronDown' : 'chevronRight'} size={14} />
+        <span>{props.label}</span>
       </button>
-    </h3>
+      <div id={bodyId} className="dsd-group-body" hidden={!open}>
+        {props.children}
+      </div>
+    </div>
   );
 }
 
@@ -361,23 +378,23 @@ export function Layers(props: {
   };
   return (
     <section className="dsd-panel dsd-layers" aria-label={ctx.messages.layers}>
-      <h2>{ctx.messages.layers}</h2>
-      {groups.map((group) => (
-        <div key={group.key}>
-          <RegionHeading region={group.key} label={labels[group.key]} />
-          <ul role="tree" className="dsd-tree" aria-label={labels[group.key]}>
-            {group.nodes.map((node) => (
-              <LayerRow
-                key={node.id}
-                node={node}
-                pointers={pointers}
-                hidden={props.hidden}
-                toggleHidden={props.toggleHidden}
-              />
-            ))}
-          </ul>
-        </div>
-      ))}
+      <Group title={ctx.messages.layers} defaultOpen={false}>
+        {groups.map((group) => (
+          <RegionSection key={group.key} region={group.key} label={labels[group.key]}>
+            <ul role="tree" className="dsd-tree" aria-label={labels[group.key]}>
+              {group.nodes.map((node) => (
+                <LayerRow
+                  key={node.id}
+                  node={node}
+                  pointers={pointers}
+                  hidden={props.hidden}
+                  toggleHidden={props.toggleHidden}
+                />
+              ))}
+            </ul>
+          </RegionSection>
+        ))}
+      </Group>
     </section>
   );
 }

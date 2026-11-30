@@ -44,8 +44,7 @@ export function Problems(): React.JSX.Element {
   const ctx = useDesigner();
   const state = useEditorState(ctx.editor);
   return (
-    <section className="dsd-panel" aria-label={ctx.messages.problems}>
-      <h2>{ctx.messages.problems}</h2>
+    <section className="dsd-panel dsd-fill" aria-label={ctx.messages.problems}>
       <DiagnosticList
         diagnostics={[...state.diagnostics, ...ctx.compileDiagnostics, ...ctx.bindingDiagnostics]}
         index={state.index}

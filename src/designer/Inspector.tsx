@@ -105,8 +105,23 @@ function PageInspector(props: PanelProps): React.JSX.Element {
   const fields = useMemo(() => templateFields(), []);
   const lockOf = (path: readonly string[]): boolean =>
     ctx.locks.isLocked(path.slice(path[0] === 'config' ? 1 : 0));
-  const render = (path: readonly string[], spec: FieldSpec, label?: string): React.JSX.Element => {
+  const render = (path: readonly string[], base: FieldSpec, label?: string): React.JSX.Element => {
     const locked = lockOf(path);
+    const current = valueAt(state.document, path);
+    const spec: FieldSpec =
+      base.key === 'theme'
+        ? {
+            ...base,
+            kind: 'select',
+            required: false,
+            options: [
+              ...ctx.themes,
+              ...(typeof current === 'string' && current !== '' && !ctx.themes.includes(current)
+                ? [current]
+                : []),
+            ],
+          }
+        : base;
     return (
       <Field
         key={path.join('.')}

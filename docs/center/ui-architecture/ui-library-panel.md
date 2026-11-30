@@ -4,13 +4,12 @@ The Library tab appears when the host provides a component library. It manages r
 
 ## Browse and insert
 
-The tab lists the components with a search field. For each component you can choose a version, then:
+The tab is made of three accordions: **Components**, **Pinned components** and **Publish this component**. The first one that applies is open: Components in template mode, Publish in component authoring mode. The Components accordion lists the components with a search field. For each component you can choose a version, then:
 
 | Control | Action                                                                                                                                                                              |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Insert  | Adds an instance of that version to the document. The instance is pinned: it always uses that exact version. An import with a unique alias is added at the same time. One undo step |
 | View    | Shows the published template read only, with its version and hash                                                                                                                   |
-| Used by | Lists the documents and components that depend on a version                                                                                                                         |
 
 Instances are `component` elements. Their props are edited in the inspector and each slot is its own region in Layers.
 
@@ -44,4 +43,4 @@ When a stored template is older than the current schema, the designer shows the 
 
 - The library is read synchronously from a cache the host provides, so large libraries must be loaded in advance.
 - Authoring a component and inserting it into a document happen in different sessions: in authoring mode the `slot` element is offered and `$props` paths are available.
-- In the example host the library is held in memory per page load and publishes are sent to the server.
+- In the example host the library is held in memory per page load and publishes are sent to the server. The host is in template mode by default. Open it with `?mode=component` (the **Component authoring mode** link in its toolbar) to enable the Publish form.

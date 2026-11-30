@@ -232,10 +232,14 @@ describe('context aware sections', () => {
     try {
       await select(page, 'text1');
       await page.getByRole('button', { name: 'Typography', exact: true }).click();
-      await select(page, 'fx');
       await expect(
         page.getByRole('button', { name: 'Typography', exact: true }).getAttribute('aria-expanded'),
-      ).resolves.toBe('false');
+      ).resolves.toBe('true');
+      await select(page, 'fx');
+      await select(page, 'text1');
+      await expect(
+        page.getByRole('button', { name: 'Typography', exact: true }).getAttribute('aria-expanded'),
+      ).resolves.toBe('true');
     } finally {
       await page.close();
     }

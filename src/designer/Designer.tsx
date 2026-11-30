@@ -69,6 +69,7 @@ import {
 import { Splitter } from './Splitter.js';
 import { visibleColumns } from './table-map.js';
 import { Toolbox } from './Toolbox.js';
+import { TooltipLayer } from './TooltipLayer.js';
 
 export interface DesignerProps {
   readonly editor?: Editor;
@@ -79,6 +80,7 @@ export interface DesignerProps {
   readonly onSampleDataChange?: (data: unknown) => void;
   readonly formatterDescriptors?: readonly FormatterDescriptor[];
   readonly previewRows?: number;
+  readonly themes?: readonly string[];
   readonly registry?: Registry;
   readonly formatters?: FormatterRegistry;
   readonly factories?: NodeDefaults;
@@ -95,12 +97,12 @@ export interface DesignerProps {
   readonly sampleProps?: JsonValue;
   readonly migration?: MigrationOutcome;
   readonly onPublish?: (published: PublishedComponent) => void;
-  readonly onOpenVersion?: (published: PublishedComponent) => void;
 }
 
 const EMPTY_TEMPLATE: JsonValue = { schemaVersion: '1.0.0', body: [] };
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 type Tab = 'inspector' | 'data' | 'library' | 'json' | 'problems';
+const NO_THEMES: readonly string[] = [];
 const DEFAULT_PREVIEW_ROWS = 50;
 const NO_DESCRIPTORS: readonly FormatterDescriptor[] = [];
 
@@ -240,6 +242,18 @@ export function Designer(props: DesignerProps): React.JSX.Element {
   const onChange = props.onChange;
   const onSampleDataChange = props.onSampleDataChange;
   const incomingSample = props.sampleData;
+  useEffect(() => {
+    if (!dragging) return;
+    const release = (event: PointerEvent): void => {
+      if (event.buttons !== 0) return;
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
+    };
+    document.addEventListener('pointermove', release, true);
+    return () => {
+      document.removeEventListener('pointermove', release, true);
+    };
+  }, [dragging]);
+
   useEffect(() => {
     setSampleDataState(incomingSample);
   }, [incomingSample]);
@@ -491,6 +505,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
     canvasData: capped.data,
     truncations: capped.truncations,
     previewRows,
+    themes: props.themes ?? NO_THEMES,
     bindingDiagnostics,
     formatterDescriptors: props.formatterDescriptors ?? NO_DESCRIPTORS,
     readOnly,
@@ -788,9 +803,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
               </div>
               {tab === 'inspector' ? <Inspector /> : null}
               {tab === 'data' ? <DataPanel /> : null}
-              {tab === 'library' ? (
-                <LibraryPanel onPublish={props.onPublish} onOpenVersion={props.onOpenVersion} />
-              ) : null}
+              {tab === 'library' ? <LibraryPanel onPublish={props.onPublish} /> : null}
               {tab === 'json' ? <JsonView /> : null}
               {tab === 'problems' ? <Problems /> : null}
             </div>
@@ -815,6 +828,7 @@ export function Designer(props: DesignerProps): React.JSX.Element {
             )}
           </DragOverlay>
         </DndContext>
+        <TooltipLayer />
         <div className="dsd-live" role="status" aria-live="polite">
           {announcement}
         </div>

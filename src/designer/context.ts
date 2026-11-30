@@ -53,6 +53,7 @@ export interface DesignerContextValue {
   readonly canvasData: JsonValue;
   readonly truncations: readonly Truncation[];
   readonly previewRows: number;
+  readonly themes: readonly string[];
   readonly bindingDiagnostics: readonly Diagnostic[];
   readonly formatterDescriptors: readonly FormatterDescriptor[];
   readonly readOnly: boolean;

@@ -3,6 +3,7 @@ import { listBindingPaths, rootScope, type JsonValue } from '../core/index.js';
 import { useDesigner, useEditorState } from './context.js';
 import { createDataContext } from './data-context.js';
 import { previewEnvironment, previewExpression } from './expression-preview.js';
+import { Group } from './ui/primitives.js';
 
 const MAX_FILE_BYTES = 10_000_000;
 const MAX_LISTED_PATHS = 200;
@@ -30,7 +31,6 @@ function MissingDataPreview(): React.JSX.Element {
   }));
   return (
     <div>
-      <h3>{ctx.messages.missingData}</h3>
       <p data-testid="missing-policy">{policy}</p>
       <table className="dsd-table">
         <tbody>
@@ -109,10 +109,8 @@ export function DataPanel(): React.JSX.Element {
         : messages.schemaNone;
 
   return (
-    <section className="dsd-panel" aria-label={messages.data}>
-      <h2>{messages.data}</h2>
-      <label>
-        {messages.sampleData}
+    <section className="dsd-panel dsd-fill" aria-label={messages.data}>
+      <Group title={messages.sampleData} defaultOpen>
         <textarea
           className="dsd-json"
           spellCheck={false}
@@ -124,50 +122,53 @@ export function DataPanel(): React.JSX.Element {
             setDraft(event.target.value);
           }}
         />
-      </label>
-      <div className="dsd-btnrow">
-        <button
-          type="button"
-          className="dsd-btn dsd-primary"
-          disabled={ctx.readOnly || draft === formatted}
-          onClick={apply}
-        >
-          {messages.apply}
-        </button>
-        <label className="dsd-btn">
-          {messages.loadFile}
-          <input
-            type="file"
-            accept="application/json,.json"
-            hidden
-            disabled={ctx.readOnly}
-            onChange={(event) => {
-              load(event.target.files?.[0]);
-            }}
-          />
-        </label>
-      </div>
-      {problem === undefined ? null : (
-        <p className="dsd-error" role="alert">
-          {problem}
-        </p>
-      )}
-      {data.diagnostics.length > 0 ? (
-        <p className="dsd-error" role="alert">
-          {data.diagnostics.map((entry) => entry.message).join('; ')}
-        </p>
-      ) : null}
-      <p data-testid="schema-source">{sourceLabel}</p>
-      <h3>{messages.bindingPaths}</h3>
-      <ul className="dsd-paths" aria-label={messages.bindingPaths}>
-        {paths.map((entry) => (
-          <li key={entry.path}>
-            <code>{entry.path}</code>
-            <span className="dsd-muted">{entry.type}</span>
-          </li>
-        ))}
-      </ul>
-      <MissingDataPreview />
+        <div className="dsd-btnrow">
+          <button
+            type="button"
+            className="dsd-btn dsd-primary"
+            disabled={ctx.readOnly || draft === formatted}
+            onClick={apply}
+          >
+            {messages.apply}
+          </button>
+          <label className="dsd-btn">
+            {messages.loadFile}
+            <input
+              type="file"
+              accept="application/json,.json"
+              hidden
+              disabled={ctx.readOnly}
+              onChange={(event) => {
+                load(event.target.files?.[0]);
+              }}
+            />
+          </label>
+        </div>
+        {problem === undefined ? null : (
+          <p className="dsd-error" role="alert">
+            {problem}
+          </p>
+        )}
+        {data.diagnostics.length > 0 ? (
+          <p className="dsd-error" role="alert">
+            {data.diagnostics.map((entry) => entry.message).join('; ')}
+          </p>
+        ) : null}
+      </Group>
+      <Group title={messages.bindingPaths} defaultOpen={false}>
+        <p data-testid="schema-source">{sourceLabel}</p>
+        <ul className="dsd-paths" aria-label={messages.bindingPaths}>
+          {paths.map((entry) => (
+            <li key={entry.path}>
+              <code>{entry.path}</code>
+              <span className="dsd-muted">{entry.type}</span>
+            </li>
+          ))}
+        </ul>
+      </Group>
+      <Group title={messages.missingData} defaultOpen={false}>
+        <MissingDataPreview />
+      </Group>
     </section>
   );
 }

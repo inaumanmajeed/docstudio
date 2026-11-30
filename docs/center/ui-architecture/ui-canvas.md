@@ -49,3 +49,11 @@ The Screen, Print and PDF buttons choose the render target used by the canvas. S
 - The canvas shows one continuous page. It does not draw page breaks.
 - On-canvas text editing is not available. Edit text in the inspector.
 - Above the template node limit (5,000 nodes by default) the editor refuses the change and the canvas shows no document.
+
+## Binding a text element from the canvas
+
+When one text element is selected, a blue label with its id sits above it. Drag the label to move the element. Click it to open the **Bind to a data field** popover that lists the binding paths of the sample data (for an element inside a repeater, the fields of the current row). Choose a path to replace the text with that binding. Other element types do not show the popover. The popover closes with Escape or a click elsewhere.
+
+## Scrollbars
+
+Scrollbars inside the designer are 5 px thin.

@@ -71,16 +71,17 @@ export function Toolbox(): React.JSX.Element {
   ].filter((category) => category.items.length > 0);
   return (
     <section className="dsd-panel dsd-toolbox" aria-label={ctx.messages.toolbox}>
-      <h2>{ctx.messages.toolbox}</h2>
-      {categories.map((category) => (
-        <Group key={category.label} title={category.label}>
-          <div className="dsd-tools">
-            {category.items.map((type) => (
-              <ToolItem key={type} type={type} />
-            ))}
-          </div>
-        </Group>
-      ))}
+      <Group title={ctx.messages.toolbox} defaultOpen>
+        {categories.map((category) => (
+          <Group key={category.label} title={category.label}>
+            <div className="dsd-tools">
+              {category.items.map((type) => (
+                <ToolItem key={type} type={type} />
+              ))}
+            </div>
+          </Group>
+        ))}
+      </Group>
     </section>
   );
 }

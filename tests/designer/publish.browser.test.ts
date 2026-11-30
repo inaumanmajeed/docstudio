@@ -53,9 +53,13 @@ async function open(
 }
 
 async function listing(page: Page, name: string): Promise<string[]> {
-  return page
-    .locator(`[data-component="${name}"] [data-version]`)
-    .evaluateAll((els) => els.map((el) => el.getAttribute('data-version') ?? ''));
+  const versions = await page
+    .locator(`[data-component="${name}"]`)
+    .evaluateAll((els) => els.map((el) => el.getAttribute('data-versions') ?? ''));
+  return (versions[0] ?? '')
+    .split(',')
+    .filter((version) => version !== '')
+    .reverse();
 }
 
 describe('publishing', () => {
@@ -178,30 +182,6 @@ describe('publishing', () => {
 });
 
 describe('versions', () => {
-  it('shows a published version read only with its hash and tells the host', async () => {
-    const page = await open(CARD_EDIT);
-    try {
-      await page.getByRole('button', { name: 'View card 1.0.0', exact: true }).click();
-      const view = page.getByTestId('version-view');
-      await expect(view.textContent()).resolves.toContain('card@1.0.0');
-      await expect(view.textContent()).resolves.toContain('hash-card-100');
-      const area = page.getByRole('textbox', {
-        name: 'Published template (read only)',
-        exact: true,
-      });
-      await expect(area.getAttribute('readonly')).resolves.not.toBeNull();
-      expect(JSON.parse(await area.inputValue())).toEqual(CARD_1);
-      const opened = await page.evaluate(() =>
-        globalThis.__opened?.map((entry) => `${entry.name}@${entry.version}`),
-      );
-      expect(opened).toEqual(['card@1.0.0']);
-      await page.getByRole('button', { name: 'Close view', exact: true }).click();
-      await expect(page.getByTestId('version-view').count()).resolves.toBe(0);
-    } finally {
-      await page.close();
-    }
-  });
-
   it('opens a published version in a read only designer where editing is blocked', async () => {
     const page = await open(CARD_1, { readOnly: true });
     try {

@@ -18,7 +18,7 @@ Choose an older version the same way. Roll back is just a pin to an earlier vers
 
 ## Who uses a version
 
-**Used by** lists the documents and components that depend on a version, directly or through other components. A major publish also shows how many things use the previous major version.
+A major publish shows how many things use the previous major version.
 
 ## Migrations of the template
 
