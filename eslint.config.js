@@ -6,6 +6,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
+      'website/**',
       'host-dist/**',
       '**/node_modules/**',
       'validation/artifacts/**',

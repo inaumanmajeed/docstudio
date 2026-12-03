@@ -6,3 +6,4 @@ coverage/
 host-dist/
 docs/center/api.generated.json
 validation/medical-report-studio/artifacts/
+website/

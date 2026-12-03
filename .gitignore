@@ -13,3 +13,8 @@ validation/artifacts/tmp/
 .claude/settings.local.json
 validation/artifacts-ci/
 host-dist/
+website/.next/
+website/next-env.d.ts
+website/out/
+
+website/lighthouse-reports/

@@ -20,6 +20,7 @@ export const ALLOWED_TOP_LEVEL = new Set([
   'pnpm-workspace.yaml',
   'scripts',
   'tests',
+  'website',
   'tsconfig.base.json',
   'tsconfig.build.json',
   'tsconfig.core.json',
