@@ -8,3 +8,6 @@ allowBuilds:
 autoInstallPeers: false
 engineStrict: true
 savePrefix: ''
+
+overrides:
+  cross-spawn: 7.1.2
