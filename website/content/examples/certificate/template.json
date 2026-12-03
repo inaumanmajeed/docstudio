@@ -1,0 +1,239 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Certificate of completion",
+  "config": {
+    "page": {
+      "size": "A4",
+      "orientation": "landscape",
+      "margins": 0,
+      "mode": "fixed"
+    }
+  },
+  "body": [
+    {
+      "id": "sheet",
+      "type": "fixed",
+      "size": {
+        "w": 297,
+        "h": 210
+      },
+      "children": [
+        {
+          "id": "outer",
+          "type": "shape",
+          "shape": "rect",
+          "stroke": "#1e3a5f",
+          "strokeWidth": 1.2,
+          "frame": {
+            "x": 10,
+            "y": 10,
+            "w": 277,
+            "h": 190
+          }
+        },
+        {
+          "id": "inner",
+          "type": "shape",
+          "shape": "rect",
+          "stroke": "#b08d57",
+          "strokeWidth": 0.4,
+          "frame": {
+            "x": 14,
+            "y": 14,
+            "w": 269,
+            "h": 182
+          }
+        },
+        {
+          "id": "kicker",
+          "type": "text",
+          "content": ["CERTIFICATE OF COMPLETION"],
+          "style": {
+            "fontSize": 11,
+            "letterSpacing": 3,
+            "color": "#6b7280",
+            "textAlign": "center"
+          },
+          "frame": {
+            "x": 20,
+            "y": 38,
+            "w": 257
+          }
+        },
+        {
+          "id": "presented",
+          "type": "text",
+          "content": ["This certifies that"],
+          "style": {
+            "fontSize": 12,
+            "color": "#6b7280",
+            "textAlign": "center"
+          },
+          "frame": {
+            "x": 20,
+            "y": 62,
+            "w": 257
+          }
+        },
+        {
+          "id": "recipient",
+          "type": "text",
+          "content": [
+            {
+              "path": "recipient.name"
+            }
+          ],
+          "style": {
+            "fontSize": 34,
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "textAlign": "center"
+          },
+          "frame": {
+            "x": 20,
+            "y": 76,
+            "w": 257
+          }
+        },
+        {
+          "id": "rule",
+          "type": "shape",
+          "shape": "line",
+          "stroke": "#b08d57",
+          "strokeWidth": 0.4,
+          "frame": {
+            "x": 98,
+            "y": 100,
+            "w": 101,
+            "h": 0
+          }
+        },
+        {
+          "id": "course",
+          "type": "text",
+          "content": [
+            "has completed ",
+            {
+              "path": "course.title"
+            }
+          ],
+          "style": {
+            "fontSize": 14,
+            "textAlign": "center",
+            "color": "#111827"
+          },
+          "frame": {
+            "x": 30,
+            "y": 108,
+            "w": 237
+          }
+        },
+        {
+          "id": "hours",
+          "type": "text",
+          "content": [
+            {
+              "path": "course.hours"
+            },
+            " hours, completed on ",
+            {
+              "fn": "format",
+              "args": [
+                "date",
+                {
+                  "path": "completedOn"
+                },
+                "long"
+              ]
+            }
+          ],
+          "style": {
+            "fontSize": 11,
+            "textAlign": "center",
+            "color": "#6b7280"
+          },
+          "frame": {
+            "x": 30,
+            "y": 120,
+            "w": 237
+          }
+        },
+        {
+          "id": "verify",
+          "type": "qr",
+          "value": {
+            "fn": "concat",
+            "args": [
+              "https://certificates.example/verify/",
+              {
+                "path": "id"
+              }
+            ]
+          },
+          "size": 26,
+          "frame": {
+            "x": 28,
+            "y": 156,
+            "w": 26,
+            "h": 26
+          }
+        },
+        {
+          "id": "verifyLabel",
+          "type": "text",
+          "content": [
+            "Verify: ",
+            {
+              "path": "id"
+            }
+          ],
+          "style": {
+            "fontSize": 8,
+            "color": "#6b7280"
+          },
+          "frame": {
+            "x": 58,
+            "y": 166,
+            "w": 80
+          }
+        },
+        {
+          "id": "signLine",
+          "type": "shape",
+          "shape": "line",
+          "stroke": "#111827",
+          "strokeWidth": 0.3,
+          "frame": {
+            "x": 210,
+            "y": 172,
+            "w": 60,
+            "h": 0
+          }
+        },
+        {
+          "id": "signer",
+          "type": "text",
+          "content": [
+            {
+              "path": "issuer.name"
+            },
+            ", ",
+            {
+              "path": "issuer.role"
+            }
+          ],
+          "style": {
+            "fontSize": 9,
+            "color": "#6b7280",
+            "textAlign": "center"
+          },
+          "frame": {
+            "x": 200,
+            "y": 175,
+            "w": 80
+          }
+        }
+      ]
+    }
+  ]
+}

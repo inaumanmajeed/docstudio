@@ -1,0 +1,29 @@
+{
+  "company": "Harbor & Pine Studio",
+  "periodEnd": "2026-09-30",
+  "revenue": {
+    "subscriptions": {
+      "current": 1840000,
+      "prior": 1420000
+    },
+    "services": {
+      "current": 612000,
+      "prior": 548000
+    }
+  },
+  "expenses": {
+    "costOfRevenue": {
+      "current": 702000,
+      "prior": 590000
+    },
+    "research": {
+      "current": 655000,
+      "prior": 540000
+    },
+    "administration": {
+      "current": 498000,
+      "prior": 455000
+    }
+  },
+  "note": "Sample figures for demonstration only. Subtotals and operating income are calculated from the data by expressions in the template."
+}

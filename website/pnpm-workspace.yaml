@@ -1,0 +1,13 @@
+packages: []
+
+allowBuilds:
+  esbuild: true
+  sharp: true
+
+autoInstallPeers: false
+engineStrict: true
+savePrefix: ''
+
+minimumReleaseAgeExclude:
+  - '@paulirish/trace_engine@0.0.70'
+  - lighthouse@13.7.0

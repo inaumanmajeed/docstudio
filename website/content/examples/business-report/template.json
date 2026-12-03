@@ -1,0 +1,518 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Quarterly business report",
+  "config": {
+    "page": {
+      "size": "A4",
+      "margins": 18
+    },
+    "locale": "en",
+    "missingData": "placeholder"
+  },
+  "styles": {
+    "title": {
+      "fontSize": 24,
+      "fontWeight": "bold",
+      "color": "#1e3a5f"
+    },
+    "h2": {
+      "fontSize": 11,
+      "fontWeight": "bold",
+      "color": "#1e3a5f"
+    },
+    "label": {
+      "fontSize": 8,
+      "color": "#6b7280",
+      "letterSpacing": 0.6
+    },
+    "muted": {
+      "color": "#6b7280"
+    },
+    "strong": {
+      "fontWeight": "bold",
+      "color": "#111827"
+    }
+  },
+  "page": {
+    "header": {
+      "height": 12,
+      "children": [
+        {
+          "id": "running",
+          "type": "text",
+          "content": [
+            {
+              "path": "company"
+            },
+            " / ",
+            {
+              "path": "period"
+            }
+          ],
+          "style": {
+            "fontSize": 8,
+            "color": "#6b7280"
+          }
+        }
+      ]
+    },
+    "footer": {
+      "height": 12,
+      "children": [
+        {
+          "id": "pageNo",
+          "type": "pageNumber",
+          "format": "Page {n} of {total}",
+          "style": {
+            "fontSize": 8,
+            "color": "#6b7280",
+            "textAlign": "end"
+          }
+        }
+      ]
+    }
+  },
+  "body": [
+    {
+      "id": "title",
+      "type": "text",
+      "content": [
+        {
+          "path": "period"
+        },
+        " business report"
+      ],
+      "style": {
+        "fontSize": 26,
+        "fontWeight": "bold",
+        "color": "#1e3a5f"
+      }
+    },
+    {
+      "id": "lead",
+      "type": "text",
+      "content": [
+        {
+          "path": "summary"
+        }
+      ],
+      "style": {
+        "color": "#6b7280",
+        "margin": [2, 0, 6, 0],
+        "lineHeight": 1.5
+      }
+    },
+    {
+      "id": "kpis",
+      "type": "grid",
+      "columns": ["1fr", "1fr", "1fr"],
+      "gap": 4,
+      "children": [
+        {
+          "id": "kpiRevenue",
+          "type": "stack",
+          "gap": 1,
+          "style": {
+            "padding": 4,
+            "border": {
+              "width": 0.2,
+              "color": "#d1d5db",
+              "style": "solid"
+            }
+          },
+          "children": [
+            {
+              "id": "kpiRevenueL",
+              "type": "text",
+              "content": ["REVENUE"],
+              "style": {
+                "fontSize": 8,
+                "color": "#6b7280",
+                "letterSpacing": 0.6
+              }
+            },
+            {
+              "id": "kpiRevenueV",
+              "type": "text",
+              "content": [
+                {
+                  "fn": "format",
+                  "args": [
+                    "currency",
+                    {
+                      "fn": "sum",
+                      "args": [
+                        {
+                          "path": "regions"
+                        }
+                      ],
+                      "of": {
+                        "path": "revenue"
+                      }
+                    },
+                    "USD",
+                    0
+                  ]
+                }
+              ],
+              "style": {
+                "fontSize": 18,
+                "fontWeight": "bold",
+                "color": "#1e3a5f"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kpiAvg",
+          "type": "stack",
+          "gap": 1,
+          "style": {
+            "padding": 4,
+            "border": {
+              "width": 0.2,
+              "color": "#d1d5db",
+              "style": "solid"
+            }
+          },
+          "children": [
+            {
+              "id": "kpiAvgL",
+              "type": "text",
+              "content": ["AVERAGE PER REGION"],
+              "style": {
+                "fontSize": 8,
+                "color": "#6b7280",
+                "letterSpacing": 0.6
+              }
+            },
+            {
+              "id": "kpiAvgV",
+              "type": "text",
+              "content": [
+                {
+                  "fn": "format",
+                  "args": [
+                    "currency",
+                    {
+                      "fn": "avg",
+                      "args": [
+                        {
+                          "path": "regions"
+                        }
+                      ],
+                      "of": {
+                        "path": "revenue"
+                      }
+                    },
+                    "USD",
+                    0
+                  ]
+                }
+              ],
+              "style": {
+                "fontSize": 18,
+                "fontWeight": "bold",
+                "color": "#1e3a5f"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kpiRegions",
+          "type": "stack",
+          "gap": 1,
+          "style": {
+            "padding": 4,
+            "border": {
+              "width": 0.2,
+              "color": "#d1d5db",
+              "style": "solid"
+            }
+          },
+          "children": [
+            {
+              "id": "kpiRegionsL",
+              "type": "text",
+              "content": ["REGIONS"],
+              "style": {
+                "fontSize": 8,
+                "color": "#6b7280",
+                "letterSpacing": 0.6
+              }
+            },
+            {
+              "id": "kpiRegionsV",
+              "type": "text",
+              "content": [
+                {
+                  "fn": "count",
+                  "args": [
+                    {
+                      "path": "regions"
+                    }
+                  ]
+                }
+              ],
+              "style": {
+                "fontSize": 18,
+                "fontWeight": "bold",
+                "color": "#1e3a5f"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tableTitle",
+      "type": "text",
+      "content": ["Results by region"],
+      "style": {
+        "fontSize": 11,
+        "fontWeight": "bold",
+        "color": "#1e3a5f",
+        "margin": [8, 0, 2, 0]
+      }
+    },
+    {
+      "id": "regions",
+      "type": "table",
+      "source": {
+        "path": "regions"
+      },
+      "headerStyle": {
+        "fontWeight": "bold",
+        "color": "#1e3a5f",
+        "background": "#f3f4f6",
+        "fontSize": 9
+      },
+      "zebra": true,
+      "repeatHeader": true,
+      "columns": [
+        {
+          "id": "region",
+          "header": "Region",
+          "cell": {
+            "path": "name"
+          },
+          "width": {
+            "mode": "percent",
+            "value": 34
+          }
+        },
+        {
+          "id": "revenue",
+          "header": "Revenue",
+          "cell": {
+            "fn": "format",
+            "args": [
+              "currency",
+              {
+                "path": "revenue"
+              },
+              "USD",
+              0
+            ]
+          },
+          "align": "end",
+          "headerStyle": {
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "background": "#f3f4f6",
+            "fontSize": 9,
+            "textAlign": "end"
+          }
+        },
+        {
+          "id": "target",
+          "header": "Target",
+          "cell": {
+            "fn": "format",
+            "args": [
+              "currency",
+              {
+                "path": "target"
+              },
+              "USD",
+              0
+            ]
+          },
+          "align": "end",
+          "headerStyle": {
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "background": "#f3f4f6",
+            "fontSize": 9,
+            "textAlign": "end"
+          }
+        },
+        {
+          "id": "attain",
+          "header": "Attainment",
+          "cell": {
+            "fn": "format",
+            "args": [
+              "percent",
+              {
+                "fn": "div",
+                "args": [
+                  {
+                    "path": "revenue"
+                  },
+                  {
+                    "path": "target"
+                  }
+                ]
+              },
+              1
+            ]
+          },
+          "align": "end",
+          "headerStyle": {
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "background": "#f3f4f6",
+            "fontSize": 9,
+            "textAlign": "end"
+          }
+        }
+      ],
+      "footer": [
+        {
+          "cells": [
+            {
+              "text": "Total",
+              "span": 1
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "currency",
+                  {
+                    "fn": "sum",
+                    "args": [
+                      {
+                        "path": "$rows"
+                      }
+                    ],
+                    "of": {
+                      "path": "revenue"
+                    }
+                  },
+                  "USD",
+                  0
+                ]
+              },
+              "align": "end"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "currency",
+                  {
+                    "fn": "sum",
+                    "args": [
+                      {
+                        "path": "$rows"
+                      }
+                    ],
+                    "of": {
+                      "path": "target"
+                    }
+                  },
+                  "USD",
+                  0
+                ]
+              },
+              "align": "end"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "percent",
+                  {
+                    "fn": "div",
+                    "args": [
+                      {
+                        "fn": "sum",
+                        "args": [
+                          {
+                            "path": "$rows"
+                          }
+                        ],
+                        "of": {
+                          "path": "revenue"
+                        }
+                      },
+                      {
+                        "fn": "sum",
+                        "args": [
+                          {
+                            "path": "$rows"
+                          }
+                        ],
+                        "of": {
+                          "path": "target"
+                        }
+                      }
+                    ]
+                  },
+                  1
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "highlightsTitle",
+      "type": "text",
+      "content": ["Highlights"],
+      "style": {
+        "fontSize": 11,
+        "fontWeight": "bold",
+        "color": "#1e3a5f",
+        "margin": [8, 0, 2, 0]
+      }
+    },
+    {
+      "id": "highlights",
+      "type": "repeater",
+      "source": {
+        "path": "highlights"
+      },
+      "as": "item",
+      "empty": [
+        {
+          "id": "noHighlights",
+          "type": "text",
+          "content": ["No highlights this period"],
+          "style": {
+            "color": "#6b7280"
+          }
+        }
+      ],
+      "children": [
+        {
+          "id": "highlight",
+          "type": "text",
+          "content": [
+            "• ",
+            {
+              "path": "text"
+            }
+          ],
+          "style": {
+            "margin": [0, 0, 1.5, 0]
+          }
+        }
+      ]
+    }
+  ]
+}

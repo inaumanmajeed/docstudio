@@ -1,0 +1,518 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Invoice",
+  "config": {
+    "page": {
+      "size": "A4",
+      "margins": 18
+    },
+    "locale": "en",
+    "missingData": "placeholder"
+  },
+  "styles": {
+    "title": {
+      "fontSize": 24,
+      "fontWeight": "bold",
+      "color": "#1e3a5f"
+    },
+    "h2": {
+      "fontSize": 11,
+      "fontWeight": "bold",
+      "color": "#1e3a5f"
+    },
+    "label": {
+      "fontSize": 8,
+      "color": "#6b7280",
+      "letterSpacing": 0.6
+    },
+    "muted": {
+      "color": "#6b7280"
+    },
+    "strong": {
+      "fontWeight": "bold",
+      "color": "#111827"
+    }
+  },
+  "page": {
+    "footer": {
+      "height": 12,
+      "children": [
+        {
+          "id": "pageNo",
+          "type": "pageNumber",
+          "format": "Page {n} of {total}",
+          "style": {
+            "fontSize": 8,
+            "color": "#6b7280",
+            "textAlign": "end"
+          }
+        }
+      ]
+    }
+  },
+  "body": [
+    {
+      "id": "top",
+      "type": "row",
+      "justify": "between",
+      "align": "start",
+      "children": [
+        {
+          "id": "seller",
+          "type": "stack",
+          "gap": 1,
+          "children": [
+            {
+              "id": "sellerName",
+              "type": "text",
+              "content": [
+                {
+                  "path": "seller.name"
+                }
+              ],
+              "style": {
+                "fontSize": 14,
+                "fontWeight": "bold",
+                "color": "#1e3a5f"
+              }
+            },
+            {
+              "id": "sellerAddress",
+              "type": "text",
+              "content": [
+                {
+                  "path": "seller.address"
+                }
+              ],
+              "style": {
+                "color": "#6b7280"
+              }
+            },
+            {
+              "id": "sellerEmail",
+              "type": "text",
+              "content": [
+                {
+                  "path": "seller.email"
+                }
+              ],
+              "style": {
+                "color": "#6b7280"
+              }
+            }
+          ]
+        },
+        {
+          "id": "meta",
+          "type": "stack",
+          "gap": 1,
+          "children": [
+            {
+              "id": "heading",
+              "type": "text",
+              "content": ["INVOICE"],
+              "style": {
+                "fontSize": 24,
+                "fontWeight": "bold",
+                "color": "#1e3a5f",
+                "textAlign": "end"
+              }
+            },
+            {
+              "id": "number",
+              "type": "text",
+              "content": [
+                "No. ",
+                {
+                  "path": "invoice.number"
+                }
+              ],
+              "style": {
+                "textAlign": "end",
+                "fontWeight": "bold"
+              }
+            },
+            {
+              "id": "issued",
+              "type": "text",
+              "content": [
+                "Issued ",
+                {
+                  "fn": "format",
+                  "args": [
+                    "date",
+                    {
+                      "path": "invoice.issued"
+                    },
+                    "long"
+                  ]
+                }
+              ],
+              "style": {
+                "textAlign": "end",
+                "color": "#6b7280"
+              }
+            },
+            {
+              "id": "due",
+              "type": "text",
+              "content": [
+                "Due ",
+                {
+                  "fn": "format",
+                  "args": [
+                    "date",
+                    {
+                      "path": "invoice.due"
+                    },
+                    "long"
+                  ]
+                }
+              ],
+              "style": {
+                "textAlign": "end",
+                "color": "#6b7280"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gap1",
+      "type": "divider",
+      "thickness": 0.3,
+      "color": "#d1d5db",
+      "style": {
+        "margin": [6, 0, 6, 0]
+      }
+    },
+    {
+      "id": "billTo",
+      "type": "stack",
+      "gap": 1,
+      "children": [
+        {
+          "id": "billLabel",
+          "type": "text",
+          "content": ["BILL TO"],
+          "style": {
+            "fontSize": 8,
+            "color": "#6b7280",
+            "letterSpacing": 0.6
+          }
+        },
+        {
+          "id": "billName",
+          "type": "text",
+          "content": [
+            {
+              "path": "customer.name"
+            }
+          ],
+          "style": {
+            "fontWeight": "bold"
+          }
+        },
+        {
+          "id": "billAddress",
+          "type": "text",
+          "content": [
+            {
+              "path": "customer.address"
+            }
+          ]
+        },
+        {
+          "id": "billEmail",
+          "type": "text",
+          "content": [
+            {
+              "path": "customer.email"
+            }
+          ],
+          "style": {
+            "color": "#6b7280"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gap2",
+      "type": "divider",
+      "thickness": 0,
+      "style": {
+        "margin": [4, 0, 4, 0]
+      }
+    },
+    {
+      "id": "lines",
+      "type": "table",
+      "source": {
+        "path": "lines"
+      },
+      "headerStyle": {
+        "fontWeight": "bold",
+        "color": "#1e3a5f",
+        "background": "#f3f4f6",
+        "fontSize": 9
+      },
+      "repeatHeader": true,
+      "rowBreak": "avoid",
+      "emptyState": {
+        "mode": "message",
+        "text": "No line items"
+      },
+      "columns": [
+        {
+          "id": "description",
+          "header": "Description",
+          "cell": {
+            "path": "description"
+          },
+          "width": {
+            "mode": "percent",
+            "value": 52
+          }
+        },
+        {
+          "id": "qty",
+          "header": "Qty",
+          "cell": {
+            "path": "quantity"
+          },
+          "align": "end",
+          "headerStyle": {
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "background": "#f3f4f6",
+            "fontSize": 9,
+            "textAlign": "end"
+          }
+        },
+        {
+          "id": "price",
+          "header": "Unit price",
+          "cell": {
+            "fn": "format",
+            "args": [
+              "currency",
+              {
+                "path": "unitPrice"
+              },
+              "USD"
+            ]
+          },
+          "align": "end",
+          "headerStyle": {
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "background": "#f3f4f6",
+            "fontSize": 9,
+            "textAlign": "end"
+          }
+        },
+        {
+          "id": "amount",
+          "header": "Amount",
+          "cell": {
+            "fn": "format",
+            "args": [
+              "currency",
+              {
+                "fn": "mul",
+                "args": [
+                  {
+                    "path": "quantity"
+                  },
+                  {
+                    "path": "unitPrice"
+                  }
+                ]
+              },
+              "USD"
+            ]
+          },
+          "align": "end",
+          "headerStyle": {
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "background": "#f3f4f6",
+            "fontSize": 9,
+            "textAlign": "end"
+          }
+        }
+      ],
+      "footer": [
+        {
+          "cells": [
+            {
+              "text": "Subtotal",
+              "span": 3,
+              "align": "end"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "currency",
+                  {
+                    "fn": "sum",
+                    "args": [
+                      {
+                        "path": "$rows"
+                      }
+                    ],
+                    "of": {
+                      "fn": "mul",
+                      "args": [
+                        {
+                          "path": "quantity"
+                        },
+                        {
+                          "path": "unitPrice"
+                        }
+                      ]
+                    }
+                  },
+                  "USD"
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Tax",
+              "span": 3,
+              "align": "end"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "currency",
+                  {
+                    "fn": "mul",
+                    "args": [
+                      {
+                        "fn": "sum",
+                        "args": [
+                          {
+                            "path": "$rows"
+                          }
+                        ],
+                        "of": {
+                          "fn": "mul",
+                          "args": [
+                            {
+                              "path": "quantity"
+                            },
+                            {
+                              "path": "unitPrice"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "path": "invoice.taxRate"
+                      }
+                    ]
+                  },
+                  "USD"
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Total due",
+              "span": 3,
+              "align": "end"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "currency",
+                  {
+                    "fn": "mul",
+                    "args": [
+                      {
+                        "fn": "sum",
+                        "args": [
+                          {
+                            "path": "$rows"
+                          }
+                        ],
+                        "of": {
+                          "fn": "mul",
+                          "args": [
+                            {
+                              "path": "quantity"
+                            },
+                            {
+                              "path": "unitPrice"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "fn": "add",
+                        "args": [
+                          1,
+                          {
+                            "path": "invoice.taxRate"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "USD"
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "type": "stack",
+      "gap": 1,
+      "style": {
+        "margin": [10, 0, 0, 0]
+      },
+      "children": [
+        {
+          "id": "notesLabel",
+          "type": "text",
+          "content": ["PAYMENT TERMS"],
+          "style": {
+            "fontSize": 8,
+            "color": "#6b7280",
+            "letterSpacing": 0.6
+          }
+        },
+        {
+          "id": "notesBody",
+          "type": "text",
+          "content": [
+            {
+              "path": "invoice.terms"
+            }
+          ],
+          "style": {
+            "color": "#6b7280"
+          }
+        }
+      ]
+    }
+  ]
+}

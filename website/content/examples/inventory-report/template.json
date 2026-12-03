@@ -1,0 +1,278 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Inventory report",
+  "config": {
+    "page": {
+      "size": "A4",
+      "margins": 14
+    },
+    "locale": "en",
+    "missingData": "placeholder"
+  },
+  "styles": {
+    "title": {
+      "fontSize": 24,
+      "fontWeight": "bold",
+      "color": "#1e3a5f"
+    },
+    "h2": {
+      "fontSize": 11,
+      "fontWeight": "bold",
+      "color": "#1e3a5f"
+    },
+    "label": {
+      "fontSize": 8,
+      "color": "#6b7280",
+      "letterSpacing": 0.6
+    },
+    "muted": {
+      "color": "#6b7280"
+    },
+    "strong": {
+      "fontWeight": "bold",
+      "color": "#111827"
+    }
+  },
+  "page": {
+    "header": {
+      "height": 12,
+      "children": [
+        {
+          "id": "running",
+          "type": "text",
+          "content": [
+            {
+              "path": "warehouse"
+            },
+            " / stock on hand"
+          ],
+          "style": {
+            "fontSize": 8,
+            "color": "#6b7280"
+          }
+        }
+      ]
+    },
+    "footer": {
+      "height": 12,
+      "children": [
+        {
+          "id": "pageNo",
+          "type": "pageNumber",
+          "format": "Page {n} of {total}",
+          "style": {
+            "fontSize": 8,
+            "color": "#6b7280",
+            "textAlign": "end"
+          }
+        }
+      ]
+    }
+  },
+  "body": [
+    {
+      "id": "title",
+      "type": "text",
+      "content": ["Inventory report"],
+      "style": {
+        "fontSize": 24,
+        "fontWeight": "bold",
+        "color": "#1e3a5f"
+      }
+    },
+    {
+      "id": "asOf",
+      "type": "text",
+      "content": [
+        {
+          "path": "warehouse"
+        },
+        ", as of ",
+        {
+          "fn": "format",
+          "args": [
+            "date",
+            {
+              "path": "asOf"
+            },
+            "long"
+          ]
+        }
+      ],
+      "style": {
+        "color": "#6b7280",
+        "margin": [0, 0, 5, 0]
+      }
+    },
+    {
+      "id": "stock",
+      "type": "table",
+      "source": {
+        "path": "items"
+      },
+      "headerStyle": {
+        "fontWeight": "bold",
+        "color": "#1e3a5f",
+        "background": "#f3f4f6",
+        "fontSize": 9
+      },
+      "repeatHeader": true,
+      "zebra": true,
+      "rowBreak": "avoid",
+      "emptyState": {
+        "mode": "message",
+        "text": "No stock records"
+      },
+      "columns": [
+        {
+          "id": "sku",
+          "header": "SKU",
+          "cell": {
+            "path": "sku"
+          },
+          "width": {
+            "mode": "fixed",
+            "value": 24
+          }
+        },
+        {
+          "id": "name",
+          "header": "Item",
+          "cell": {
+            "path": "name"
+          }
+        },
+        {
+          "id": "category",
+          "header": "Category",
+          "cell": {
+            "path": "category"
+          }
+        },
+        {
+          "id": "qty",
+          "header": "On hand",
+          "cell": {
+            "path": "quantity"
+          },
+          "align": "end",
+          "headerStyle": {
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "background": "#f3f4f6",
+            "fontSize": 9,
+            "textAlign": "end"
+          }
+        },
+        {
+          "id": "status",
+          "header": "Status",
+          "cell": {
+            "fn": "if",
+            "args": [
+              {
+                "fn": "lt",
+                "args": [
+                  {
+                    "path": "quantity"
+                  },
+                  {
+                    "path": "reorderLevel"
+                  }
+                ]
+              },
+              "Reorder",
+              "OK"
+            ]
+          }
+        },
+        {
+          "id": "value",
+          "header": "Value",
+          "cell": {
+            "fn": "format",
+            "args": [
+              "currency",
+              {
+                "fn": "mul",
+                "args": [
+                  {
+                    "path": "quantity"
+                  },
+                  {
+                    "path": "unitCost"
+                  }
+                ]
+              },
+              "USD"
+            ]
+          },
+          "align": "end",
+          "headerStyle": {
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "background": "#f3f4f6",
+            "fontSize": 9,
+            "textAlign": "end"
+          }
+        }
+      ],
+      "footer": [
+        {
+          "cells": [
+            {
+              "text": "Total",
+              "span": 3
+            },
+            {
+              "expr": {
+                "fn": "sum",
+                "args": [
+                  {
+                    "path": "$rows"
+                  }
+                ],
+                "of": {
+                  "path": "quantity"
+                }
+              },
+              "align": "end"
+            },
+            {
+              "text": ""
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "currency",
+                  {
+                    "fn": "sum",
+                    "args": [
+                      {
+                        "path": "$rows"
+                      }
+                    ],
+                    "of": {
+                      "fn": "mul",
+                      "args": [
+                        {
+                          "path": "quantity"
+                        },
+                        {
+                          "path": "unitCost"
+                        }
+                      ]
+                    }
+                  },
+                  "USD"
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

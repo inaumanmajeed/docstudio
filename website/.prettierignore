@@ -1,0 +1,7 @@
+.next
+node_modules
+public
+content/generated
+pnpm-lock.yaml
+next-env.d.ts
+lighthouse-reports

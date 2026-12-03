@@ -1,0 +1,546 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Laboratory report",
+  "config": {
+    "page": {
+      "size": "A4",
+      "margins": 16
+    },
+    "locale": "en",
+    "missingData": "placeholder"
+  },
+  "styles": {
+    "title": {
+      "fontSize": 24,
+      "fontWeight": "bold",
+      "color": "#1e3a5f"
+    },
+    "h2": {
+      "fontSize": 11,
+      "fontWeight": "bold",
+      "color": "#1e3a5f"
+    },
+    "label": {
+      "fontSize": 8,
+      "color": "#6b7280",
+      "letterSpacing": 0.6
+    },
+    "muted": {
+      "color": "#6b7280"
+    },
+    "strong": {
+      "fontWeight": "bold",
+      "color": "#111827"
+    }
+  },
+  "page": {
+    "header": {
+      "height": 14,
+      "children": [
+        {
+          "id": "lab",
+          "type": "text",
+          "content": [
+            {
+              "path": "lab.name"
+            }
+          ],
+          "style": {
+            "fontSize": 9,
+            "fontWeight": "bold",
+            "color": "#1e3a5f"
+          }
+        }
+      ]
+    },
+    "footer": {
+      "height": 12,
+      "children": [
+        {
+          "id": "pageNo",
+          "type": "pageNumber",
+          "format": "Page {n} of {total}",
+          "style": {
+            "fontSize": 8,
+            "color": "#6b7280",
+            "textAlign": "end"
+          }
+        }
+      ]
+    }
+  },
+  "body": [
+    {
+      "id": "title",
+      "type": "text",
+      "content": ["Laboratory report"],
+      "style": {
+        "fontSize": 24,
+        "fontWeight": "bold",
+        "color": "#1e3a5f"
+      }
+    },
+    {
+      "id": "subtitle",
+      "type": "text",
+      "content": [
+        {
+          "path": "report.panel"
+        }
+      ],
+      "style": {
+        "color": "#6b7280",
+        "margin": [0, 0, 5, 0]
+      }
+    },
+    {
+      "id": "patient",
+      "type": "grid",
+      "columns": ["1fr", "1fr", "1fr"],
+      "gap": 3,
+      "style": {
+        "padding": 3,
+        "background": "#f9fafb",
+        "border": {
+          "width": 0.2,
+          "color": "#d1d5db",
+          "style": "solid"
+        }
+      },
+      "children": [
+        {
+          "id": "pName",
+          "type": "stack",
+          "gap": 0.5,
+          "children": [
+            {
+              "id": "pNameL",
+              "type": "text",
+              "content": ["PATIENT"],
+              "style": {
+                "fontSize": 8,
+                "color": "#6b7280",
+                "letterSpacing": 0.6
+              }
+            },
+            {
+              "id": "pNameV",
+              "type": "text",
+              "content": [
+                {
+                  "path": "patient.name"
+                }
+              ],
+              "style": {
+                "fontWeight": "bold",
+                "color": "#111827"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pDob",
+          "type": "stack",
+          "gap": 0.5,
+          "children": [
+            {
+              "id": "pDobL",
+              "type": "text",
+              "content": ["DATE OF BIRTH"],
+              "style": {
+                "fontSize": 8,
+                "color": "#6b7280",
+                "letterSpacing": 0.6
+              }
+            },
+            {
+              "id": "pDobV",
+              "type": "text",
+              "content": [
+                {
+                  "fn": "format",
+                  "args": [
+                    "date",
+                    {
+                      "path": "patient.dateOfBirth"
+                    },
+                    "medium"
+                  ]
+                }
+              ],
+              "style": {
+                "fontWeight": "bold",
+                "color": "#111827"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pId",
+          "type": "stack",
+          "gap": 0.5,
+          "children": [
+            {
+              "id": "pIdL",
+              "type": "text",
+              "content": ["RECORD NUMBER"],
+              "style": {
+                "fontSize": 8,
+                "color": "#6b7280",
+                "letterSpacing": 0.6
+              }
+            },
+            {
+              "id": "pIdV",
+              "type": "text",
+              "content": [
+                {
+                  "path": "patient.recordNumber"
+                }
+              ],
+              "style": {
+                "fontWeight": "bold",
+                "color": "#111827"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pCollected",
+          "type": "stack",
+          "gap": 0.5,
+          "children": [
+            {
+              "id": "pCollectedL",
+              "type": "text",
+              "content": ["COLLECTED"],
+              "style": {
+                "fontSize": 8,
+                "color": "#6b7280",
+                "letterSpacing": 0.6
+              }
+            },
+            {
+              "id": "pCollectedV",
+              "type": "text",
+              "content": [
+                {
+                  "fn": "format",
+                  "args": [
+                    "date",
+                    {
+                      "path": "report.collected"
+                    },
+                    "medium"
+                  ]
+                }
+              ],
+              "style": {
+                "fontWeight": "bold",
+                "color": "#111827"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pReported",
+          "type": "stack",
+          "gap": 0.5,
+          "children": [
+            {
+              "id": "pReportedL",
+              "type": "text",
+              "content": ["REPORTED"],
+              "style": {
+                "fontSize": 8,
+                "color": "#6b7280",
+                "letterSpacing": 0.6
+              }
+            },
+            {
+              "id": "pReportedV",
+              "type": "text",
+              "content": [
+                {
+                  "fn": "format",
+                  "args": [
+                    "date",
+                    {
+                      "path": "report.reported"
+                    },
+                    "medium"
+                  ]
+                }
+              ],
+              "style": {
+                "fontWeight": "bold",
+                "color": "#111827"
+              }
+            }
+          ]
+        },
+        {
+          "id": "pOrdered",
+          "type": "stack",
+          "gap": 0.5,
+          "children": [
+            {
+              "id": "pOrderedL",
+              "type": "text",
+              "content": ["ORDERED BY"],
+              "style": {
+                "fontSize": 8,
+                "color": "#6b7280",
+                "letterSpacing": 0.6
+              }
+            },
+            {
+              "id": "pOrderedV",
+              "type": "text",
+              "content": [
+                {
+                  "path": "report.orderedBy"
+                }
+              ],
+              "style": {
+                "fontWeight": "bold",
+                "color": "#111827"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gap",
+      "type": "divider",
+      "thickness": 0,
+      "style": {
+        "margin": [3, 0, 3, 0]
+      }
+    },
+    {
+      "id": "results",
+      "type": "table",
+      "source": {
+        "path": "results"
+      },
+      "headerStyle": {
+        "fontWeight": "bold",
+        "color": "#1e3a5f",
+        "background": "#f3f4f6",
+        "fontSize": 9
+      },
+      "repeatHeader": true,
+      "zebra": true,
+      "rowBreak": "avoid",
+      "emptyState": {
+        "mode": "message",
+        "text": "No results"
+      },
+      "columns": [
+        {
+          "id": "test",
+          "header": "Test",
+          "cell": {
+            "path": "test"
+          },
+          "width": {
+            "mode": "percent",
+            "value": 34
+          }
+        },
+        {
+          "id": "value",
+          "header": "Result",
+          "cell": {
+            "path": "value"
+          },
+          "align": "end",
+          "headerStyle": {
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "background": "#f3f4f6",
+            "fontSize": 9,
+            "textAlign": "end"
+          }
+        },
+        {
+          "id": "unit",
+          "header": "Unit",
+          "cell": {
+            "path": "unit"
+          }
+        },
+        {
+          "id": "range",
+          "header": "Reference range",
+          "cell": {
+            "fn": "concat",
+            "args": [
+              {
+                "path": "low"
+              },
+              " to ",
+              {
+                "path": "high"
+              }
+            ]
+          }
+        },
+        {
+          "id": "flag",
+          "header": "Flag",
+          "cell": {
+            "fn": "if",
+            "args": [
+              {
+                "fn": "lt",
+                "args": [
+                  {
+                    "path": "value"
+                  },
+                  {
+                    "path": "low"
+                  }
+                ]
+              },
+              "Low",
+              {
+                "fn": "if",
+                "args": [
+                  {
+                    "fn": "gt",
+                    "args": [
+                      {
+                        "path": "value"
+                      },
+                      {
+                        "path": "high"
+                      }
+                    ]
+                  },
+                  "High",
+                  "Normal"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "footer": [
+        {
+          "cells": [
+            {
+              "text": "Results reported",
+              "span": 4
+            },
+            {
+              "expr": {
+                "fn": "count",
+                "args": [
+                  {
+                    "path": "$rows"
+                  }
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "commentBlock",
+      "type": "stack",
+      "gap": 1,
+      "style": {
+        "margin": [8, 0, 0, 0]
+      },
+      "children": [
+        {
+          "id": "commentLabel",
+          "type": "text",
+          "content": ["COMMENTS"],
+          "style": {
+            "fontSize": 8,
+            "color": "#6b7280",
+            "letterSpacing": 0.6
+          }
+        },
+        {
+          "id": "comment",
+          "type": "text",
+          "content": [
+            {
+              "path": "report.comment"
+            }
+          ],
+          "style": {
+            "color": "#111827"
+          }
+        }
+      ]
+    },
+    {
+      "id": "sign",
+      "type": "row",
+      "justify": "between",
+      "align": "end",
+      "style": {
+        "margin": [14, 0, 0, 0]
+      },
+      "children": [
+        {
+          "id": "signer",
+          "type": "stack",
+          "gap": 1,
+          "children": [
+            {
+              "id": "signLine",
+              "type": "divider",
+              "thickness": 0.3,
+              "color": "#111827",
+              "width": 60
+            },
+            {
+              "id": "signName",
+              "type": "text",
+              "content": [
+                {
+                  "path": "report.signedBy"
+                }
+              ],
+              "style": {
+                "fontWeight": "bold",
+                "color": "#111827"
+              }
+            },
+            {
+              "id": "signRole",
+              "type": "text",
+              "content": [
+                {
+                  "path": "report.signerRole"
+                }
+              ],
+              "style": {
+                "color": "#6b7280"
+              }
+            }
+          ]
+        },
+        {
+          "id": "sample",
+          "type": "barcode",
+          "value": {
+            "path": "report.sampleId"
+          },
+          "format": "code128",
+          "height": 12,
+          "width": 50
+        }
+      ]
+    }
+  ]
+}

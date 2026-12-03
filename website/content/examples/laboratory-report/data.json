@@ -1,0 +1,92 @@
+{
+  "lab": {
+    "name": "Northgate Clinical Laboratory"
+  },
+  "patient": {
+    "name": "Sample Patient",
+    "dateOfBirth": "1984-06-12",
+    "recordNumber": "MRN-004217"
+  },
+  "report": {
+    "panel": "Comprehensive metabolic and lipid panel",
+    "collected": "2026-11-18",
+    "reported": "2026-11-19",
+    "orderedBy": "Dr. R. Calder",
+    "sampleId": "LAB26111804",
+    "comment": "Sample data for demonstration. Values outside the reference range are flagged automatically from the numbers in the data.",
+    "signedBy": "J. Ortiz",
+    "signerRole": "Clinical pathologist"
+  },
+  "results": [
+    {
+      "test": "Glucose, fasting",
+      "value": 92,
+      "unit": "mg/dL",
+      "low": 70,
+      "high": 99
+    },
+    {
+      "test": "Creatinine",
+      "value": 0.9,
+      "unit": "mg/dL",
+      "low": 0.6,
+      "high": 1.3
+    },
+    {
+      "test": "Sodium",
+      "value": 141,
+      "unit": "mmol/L",
+      "low": 135,
+      "high": 145
+    },
+    {
+      "test": "Potassium",
+      "value": 5.4,
+      "unit": "mmol/L",
+      "low": 3.5,
+      "high": 5.1
+    },
+    {
+      "test": "Calcium",
+      "value": 9.4,
+      "unit": "mg/dL",
+      "low": 8.6,
+      "high": 10.2
+    },
+    {
+      "test": "Total cholesterol",
+      "value": 214,
+      "unit": "mg/dL",
+      "low": 125,
+      "high": 200
+    },
+    {
+      "test": "HDL cholesterol",
+      "value": 58,
+      "unit": "mg/dL",
+      "low": 40,
+      "high": 90
+    },
+    {
+      "test": "LDL cholesterol",
+      "value": 132,
+      "unit": "mg/dL",
+      "low": 0,
+      "high": 130
+    },
+    {
+      "test": "Triglycerides",
+      "value": 120,
+      "unit": "mg/dL",
+      "low": 0,
+      "high": 150
+    },
+    {
+      "test": "Hemoglobin",
+      "value": 11.8,
+      "unit": "g/dL",
+      "low": 12,
+      "high": 15.5
+    }
+  ]
+}

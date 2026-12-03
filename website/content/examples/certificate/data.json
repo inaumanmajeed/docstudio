@@ -1,0 +1,15 @@
+{
+  "id": "CERT-2026-00817",
+  "recipient": {
+    "name": "Amira Haddad"
+  },
+  "course": {
+    "title": "Advanced Document Automation",
+    "hours": 24
+  },
+  "completedOn": "2026-11-14",
+  "issuer": {
+    "name": "Elena Marsh",
+    "role": "Program director"
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "warehouse": "Central warehouse",
+  "asOf": "2026-11-30",
+  "items": [
+    {
+      "sku": "SKU-1000",
+      "name": "Fasteners 1",
+      "category": "Fasteners",
+      "quantity": 11,
+      "reorderLevel": 40,
+      "unitCost": 2.5
+    },
+    {
+      "sku": "SKU-1007",
+      "name": "Adhesives 1",
+      "category": "Adhesives",
+      "quantity": 48,
+      "reorderLevel": 40,
+      "unitCost": 13.55
+    },
+    {
+      "sku": "SKU-1014",
+      "name": "Abrasives 1",
+      "category": "Abrasives",
+      "quantity": 85,
+      "reorderLevel": 40,
+      "unitCost": 24.6
+    },
+    {
+      "sku": "SKU-1021",
+      "name": "Cutting tools 1",
+      "category": "Cutting tools",
+      "quantity": 122,
+      "reorderLevel": 40,
+      "unitCost": 35.65
+    },
+    {
+      "sku": "SKU-1028",
+      "name": "Safety gear 1",
+      "category": "Safety gear",
+      "quantity": 159,
+      "reorderLevel": 40,
+      "unitCost": 12.7
+    },
+    {
+      "sku": "SKU-1035",
+      "name": "Packaging 1",
+      "category": "Packaging",
+      "quantity": 16,
+      "reorderLevel": 40,
+      "unitCost": 23.75
+    },
+    {
+      "sku": "SKU-1042",
+      "name": "Fasteners 2",
+      "category": "Fasteners",
+      "quantity": 53,
+      "reorderLevel": 40,
+      "unitCost": 34.8
+    },
+    {
+      "sku": "SKU-1049",
+      "name": "Adhesives 2",
+      "category": "Adhesives",
+      "quantity": 90,
+      "reorderLevel": 40,
+      "unitCost": 11.85
+    },
+    {
+      "sku": "SKU-1056",
+      "name": "Abrasives 2",
+      "category": "Abrasives",
+      "quantity": 127,
+      "reorderLevel": 40,
+      "unitCost": 22.9
+    },
+    {
+      "sku": "SKU-1063",
+      "name": "Cutting tools 2",
+      "category": "Cutting tools",
+      "quantity": 164,
+      "reorderLevel": 40,
+      "unitCost": 33.95
+    },
+    {
+      "sku": "SKU-1070",
+      "name": "Safety gear 2",
+      "category": "Safety gear",
+      "quantity": 21,
+      "reorderLevel": 40,
+      "unitCost": 11
+    },
+    {
+      "sku": "SKU-1077",
+      "name": "Packaging 2",
+      "category": "Packaging",
+      "quantity": 58,
+      "reorderLevel": 40,
+      "unitCost": 22.05
+    },
+    {
+      "sku": "SKU-1084",
+      "name": "Fasteners 3",
+      "category": "Fasteners",
+      "quantity": 95,
+      "reorderLevel": 40,
+      "unitCost": 33.1
+    },
+    {
+      "sku": "SKU-1091",
+      "name": "Adhesives 3",
+      "category": "Adhesives",
+      "quantity": 132,
+      "reorderLevel": 40,
+      "unitCost": 10.15
+    },
+    {
+      "sku": "SKU-1098",
+      "name": "Abrasives 3",
+      "category": "Abrasives",
+      "quantity": 169,
+      "reorderLevel": 40,
+      "unitCost": 21.2
+    },
+    {
+      "sku": "SKU-1105",
+      "name": "Cutting tools 3",
+      "category": "Cutting tools",
+      "quantity": 26,
+      "reorderLevel": 40,
+      "unitCost": 32.25
+    },
+    {
+      "sku": "SKU-1112",
+      "name": "Safety gear 3",
+      "category": "Safety gear",
+      "quantity": 63,
+      "reorderLevel": 40,
+      "unitCost": 9.3
+    },
+    {
+      "sku": "SKU-1119",
+      "name": "Packaging 3",
+      "category": "Packaging",
+      "quantity": 100,
+      "reorderLevel": 40,
+      "unitCost": 20.35
+    },
+    {
+      "sku": "SKU-1126",
+      "name": "Fasteners 4",
+      "category": "Fasteners",
+      "quantity": 137,
+      "reorderLevel": 40,
+      "unitCost": 31.4
+    },
+    {
+      "sku": "SKU-1133",
+      "name": "Adhesives 4",
+      "category": "Adhesives",
+      "quantity": 174,
+      "reorderLevel": 40,
+      "unitCost": 8.45
+    },
+    {
+      "sku": "SKU-1140",
+      "name": "Abrasives 4",
+      "category": "Abrasives",
+      "quantity": 31,
+      "reorderLevel": 40,
+      "unitCost": 19.5
+    },
+    {
+      "sku": "SKU-1147",
+      "name": "Cutting tools 4",
+      "category": "Cutting tools",
+      "quantity": 68,
+      "reorderLevel": 40,
+      "unitCost": 30.55
+    },
+    {
+      "sku": "SKU-1154",
+      "name": "Safety gear 4",
+      "category": "Safety gear",
+      "quantity": 105,
+      "reorderLevel": 40,
+      "unitCost": 7.6
+    },
+    {
+      "sku": "SKU-1161",
+      "name": "Packaging 4",
+      "category": "Packaging",
+      "quantity": 142,
+      "reorderLevel": 40,
+      "unitCost": 18.65
+    },
+    {
+      "sku": "SKU-1168",
+      "name": "Fasteners 5",
+      "category": "Fasteners",
+      "quantity": 179,
+      "reorderLevel": 40,
+      "unitCost": 29.7
+    },
+    {
+      "sku": "SKU-1175",
+      "name": "Adhesives 5",
+      "category": "Adhesives",
+      "quantity": 36,
+      "reorderLevel": 40,
+      "unitCost": 6.75
+    },
+    {
+      "sku": "SKU-1182",
+      "name": "Abrasives 5",
+      "category": "Abrasives",
+      "quantity": 73,
+      "reorderLevel": 40,
+      "unitCost": 17.8
+    },
+    {
+      "sku": "SKU-1189",
+      "name": "Cutting tools 5",
+      "category": "Cutting tools",
+      "quantity": 110,
+      "reorderLevel": 40,
+      "unitCost": 28.85
+    },
+    {
+      "sku": "SKU-1196",
+      "name": "Safety gear 5",
+      "category": "Safety gear",
+      "quantity": 147,
+      "reorderLevel": 40,
+      "unitCost": 5.9
+    },
+    {
+      "sku": "SKU-1203",
+      "name": "Packaging 5",
+      "category": "Packaging",
+      "quantity": 4,
+      "reorderLevel": 40,
+      "unitCost": 16.95
+    },
+    {
+      "sku": "SKU-1210",
+      "name": "Fasteners 6",
+      "category": "Fasteners",
+      "quantity": 41,
+      "reorderLevel": 40,
+      "unitCost": 28
+    },
+    {
+      "sku": "SKU-1217",
+      "name": "Adhesives 6",
+      "category": "Adhesives",
+      "quantity": 78,
+      "reorderLevel": 40,
+      "unitCost": 5.05
+    },
+    {
+      "sku": "SKU-1224",
+      "name": "Abrasives 6",
+      "category": "Abrasives",
+      "quantity": 115,
+      "reorderLevel": 40,
+      "unitCost": 16.1
+    },
+    {
+      "sku": "SKU-1231",
+      "name": "Cutting tools 6",
+      "category": "Cutting tools",
+      "quantity": 152,
+      "reorderLevel": 40,
+      "unitCost": 27.15
+    },
+    {
+      "sku": "SKU-1238",
+      "name": "Safety gear 6",
+      "category": "Safety gear",
+      "quantity": 9,
+      "reorderLevel": 40,
+      "unitCost": 4.2
+    },
+    {
+      "sku": "SKU-1245",
+      "name": "Packaging 6",
+      "category": "Packaging",
+      "quantity": 46,
+      "reorderLevel": 40,
+      "unitCost": 15.25
+    },
+    {
+      "sku": "SKU-1252",
+      "name": "Fasteners 7",
+      "category": "Fasteners",
+      "quantity": 83,
+      "reorderLevel": 40,
+      "unitCost": 26.3
+    },
+    {
+      "sku": "SKU-1259",
+      "name": "Adhesives 7",
+      "category": "Adhesives",
+      "quantity": 120,
+      "reorderLevel": 40,
+      "unitCost": 3.35
+    },
+    {
+      "sku": "SKU-1266",
+      "name": "Abrasives 7",
+      "category": "Abrasives",
+      "quantity": 157,
+      "reorderLevel": 40,
+      "unitCost": 14.4
+    },
+    {
+      "sku": "SKU-1273",
+      "name": "Cutting tools 7",
+      "category": "Cutting tools",
+      "quantity": 14,
+      "reorderLevel": 40,
+      "unitCost": 25.45
+    },
+    {
+      "sku": "SKU-1280",
+      "name": "Safety gear 7",
+      "category": "Safety gear",
+      "quantity": 51,
+      "reorderLevel": 40,
+      "unitCost": 2.5
+    },
+    {
+      "sku": "SKU-1287",
+      "name": "Packaging 7",
+      "category": "Packaging",
+      "quantity": 88,
+      "reorderLevel": 40,
+      "unitCost": 13.55
+    },
+    {
+      "sku": "SKU-1294",
+      "name": "Fasteners 8",
+      "category": "Fasteners",
+      "quantity": 125,
+      "reorderLevel": 40,
+      "unitCost": 24.6
+    },
+    {
+      "sku": "SKU-1301",
+      "name": "Adhesives 8",
+      "category": "Adhesives",
+      "quantity": 162,
+      "reorderLevel": 40,
+      "unitCost": 35.65
+    },
+    {
+      "sku": "SKU-1308",
+      "name": "Abrasives 8",
+      "category": "Abrasives",
+      "quantity": 19,
+      "reorderLevel": 40,
+      "unitCost": 12.7
+    },
+    {
+      "sku": "SKU-1315",
+      "name": "Cutting tools 8",
+      "category": "Cutting tools",
+      "quantity": 56,
+      "reorderLevel": 40,
+      "unitCost": 23.75
+    }
+  ]
+}

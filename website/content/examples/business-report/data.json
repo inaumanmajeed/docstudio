@@ -1,0 +1,38 @@
+{
+  "company": "Harbor & Pine Studio",
+  "period": "Q3 2026",
+  "summary": "Revenue by region against target. The totals, averages and attainment are calculated from the data, so changing a number updates every figure that depends on it.",
+  "regions": [
+    {
+      "name": "North America",
+      "revenue": 482000,
+      "target": 450000
+    },
+    {
+      "name": "Europe",
+      "revenue": 351000,
+      "target": 380000
+    },
+    {
+      "name": "Asia Pacific",
+      "revenue": 296000,
+      "target": 270000
+    },
+    {
+      "name": "Latin America",
+      "revenue": 118000,
+      "target": 125000
+    }
+  ],
+  "highlights": [
+    {
+      "text": "Signed two multi-year agreements in North America."
+    },
+    {
+      "text": "Europe finished below target after a delayed product launch."
+    },
+    {
+      "text": "Asia Pacific exceeded its target for the third quarter in a row."
+    }
+  ]
+}

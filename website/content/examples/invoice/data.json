@@ -1,0 +1,41 @@
+{
+  "seller": {
+    "name": "Harbor & Pine Studio",
+    "address": "48 Mill Lane, Portland, OR 97205",
+    "email": "billing@harborpine.example"
+  },
+  "customer": {
+    "name": "Meridian Outfitters",
+    "address": "1200 Commerce Street, Austin, TX 78701",
+    "email": "accounts@meridian.example"
+  },
+  "invoice": {
+    "number": "INV-2026-0142",
+    "issued": "2026-11-03",
+    "due": "2026-12-03",
+    "taxRate": 0.0825,
+    "terms": "Payment due within 30 days of the issue date. Bank transfer details are provided on request."
+  },
+  "lines": [
+    {
+      "description": "Brand identity system",
+      "quantity": 1,
+      "unitPrice": 4800
+    },
+    {
+      "description": "Website design, 6 page templates",
+      "quantity": 6,
+      "unitPrice": 650
+    },
+    {
+      "description": "Illustration set",
+      "quantity": 12,
+      "unitPrice": 85
+    },
+    {
+      "description": "Usage license, 12 months",
+      "quantity": 1,
+      "unitPrice": 900
+    }
+  ]
+}

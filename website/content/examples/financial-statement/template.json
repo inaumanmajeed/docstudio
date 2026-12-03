@@ -1,0 +1,498 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "Income statement",
+  "config": {
+    "page": {
+      "size": "A4",
+      "margins": 20
+    },
+    "locale": "en",
+    "missingData": "placeholder"
+  },
+  "styles": {
+    "title": {
+      "fontSize": 24,
+      "fontWeight": "bold",
+      "color": "#1e3a5f"
+    },
+    "h2": {
+      "fontSize": 11,
+      "fontWeight": "bold",
+      "color": "#1e3a5f"
+    },
+    "label": {
+      "fontSize": 8,
+      "color": "#6b7280",
+      "letterSpacing": 0.6
+    },
+    "muted": {
+      "color": "#6b7280"
+    },
+    "strong": {
+      "fontWeight": "bold",
+      "color": "#111827"
+    }
+  },
+  "page": {
+    "footer": {
+      "height": 12,
+      "children": [
+        {
+          "id": "pageNo",
+          "type": "pageNumber",
+          "format": "Page {n} of {total}",
+          "style": {
+            "fontSize": 8,
+            "color": "#6b7280",
+            "textAlign": "end"
+          }
+        }
+      ]
+    }
+  },
+  "body": [
+    {
+      "id": "company",
+      "type": "text",
+      "content": [
+        {
+          "path": "company"
+        }
+      ],
+      "style": {
+        "fontSize": 11,
+        "fontWeight": "bold",
+        "color": "#6b7280"
+      }
+    },
+    {
+      "id": "title",
+      "type": "text",
+      "content": ["Income statement"],
+      "style": {
+        "fontSize": 24,
+        "fontWeight": "bold",
+        "color": "#1e3a5f"
+      }
+    },
+    {
+      "id": "period",
+      "type": "text",
+      "content": [
+        "For the year ended ",
+        {
+          "fn": "format",
+          "args": [
+            "date",
+            {
+              "path": "periodEnd"
+            },
+            "long"
+          ]
+        }
+      ],
+      "style": {
+        "color": "#6b7280",
+        "margin": [0, 0, 6, 0]
+      }
+    },
+    {
+      "id": "statement",
+      "type": "table",
+      "headerStyle": {
+        "fontWeight": "bold",
+        "color": "#1e3a5f",
+        "background": "#f3f4f6",
+        "fontSize": 9
+      },
+      "columns": [
+        {
+          "id": "item",
+          "header": "USD",
+          "width": {
+            "mode": "percent",
+            "value": 60
+          }
+        },
+        {
+          "id": "current",
+          "header": "Current year",
+          "align": "end",
+          "headerStyle": {
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "background": "#f3f4f6",
+            "fontSize": 9,
+            "textAlign": "end"
+          }
+        },
+        {
+          "id": "prior",
+          "header": "Prior year",
+          "align": "end",
+          "headerStyle": {
+            "fontWeight": "bold",
+            "color": "#1e3a5f",
+            "background": "#f3f4f6",
+            "fontSize": 9,
+            "textAlign": "end"
+          }
+        }
+      ],
+      "rows": [
+        {
+          "cells": [
+            {
+              "text": "Revenue",
+              "span": 3,
+              "style": {
+                "fontWeight": "bold",
+                "color": "#1e3a5f"
+              }
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Subscriptions"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "path": "revenue.subscriptions.current"
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "path": "revenue.subscriptions.prior"
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Services"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "path": "revenue.services.current"
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "path": "revenue.services.prior"
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Total revenue",
+              "style": {
+                "fontWeight": "bold"
+              }
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "fn": "add",
+                    "args": [
+                      {
+                        "path": "revenue.subscriptions.current"
+                      },
+                      {
+                        "path": "revenue.services.current"
+                      }
+                    ]
+                  },
+                  0
+                ]
+              },
+              "align": "end",
+              "style": {
+                "fontWeight": "bold",
+                "textAlign": "end"
+              }
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "fn": "add",
+                    "args": [
+                      {
+                        "path": "revenue.subscriptions.prior"
+                      },
+                      {
+                        "path": "revenue.services.prior"
+                      }
+                    ]
+                  },
+                  0
+                ]
+              },
+              "align": "end",
+              "style": {
+                "fontWeight": "bold",
+                "textAlign": "end"
+              }
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Operating expenses",
+              "span": 3,
+              "style": {
+                "fontWeight": "bold",
+                "color": "#1e3a5f"
+              }
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Cost of revenue"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "path": "expenses.costOfRevenue.current"
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "path": "expenses.costOfRevenue.prior"
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Research and development"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "path": "expenses.research.current"
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "path": "expenses.research.prior"
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "text": "Sales and administration"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "path": "expenses.administration.current"
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "path": "expenses.administration.prior"
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        }
+      ],
+      "footer": [
+        {
+          "cells": [
+            {
+              "text": "Operating income"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "fn": "sub",
+                    "args": [
+                      {
+                        "fn": "add",
+                        "args": [
+                          {
+                            "path": "revenue.subscriptions.current"
+                          },
+                          {
+                            "path": "revenue.services.current"
+                          }
+                        ]
+                      },
+                      {
+                        "fn": "add",
+                        "args": [
+                          {
+                            "path": "expenses.costOfRevenue.current"
+                          },
+                          {
+                            "path": "expenses.research.current"
+                          },
+                          {
+                            "path": "expenses.administration.current"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            },
+            {
+              "expr": {
+                "fn": "format",
+                "args": [
+                  "number",
+                  {
+                    "fn": "sub",
+                    "args": [
+                      {
+                        "fn": "add",
+                        "args": [
+                          {
+                            "path": "revenue.subscriptions.prior"
+                          },
+                          {
+                            "path": "revenue.services.prior"
+                          }
+                        ]
+                      },
+                      {
+                        "fn": "add",
+                        "args": [
+                          {
+                            "path": "expenses.costOfRevenue.prior"
+                          },
+                          {
+                            "path": "expenses.research.prior"
+                          },
+                          {
+                            "path": "expenses.administration.prior"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  0
+                ]
+              },
+              "align": "end"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "note",
+      "type": "text",
+      "content": [
+        {
+          "path": "note"
+        }
+      ],
+      "style": {
+        "color": "#6b7280",
+        "fontSize": 8,
+        "margin": [6, 0, 0, 0]
+      }
+    }
+  ]
+}
