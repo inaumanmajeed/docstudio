@@ -2,7 +2,7 @@
   "name": "medical-report-studio",
   "private": true,
   "version": "0.0.0",
-  "description": "React app that embeds the published DocStudio designer, loads report data from a JSON file and renders it.",
+  "description": "React app that embeds the published DocStudio designer with its built-in View, Print and Submit actions.",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@dnd-kit/core": "6.3.1",
-    "docstudio": "0.1.0",
+    "docstudio": "0.2.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
