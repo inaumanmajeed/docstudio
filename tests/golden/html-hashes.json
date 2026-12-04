@@ -1,0 +1,14 @@
+{
+  "invoice:screen": "5f4ad109cc37fc9e38146757ba37444342a1f8c0803462f94c68f90004fbaeb4",
+  "invoice:print": "12de1126712694b88aaa22d271132591c11e8f4c6b7f28e0fcee18d18e27a292",
+  "invoice:pdf": "c7c325dc8d7c310954a8086869fa8808a6a50c938e58e1c248e2ba1c4aa082d0",
+  "flow-report:screen": "6bc7b649230a1c2a44bf045bbcbb41ef551482c55daa676dbde1c9e0dbd716b7",
+  "flow-report:print": "65981c7affd1ed03e1314cb51eeb3aa542517552069ac02957808409cd53804b",
+  "flow-report:pdf": "d4463e46c454e063f160030c00c46c6bc1bf8112ae738d0386aa1955c743da72",
+  "certificate:screen": "d8b797e732049825d9313ccde688719cfcb67b614699bb49efe6ce2b0c41e3c0",
+  "certificate:print": "a8804ce024cf57e34828bbe38dc79f201f88a48502cf75db4f590c5cafecdf79",
+  "certificate:pdf": "e6b0c2b19c2b311c5de087e557fb0192b4579c950c021269527c820bd424e522",
+  "rtl-statement:screen": "e2e750b6ac498746f650b199aa73a491d525817089e6f01b331a30ee23bd81fe",
+  "rtl-statement:print": "26b7017adf8bb74fa4b8efc3c882baba7b379ea4669dd50db48ce05d4caf15cf",
+  "rtl-statement:pdf": "dc32fd43db24d9b4f1270914a75401eb7e1c42e4f287dfae8c2530148072b5b6"
+}
