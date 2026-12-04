@@ -4,20 +4,27 @@ Branch: `phase/7-fidelity`, created from `0f07fc7` (the 0.2.0 release state plus
 
 ## Objective
 
-Remove the functional gaps that stop a real hospital document set from running on DocStudio with no compromise, then migrate the EMR module documents. The EMR frontend (React PDF, 14 print hooks, a shared `src/pdf` library of about 22,000 lines) is the reference workload. Success means each EMR document renders from a template and JSON data with the same content, equal or better layout and real Arabic and Urdu text.
+Make DocStudio a complete, general document engine: remove the functional gaps that stop demanding real world document sets (invoices, statements, certificates, labels, reports, clinical records) from running on it with no compromise. A hospital EMR frontend (React PDF, 14 print hooks, a shared `src/pdf` library of about 22,000 lines) is the first reference workload, and its documents are migrated to prove the result. The product stays domain neutral: the EMR drives requirements but never shapes the package.
+
+## Generality rule
+
+- Nothing in `core`, `render`, `designer` or any new subpath may name or assume a domain. Terms such as patient, hospital, invoice or order do not appear in the API, schema, defaults, messages or documentation of the package.
+- Every capability is specified as a neutral feature (for example a named running section, a page rule, a bound image source) and must be demonstrated by at least two unrelated document types before it is accepted, one of them not medical.
+- Domain content lives only in fixtures and examples. The EMR migration kit (inventory, data adapters, comparison gate) lives under `examples/` as a private consumer, never under `src/`.
+- Presets that ship in the package are generic page furniture and information block layouts, described by structure (for example a three column header or a two column key and value block).
 
 ## Audit summary
 
-| Need                  | State in 0.2.0                                                                                                                    | Gap                                                                                                                                   |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Arabic and Urdu fonts | Host supplied registry with `unicodeRange`; no font ships (owner-review C2); lossy PDF text layer (C1); Latin digits (C3)         | Bundled fonts, script aware fallback, Arabic-Indic digits, Nastaliq line height, designer font picker                                 |
-| Header and footer     | One `page.header` and one `page.footer`, every page (print: table `thead` and `tfoot`; PDF: Chromium header and footer templates) | No first, last, odd, even control; no extra running region such as the EMR demographics block                                         |
-| Page numbers          | `pageNumber` with `{n}` and `{total}`                                                                                             | No styles, offset, restart or hide on first; browser print path removes characters outside `A-Za-z0-9 .,:()/-` (`src/render/page.ts`) |
-| Images                | `image` node with a fixed asset id in `src`                                                                                       | No data bound `src` (patient photo, signature, per hospital logo); no position, crop or radius                                        |
-| Icons                 | None                                                                                                                              | An `icon` node and a picker                                                                                                           |
-| QR                    | Node and toolbox entry exist; versions 1 to 10 (213 bytes), error correction M only                                               | Capacity, error correction levels, colours, centre logo, scanner test (C4)                                                            |
-| Barcodes              | code128, code39, ean13, 80 characters                                                                                             | More formats                                                                                                                          |
-| Form building blocks  | Not audited in detail                                                                                                             | Checkbox and radio nodes, formatted text runs, signature and ruled lines, watermark, first page letterhead, PDF metadata, tagged PDF  |
+| Need                  | State in 0.2.0                                                                                                                    | Gap                                                                                                                                           |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arabic and Urdu fonts | Host supplied registry with `unicodeRange`; no font ships (owner-review C2); lossy PDF text layer (C1); Latin digits (C3)         | Bundled fonts, script aware fallback, Arabic-Indic digits, Nastaliq line height, designer font picker                                         |
+| Header and footer     | One `page.header` and one `page.footer`, every page (print: table `thead` and `tfoot`; PDF: Chromium header and footer templates) | No first, last, odd, even control; no extra running region below the header or above the footer (a repeated key and value block, for example) |
+| Page numbers          | `pageNumber` with `{n}` and `{total}`                                                                                             | No styles, offset, restart or hide on first; browser print path removes characters outside `A-Za-z0-9 .,:()/-` (`src/render/page.ts`)         |
+| Images                | `image` node with a fixed asset id in `src`                                                                                       | No data bound `src` (patient photo, signature, per hospital logo); no position, crop or radius                                                |
+| Icons                 | None                                                                                                                              | An `icon` node and a picker                                                                                                                   |
+| QR                    | Node and toolbox entry exist; versions 1 to 10 (213 bytes), error correction M only                                               | Capacity, error correction levels, colours, centre logo, scanner test (C4)                                                                    |
+| Barcodes              | code128, code39, ean13, 80 characters                                                                                             | More formats                                                                                                                                  |
+| Form building blocks  | Not audited in detail                                                                                                             | Checkbox and radio nodes, formatted text runs, signature and ruled lines, watermark, first page letterhead, PDF metadata, tagged PDF          |
 
 ## Constraints
 
@@ -37,26 +44,48 @@ Each spike lives in `validation/phase-7/`, is temporary, and ends with PASS, PAS
 | S2   | Is the Arabic and Urdu text layer fixable, and does the browser print path lose non ASCII page number text? | Extract text from Naskh and Nastaliq PDFs with and without font features; run the print path with an Arabic page number format                              |
 | S3   | How close can DocStudio get to an EMR style document with real data, and which features are missing?        | Build a prescription like template from the EMR structure, render it, rasterize it and list every missing capability                                        |
 
+## Gate results
+
+Evidence lives in `validation/phase-7/s1-page-variants`, `s2-script-text` and `s3-emr-document` (each with a `FINDINGS.md`).
+
+| Gate | Verdict               | Result                                                                                                                                                                                                                                                                                                                           |
+| ---- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S1   | PASS WITH LIMITATIONS | Per page header and footer variants work on the PDF path by rendering the body, drawing the furniture as a full page layer and overlaying it. 1.9 s at 91 pages, tags preserved. Chromium margin boxes alone cannot do a last page rule or block content, and one call per page is too slow. Needs an optional PDF library peer. |
+| S2   | FAIL                  | The Arabic and Urdu text layer is lossy and no CSS or PDF option fixes it (up to 55% of Nastaliq glyphs extract as U+0000). Also found: the print path drops non Latin page number text, the PDF path does not draw an Arabic footer unless its face is preloaded, and the schema cannot select a numbering system.              |
+| S3   | PASS WITH LIMITATIONS | Both reference documents render with zero diagnostics, correct page numbers and real second language text. Five defects and 17 missing or workaround capabilities were measured and ranked, each also needed by non medical documents.                                                                                           |
+
+Decisions taken from the gates:
+
+1. Per page furniture follows the S1 overlay strategy on the PDF service and the margin box strategy on browser print. The documentation states the support matrix per target.
+2. The PDF library is `@cantoo/pdf-lib` (MIT, maintained), an optional peer of `docstudio/server` like Playwright. It needs an ADR. The unmaintained `pdf-lib` is not used.
+3. The text layer needs a repair step. A follow up gate S2b tests writing an invisible, correctly mapped text layer (or `ActualText`) during the same post process and measures copy, search and accessibility on Arabic and Urdu output.
+4. Defects found: D1 header inset (solved by the furniture layer, still needs a margin allowance in browser print), D2 print path sanitizer, D3 table font size, D4 repeater over strings, D5 lost space between runs, plus the font preload gap and the locale pattern. All are workstream 1.
+
+## First wave of capabilities (ranked by use in the reference workload)
+
+Border on selected sides, table wide text and separator style, repeater over strings, header and footer height from content, named running sections with page rules, generic presets, bundled script fonts, styled runs. Then bound images, choice glyphs, watermark, icons, stored rich text, page number styles, page background picture, text transform and flowing columns.
+
 ## Workstreams after the gates
 
 | #   | Workstream             | Deliverables                                                                                                                            |
 | --- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Fix existing flaws     | Page number sanitizer, repeater `as` alias, a Firefox and Safari smoke test, outstanding register items that are code fixes             |
+| 1   | Fix existing flaws     | D1 to D5, the font preload gap on the PDF path, the locale pattern, repeater `as` alias, a Firefox and Safari smoke test                |
 | 2   | Scripts and fonts      | `docstudio/fonts` (Noto Naskh Arabic, Noto Nastaliq Urdu, OFL), font stacks per script, numbering system option, designer font picker   |
 | 3   | Page furniture         | `show` rules on header and footer, extra running regions placed below the header or above the footer                                    |
 | 4   | Page numbers           | Style set, start offset, restart per section, hide on first, any text in the format                                                     |
 | 5   | Images and icons       | Bound `src`, position, crop, radius; `icon` node with a licensed set and a picker                                                       |
 | 6   | QR and barcodes        | Higher capacity, error correction levels, colours, optional centre logo, more formats, scanner test with a reference decoder            |
 | 7   | Form and report blocks | Checkbox and radio nodes, formatted text runs, signature and ruled lines, watermark, first page letterhead, PDF metadata and tagged PDF |
-| 8   | EMR presets            | Header, footer and information section variants (classic, modern, grid) as importable component templates                               |
-| 9   | Migration kit          | Inventory of the EMR documents, a data adapter per document, a visual comparison gate per document                                      |
+| 8   | Generic presets        | Header, footer and key and value block layouts (classic, modern, grid) as importable component templates, domain neutral                |
+| 9   | Reference migration    | Under `examples/`: inventory of the EMR documents, a data adapter per document, a visual comparison gate per document                   |
 
 ## Decisions needed from the owner
 
 1. Fonts inside the package: a `docstudio/fonts` subpath adds package size (about 0.7 MB for the two Noto files in the EMR repository). Alternative: fonts stay host supplied.
 2. Icon set: Lucide (ISC) is the default; any permissive set is possible.
-3. A PDF merge or stamp dependency, if S1 shows it is required.
-4. Release: the result is version 0.3.0 with schema 1.1.0 and a migration. Publishing needs explicit authorization.
+3. The optional peer `@cantoo/pdf-lib` for page furniture and text layer repair (S1 and S2).
+4. The Arabic and Urdu text layer: accept it as documented, choose fonts with presentation form coverage, or fund the repair gate S2b.
+5. Release: the result is version 0.3.0 with schema 1.1.0 and a migration. Publishing needs explicit authorization.
 
 ## Exit criteria
 
