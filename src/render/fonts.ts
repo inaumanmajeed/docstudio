@@ -97,3 +97,70 @@ export function fontFaceCss(
   }
   return css;
 }
+
+export interface FontPreload {
+  readonly family: string;
+  readonly weight: number;
+  readonly style: 'normal' | 'italic';
+  readonly sample: string;
+}
+
+const VISIBLE = /^[\p{L}\p{N}\p{P}\p{S}]$/u;
+const SAMPLE_SCAN_LIMIT = 4096;
+const FALLBACK_SAMPLE = '.';
+
+function rangeBounds(range: string): readonly [number, number] | undefined {
+  const match = /^U\+([0-9A-Fa-f?]{1,6})(?:-([0-9A-Fa-f]{1,6}))?$/.exec(range.trim());
+  if (match === null) return undefined;
+  const first = match[1] ?? '';
+  const low = Number.parseInt(first.replaceAll('?', '0'), 16);
+  const high =
+    match[2] === undefined
+      ? Number.parseInt(first.replaceAll('?', 'F'), 16)
+      : Number.parseInt(match[2], 16);
+  return Number.isFinite(low) && Number.isFinite(high) && low <= high ? [low, high] : undefined;
+}
+
+export function sampleCharacter(unicodeRange: string | undefined): string {
+  if (unicodeRange === undefined) return FALLBACK_SAMPLE;
+  for (const part of unicodeRange.split(',')) {
+    const bounds = rangeBounds(part);
+    if (bounds === undefined) continue;
+    const [low, high] = bounds;
+    const last = Math.min(high, 0x10ffff, low + SAMPLE_SCAN_LIMIT);
+    for (let code = Math.max(low, 0x21); code <= last; code += 1) {
+      const character = String.fromCodePoint(code);
+      if (VISIBLE.test(character)) return character;
+    }
+  }
+  return FALLBACK_SAMPLE;
+}
+
+export function preloadFaces(
+  registry: FontRegistry | undefined,
+  families: ReadonlySet<string>,
+): readonly FontPreload[] {
+  const result: FontPreload[] = [];
+  const registered = new Set<string>();
+  const seen = new Set<string>();
+  for (const face of registry?.faces() ?? []) {
+    if (!families.has(face.family)) continue;
+    registered.add(face.family);
+    const entry: FontPreload = {
+      family: face.family,
+      weight: face.weight ?? 400,
+      style: face.style ?? 'normal',
+      sample: sampleCharacter(face.unicodeRange),
+    };
+    const key = `${entry.family}|${String(entry.weight)}|${entry.style}|${entry.sample}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(entry);
+  }
+  for (const family of families) {
+    if (!registered.has(family)) {
+      result.push({ family, weight: 400, style: 'normal', sample: FALLBACK_SAMPLE });
+    }
+  }
+  return result;
+}

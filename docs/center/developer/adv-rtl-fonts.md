@@ -14,7 +14,7 @@ English, Arabic and Urdu. Exact digit shapes and separators come from the runtim
 
 - Text uses the families named in styles. Without fonts from the host the renderer falls back to the browser default.
 - Provide fonts through a `FontRegistry` (`createFontRegistry`). Faces are embedded in documents as data URIs, with a size limit per font.
-- Header and footer families are preloaded in the main document so Chromium can use them when it prints the margin templates.
+- Header and footer families are preloaded in the main document so Chromium can use them when it prints the margin templates. Every registered face of those families is requested, with a visible character taken from the face's own `unicodeRange`, so faces split by range (a Latin face and an Arabic face of one family, for example) are all loaded before the header and footer print.
 - The PDF service waits for the fonts to load before it prints.
 - Arabic and Urdu need a font that covers the script. The repository uses Noto Naskh Arabic, Noto Sans Arabic and Noto Nastaliq Urdu in its own tests.
 

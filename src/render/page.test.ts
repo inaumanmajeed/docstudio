@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from './render.js';
-import { createFontRegistry, type FontFace } from './fonts.js';
+import { createFontRegistry, sampleCharacter, type FontFace } from './fonts.js';
 
 const STYLE = { fontSize: 10, fontFamily: 'DS Sans' };
 const text = (
@@ -232,6 +232,59 @@ describe('fonts', () => {
     expect(result.pdf?.footerTemplate).toContain('@font-face{font-family:"DS Sans"');
     expect(result.html).toContain('class="ds-preload"');
     expect(result.html.match(/@font-face/g)?.length).toBe(1);
+  });
+  it('preloads every face of the template fonts with a character from its own range', () => {
+    const fonts = createFontRegistry();
+    fonts.register({
+      family: 'DS Sans',
+      format: 'woff2',
+      data: woff2(),
+      weight: 400,
+      unicodeRange: 'U+0000-00FF',
+    });
+    fonts.register({
+      family: 'DS Sans',
+      format: 'woff2',
+      data: woff2(),
+      weight: 700,
+      unicodeRange: 'U+0600-06FF,U+0750-077F',
+    });
+    fonts.register({
+      family: 'DS Sans',
+      format: 'woff2',
+      data: woff2(),
+      weight: 400,
+      style: 'italic',
+      unicodeRange: 'U+4??',
+    });
+    const { html } = render(rdt(), { target: 'pdf', fonts });
+    const preload = /<div class="ds-preload" aria-hidden="true">(.*?)<\/div>/.exec(html)?.[1] ?? '';
+    const samples = [...preload.matchAll(/<span class="(ds-c\d+)">([^<]*)<\/span>/g)];
+    expect(samples).toHaveLength(3);
+    const texts = samples.map((match) => match[2] ?? '');
+    expect(texts.some((text) => /^[!-~]$/.test(text))).toBe(true);
+    expect(texts.some((text) => /^[\u0600-\u06ff]$/u.test(text))).toBe(true);
+    expect(texts.some((text) => /^[\u0400-\u04ff]$/u.test(text))).toBe(true);
+    expect(html).toMatch(/font-family:"DS Sans";font-weight:700;font-style:normal/);
+    expect(html).toMatch(/font-family:"DS Sans";font-weight:400;font-style:italic/);
+  });
+  it('picks a visible sample character from any unicode range form', () => {
+    expect(sampleCharacter(undefined)).toBe('.');
+    expect(sampleCharacter('U+0000-001F')).toBe('.');
+    expect(sampleCharacter('not a range')).toBe('.');
+    expect(sampleCharacter('U+0041')).toBe('A');
+    expect(sampleCharacter('U+0000-00FF')).toBe('!');
+    expect(sampleCharacter('U+4??')).toMatch(/^[\u0400-\u04ff]$/u);
+    expect(sampleCharacter('U+0600-06FF')).toMatch(/^[\u0600-\u06ff]$/u);
+    expect(sampleCharacter('U+D800-DFFF,U+0042')).toBe('B');
+    expect(sampleCharacter('U+10FFFF')).toBe('.');
+  });
+  it('preloads only the faces of the families the header and footer use', () => {
+    const fonts = createFontRegistry();
+    fonts.register({ family: 'DS Sans', format: 'woff2', data: woff2() });
+    fonts.register({ family: 'Other', format: 'woff2', data: woff2() });
+    const { html } = render(rdt(), { target: 'pdf', fonts });
+    expect(html).not.toContain('"Other"');
   });
   it('raises the line height for Nastaliq and leaves Naskh alone', () => {
     const nastaliq = render(

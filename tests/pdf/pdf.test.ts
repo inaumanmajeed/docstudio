@@ -315,6 +315,30 @@ describe('print target and right-to-left furniture', () => {
       await browser.close();
     }
   }, 120_000);
+  it('draws a non Latin page number label in the PDF footer when fonts are split by range', async () => {
+    const template = reportTemplate(120);
+    const footer = {
+      height: 10,
+      children: [{ id: 'f', type: 'pageNumber', format: 'صفحة {n} من {total}' }],
+    };
+    const tree = compileTree({
+      template: { ...template, page: { ...isRecordOf(template['page']), footer } },
+      data: rowsOf(120),
+    });
+    const bytes = await pdfOf(service, tree);
+    save('pdf-target-arabic-footer.pdf', bytes);
+    const pdf = await loadPdf(bytes);
+    expect(pdf.pageCount).toBeGreaterThan(2);
+    for (let p = 1; p <= pdf.pageCount; p += 1) {
+      const [, pageHeight] = await pageSizePt(pdf, p);
+      const items = await pageItems(pdf, p);
+      const bottom = items
+        .filter((item) => item.y < pageHeight * 0.12)
+        .map((item) => item.text)
+        .join(' ');
+      expect(bottom, `page ${String(p)}`).toMatch(/[\u0600-\u06ff\ufb50-\ufefc]/u);
+    }
+  }, 120_000);
   it('renders a right-to-left document with header, footer and page numbers on every page', async () => {
     const template = reportTemplate(150);
     const tree = compileTree({

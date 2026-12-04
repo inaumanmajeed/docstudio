@@ -18,7 +18,7 @@ The `server` module drives Playwright with one long-lived Chromium, a new contex
 
 ## Header and footer emission
 
-The `pdf` target passes the header and footer subtrees to Chromium as self-contained HTML templates with embedded fonts; every font family used there is also preloaded in the main document. The `print` target repeats header and footer content with an in-flow `thead` and `tfoot` and uses `@page` margin boxes for page numbers where supported. See ADR 0003.
+The `pdf` target passes the header and footer subtrees to Chromium as self-contained HTML templates with embedded fonts; every face of every font family used there is also preloaded in the main document, each with a character from its own unicode range. The `print` target repeats header and footer content with an in-flow `thead` and `tfoot` and uses `@page` margin boxes for page numbers where supported. See ADR 0003.
 
 ## Right to left
 

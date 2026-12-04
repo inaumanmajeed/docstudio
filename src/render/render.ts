@@ -9,8 +9,8 @@ import { DEFAULT_MAX_IMAGE_BYTES } from './assets.js';
 import { BASE_CSS } from './base-css.js';
 import { listOf, isRecord, type Env } from './common.js';
 import { length } from './css-values.js';
-import { escapeHtml } from './escape.js';
-import { fontFaceCss } from './fonts.js';
+import { escapeHtml, escapeText } from './escape.js';
+import { fontFaceCss, preloadFaces } from './fonts.js';
 import { renderNode } from './nodes.js';
 import {
   FRAME_CSS,
@@ -174,10 +174,14 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
   const reservedTop = header?.height ?? 0;
   const reservedBottom = footer?.height ?? 0;
   const templateFamilies = new Set<string>([...headerEnv.families, ...footerEnv.families]);
+  const preloadSpans = preloadFaces(options.fonts, templateFamilies).map(
+    (face) =>
+      `<span class="${bodyEnv.sheet.className(`font-family:"${face.family}";font-weight:${String(face.weight)};font-style:${face.style}`)}">${escapeText(face.sample)}</span>`,
+  );
   const preload =
-    templateFamilies.size === 0
+    preloadSpans.length === 0
       ? ''
-      : `<div class="ds-preload" aria-hidden="true">${[...templateFamilies].map((family) => `<span class="${bodyEnv.sheet.className(`font-family:"${family}"`)}">.</span>`).join('')}</div>`;
+      : `<div class="ds-preload" aria-hidden="true">${preloadSpans.join('')}</div>`;
   const css = renderCss(
     [bodyEnv],
     options,
