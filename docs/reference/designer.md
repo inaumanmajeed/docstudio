@@ -79,7 +79,7 @@ Chromium, headless, one run on the development machine; the tests assert the bud
 | 10,000 flat nodes       | 7.3 s | 221 ms         | 1.1 s          | 4.6 s          | 30 s, 1 s, 5 s                            |
 | 10,000 at default limit | 5.8 s | not applicable | not applicable | not applicable | refused with `LIMIT_EXCEEDED`, responsive |
 
-Size of `docstudio/designer` with React and dnd-kit external: see `scripts/size-budget.json` for the enforced budgets (384,000 bytes minified and 120,000 bytes gzip, ADR 0036 to 0042); `pnpm run package:check` prints the current size.
+Size of `docstudio/designer` with React and dnd-kit external: see `scripts/size-budget.json` for the enforced budgets (385,000 bytes minified and 121,000 bytes gzip, ADR 0036 to 0042 and 0049); `pnpm run package:check` prints the current size.
 
 ## Data, expressions and tables (Phase 4)
 
