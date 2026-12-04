@@ -11,6 +11,7 @@ export default tseslint.config(
       'validation/artifacts/**',
       'validation/fonts/**',
       'examples/integration/**',
+      'validation/medical-report-studio/**',
     ],
   },
   js.configs.recommended,
