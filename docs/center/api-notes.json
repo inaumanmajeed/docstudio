@@ -257,7 +257,7 @@
         "purpose": "The JSON Schema (2020-12) for templates."
       },
       "TEMPLATE_SCHEMA_VERSION": {
-        "purpose": "The current template schema version, 1.0.0."
+        "purpose": "The current template schema version, 1.1.0."
       },
       "unescapePointerSegment": {
         "purpose": "Reverses escapePointerSegment."

@@ -81,9 +81,10 @@ describe('migrate', () => {
     expect(result.applied).toEqual([
       { from: '0.8.0', to: '0.9.0' },
       { from: '0.9.0', to: '1.0.0' },
+      { from: '1.0.0', to: '1.1.0' },
     ]);
     expect(result.template).toEqual({
-      schemaVersion: '1.0.0',
+      schemaVersion: '1.1.0',
       name: 'Legacy invoice',
       body: [
         { id: 'a', type: 'text', content: ['Hello'] },
@@ -101,8 +102,11 @@ describe('migrate', () => {
   });
   it('starts mid-chain and returns a current template unchanged', () => {
     const middle = { schemaVersion: '0.9.0', title: 'T', body: [] };
-    expect(migrate(middle, { registry }).applied).toEqual([{ from: '0.9.0', to: '1.0.0' }]);
-    const current = { schemaVersion: '1.0.0', body: [] };
+    expect(migrate(middle, { registry }).applied).toEqual([
+      { from: '0.9.0', to: '1.0.0' },
+      { from: '1.0.0', to: '1.1.0' },
+    ]);
+    const current = { schemaVersion: '1.1.0', body: [] };
     const result = migrate(current, { registry });
     expect(result).toEqual({ template: current, applied: [], diagnostics: [] });
     expect(result.template).not.toBe(current);
@@ -126,7 +130,7 @@ describe('migrate', () => {
       {
         code: 'UNSUPPORTED_VERSION',
         severity: 'error',
-        message: 'schema version 2.0.0 is newer than the supported 1.0.0',
+        message: 'schema version 2.0.0 is newer than the supported 1.1.0',
         path: '/schemaVersion',
       },
     ]);
@@ -213,9 +217,8 @@ describe('migrate', () => {
       { from: '0.9.0', to: '1.0.0', apply: (t) => ({ ...t, schemaVersion: '9.9.9' }) },
     ]);
     expect(
-      migrate({ schemaVersion: '0.9.0', body: [] }, { registry: sloppy }).template?.[
-        'schemaVersion'
-      ],
+      migrate({ schemaVersion: '0.9.0', body: [] }, { registry: sloppy, target: '1.0.0' })
+        .template?.['schemaVersion'],
     ).toBe('1.0.0');
   });
   it('bounds input size and depth', () => {
@@ -309,5 +312,44 @@ describe('cloneJson', () => {
     const copy = cloneJson(source);
     expect(Object.getPrototypeOf(copy)).toBe(Object.prototype);
     expect(isPlainObject(copy) ? Object.keys(copy) : []).toEqual(['__proto__']);
+  });
+});
+
+describe('built-in migration to schema 1.1.0', () => {
+  const v100 = (): JsonObject => ({
+    schemaVersion: '1.0.0',
+    name: 'Report',
+    body: [{ id: 'a', type: 'text', content: ['Hello'] }],
+  });
+  it('moves a 1.0.0 template to 1.1.0 without changing anything else', () => {
+    const result = migrate(v100());
+    expect(result.diagnostics).toEqual([]);
+    expect(result.applied).toEqual([{ from: '1.0.0', to: '1.1.0' }]);
+    expect(result.template).toEqual({ ...v100(), schemaVersion: '1.1.0' });
+  });
+  it('leaves a 1.1.0 template alone', () => {
+    const result = migrate({ ...v100(), schemaVersion: '1.1.0' });
+    expect(result.applied).toEqual([]);
+    expect(result.template?.['schemaVersion']).toBe('1.1.0');
+  });
+  it('still applies for hosts that supply their own registry', () => {
+    const own = createMigrationRegistry();
+    const result = migrate(v100(), { registry: own });
+    expect(result.applied).toEqual([{ from: '1.0.0', to: '1.1.0' }]);
+  });
+  it('continues from a host migration that ends at 1.0.0', () => {
+    const result = migrate(legacyTemplate(), { registry });
+    expect(result.applied.map((step) => `${step.from}>${step.to}`)).toEqual([
+      '0.8.0>0.9.0',
+      '0.9.0>1.0.0',
+      '1.0.0>1.1.0',
+    ]);
+    expect(result.template?.['schemaVersion']).toBe('1.1.0');
+  });
+  it('keeps validating a 1.0.0 template after the migration', () => {
+    const migrated = migrate(v100());
+    expect(migrated.template).toBeDefined();
+    if (migrated.template === undefined) return;
+    expect(validateTemplate(migrated.template).valid).toBe(true);
   });
 });

@@ -179,6 +179,6 @@ describe('template schema rules (ADR 0008)', () => {
     expect([...NODE_TYPES].sort()).toEqual(Object.keys(covered).sort());
   });
   it('exposes the schema version', () => {
-    expect(TEMPLATE_SCHEMA_VERSION).toBe('1.0.0');
+    expect(TEMPLATE_SCHEMA_VERSION).toBe('1.1.0');
   });
 });

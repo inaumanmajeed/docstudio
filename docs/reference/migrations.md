@@ -4,7 +4,7 @@ Public from `docstudio/core`: `migrate`, `createMigrationRegistry`, `parseVersio
 
 ## Purpose
 
-Stored templates declare `schemaVersion`. When the engine's schema changes, `migrate` upgrades an older template to the supported version on read, so published versions stay immutable and old documents keep rendering. The supported version is `TEMPLATE_SCHEMA_VERSION` (currently `1.0.0`). Schema 1.0.0 is the first version, so the shipped chain is empty; the first real migration arrives with the first schema change and its ADR.
+Stored templates declare `schemaVersion`. When the engine's schema changes, `migrate` upgrades an older template to the supported version on read, so published versions stay immutable and old documents keep rendering. The supported version is `TEMPLATE_SCHEMA_VERSION` (currently `1.1.0`). The shipped chain has one built-in step, `1.0.0` to `1.1.0`, which changes nothing but the version because schema 1.1.0 only adds optional properties (ADR 0050). The step is consulted after the registry you pass, so a host registry that stops at `1.0.0` still reaches the current version.
 
 ## Versions
 

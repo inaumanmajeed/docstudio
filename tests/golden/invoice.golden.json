@@ -395,9 +395,14 @@
   },
   "meta": {
     "rdtVersion": "1",
-    "schemaVersion": "1.0.0",
-    "migrations": [],
-    "templateHash": "sha256:3afd4d7fb0972e5b3303e5e3f221172d436b5ff9d7c809f9af4ac28431add40f",
+    "schemaVersion": "1.1.0",
+    "migrations": [
+      {
+        "from": "1.0.0",
+        "to": "1.1.0"
+      }
+    ],
+    "templateHash": "sha256:4009abcb2f72501bac9ab62c81a97d829c4d9428eb47dd58bb4fd1bc5ca61e3f",
     "configHash": "sha256:ea229ee73992498c4ebd77658a59deb8b75b4a62f07374e1be31d86d2b93eaa3",
     "treeHash": "sha256:dd76aa27a168a3c1608f28d87d9db16e4944b8040ecfae088bb98a3941b4fbf8",
     "components": [],

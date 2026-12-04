@@ -40,8 +40,8 @@ describe('metadata', () => {
     const result = compile({ template, data, config: { missingData: 'warn' } });
     expect(result.meta).toMatchObject({
       rdtVersion: '1',
-      schemaVersion: '1.0.0',
-      migrations: [],
+      schemaVersion: '1.1.0',
+      migrations: [{ from: '1.0.0', to: '1.1.0' }],
       components: [],
       stats: { nodes: 2, tableRows: 3, cells: 6, textRuns: 2 },
       errors: 0,
@@ -76,7 +76,7 @@ describe('metadata', () => {
     const a = compile({ template, data });
     const b = compile({ template: reordered, data: { other: 1 } });
     expect(a.meta?.templateHash).toBe(b.meta?.templateHash);
-    expect(a.meta?.templateHash).toBe(hashTemplate(template));
+    expect(a.meta?.templateHash).toBe(hashTemplate({ ...template, schemaVersion: '1.1.0' }));
     expect(a.meta?.treeHash).not.toBe(b.meta?.treeHash);
   });
   it('changes the tree hash with data and the config hash with configuration only', () => {
@@ -115,7 +115,10 @@ describe('metadata', () => {
     };
     const first = compile({ template: host, data: {}, components: store });
     expect(first.meta?.components).toEqual([
-      expect.objectContaining({ ref: 'card@1.0.0', hash: hashTemplate(card) }),
+      expect.objectContaining({
+        ref: 'card@1.0.0',
+        hash: hashTemplate({ ...card, schemaVersion: '1.1.0' }),
+      }),
     ]);
     const changed: ComponentStore = {
       get: () => ({ template: { schemaVersion: '1.0.0', body: [text('c', 'other')] } }),

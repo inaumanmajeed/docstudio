@@ -38,11 +38,11 @@ describe('opening an older template', () => {
       const banner = page.getByTestId('migration-banner');
       await expect(banner.getAttribute('data-status')).resolves.toBe('migrated');
       await expect(page.getByTestId('migration-summary').textContent()).resolves.toBe(
-        'Migrated from 0.8.0 to 1.0.0',
+        'Migrated from 0.8.0 to 1.1.0',
       );
       await expect(
         page.locator('[data-testid="migration-steps"] li').allTextContents(),
-      ).resolves.toEqual(['0.8.0 → 0.9.0', '0.9.0 → 1.0.0']);
+      ).resolves.toEqual(['0.8.0 → 0.9.0', '0.9.0 → 1.0.0', '1.0.0 → 1.1.0']);
       await expect(page.locator('[data-tool="text"]').isDisabled()).resolves.toBe(true);
       await waitForFrameText(page, 'Migrated content');
       expect(await documentOf(page)).toContain('"schemaVersion":"0.8.0"');
@@ -58,7 +58,7 @@ describe('opening an older template', () => {
       await page.getByRole('button', { name: 'Accept the migrated template', exact: true }).click();
       await expect(page.getByTestId('migration-banner').count()).resolves.toBe(0);
       const migrated = await documentOf(page);
-      expect(migrated).toContain('"schemaVersion":"1.0.0"');
+      expect(migrated).toContain('"schemaVersion":"1.1.0"');
       expect(migrated).toContain('"name":"Migrated"');
       await expect(page.locator('[data-tool="text"]').isDisabled()).resolves.toBe(false);
       await page.locator('[data-tool="text"]').click();

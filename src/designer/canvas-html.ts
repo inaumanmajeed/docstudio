@@ -1,5 +1,6 @@
 import {
   compile,
+  TEMPLATE_SCHEMA_VERSION,
   type Diagnostic,
   type ComponentStore,
   type FormatterRegistry,
@@ -48,7 +49,7 @@ function previewHost(sampleProps: JsonValue | undefined): JsonValue {
     }
   }
   return {
-    schemaVersion: '1.0.0',
+    schemaVersion: TEMPLATE_SCHEMA_VERSION,
     imports: [{ alias: PREVIEW_INSTANCE, ref: PREVIEW_REF }],
     body: [{ id: PREVIEW_INSTANCE, type: 'component', ref: PREVIEW_REF, props }],
   };

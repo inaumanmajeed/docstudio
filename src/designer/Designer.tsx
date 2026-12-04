@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent }
 import {
   checkBindings,
   compileLocks,
+  TEMPLATE_SCHEMA_VERSION,
   validateTemplate,
   createDefaultRegistry,
   type DataSchema,
@@ -101,7 +102,7 @@ export interface DesignerProps extends ActionHandlers {
   readonly onPublish?: (published: PublishedComponent) => void;
 }
 
-const EMPTY_TEMPLATE: JsonValue = { schemaVersion: '1.0.0', body: [] };
+const EMPTY_TEMPLATE: JsonValue = { schemaVersion: TEMPLATE_SCHEMA_VERSION, body: [] };
 const ZOOMS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
 type Tab = 'inspector' | 'data' | 'library' | 'json' | 'problems';
 const NO_THEMES: readonly string[] = [];

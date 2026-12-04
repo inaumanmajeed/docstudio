@@ -5,6 +5,7 @@ import {
   migrate,
   validateTemplate,
   type Diagnostic,
+  type JsonObject,
   type JsonValue,
   type MigrationRegistry,
   type Registry,
@@ -21,6 +22,16 @@ export interface MigrationOutcome {
 }
 
 const EMPTY: JsonValue = {};
+
+function differsOnlyInVersion(original: JsonValue, migrated: JsonObject): boolean {
+  return (
+    typeof original === 'object' &&
+    original !== null &&
+    !Array.isArray(original) &&
+    JSON.stringify({ ...migrated, schemaVersion: original['schemaVersion'] }) ===
+      JSON.stringify(original)
+  );
+}
 
 export function prepareTemplate(
   input: unknown,
@@ -54,7 +65,7 @@ export function prepareTemplate(
       diagnostics: result.diagnostics,
     };
   }
-  if (result.applied.length === 0) {
+  if (result.applied.length === 0 || differsOnlyInVersion(original, result.template)) {
     return {
       status: 'current',
       original,

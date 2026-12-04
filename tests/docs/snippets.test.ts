@@ -141,7 +141,7 @@ describe('documentation examples run against the real implementation', () => {
   });
 
   it('migrations upgrade the schema version', () => {
-    expect(migrations()).toEqual({ applied: 1, schemaVersion: '1.0.0' });
+    expect(migrations()).toEqual({ applied: 2, schemaVersion: '1.1.0' });
   });
 
   it('headless editor inserts and undoes', () => {

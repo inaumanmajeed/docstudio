@@ -26,4 +26,4 @@ The API reference lists every export: [core](article:api-core), [render](article
 
 ## Versioning
 
-The package has one version. The template schema has its own version (currently 1.0.0) and the resolved tree has a contract version (currently 1). See [Migration and compatibility](article:adv-compat).
+The package has one version. The template schema has its own version (currently 1.1.0) and the resolved tree has a contract version (currently 1). See [Migration and compatibility](article:adv-compat).

@@ -2404,7 +2404,7 @@
   {
    "name": "TEMPLATE_SCHEMA_VERSION",
    "kind": "const",
-   "declaration": "const TEMPLATE_SCHEMA_VERSION: \"1.0.0\"",
+   "declaration": "const TEMPLATE_SCHEMA_VERSION: \"1.1.0\"",
    "signatures": []
   },
   {

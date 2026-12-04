@@ -24,6 +24,26 @@ describe('prepareTemplate', () => {
     expect(outcome.document).toEqual(CURRENT);
   });
 
+  it('treats the schema 1.1.0 identity step as current and keeps the 1.0.0 document', () => {
+    const outcome = prepareTemplate(CURRENT, undefined);
+    expect(outcome).toMatchObject({ status: 'current', applied: [] });
+    expect(outcome.document).toBe(outcome.original);
+    expect(isPending(outcome, CURRENT)).toBe(false);
+  });
+
+  it('keeps a same-major migration that changes content pending', () => {
+    const rewriting = createMigrationRegistry([
+      {
+        from: '1.0.0',
+        to: '1.1.0',
+        apply: (input: JsonObject): JsonObject => ({ ...input, name: 'Rewritten' }),
+      },
+    ]);
+    const outcome = prepareTemplate(CURRENT, rewriting);
+    expect(outcome.status).toBe('migrated');
+    expect(outcome.document).toMatchObject({ schemaVersion: '1.1.0', name: 'Rewritten' });
+  });
+
   it('applies a chain, keeps the original and lists the steps', () => {
     const old = Object.freeze({ schemaVersion: '0.8.0', body: [] });
     const outcome = prepareTemplate(old, REGISTRY);
@@ -31,9 +51,10 @@ describe('prepareTemplate', () => {
     expect(outcome.applied).toEqual([
       { from: '0.8.0', to: '0.9.0' },
       { from: '0.9.0', to: '1.0.0' },
+      { from: '1.0.0', to: '1.1.0' },
     ]);
     expect(outcome.document).toEqual({
-      schemaVersion: '1.0.0',
+      schemaVersion: '1.1.0',
       body: [],
       description: 'step one',
       name: 'Migrated',
