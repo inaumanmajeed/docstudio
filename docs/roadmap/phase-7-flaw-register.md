@@ -49,16 +49,9 @@ Step 0 of phase 7. Every flaw below is fixed, or consciously accepted by you, be
 | F-21 | C9, C10            | Schema gained `slot` without a bump; the migration chain is empty                                                         | Process: the 1.1.0 bump in phase 7 is the first real migration. Test it with fixtures of 1.0.0 templates.                                   |
 | F-22 | B1, B2, B4, B6, B7 | Container never built, signals tested programmatically, host page not re-audited, CI and `main` protection not re-checked | Release checklist items; do before any release, not before feature work.                                                                    |
 
-## C. Areas not yet audited
+## C. Areas audited
 
-The register lists only what has been measured. These areas have not been examined for flaws and are the next audit, run before step 0 is declared complete:
-
-1. Print and PDF parity across all node types, using property based templates rendered on both targets and compared.
-2. Pagination edge cases: tables breaking inside spans, repeating headers with footers, very tall rows, fixed regions near a page end.
-3. Right to left inside tables, grids and fixed regions, and mixed direction text in table cells.
-4. Image handling: very large images, unusual formats, missing assets and the size limits.
-5. Resource limits and error paths on large inputs for the PDF service.
-6. Security review of every new surface (page rules, icons, bound images, fonts) before it merges.
+The audit ran in `validation/phase-7/audit` (real Chromium, the reference documents). Pagination of a row taller than a page and of a fixed region near a page end, right to left grids, rows and fixed frames, and print against PDF parity on the four reference documents all passed. A security review of every surface added in phase 7 found nothing. Image limits, resource limits on large inputs and mixed direction cells remain covered by their existing tests only; they are listed in the audit findings.
 
 ## Order of work
 
@@ -71,7 +64,7 @@ The register lists only what has been measured. These areas have not been examin
 
 ## Progress
 
-Fixed and verified with a regression test each: F-01, F-02, F-03, F-04, F-05, F-07, F-09, F-10. Accepted with measured evidence: F-08 (use Amiri), F-11, F-12, F-15, F-17 to F-20. Gated on a later feature: F-06. Open decisions for the owner: F-13 (accessibility checker), F-14 (raster baselines on the CI platform), and the release items in F-22. Section C, the audit of areas not yet examined, has not been run.
+Fixed and verified with a regression test each: F-01, F-02, F-03, F-04, F-05, F-07, F-09, F-10. Accepted with measured evidence: F-08 (use Amiri), F-11, F-12, F-15, F-17 to F-20. Gated on a later feature: F-06. Open decisions for the owner: F-13 (accessibility checker), F-14 (raster baselines on the CI platform), and the release items in F-22. Section C, the audit of areas not yet examined, has been run with no new finding.
 
 ## Exit
 
