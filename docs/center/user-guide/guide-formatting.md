@@ -26,7 +26,7 @@ In the expression editor, choose **Format as** and pick the kind. The editor off
 
 ## Locale
 
-The page **locale** setting (for example `en`, `ar`, `ur`) controls separators, month names and digit shapes. Exact output for Arabic and Urdu depends on the browser or Node version.
+The page **locale** setting (for example `en`, `ar`, `ur`) controls separators, month names and digit shapes. Exact output for Arabic and Urdu depends on the browser or Node version. To choose the digit shapes yourself, add a numbering system to the locale: `ar-u-nu-arab` for Arabic-Indic digits, `ur-u-nu-arabext` for the extended Arabic-Indic digits used in Urdu, or `ar-u-nu-latn` for Latin digits. A locale the runtime cannot use is reported as a warning and English is used instead.
 
 ## Invalid input
 

@@ -25,7 +25,7 @@ import {
 import { createStyleSheet, type StyleSheet } from './stylesheet.js';
 import type { PdfLayout, RenderOptions, RenderResult } from './types.js';
 
-const LANG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,3}$/;
+const LANG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8}){0,8}$/;
 
 function documentOf(
   lang: string,

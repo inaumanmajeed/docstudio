@@ -18,6 +18,8 @@ The schema is plain JSON data (JSON Schema 2020-12) and the TypeScript types are
 
 Every object is closed except open maps (`tokens`, `styles`, component `props` and `slots`). Unknown properties are errors.
 
+`locale` is a language tag of 2 or 3 letters followed by subtags of 1 to 8 letters or digits, so Unicode extensions such as `ar-u-nu-arab` are valid. Configuration resolution checks the tag with the runtime and replaces one it cannot use with `en` and a `SCHEMA_VIOLATION` warning (ADR 0048).
+
 `config.page`: `size` (`A3`, `A4`, `A5`, `A6`, `Letter`, `Legal`, or `{ w, h }` in millimetres), `orientation`, `margins`, `direction` (`ltr` or `rtl`), `mode` (`flow` or `fixed`), `background`. `config.missingData`: `blank`, `placeholder`, `warn` or `error`.
 
 ## Nodes

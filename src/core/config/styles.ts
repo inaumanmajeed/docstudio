@@ -252,24 +252,37 @@ export interface StyleResolver {
   ): StyleResolution;
 }
 
+const INHERITED_KEYS = [
+  'fontSize',
+  'fontWeight',
+  'fontStyle',
+  'fontFamily',
+  'color',
+  'textAlign',
+  'lineHeight',
+  'letterSpacing',
+  'direction',
+  'whiteSpace',
+  'overflowWrap',
+  'textDecoration',
+] as const satisfies readonly (keyof ResolvedStyle)[];
+
 const inheritedByStyle = new WeakMap<ResolvedStyle, ResolvedStyle>();
+
+function copyKey<K extends keyof ResolvedStyle>(
+  target: Mutable<ResolvedStyle>,
+  source: ResolvedStyle,
+  key: K,
+): void {
+  const value = source[key];
+  if (value !== undefined) target[key] = value;
+}
 
 export function inheritedStyleOf(style: ResolvedStyle): ResolvedStyle {
   const known = inheritedByStyle.get(style);
   if (known !== undefined) return known;
   const picked: Mutable<ResolvedStyle> = {};
-  if (style.fontSize !== undefined) picked.fontSize = style.fontSize;
-  if (style.fontWeight !== undefined) picked.fontWeight = style.fontWeight;
-  if (style.fontStyle !== undefined) picked.fontStyle = style.fontStyle;
-  if (style.fontFamily !== undefined) picked.fontFamily = style.fontFamily;
-  if (style.color !== undefined) picked.color = style.color;
-  if (style.textAlign !== undefined) picked.textAlign = style.textAlign;
-  if (style.lineHeight !== undefined) picked.lineHeight = style.lineHeight;
-  if (style.letterSpacing !== undefined) picked.letterSpacing = style.letterSpacing;
-  if (style.direction !== undefined) picked.direction = style.direction;
-  if (style.whiteSpace !== undefined) picked.whiteSpace = style.whiteSpace;
-  if (style.overflowWrap !== undefined) picked.overflowWrap = style.overflowWrap;
-  if (style.textDecoration !== undefined) picked.textDecoration = style.textDecoration;
+  for (const key of INHERITED_KEYS) copyKey(picked, style, key);
   const result = Object.freeze(picked);
   inheritedByStyle.set(style, result);
   return result;

@@ -173,6 +173,18 @@ describe('pdf target', () => {
 });
 
 describe('page box validation', () => {
+  it('keeps a locale with a numbering system extension as the document language', () => {
+    for (const target of ['screen', 'print', 'pdf'] as const) {
+      const html = render(rdt({}, { direction: 'rtl', locale: 'ar-u-nu-arab' }), { target }).html;
+      expect(html, target).toContain('<html lang="ar-u-nu-arab"');
+    }
+  });
+  it('falls back to English for a malformed document language', () => {
+    for (const locale of ['ar-u-', 'x y', '<b>', 'ar-u-nu-arab"><script>']) {
+      const html = render(rdt({}, { locale }), { target: 'screen' }).html;
+      expect(html, locale).toContain('<html lang="en"');
+    }
+  });
   it('falls back for hostile or malformed page values', () => {
     const result = render(rdt({}, { width: 1e9, height: 1e9, margins: [1, 'a', 3, 4] }), {
       target: 'print',

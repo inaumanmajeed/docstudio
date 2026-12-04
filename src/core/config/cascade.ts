@@ -140,9 +140,23 @@ export function resolveConfig(
   if (background !== undefined) page.background = background;
 
   let locale = application?.locale ?? ENGINE_DEFAULTS.locale;
+  let localePointer = '/application/locale';
   const templateLocale = template?.config?.locale;
-  if (templateLocale !== undefined && takeTemplate(['locale'], '/config/locale'))
+  if (templateLocale !== undefined && takeTemplate(['locale'], '/config/locale')) {
     locale = templateLocale;
+    localePointer = '/config/locale';
+  }
+  if (!isUsableLocale(locale)) {
+    diagnostics.push(
+      createDiagnostic(
+        'SCHEMA_VIOLATION',
+        'warning',
+        `"${locale}" is not a valid language tag; "${ENGINE_DEFAULTS.locale}" is used`,
+        localePointer,
+      ),
+    );
+    locale = ENGINE_DEFAULTS.locale;
+  }
   let missingData = application?.missingData ?? ENGINE_DEFAULTS.missingData;
   const templateMissing = template?.config?.missingData;
   if (templateMissing !== undefined && takeTemplate(['missingData'], '/config/missingData')) {
@@ -186,6 +200,16 @@ export function resolveConfig(
     hash: hash.ok ? hash.hash : undefined,
     diagnostics: [...diagnostics, ...(hash.ok ? [] : hash.diagnostics)],
   };
+}
+
+function isUsableLocale(locale: string): boolean {
+  try {
+    Intl.getCanonicalLocales(locale);
+    return true;
+  } catch (error) {
+    if (error instanceof RangeError) return false;
+    throw error;
+  }
 }
 
 export interface SectionEntry {

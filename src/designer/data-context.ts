@@ -299,30 +299,20 @@ export function pathChoices(scope: NodeScope): readonly PathChoice[] {
     });
   }
   add('$props.', scope.schema.props, 'special');
+  const special = (path: string, schema: DataSchema | undefined, fallback: string): void => {
+    const type = schema === undefined ? fallback : typeOfSchema(schema);
+    choices.push({ path, type, group: 'special' });
+  };
   for (const [name, aliasSchema] of scope.schema.aliases) {
-    choices.push({
-      path: `$as.${name}`,
-      type: aliasSchema === undefined ? 'unknown' : typeOfSchema(aliasSchema),
-      group: 'special',
-    });
+    special(`$as.${name}`, aliasSchema, 'unknown');
     add(`$as.${name}.`, aliasSchema, 'special');
   }
   if (scope.depth > 0) {
     choices.push({ path: '$index', type: 'number', group: 'special' });
     choices.push({ path: '$count', type: 'number', group: 'special' });
-    choices.push({
-      path: '$item',
-      type: scope.schema.current === undefined ? 'unknown' : typeOfSchema(scope.schema.current),
-      group: 'special',
-    });
+    special('$item', scope.schema.current, 'unknown');
   }
-  if (scope.hasRows) {
-    choices.push({
-      path: '$rows',
-      type: scope.schema.rows === undefined ? 'array' : typeOfSchema(scope.schema.rows),
-      group: 'special',
-    });
-  }
+  if (scope.hasRows) special('$rows', scope.schema.rows, 'array');
   return choices;
 }
 

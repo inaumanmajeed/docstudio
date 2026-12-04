@@ -49,7 +49,7 @@ const TRACK = '^(auto|[0-9]+(\\.[0-9]+)?(%|fr))$';
 const COMPONENT_REF = '^[A-Za-z][A-Za-z0-9_-]{0,63}(@[0-9]+\\.[0-9]+\\.[0-9]+)?$';
 const SEMVER = '^[0-9]+\\.[0-9]+\\.[0-9]+$';
 const ASSET_REFERENCE = '^(asset:[A-Za-z0-9_./-]{1,200}|https://[^\\s"\'<>\\\\]{1,2000})$';
-const LOCALE = '^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$';
+const LOCALE = '^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8})*$';
 
 const nodeProperties = (
   type: string,
