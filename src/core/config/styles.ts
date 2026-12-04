@@ -269,20 +269,14 @@ const INHERITED_KEYS = [
 
 const inheritedByStyle = new WeakMap<ResolvedStyle, ResolvedStyle>();
 
-function copyKey<K extends keyof ResolvedStyle>(
-  target: Mutable<ResolvedStyle>,
-  source: ResolvedStyle,
-  key: K,
-): void {
-  const value = source[key];
-  if (value !== undefined) target[key] = value;
-}
-
 export function inheritedStyleOf(style: ResolvedStyle): ResolvedStyle {
   const known = inheritedByStyle.get(style);
   if (known !== undefined) return known;
   const picked: Mutable<ResolvedStyle> = {};
-  for (const key of INHERITED_KEYS) copyKey(picked, style, key);
+  for (const key of INHERITED_KEYS) {
+    const value = style[key];
+    if (value !== undefined) Object.assign(picked, { [key]: value });
+  }
   const result = Object.freeze(picked);
   inheritedByStyle.set(style, result);
   return result;
