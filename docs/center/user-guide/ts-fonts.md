@@ -19,7 +19,7 @@ Text appears in a different font than expected, or letters are missing in the PD
 
 - Register the font with the PDF service (the host provides a font registry).
 - Use a family that the host registered.
-- For Arabic and Urdu use a font such as Noto Naskh or similar that covers the script.
+- For Arabic and Urdu use a font that covers the script. If people copy or search the text of the PDF, choose Amiri: its text can be read back almost completely, while Noto Naskh and Nastaliq fonts lose letters when copied.
 
 ## Limitation
 

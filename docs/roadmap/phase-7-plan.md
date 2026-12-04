@@ -52,13 +52,14 @@ Evidence lives in `validation/phase-7/s1-page-variants`, `s2-script-text` and `s
 | ---- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | S1   | PASS WITH LIMITATIONS | Per page header and footer variants work on the PDF path by rendering the body, drawing the furniture as a full page layer and overlaying it. 1.9 s at 91 pages, tags preserved. Chromium margin boxes alone cannot do a last page rule or block content, and one call per page is too slow. Needs an optional PDF library peer. |
 | S2   | FAIL                  | The Arabic and Urdu text layer is lossy and no CSS or PDF option fixes it (up to 55% of Nastaliq glyphs extract as U+0000). Also found: the print path drops non Latin page number text, the PDF path does not draw an Arabic footer unless its face is preloaded, and the schema cannot select a numbering system.              |
+| S2b  | PASS                  | Font choice decides the text layer. Amiri (OFL) gives a nearly complete text layer for Arabic and Urdu Naskh; Noto Naskh cannot be fixed because dotted letters are built from a dotless shape plus separate dot glyphs. Evidence in `validation/phase-7/s2b-font-coverage`.                                                     |
 | S3   | PASS WITH LIMITATIONS | Both reference documents render with zero diagnostics, correct page numbers and real second language text. Five defects and 17 missing or workaround capabilities were measured and ranked, each also needed by non medical documents.                                                                                           |
 
 Decisions taken from the gates:
 
 1. Per page furniture follows the S1 overlay strategy on the PDF service and the margin box strategy on browser print. The documentation states the support matrix per target.
 2. The PDF library is `@cantoo/pdf-lib` (MIT, maintained), an optional peer of `docstudio/server` like Playwright. It needs an ADR. The unmaintained `pdf-lib` is not used.
-3. The text layer needs a repair step. A follow up gate S2b tests writing an invisible, correctly mapped text layer (or `ActualText`) during the same post process and measures copy, search and accessibility on Arabic and Urdu output.
+3. The text layer is solved by font choice, not by a repair step. Gate S2b measured six OFL fonts: Amiri reads back at 0.94 to 0.97 word recall for Arabic and Urdu with no unmapped glyphs, against 0.24 to 0.28 (pdfjs) for Noto Naskh. The repair idea is retired. Noto Nastaliq keeps a poor text layer and is documented as appearance only.
 4. Defects found: D1 header inset (solved by the furniture layer, still needs a margin allowance in browser print), D2 print path sanitizer, D3 table font size, D4 repeater over strings, D5 lost space between runs, plus the font preload gap and the locale pattern. All are workstream 1.
 
 ## First wave of capabilities (ranked by use in the reference workload)
@@ -67,24 +68,24 @@ Border on selected sides, table wide text and separator style, repeater over str
 
 ## Workstreams after the gates
 
-| #   | Workstream             | Deliverables                                                                                                                            |
-| --- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Fix existing flaws     | D1 to D5, the font preload gap on the PDF path, the locale pattern, repeater `as` alias, a Firefox and Safari smoke test                |
-| 2   | Scripts and fonts      | `docstudio/fonts` (Noto Naskh Arabic, Noto Nastaliq Urdu, OFL), font stacks per script, numbering system option, designer font picker   |
-| 3   | Page furniture         | `show` rules on header and footer, extra running regions placed below the header or above the footer                                    |
-| 4   | Page numbers           | Style set, start offset, restart per section, hide on first, any text in the format                                                     |
-| 5   | Images and icons       | Bound `src`, position, crop, radius; `icon` node with a licensed set and a picker                                                       |
-| 6   | QR and barcodes        | Higher capacity, error correction levels, colours, optional centre logo, more formats, scanner test with a reference decoder            |
-| 7   | Form and report blocks | Checkbox and radio nodes, formatted text runs, signature and ruled lines, watermark, first page letterhead, PDF metadata and tagged PDF |
-| 8   | Generic presets        | Header, footer and key and value block layouts (classic, modern, grid) as importable component templates, domain neutral                |
-| 9   | Reference migration    | Under `examples/`: inventory of the EMR documents, a data adapter per document, a visual comparison gate per document                   |
+| #   | Workstream             | Deliverables                                                                                                                                                                                |
+| --- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Fix existing flaws     | D1 to D5, the font preload gap on the PDF path, the locale pattern, repeater `as` alias, a Firefox and Safari smoke test                                                                    |
+| 2   | Scripts and fonts      | `docstudio/fonts` (Amiri as the default Arabic and Urdu Naskh face, Noto Nastaliq Urdu as an appearance option, OFL), font stacks per script, numbering system option, designer font picker |
+| 3   | Page furniture         | `show` rules on header and footer, extra running regions placed below the header or above the footer                                                                                        |
+| 4   | Page numbers           | Style set, start offset, restart per section, hide on first, any text in the format                                                                                                         |
+| 5   | Images and icons       | Bound `src`, position, crop, radius; `icon` node with a licensed set and a picker                                                                                                           |
+| 6   | QR and barcodes        | Higher capacity, error correction levels, colours, optional centre logo, more formats, scanner test with a reference decoder                                                                |
+| 7   | Form and report blocks | Checkbox and radio nodes, formatted text runs, signature and ruled lines, watermark, first page letterhead, PDF metadata and tagged PDF                                                     |
+| 8   | Generic presets        | Header, footer and key and value block layouts (classic, modern, grid) as importable component templates, domain neutral                                                                    |
+| 9   | Reference migration    | Under `examples/`: inventory of the EMR documents, a data adapter per document, a visual comparison gate per document                                                                       |
 
 ## Decisions needed from the owner
 
 1. Fonts inside the package: a `docstudio/fonts` subpath adds package size (about 0.7 MB for the two Noto files in the EMR repository). Alternative: fonts stay host supplied.
 2. Icon set: Lucide (ISC) is the default; any permissive set is possible.
-3. The optional peer `@cantoo/pdf-lib` for page furniture and text layer repair (S1 and S2).
-4. The Arabic and Urdu text layer: accept it as documented, choose fonts with presentation form coverage, or fund the repair gate S2b.
+3. The optional peer `@cantoo/pdf-lib` for page furniture (S1).
+4. The Arabic and Urdu text layer: answered by S2b. The remaining choice is how Amiri reaches users: bundled in `docstudio/fonts` (about 128 KB per weight) or as an optional peer `@fontsource/amiri`.
 5. Release: the result is version 0.3.0 with schema 1.1.0 and a migration. Publishing needs explicit authorization.
 
 ## Exit criteria

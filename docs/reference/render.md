@@ -64,7 +64,7 @@ PDF templates are self-contained: a `<style>` element with their own classes and
 
 `createFontRegistry()` returns a registry; `registry.register({ family, format, data, weight?, style?, unicodeRange? })` validates and stores a face or returns a `FONT_REJECTED` diagnostic. Accepted: a family name of letters, digits, spaces, `_` and `-` up to 64 characters; format `woff2`, `woff`, `truetype` or `opentype` with matching content signature; weight 1 to 1000; style `normal` or `italic`; a well-formed `unicode-range`; data up to 8 MB. The package ships no fonts; hosts register the faces they have licensed (open-licence Noto fonts are used in tests). Only faces whose family the document uses are emitted, once per document, as `@font-face` rules with `data:` URIs and `font-display: block`.
 
-Nastaliq families (any family name containing "Nastaliq") get a line height of at least 2.0, as lines collide below that (ADR 0004). Naskh is the recommended Urdu default; the renderer does not choose fonts, the template or configuration does.
+Nastaliq families (any family name containing "Nastaliq") get a line height of at least 2.0, as lines collide below that (ADR 0004). Naskh is the recommended Urdu default, and Amiri is the recommended Naskh font because its text layer in the PDF can be read back almost completely (validation `phase-7/s2b-font-coverage`); the renderer does not choose fonts, the template or configuration does.
 
 ### Right to left
 
