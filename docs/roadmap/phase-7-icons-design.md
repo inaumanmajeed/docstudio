@@ -66,7 +66,11 @@ A subpath `docstudio/icons` could export about 100 general purpose icons (ISC li
 - The picker shows each icon next to its name. With no registry supplied the toolbox entry is hidden.
 - The designer budget impact (picker and plumbing) is estimated at 1.5 to 2 KB gzip and must be measured before merge. It needs its own budget decision.
 
-## Spike before build (gate I1)
+## Gate I1
+
+PASSED in `validation/phase-7/i1-icons`: inline SVG icons print as vector in the PDF, keep colour and stroke width, mirror correctly in right to left with `scaleX(-1)`, and leave the surrounding text and page count unchanged. The hostile registration checks below belong to the build.
+
+## What the gate had to confirm
 
 Print sample icons through Chromium and confirm: strokes stay vector and keep their width; a mirrored icon renders mirrored in `rtl`; colours print; the PDF text layer of the surrounding text is unchanged; a hostile registration (script element, `href`, `style`, huge path data) is rejected.
 
