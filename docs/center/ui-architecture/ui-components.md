@@ -42,7 +42,7 @@ The value can be at most 80 characters. A value the format cannot encode (for ex
 | `value` | Required. Fixed text or an expression     |
 | `size`  | Side length in millimetres, 25 by default |
 
-A QR symbol holds up to 213 bytes in this implementation. An empty or too long value draws nothing and reports a warning. Guide: [QR code](article:guide-qr).
+A QR symbol holds up to 2,331 bytes in this implementation. An empty or too long value draws nothing and reports a warning. Guide: [QR code](article:guide-qr).
 
 ### Shape
 

@@ -13,7 +13,7 @@ import {
 } from './barcode.js';
 import {
   QR_MAX_BYTES,
-  QR_VERSIONS,
+  qrSpec,
   encodeQr,
   gfMultiply,
   reedSolomonRemainder,
@@ -374,8 +374,7 @@ function unmasked(symbol: QrSymbol): boolean[][] {
 }
 
 function decodeQr(symbol: QrSymbol): string {
-  const spec = QR_VERSIONS.find((s) => s.version === symbol.version);
-  if (spec === undefined) throw new Error('no spec');
+  const spec = qrSpec(symbol.version, symbol.level);
   const bits = readBits(symbol, unmasked(symbol));
   const codewords: number[] = [];
   for (let i = 0; i + 7 < bits.length && codewords.length < spec.rawCodewords; i += 8) {
@@ -456,11 +455,19 @@ function formatBits(symbol: QrSymbol, copy: 'first' | 'second'): number {
 
 describe('QR codes', () => {
   it('has consistent version tables', () => {
-    for (const spec of QR_VERSIONS) {
-      const data = spec.rawCodewords - spec.ecPerBlock * spec.blocks;
-      expect(data).toBeGreaterThan(0);
+    for (const level of ['L', 'M', 'Q', 'H'] as const) {
+      for (let version = 1; version <= 40; version += 1) {
+        const spec = qrSpec(version, level);
+        expect(spec.rawCodewords - spec.ecPerBlock * spec.blocks).toBeGreaterThan(0);
+        expect(spec.alignment.length).toBe(version === 1 ? 0 : Math.floor(version / 7) + 2);
+      }
     }
-    expect(QR_VERSIONS.at(-1)?.rawCodewords).toBe(346);
+    expect(qrSpec(1, 'M').rawCodewords).toBe(26);
+    expect(qrSpec(10, 'M').rawCodewords).toBe(346);
+    expect(qrSpec(40, 'M').rawCodewords).toBe(3706);
+    expect(qrSpec(7, 'M').alignment).toEqual([6, 22, 38]);
+    expect(qrSpec(32, 'M').alignment).toEqual([6, 34, 60, 86, 112, 138]);
+    expect(qrSpec(40, 'M').alignment).toEqual([6, 30, 58, 86, 114, 142, 170]);
     expect(gfMultiply(0x53, 0xca)).toBe(gfMultiply(0xca, 0x53));
     expect(
       reedSolomonRemainder(

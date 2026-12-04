@@ -299,7 +299,7 @@
         "purpose": "The default maximum size of one embedded image."
       },
       "encodeQr": {
-        "purpose": "Encodes text as a QR symbol; returns undefined for empty or too long text."
+        "purpose": "Encodes text as a QR symbol in byte mode (level M unless options.level is L, Q or H); returns undefined for empty or too long text."
       },
       "escapeHtml": {
         "purpose": "Escapes text for use in an HTML attribute."
@@ -320,7 +320,7 @@
         "purpose": "The maximum size of one font file."
       },
       "QR_MAX_BYTES": {
-        "purpose": "The maximum number of bytes a QR symbol can hold in this implementation."
+        "purpose": "The maximum number of bytes a QR symbol can hold at the default error correction level M (version 40)."
       },
       "qrSvg": {
         "purpose": "Draws a QR symbol as an SVG string."

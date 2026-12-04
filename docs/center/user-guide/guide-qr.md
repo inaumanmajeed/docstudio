@@ -29,7 +29,8 @@ Combine fixed and bound text with the `concat` function: `https://example.com/ve
 
 ## Limits
 
-- A symbol holds up to 213 bytes. Longer values draw nothing and report a warning.
+- A symbol holds up to 2,331 bytes of text (UTF-8, so one Arabic letter takes two bytes). Longer values draw nothing and report a warning. Short values give small symbols that scan easily; long values give dense ones, so print them large enough for the scanner.
+- The symbol is drawn with the four module quiet border the QR standard asks for.
 - An empty value draws nothing.
 - Scanning depends on size and contrast: keep at least 20 mm and a light background.
 

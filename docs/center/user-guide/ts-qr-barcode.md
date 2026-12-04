@@ -7,7 +7,7 @@ The QR code or barcode area is empty and the Problems tab shows `INVALID_RDT`.
 ## Likely causes
 
 - The value is empty or missing.
-- A QR value is longer than 213 bytes.
+- A QR value is longer than 2,331 bytes.
 - A barcode value is longer than 80 characters.
 - The value does not fit the barcode format: letters in EAN-13, lower case or symbols that Code 39 does not allow, a wrong EAN-13 check digit.
 - The size is zero.

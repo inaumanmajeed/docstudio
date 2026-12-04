@@ -2748,12 +2748,17 @@
    "declaration": "",
    "signatures": [
     {
-     "text": "encodeQr(text: string): QrSymbol | undefined",
+     "text": "encodeQr(text: string, options?: QrOptions): QrSymbol | undefined",
      "parameters": [
       {
        "name": "text",
        "type": "string",
        "optional": false
+      },
+      {
+       "name": "options",
+       "type": "QrOptions",
+       "optional": true
       }
      ],
      "returns": "QrSymbol | undefined"
@@ -2909,7 +2914,19 @@
   {
    "name": "QR_MAX_BYTES",
    "kind": "const",
-   "declaration": "const QR_MAX_BYTES: 213",
+   "declaration": "const QR_MAX_BYTES: 2331",
+   "signatures": []
+  },
+  {
+   "name": "QrLevel",
+   "kind": "type",
+   "declaration": "export type QrLevel = 'L' | 'M' | 'Q' | 'H';",
+   "signatures": []
+  },
+  {
+   "name": "QrOptions",
+   "kind": "interface",
+   "declaration": "export interface QrOptions {\n  readonly level?: QrLevel;\n  readonly mask?: number;\n}",
    "signatures": []
   },
   {
@@ -2938,7 +2955,7 @@
   {
    "name": "QrSymbol",
    "kind": "interface",
-   "declaration": "export interface QrSymbol {\n  readonly version: number;\n  readonly size: number;\n  readonly mask: number;\n  readonly modules: readonly (readonly boolean[])[];\n  readonly functions: readonly (readonly boolean[])[];\n}",
+   "declaration": "export interface QrSymbol {\n  readonly version: number;\n  readonly level: QrLevel;\n  readonly size: number;\n  readonly mask: number;\n  readonly modules: readonly (readonly boolean[])[];\n  readonly functions: readonly (readonly boolean[])[];\n}",
    "signatures": []
   },
   {
