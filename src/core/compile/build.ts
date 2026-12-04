@@ -280,7 +280,7 @@ function renderRepeater(env: Env, node: RepeaterNode, ctx: Ctx, out: RdtNode[]):
     renderNodes(env, node.empty ?? [], ctx, out);
     return;
   }
-  const cursor = createItemCursor(ctx.scope, rows);
+  const cursor = createItemCursor(ctx.scope, rows, node.as);
   for (let index = 0; index < rows.length; index += 1) {
     const inner: Ctx = {
       ...ctx,

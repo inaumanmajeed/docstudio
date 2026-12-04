@@ -252,6 +252,7 @@ describe('path choices', () => {
     expect(top).toContain('customer.name');
     expect(top).toContain('orders[0].id');
     expect(top).not.toContain('$index');
+    expect(top).not.toContain('$item');
     const inRow = pathChoices(scopeFor(context, index, 't2'));
     const paths = inRow.map((c) => c.path);
     expect(paths).toContain('id');
@@ -260,6 +261,8 @@ describe('path choices', () => {
     expect(paths).toContain('$parent.customer.name');
     expect(paths).toContain('$index');
     expect(paths).toContain('$count');
+    expect(paths).toContain('$item');
+    expect(inRow.find((c) => c.path === '$item')?.type).toBe('object');
     expect(inRow.find((c) => c.path === 'id')?.group).toBe('current');
     const filtered = filterChoices(inRow, 'SKU');
     expect(filtered.map((c) => c.path)).toContain('lines[0].sku');
@@ -291,6 +294,70 @@ describe('path choices', () => {
     const context = createDataContext({ sampleData: big });
     const index = buildIndex({ schemaVersion: '1.0.0', body: [] });
     expect(pathChoices(scopeFor(context, index, 'none')).length).toBeLessThanOrEqual(500);
+  });
+});
+
+describe('repeater aliases in the data context', () => {
+  const ALIASED: JsonValue = {
+    schemaVersion: '1.0.0',
+    body: [
+      {
+        id: 'outer',
+        type: 'repeater',
+        as: 'order',
+        source: { path: 'orders' },
+        children: [
+          {
+            id: 'inner',
+            type: 'repeater',
+            as: 'line',
+            source: { path: 'lines' },
+            children: [
+              {
+                id: 'cell',
+                type: 'text',
+                content: [
+                  { path: '$as.order.id' },
+                  { path: '$as.order.idd' },
+                  { path: '$as.line.sku' },
+                  { path: '$as.line.skuu' },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+
+  it('offers every enclosing alias and its fields as path choices', () => {
+    const context = createDataContext({ sampleData: SAMPLE });
+    const index = buildIndex(ALIASED);
+    const paths = pathChoices(scopeFor(context, index, 'cell')).map((c) => c.path);
+    expect(paths).toEqual(
+      expect.arrayContaining(['$as.order', '$as.order.id', '$as.line', '$as.line.sku']),
+    );
+    const outerOnly = pathChoices(scopeFor(context, index, 'inner', 'row')).map((c) => c.path);
+    expect(outerOnly).toContain('$as.order.id');
+    expect(pathChoices(scopeFor(context, index, 'outer')).map((c) => c.path)).not.toContain(
+      '$as.order',
+    );
+  });
+
+  it('previews alias values from the sample and flags unknown fields', () => {
+    const context = createDataContext({ sampleData: SAMPLE });
+    const index = buildIndex(ALIASED);
+    const scope = scopeFor(context, index, 'cell');
+    expect(previewExpression({ path: '$as.order.id' }, scope.data, { purpose: 'text' }).text).toBe(
+      '1',
+    );
+    expect(previewExpression({ path: '$as.line.sku' }, scope.data, { purpose: 'text' }).text).toBe(
+      'a',
+    );
+    expect(unknownPathIn({ path: '$as.order.id' }, scope)).toBe(false);
+    expect(unknownPathIn({ path: '$as.order.idd' }, scope)).toBe(true);
+    expect(unknownPathIn({ path: '$as.line.skuu' }, scope)).toBe(true);
+    expect(unknownPathIn({ path: '$as.missing.x' }, scope)).toBe(false);
   });
 });
 

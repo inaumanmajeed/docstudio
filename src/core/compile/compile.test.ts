@@ -273,6 +273,171 @@ describe('containers and sections', () => {
   });
 });
 
+describe('plain value lists', () => {
+  it('repeats over a list of strings and reads each string with $item', () => {
+    const result = run(
+      [
+        {
+          id: 'list',
+          type: 'repeater',
+          source: path('tags'),
+          children: [text('tag', path('$item'), ' #', path('$index'))],
+        },
+      ],
+      { tags: ['alpha', 'beta', 'gamma'] },
+    );
+    expect(bodyOf(result).map((node) => textOf(node))).toEqual(['alpha #0', 'beta #1', 'gamma #2']);
+    expect(result.diagnostics).toEqual([]);
+  });
+  it('repeats over a list of numbers and aggregates them with $item', () => {
+    const result = run([text('sum', { fn: 'sum', args: [path('values')], of: path('$item') })], {
+      values: [1, 2, 3.5],
+    });
+    expect(textOf(bodyOf(result)[0])).toBe('6.5');
+  });
+  it('builds a one column table from a list of strings', () => {
+    const result = run(
+      [
+        {
+          id: 'table',
+          type: 'table',
+          source: path('names'),
+          columns: [{ id: 'name', header: 'Name', cell: path('$item') }],
+        },
+      ],
+      { names: ['Ada', 'Grace'] },
+    );
+    const table = bodyOf(result)[0];
+    if (table?.kind !== 'table') throw new Error('not a table');
+    expect(table.rows.map((row) => row.cells[0]?.text)).toEqual(['Ada', 'Grace']);
+  });
+});
+
+describe('repeater aliases', () => {
+  const orders = {
+    orders: [
+      { id: 'A', lines: [{ sku: 'a1' }, { sku: 'a2' }] },
+      { id: 'B', lines: [{ sku: 'b1' }] },
+    ],
+  };
+  it('names the item of each level so nested repeaters need no $parent chain', () => {
+    const result = run(
+      [
+        {
+          id: 'outer',
+          type: 'repeater',
+          as: 'order',
+          source: path('orders'),
+          children: [
+            {
+              id: 'inner',
+              type: 'repeater',
+              as: 'line',
+              source: path('lines'),
+              children: [text('row', path('$as.order.id'), '/', path('$as.line.sku'))],
+            },
+          ],
+        },
+      ],
+      orders,
+    );
+    expect(result.diagnostics).toEqual([]);
+    expect(bodyOf(result).map((node) => textOf(node))).toEqual(['A/a1', 'A/a2', 'B/b1']);
+  });
+  it('reaches an alias from a table cell and from an aggregate inside the repeater', () => {
+    const result = run(
+      [
+        {
+          id: 'outer',
+          type: 'repeater',
+          as: 'order',
+          source: path('orders'),
+          children: [
+            {
+              id: 'tb',
+              type: 'table',
+              source: path('lines'),
+              columns: [
+                {
+                  id: 'c',
+                  header: 'C',
+                  cell: { fn: 'concat', args: [path('$as.order.id'), '-', path('sku')] },
+                },
+              ],
+            },
+            text('n', { fn: 'count', args: [path('lines')], of: path('$as.order.id') }),
+          ],
+        },
+      ],
+      orders,
+    );
+    expect(result.diagnostics).toEqual([]);
+    const body = bodyOf(result);
+    const first = body[0];
+    if (first?.kind !== 'table') throw new Error('not a table');
+    expect(first.rows.map((row) => row.cells[0]?.text)).toEqual(['A-a1', 'A-a2']);
+    expect(textOf(body[1])).toBe('2');
+  });
+  it('lets an inner alias shadow an outer alias of the same name', () => {
+    const result = run(
+      [
+        {
+          id: 'outer',
+          type: 'repeater',
+          as: 'x',
+          source: path('orders'),
+          children: [
+            {
+              id: 'inner',
+              type: 'repeater',
+              as: 'x',
+              source: path('lines'),
+              children: [text('t', path('$as.x.sku'))],
+            },
+          ],
+        },
+      ],
+      orders,
+    );
+    expect(bodyOf(result).map((node) => textOf(node))).toEqual(['a1', 'a2', 'b1']);
+  });
+  it('rejects an alias that no enclosing repeater declares', () => {
+    const result = run(
+      [
+        {
+          id: 'outer',
+          type: 'repeater',
+          source: path('orders'),
+          children: [text('t', path('$as.order.id'))],
+        },
+        text('outside', path('$as.order.id')),
+      ],
+      orders,
+    );
+    const codes = result.diagnostics.map((d) => `${d.code}@${d.path}`);
+    expect(codes).toContain('SCOPE_VIOLATION@/body/0/children/0/content/0');
+    expect(codes).toContain('SCOPE_VIOLATION@/body/1/content/0');
+  });
+  it('does not make an alias visible in the empty block or in a sibling', () => {
+    const result = run(
+      [
+        {
+          id: 'r',
+          type: 'repeater',
+          as: 'item',
+          source: path('missing'),
+          children: [text('in', path('$as.item'))],
+          empty: [text('empty', path('$as.item'))],
+        },
+      ],
+      orders,
+    );
+    expect(result.diagnostics.map((d) => `${d.code}@${d.path}`)).toContain(
+      'SCOPE_VIOLATION@/body/0/empty/0/content/0',
+    );
+  });
+});
+
 describe('repeaters', () => {
   const data = {
     orders: [

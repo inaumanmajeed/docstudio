@@ -24,6 +24,7 @@ export interface Scope {
   readonly index?: number | undefined;
   readonly rows?: JsonValue[] | undefined;
   readonly props?: JsonValue | undefined;
+  readonly alias?: string | undefined;
 }
 
 export interface EvaluatorOptions {
@@ -112,6 +113,13 @@ function lookup(start: Value, segments: readonly PathSegment[]): Value {
   return node;
 }
 
+function lookupAlias(start: Scope, node: PathNode): Value {
+  for (let scope: Scope | undefined = start; scope !== undefined; scope = scope.parent) {
+    if (scope.alias === node.alias) return lookup(scope.current, node.segments);
+  }
+  return undefined;
+}
+
 function evaluatePath(state: EvalState, node: PathNode, scope: Scope): Value {
   let target: Scope | undefined = scope;
   for (let i = 0; i < node.parents && target !== undefined; i += 1) target = target.parent;
@@ -135,6 +143,9 @@ function evaluatePath(state: EvalState, node: PathNode, scope: Scope): Value {
         break;
       case 'current':
         found = lookup(target.current, node.segments);
+        break;
+      case 'alias':
+        found = lookupAlias(target, node);
         break;
     }
   }

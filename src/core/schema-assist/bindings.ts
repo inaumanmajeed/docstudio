@@ -20,6 +20,7 @@ interface SchemaContext {
   readonly current: DataSchema | undefined;
   readonly parents: readonly (DataSchema | undefined)[];
   readonly rows: DataSchema | undefined;
+  readonly aliases: ReadonlyMap<string, DataSchema | undefined>;
 }
 
 export interface CheckBindingsOptions {
@@ -42,6 +43,8 @@ function baseSchema(node: PathNode, context: SchemaContext): DataSchema | undefi
       return node.parents === 0 ? context.current : context.parents[node.parents - 1];
     case 'rows':
       return context.rows;
+    case 'alias':
+      return node.alias === undefined ? undefined : context.aliases.get(node.alias);
     case 'props':
     case 'index':
     case 'count':
@@ -121,6 +124,7 @@ export function checkBindings(
             current: item,
             parents: [next.context.current, ...next.context.parents],
             rows: next.context.rows,
+            aliases: next.context.aliases,
           },
           top: false,
         });
@@ -141,13 +145,15 @@ export function checkBindings(
     }
   };
 
-  const itemContext = (context: SchemaContext, source: Resolved): SchemaContext => {
+  const itemContext = (context: SchemaContext, source: Resolved, alias?: string): SchemaContext => {
     const rows = source.kind === 'schema' ? source.schema : ARRAY_OF_UNKNOWN;
+    const current = itemsOf(rows);
     return {
       root: context.root,
-      current: itemsOf(rows),
+      current,
       parents: [context.current, ...context.parents],
       rows,
+      aliases: alias === undefined ? context.aliases : new Map(context.aliases).set(alias, current),
     };
   };
 
@@ -156,6 +162,7 @@ export function checkBindings(
     current: schema,
     parents: [],
     rows: undefined,
+    aliases: new Map(),
   };
   const pending: { node: TemplateNode; pointer: string; context: SchemaContext }[] = [];
   const pushAll = (
@@ -191,7 +198,7 @@ export function checkBindings(
         break;
       case 'repeater': {
         const source = checkExpression(node.source, at('source'), context, 'collection');
-        pushAll(node.children, at('children'), itemContext(context, source));
+        pushAll(node.children, at('children'), itemContext(context, source, node.as));
         pushAll(node.empty ?? [], at('empty'), context);
         break;
       }

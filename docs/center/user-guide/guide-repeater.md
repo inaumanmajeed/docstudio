@@ -25,11 +25,11 @@ In Layers a repeater has an **Empty state** region. Elements there are shown whe
 
 ## Useful names inside
 
-`$index` is the item position (from 0), `$count` is the number of items and `$parent` reaches the data outside the repeater.
+`$index` is the item position (from 0), `$count` is the number of items and `$parent` reaches the data outside the repeater. `$item` is the item itself: use it when the list holds plain values such as text or numbers, for example a list of tags. Set **Item name** on the repeater (for example `line`) to read the item from anywhere inside as `$as.line`, even from a nested repeater.
 
 ## Nest repeaters
 
-A repeater inside a repeater reads a list of the outer item. `$parent` then climbs one level.
+A repeater inside a repeater reads a list of the outer item. `$parent` then climbs one level. Giving each repeater an **Item name** is clearer: with `order` on the outer one and `line` on the inner one, `$as.order.id` and `$as.line.sku` work at any depth and keep working if you add another repeater in between.
 
 ## Limits
 

@@ -635,7 +635,7 @@
    "declaration": "",
    "signatures": [
     {
-     "text": "createItemCursor(parent: Scope, rows: JsonValue[]): ItemCursor",
+     "text": "createItemCursor(parent: Scope, rows: JsonValue[], alias?: string | undefined): ItemCursor",
      "parameters": [
       {
        "name": "parent",
@@ -646,6 +646,11 @@
        "name": "rows",
        "type": "JsonValue[]",
        "optional": false
+      },
+      {
+       "name": "alias",
+       "type": "string | undefined",
+       "optional": true
       }
      ],
      "returns": "ItemCursor"
@@ -784,7 +789,7 @@
    "declaration": "",
    "signatures": [
     {
-     "text": "enterItem(parent: Scope, item: JsonValue, index: number, rows: JsonValue[]): Scope",
+     "text": "enterItem(parent: Scope, item: JsonValue, index: number, rows: JsonValue[], alias?: string | undefined): Scope",
      "parameters": [
       {
        "name": "parent",
@@ -805,6 +810,11 @@
        "name": "rows",
        "type": "JsonValue[]",
        "optional": false
+      },
+      {
+       "name": "alias",
+       "type": "string | undefined",
+       "optional": true
       }
      ],
      "returns": "Scope"
@@ -1745,7 +1755,7 @@
   {
    "name": "PathNode",
    "kind": "interface",
-   "declaration": "export interface PathNode {\n  readonly kind: 'path';\n  readonly base: PathBase;\n  readonly parents: number;\n  readonly segments: readonly PathSegment[];\n  readonly fallback: CompiledNode | undefined;\n  readonly pointer: string;\n  readonly source: string;\n}",
+   "declaration": "export interface PathNode {\n  readonly kind: 'path';\n  readonly base: PathBase;\n  readonly parents: number;\n  readonly alias: string | undefined;\n  readonly segments: readonly PathSegment[];\n  readonly fallback: CompiledNode | undefined;\n  readonly pointer: string;\n  readonly source: string;\n}",
    "signatures": []
   },
   {
@@ -2202,7 +2212,7 @@
   {
    "name": "Scope",
    "kind": "interface",
-   "declaration": "export interface Scope {\n  readonly root: JsonValue;\n  readonly current: JsonValue;\n  readonly parent?: Scope | undefined;\n  readonly index?: number | undefined;\n  readonly rows?: JsonValue[] | undefined;\n  readonly props?: JsonValue | undefined;\n}",
+   "declaration": "export interface Scope {\n  readonly root: JsonValue;\n  readonly current: JsonValue;\n  readonly parent?: Scope | undefined;\n  readonly index?: number | undefined;\n  readonly rows?: JsonValue[] | undefined;\n  readonly props?: JsonValue | undefined;\n  readonly alias?: string | undefined;\n}",
    "signatures": []
   },
   {

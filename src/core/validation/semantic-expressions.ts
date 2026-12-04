@@ -9,6 +9,7 @@ export interface ScopeContext {
   readonly index: boolean;
   readonly rows: boolean;
   readonly props: boolean;
+  readonly aliases: ReadonlySet<string>;
 }
 
 export interface ExpressionCheck {
@@ -17,8 +18,14 @@ export interface ExpressionCheck {
   readonly knownFormatters: ReadonlySet<string> | undefined;
 }
 
-export function deeper(context: ScopeContext): ScopeContext {
-  return { depth: context.depth + 1, index: true, rows: true, props: context.props };
+export function deeper(context: ScopeContext, alias?: string): ScopeContext {
+  return {
+    depth: context.depth + 1,
+    index: true,
+    rows: true,
+    props: context.props,
+    aliases: alias === undefined ? context.aliases : new Set([...context.aliases, alias]),
+  };
 }
 
 export function checkExpression(
@@ -37,7 +44,7 @@ export function checkExpression(
     const { node } = next;
     if (node.kind === 'literal') continue;
     if (node.kind === 'path') {
-      reportScope(check, node.base, node.parents, node.source, node.pointer, next.context);
+      reportScope(check, node, next.context);
       if (node.fallback !== undefined) pending.push({ node: node.fallback, context: next.context });
       continue;
     }
@@ -66,20 +73,22 @@ export function checkExpression(
 
 function reportScope(
   check: ExpressionCheck,
-  base: string,
-  parents: number,
-  source: string,
-  pointer: string,
+  node: Extract<CompiledNode, { kind: 'path' }>,
   context: ScopeContext,
 ): void {
-  const problem = scopeProblem(base, parents, context);
+  const problem = scopeProblem(node.base, node.parents, node.alias, context);
   if (problem === undefined) return;
   check.collector.add(
-    createDiagnostic('SCOPE_VIOLATION', 'error', `"${source}" ${problem}`, pointer),
+    createDiagnostic('SCOPE_VIOLATION', 'error', `"${node.source}" ${problem}`, node.pointer),
   );
 }
 
-function scopeProblem(base: string, parents: number, context: ScopeContext): string | undefined {
+function scopeProblem(
+  base: string,
+  parents: number,
+  alias: string | undefined,
+  context: ScopeContext,
+): string | undefined {
   if (parents > context.depth) return 'climbs above the outermost scope';
   if (base === 'props' && !context.props) return 'uses $props outside a component';
   if (base === 'index' && !context.index) return 'uses $index outside a repeater or table row';
@@ -87,5 +96,8 @@ function scopeProblem(base: string, parents: number, context: ScopeContext): str
     return 'uses $count outside a repeater or table';
   }
   if (base === 'rows' && !context.rows) return 'uses $rows outside a repeater or table';
+  if (base === 'alias' && (alias === undefined || !context.aliases.has(alias))) {
+    return `uses the alias "${alias ?? ''}" that no enclosing repeater declares`;
+  }
   return undefined;
 }

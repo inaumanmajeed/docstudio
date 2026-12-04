@@ -8,10 +8,10 @@ Data is arbitrary JSON. No schema is needed or consulted. `checkJsonData(data, l
 
 ## Scopes
 
-A `Scope` is `{ root, current, parent?, index?, rows?, props? }`. Paths reach it with `$root`, `$parent` (repeatable), `$index`, `$count`, `$rows` and `$props` (see `expressions.md`). To bind inside a repeater or table:
+A `Scope` is `{ root, current, parent?, index?, rows?, props?, alias? }`. Paths reach it with `$root`, `$parent` (repeatable), `$item`, `$as.name`, `$index`, `$count`, `$rows` and `$props` (see `expressions.md`). To bind inside a repeater or table:
 
-- `createItemCursor(parentScope, rows)` returns `at(index)`, which yields the scope for that row. It reuses one scope object, so a scope is valid only until the next `at` call; use it immediately. This is what makes iterating 100,000 rows cheap.
-- `enterItem(parent, item, index, rows)` creates an independent scope when one must be kept.
+- `createItemCursor(parentScope, rows, alias?)` returns `at(index)`, which yields the scope for that row. It reuses one scope object, so a scope is valid only until the next `at` call; use it immediately. This is what makes iterating 100,000 rows cheap.
+- `enterItem(parent, item, index, rows, alias?)` creates an independent scope when one must be kept.
 - `enterProps(scope, props)` adds the properties passed to a reusable component.
 
 Cursors nest: the scope of a nested repeater has the outer row as its `$parent`, so `$parent.$parent` climbs two levels.

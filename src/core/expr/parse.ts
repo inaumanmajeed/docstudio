@@ -80,6 +80,7 @@ export function parseExpression(input: unknown, options: ParseOptions = {}): Par
         kind: 'path',
         base: parsed.base,
         parents: parsed.parents,
+        alias: parsed.alias,
         segments: parsed.segments,
         fallback,
         pointer,

@@ -6,7 +6,7 @@ export interface PathSegment {
   readonly index: number;
 }
 
-export type PathBase = 'current' | 'root' | 'props' | 'index' | 'rows' | 'count';
+export type PathBase = 'current' | 'root' | 'props' | 'index' | 'rows' | 'count' | 'alias';
 
 export interface LiteralNode {
   readonly kind: 'literal';
@@ -17,6 +17,7 @@ export interface PathNode {
   readonly kind: 'path';
   readonly base: PathBase;
   readonly parents: number;
+  readonly alias: string | undefined;
   readonly segments: readonly PathSegment[];
   readonly fallback: CompiledNode | undefined;
   readonly pointer: string;

@@ -91,7 +91,7 @@ Sample data is not part of the template. The host passes `sampleData` and receiv
 
 ### Expression editor
 
-Expressions are built structurally: fixed value, data path with optional fallback, or function call with arguments and, for `sum`, `avg`, `count`, `min` and `max`, a per item part. Path suggestions come from the schema at the scope of the node (current item, `$root`, `$parent` chain, `$index`, `$count`, `$rows`). Every edit is validated by the expression parser before it is committed, and the preview (value, type, binding state under the active missing-data policy, diagnostics) runs through the core binder with the formatter registry the compiler would build from the template locale. There is no formula text.
+Expressions are built structurally: fixed value, data path with optional fallback, or function call with arguments and, for `sum`, `avg`, `count`, `min` and `max`, a per item part. Path suggestions come from the schema at the scope of the node (current item, `$root`, `$parent` chain, `$item`, the `$as.name` of every enclosing repeater that has an item name, `$index`, `$count`, `$rows`). Every edit is validated by the expression parser before it is committed, and the preview (value, type, binding state under the active missing-data policy, diagnostics) runs through the core binder with the formatter registry the compiler would build from the template locale. There is no formula text.
 
 ### Content, conditions and styles
 
@@ -99,7 +99,7 @@ Text content is a list of literal and binding segments. Any node can have a cond
 
 ### Repeaters and tables
 
-A repeater has its source, alias (stored; scopes are positional), children and an "Empty state" region that is its own layer and drop target with the enclosing scope. A table is edited as columns (header, width, alignment, cell content in the row scope, visibility condition, style), footer rows (text or calculation, spans never wider than the table, aggregates of a column) and options. Clicking a header or body cell on the canvas selects the column by position among the visible columns and draws an overlay on the header cell.
+A repeater has its source, an item name (`as`, read inside as `$as.name`), children and an "Empty state" region that is its own layer and drop target with the enclosing scope. A table is edited as columns (header, width, alignment, cell content in the row scope, visibility condition, style), footer rows (text or calculation, spans never wider than the table, aggregates of a column) and options. Clicking a header or body cell on the canvas selects the column by position among the visible columns and draws an overlay on the header cell.
 
 ### Formatting
 

@@ -314,6 +314,85 @@ describe('scopes', () => {
   });
 });
 
+describe('the current item', () => {
+  const evaluate = (source: string, current: JsonValue, parent?: Scope): unknown => {
+    const parsed = parseExpression(path(source));
+    if (parsed.expression === undefined) throw new Error(JSON.stringify(parsed.diagnostics));
+    const scope: Scope = {
+      root: { label: 'root' },
+      current,
+      ...(parent === undefined ? {} : { parent }),
+    };
+    return evaluateExpression(parsed.expression, scope).value;
+  };
+  it('reads a primitive current value with $item', () => {
+    expect(evaluate('$item', 'plain text')).toBe('plain text');
+    expect(evaluate('$item', 42)).toBe(42);
+    expect(evaluate('$item', true)).toBe(true);
+  });
+  it('reads a member of an object item with $item.name', () => {
+    expect(evaluate('$item.name', { name: 'x' })).toBe('x');
+    expect(evaluate('$item.items[1]', { items: ['a', 'b'] })).toBe('b');
+  });
+  it('reaches the item of an enclosing scope with $parent.$item and $parent', () => {
+    const outer: Scope = { root: { label: 'root' }, current: 'outer item' };
+    expect(evaluate('$parent', 'inner', outer)).toBe('outer item');
+    expect(evaluate('$parent.$item', 'inner', outer)).toBe('outer item');
+  });
+  it('rejects prototype segments after $item', () => {
+    const parsed = parseExpression(path('$item.__proto__'));
+    expect(parsed.expression).toBeUndefined();
+    expect(parsed.diagnostics[0]?.code).toBe('UNSAFE_PATH');
+  });
+});
+
+describe('repeater aliases', () => {
+  const parse = (source: string) => {
+    const parsed = parseExpression(path(source));
+    if (parsed.expression === undefined) throw new Error(JSON.stringify(parsed.diagnostics));
+    return parsed.expression;
+  };
+  const outer: Scope = {
+    root: { label: 'root' },
+    current: { id: 'o1', lines: [] },
+    alias: 'order',
+  };
+  const inner: Scope = {
+    root: { label: 'root' },
+    current: { sku: 'S1' },
+    parent: outer,
+    alias: 'line',
+  };
+  const plain: Scope = { root: { label: 'root' }, current: 'x', parent: inner };
+  it('reads the current item of the repeater that declared the alias', () => {
+    expect(evaluateExpression(parse('$as.line.sku'), inner).value).toBe('S1');
+    expect(evaluateExpression(parse('$as.line'), inner).value).toEqual({ sku: 'S1' });
+    expect(evaluateExpression(parse('$as.order.id'), inner).value).toBe('o1');
+  });
+  it('reads an alias from a deeper scope that declares none', () => {
+    expect(evaluateExpression(parse('$as.line.sku'), plain).value).toBe('S1');
+    expect(evaluateExpression(parse('$as.order.id'), plain).value).toBe('o1');
+  });
+  it('lets an inner alias with the same name shadow the outer one', () => {
+    const shadow: Scope = { root: null, current: { id: 'inner' }, parent: outer, alias: 'order' };
+    expect(evaluateExpression(parse('$as.order.id'), shadow).value).toBe('inner');
+  });
+  it('is undefined when no scope declares the alias and honors the fallback', () => {
+    expect(evaluateExpression(parse('$as.none.x'), inner).value).toBeUndefined();
+    const withFallback = parseExpression({ path: '$as.none.x', fallback: 'fb' }).expression;
+    if (withFallback === undefined) throw new Error('parse');
+    expect(evaluateExpression(withFallback, inner).value).toBe('fb');
+  });
+  it('rejects prototype segments in an alias path', () => {
+    for (const source of ['$as.__proto__', '$as.line.constructor', '$as.line.prototype']) {
+      expect(parseExpression(path(source)).diagnostics[0]?.code, source).toBe('UNSAFE_PATH');
+    }
+  });
+  it('does not climb out through lookups of inherited names', () => {
+    expect(evaluateExpression(parse('$as.toString'), inner).value).toBeUndefined();
+  });
+});
+
 function inherited(): unknown {
   const value: unknown = Object.create({ fn: 'add' });
   return value;
@@ -364,6 +443,14 @@ describe('parsing', () => {
       '[]',
       '$unknown',
       '$index.x',
+      '$item.',
+      '$itemx',
+      '$as',
+      '$as.',
+      '$as.1x',
+      '$as.a[0]',
+      '$as.a..b',
+      '$parent.$as.a',
       '$parent.',
       'a.',
     ]) {

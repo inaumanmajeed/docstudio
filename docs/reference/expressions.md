@@ -23,19 +23,21 @@ Literals are bare JSON. An object has exactly a `path` key (plus optional `fallb
 
 Paths use dot and bracket notation (`items[0].name`, `a.0.b`). They are validated when the expression is parsed: a malformed path is `INVALID_PATH`, and the segments `__proto__`, `constructor` and `prototype` are `UNSAFE_PATH`. Lookups read own properties only, so inherited names such as `toString` resolve to nothing.
 
-| Prefix      | Meaning                                                                                                    |
-| ----------- | ---------------------------------------------------------------------------------------------------------- |
-| none        | The current value: the root, or the current item inside an aggregate or repeater                           |
-| `$root.x`   | The root data                                                                                              |
-| `$parent.x` | The enclosing scope; may be repeated (`$parent.$parent.x`); `$parent` alone is the enclosing current value |
-| `$props.x`  | Properties passed to a reusable component (M9)                                                             |
-| `$index`    | The current item position                                                                                  |
-| `$count`    | The number of rows in scope                                                                                |
-| `$rows`     | The rows array in scope, returned without copying                                                          |
+| Prefix       | Meaning                                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| none         | The current value: the root, or the current item inside an aggregate or repeater                                        |
+| `$root.x`    | The root data                                                                                                           |
+| `$item`      | The current value itself, so a list of strings or numbers can be read (`$item.x` and `$item[0]` reach into it)          |
+| `$as.name.x` | The current item of the enclosing repeater whose `as` is `name`; an inner alias with the same name shadows an outer one |
+| `$parent.x`  | The enclosing scope; may be repeated (`$parent.$parent.x`); `$parent` alone is the enclosing current value              |
+| `$props.x`   | Properties passed to a reusable component (M9)                                                                          |
+| `$index`     | The current item position                                                                                               |
+| `$count`     | The number of rows in scope                                                                                             |
+| `$rows`      | The rows array in scope, returned without copying                                                                       |
 
 Any other name starting with `$` is `INVALID_PATH`. Data keys that start with `$` therefore cannot be addressed by a path.
 
-A `Scope` is `{ root, current, parent?, index?, rows?, props? }`; `rootScope(data, props?)` builds the top one. A missing key yields `undefined` and no diagnostic. A `fallback` expression replaces only `undefined`, not `null`, `""` or `0`.
+A `Scope` is `{ root, current, parent?, index?, rows?, props?, alias? }`; `rootScope(data, props?)` builds the top one. `alias` is the `as` name of the repeater that created the scope. A missing key yields `undefined` and no diagnostic. A `fallback` expression replaces only `undefined`, not `null`, `""` or `0`.
 
 ## Functions
 

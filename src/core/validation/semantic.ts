@@ -41,6 +41,7 @@ export function validateTemplateSemantics(
     index: false,
     rows: false,
     props: options.allowProps === true,
+    aliases: new Set<string>(),
   };
   const firstSeen = new Map<string, string>();
   const importedRefs = new Set<string>();
@@ -176,7 +177,12 @@ export function validateTemplateSemantics(
         break;
       case 'repeater':
         checkExpression(check, node.source, appendPointer(pointer, 'source'), context);
-        pushAll(node.children, appendPointer(pointer, 'children'), deeper(context), 'repeater');
+        pushAll(
+          node.children,
+          appendPointer(pointer, 'children'),
+          deeper(context, node.as),
+          'repeater',
+        );
         pushAll(node.empty ?? [], appendPointer(pointer, 'empty'), context, 'repeater');
         break;
       case 'table':

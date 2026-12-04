@@ -45,6 +45,7 @@ export interface SchemaScope {
   readonly parents: readonly (DataSchema | undefined)[];
   readonly rows: DataSchema | undefined;
   readonly props: DataSchema | undefined;
+  readonly aliases: ReadonlyMap<string, DataSchema | undefined>;
 }
 
 export interface NodeScope {
@@ -120,28 +121,28 @@ function pathNodeOf(expr: Expr): PathNode | undefined {
   return root !== undefined && root.kind === 'path' ? root : undefined;
 }
 
+function baseSchemaOf(node: PathNode, scope: SchemaScope): DataSchema | undefined {
+  switch (node.base) {
+    case 'root':
+      return scope.root;
+    case 'current':
+      return node.parents === 0 ? scope.current : scope.parents[node.parents - 1];
+    case 'rows':
+      return scope.rows;
+    case 'props':
+      return scope.props;
+    case 'alias':
+      return node.alias === undefined ? undefined : scope.aliases.get(node.alias);
+    case 'index':
+    case 'count':
+      return undefined;
+  }
+}
+
 function schemaOfExpression(expr: Expr, scope: SchemaScope): DataSchema | undefined {
   const node = pathNodeOf(expr);
   if (node === undefined) return undefined;
-  let base: DataSchema | undefined;
-  switch (node.base) {
-    case 'root':
-      base = scope.root;
-      break;
-    case 'current':
-      base = node.parents === 0 ? scope.current : scope.parents[node.parents - 1];
-      break;
-    case 'rows':
-      base = scope.rows;
-      break;
-    case 'props':
-      base = scope.props;
-      break;
-    case 'index':
-    case 'count':
-      base = undefined;
-      break;
-  }
+  const base = baseSchemaOf(node, scope);
   if (base === undefined) return undefined;
   const resolution = resolveSegments(base, node.segments);
   return resolution.step.kind === 'found' ? resolution.step.schema : undefined;
@@ -161,6 +162,7 @@ export function ofScope(scope: NodeScope, source: Expr): NodeScope {
       parents: [scope.schema.current, ...scope.schema.parents],
       rows: scope.schema.rows,
       props: scope.schema.props,
+      aliases: scope.schema.aliases,
     },
     data: undefined,
     depth: scope.depth + 1,
@@ -168,7 +170,7 @@ export function ofScope(scope: NodeScope, source: Expr): NodeScope {
   };
 }
 
-function enter(scope: NodeScope, source: Expr, site: ScopeSite): NodeScope {
+function enter(scope: NodeScope, source: Expr, site: ScopeSite, alias?: string): NodeScope {
   const rowsSchema = schemaOfExpression(source, scope.schema) ?? ARRAY_SCHEMA;
   const parsed = parseExpression(source);
   let rows: JsonValue[] | undefined;
@@ -186,6 +188,10 @@ function enter(scope: NodeScope, source: Expr, site: ScopeSite): NodeScope {
           parents: [scope.schema.current, ...scope.schema.parents],
           rows: rowsSchema,
           props: scope.schema.props,
+          aliases:
+            alias === undefined
+              ? scope.schema.aliases
+              : new Map(scope.schema.aliases).set(alias, itemSchema(rowsSchema)),
         };
   if (site === 'rows') {
     return {
@@ -200,7 +206,7 @@ function enter(scope: NodeScope, source: Expr, site: ScopeSite): NodeScope {
     data:
       scope.data === undefined || rows === undefined || first === undefined
         ? undefined
-        : enterItem(scope.data, first, 0, rows),
+        : enterItem(scope.data, first, 0, rows, alias),
     depth: scope.depth + 1,
     hasRows: true,
   };
@@ -231,6 +237,7 @@ export function scopeFor(
       parents: [],
       rows: undefined,
       props: context.propsSchema,
+      aliases: new Map(),
     },
     data: rootScope(context.sample, context.props),
     depth: 0,
@@ -239,7 +246,13 @@ export function scopeFor(
   for (const ownerId of chain.reverse()) {
     const owner = index.entries.get(ownerId);
     const source: unknown = owner?.node['source'];
-    scope = enter(scope, isExpr(source) ? source : null, 'row');
+    const alias: unknown = owner?.node['as'];
+    scope = enter(
+      scope,
+      isExpr(source) ? source : null,
+      'row',
+      typeof alias === 'string' ? alias : undefined,
+    );
   }
   if (site !== 'node') {
     const own = index.entries.get(id);
@@ -286,9 +299,22 @@ export function pathChoices(scope: NodeScope): readonly PathChoice[] {
     });
   }
   add('$props.', scope.schema.props, 'special');
+  for (const [name, aliasSchema] of scope.schema.aliases) {
+    choices.push({
+      path: `$as.${name}`,
+      type: aliasSchema === undefined ? 'unknown' : typeOfSchema(aliasSchema),
+      group: 'special',
+    });
+    add(`$as.${name}.`, aliasSchema, 'special');
+  }
   if (scope.depth > 0) {
     choices.push({ path: '$index', type: 'number', group: 'special' });
     choices.push({ path: '$count', type: 'number', group: 'special' });
+    choices.push({
+      path: '$item',
+      type: scope.schema.current === undefined ? 'unknown' : typeOfSchema(scope.schema.current),
+      group: 'special',
+    });
   }
   if (scope.hasRows) {
     choices.push({
@@ -316,25 +342,7 @@ export function filterChoices(
 export function unknownPathIn(expr: Expr, scope: NodeScope): boolean {
   const node = pathNodeOf(expr);
   if (node === undefined) return false;
-  let base: DataSchema | undefined;
-  switch (node.base) {
-    case 'root':
-      base = scope.schema.root;
-      break;
-    case 'current':
-      base = node.parents === 0 ? scope.schema.current : scope.schema.parents[node.parents - 1];
-      break;
-    case 'rows':
-      base = scope.schema.rows;
-      break;
-    case 'props':
-      base = scope.schema.props;
-      break;
-    case 'index':
-    case 'count':
-      base = undefined;
-      break;
-  }
+  const base = baseSchemaOf(node, scope.schema);
   if (base === undefined) return false;
   return resolveSegments(base, node.segments).step.kind === 'missing';
 }

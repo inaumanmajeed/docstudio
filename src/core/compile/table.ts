@@ -80,6 +80,7 @@ export function renderTable(
     index: ctx.scope.index,
     rows,
     props: ctx.scope.props,
+    alias: ctx.scope.alias,
   };
   const visible = visibleColumns(env, node, tableScope);
   const staticCells = staticRows.reduce((total, row) => total + row.cells.length, 0);
