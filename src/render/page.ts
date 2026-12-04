@@ -52,16 +52,35 @@ export function printColorCss(box: PageBox): string {
 export const FRAME_CSS =
   '.ds-frame{width:100%;border-collapse:collapse}.ds-frame>thead{display:table-header-group}.ds-frame>tfoot{display:table-footer-group}.ds-frame>thead>tr>td,.ds-frame>tbody>tr>td,.ds-frame>tfoot>tr>td{padding:0}';
 
+const REPLACEMENT_CHARACTER = '\ufffd';
+
+function cssStringText(text: string): string {
+  let escaped = '';
+  for (const character of text) {
+    const code = character.codePointAt(0) ?? 0;
+    if (code >= 0xd800 && code <= 0xdfff) escaped += REPLACEMENT_CHARACTER;
+    else if (
+      code < 0x20 ||
+      code === 0x7f ||
+      character === '"' ||
+      character === '\\' ||
+      character === '<' ||
+      character === '>' ||
+      character === '&'
+    ) {
+      escaped += `\\${code.toString(16)} `;
+    } else escaped += character;
+  }
+  return escaped;
+}
+
 function marginContent(format: string): string {
   const parts = format.split(/(\{n\}|\{total\})/);
   const items: string[] = [];
   for (const part of parts) {
     if (part === '{n}') items.push('counter(page)');
     else if (part === '{total}') items.push('counter(pages)');
-    else {
-      const safe = part.replace(/[^A-Za-z0-9 .,:()/-]/g, '');
-      if (safe !== '') items.push(`"${safe}"`);
-    }
+    else if (part !== '') items.push(`"${cssStringText(part)}"`);
   }
   return items.length === 0 ? '""' : items.join(' ');
 }

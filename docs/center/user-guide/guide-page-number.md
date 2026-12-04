@@ -14,7 +14,7 @@ Click **Footer** in the Layers panel to target it, then click **Pg number** in t
 
 ## Configure
 
-In the **Page number** section set **Format**. Use `{n}` for the page number and `{total}` for the page count: `Page {n} of {total}`. An empty format shows only the number.
+In the **Page number** section set **Format**. Use `{n}` for the page number and `{total}` for the page count: `Page {n} of {total}`. An empty format shows only the number. The text around the placeholders can be in any language, for example Arabic or Urdu, in Screen, Print and PDF output. For a script that needs a font you supply, register that font so the footer can draw it.
 
 ## How it prints
 

@@ -93,17 +93,35 @@ describe('print target', () => {
     expect(html).not.toContain('class="ds-frame"');
     expect(html).toContain('<body><p');
   });
-  it('sanitizes page number formats used in margin boxes', () => {
+  it('keeps non Latin page number text in margin boxes', () => {
+    const arabic = rdt({
+      footer: { height: 8, children: [pageNumber('صفحة {n} من {total}')] },
+      header: { height: 12, children: [pageNumber('ص {n}')] },
+    });
+    const { html } = render(arabic, { target: 'print' });
+    expect(html).toContain('@bottom-center{content:"صفحة " counter(page) " من " counter(pages)}');
+    expect(html).toContain('@top-center{content:"ص " counter(page)}');
+  });
+  it('keeps hostile page number formats inside one well formed CSS string', () => {
     const hostile = rdt({
       footer: {
         height: 8,
-        children: [pageNumber('"; } body{display:none} @import url(x); {n}\\')],
+        children: [pageNumber('"; } body{display:none} @import url(x); </style><b> & {n}\\\n')],
       },
     });
     const { html } = render(hostile, { target: 'print' });
-    expect(html).not.toContain('@import');
-    expect(html).toContain('@bottom-center{content:');
-    expect(html).toMatch(/@bottom-center\{content:"[A-Za-z0-9 .,:()/-]*" counter\(page\)\}/);
+    const string = '"(?:[^"\\\\\\r\\n<>&]|\\\\[0-9a-f]{1,6} )*"';
+    const item = `(?:${string}|counter\\(pages?\\))`;
+    const box = `@bottom-center\\{content:${item}(?: ${item})*\\}`;
+    expect(html).toMatch(new RegExp(`@page\\{[^{}]*${box}\\}`));
+    expect(html.match(/<\/style>/g)?.length).toBe(1);
+  });
+  it('escapes control characters and lone surrogates in page number text', () => {
+    const odd = rdt({
+      footer: { height: 8, children: [pageNumber('a\u0001b\ud800c {n}')] },
+    });
+    const { html } = render(odd, { target: 'print' });
+    expect(html).toContain('@bottom-center{content:"a\\1 b\ufffdc " counter(page)}');
   });
 });
 

@@ -144,6 +144,12 @@ function reportTemplate(rows: number): Record<string, unknown> {
   };
 }
 
+function isRecordOf(value: unknown): Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? Object.fromEntries(Object.entries(value))
+    : {};
+}
+
 function rowsOf(count: number): unknown {
   return {
     rows: Array.from({ length: count }, (_, i) => ({
@@ -273,6 +279,38 @@ describe('print target and right-to-left furniture', () => {
           numbered += 1;
       }
       expect(numbered).toBe(pdf.pageCount);
+    } finally {
+      await browser.close();
+    }
+  }, 120_000);
+  it('prints a non Latin page number label in the margin of every page of the print target', async () => {
+    const template = reportTemplate(120);
+    const footer = {
+      height: 10,
+      children: [{ id: 'f', type: 'pageNumber', format: 'صفحة {n} من {total}' }],
+    };
+    const tree = compileTree({
+      template: { ...template, page: { ...isRecordOf(template['page']), footer } },
+      data: rowsOf(120),
+    });
+    const html = render(tree, { target: 'print', fonts: testFonts() }).html;
+    const browser = await chromium.launch();
+    try {
+      const page = await browser.newPage();
+      await page.setContent(html);
+      await page.evaluate('document.fonts.ready.then(() => true)');
+      const bytes = Buffer.from(await page.pdf({ preferCSSPageSize: true, printBackground: true }));
+      save('print-target-arabic-label.pdf', bytes);
+      const pdf = await loadPdf(bytes);
+      expect(pdf.pageCount).toBeGreaterThan(2);
+      for (let p = 1; p <= pdf.pageCount; p += 1) {
+        const [, pageHeight] = await pageSizePt(pdf, p);
+        const items = await pageItems(pdf, p);
+        const bottom = items.filter((item) => item.y < pageHeight * 0.1);
+        const bottomText = bottom.map((item) => item.text).join(' ');
+        expect(bottomText, `page ${String(p)}`).toMatch(/[\u0600-\u06ff\ufb50-\ufefc]/u);
+        expect(bottomText, `page ${String(p)}`).toContain(String(p));
+      }
     } finally {
       await browser.close();
     }
