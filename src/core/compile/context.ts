@@ -1,5 +1,5 @@
 import type { StyleResolver } from '../config/styles.js';
-import type { ConfigScope } from '../config/types.js';
+import type { ConfigScope, ResolvedStyle } from '../config/types.js';
 import type { Scope } from '../expr/evaluate.js';
 
 export interface CallFrame {
@@ -15,4 +15,5 @@ export interface Ctx {
   readonly resolver: StyleResolver;
   readonly frame: CallFrame | undefined;
   readonly suffix: string;
+  readonly inherited: ResolvedStyle | undefined;
 }

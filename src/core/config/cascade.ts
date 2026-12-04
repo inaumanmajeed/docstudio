@@ -19,6 +19,7 @@ import type {
   EffectiveConfig,
   EffectivePage,
   NamedStyle,
+  ResolvedStyle,
   SpacingBox,
   TokenMap,
 } from './types.js';
@@ -190,6 +191,7 @@ export function resolveConfig(
 export interface SectionEntry {
   readonly scope: ConfigScope;
   readonly diagnostics: readonly Diagnostic[];
+  readonly layer?: ResolvedStyle;
 }
 
 export function enterSection(
@@ -217,6 +219,7 @@ export function enterSection(
   }
   const ctx: StyleContext = { tokens, locks: scope.locks, enforceLocks: true, diagnostics };
   let style = scope.style;
+  let resolvedLayer: ResolvedStyle | undefined;
   const layer: Mutable<Style> = { ...(config.style ?? {}) };
   if (config.direction !== undefined) {
     if (scope.locks.isLocked(['page', 'direction'])) {
@@ -226,13 +229,13 @@ export function enterSection(
     }
   }
   if (Object.keys(layer).length > 0) {
-    style = freezeStyle(
-      mergeResolved(style, resolveStyleLayer(layer, ctx, appendPointer(pointer, 'style'))),
-    );
+    resolvedLayer = freezeStyle(resolveStyleLayer(layer, ctx, appendPointer(pointer, 'style')));
+    style = freezeStyle(mergeResolved(style, resolvedLayer));
   }
   return {
     scope: Object.freeze({ tokens, style, styles: scope.styles, locks: scope.locks }),
     diagnostics,
+    ...(resolvedLayer === undefined ? {} : { layer: resolvedLayer }),
   };
 }
 

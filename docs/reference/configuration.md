@@ -35,11 +35,11 @@ An unknown token is an `UNKNOWN_TOKEN` warning at the referencing property. An u
 
 ## Resolved style
 
-`ResolvedStyle` has plain values only: tokens substituted, `padding` and `margin` normalized to `[top, right, bottom, left]` (one value is all sides, two are vertical and horizontal, three are top, horizontal, bottom), borders merged property by property. It is frozen. Text properties are not inherited by the resolver; the renderer relies on CSS inheritance and the section scope carries a subtree's base style.
+`ResolvedStyle` has plain values only: tokens substituted, `padding` and `margin` normalized to `[top, right, bottom, left]` (one value is all sides, two are vertical and horizontal, three are top, horizontal, bottom), borders merged property by property. It is frozen. The compiler cascades the text properties CSS inherits (`fontSize`, `fontWeight`, `fontStyle`, `fontFamily`, `color`, `textAlign`, `lineHeight`, `letterSpacing`, `direction`, `whiteSpace`, `overflowWrap`, `textDecoration`) from a container to its descendants, in this order: document or section style, inherited values, then the node's own styles. `background`, `padding`, `margin`, `border` and `opacity` never cascade. A table passes its text properties to its header cells, column cells and fixed cells. ADR 0046.
 
 ## Style resolver
 
-`createStyleResolver(scope)` returns `resolve(node, pointer, evaluate)` for any object with optional `style`, `styleRef` and `styleWhen`. `evaluate(condition, pointer)` is supplied by the caller (compile uses the expression engine). Caching: a node object without conditions is resolved once, nodes that only reference the same named style share one result, and named styles are resolved once. Diagnostics from a shared named style are returned on first use only, so thousands of identical nodes do not repeat them. Nodes with `styleWhen` are re-evaluated each call.
+`createStyleResolver(scope)` returns `resolve(node, pointer, evaluate, inherited?)` for any object with optional `style`, `styleRef` and `styleWhen`. `inherited`, when given, is a resolved style of inheritable text properties that sits between the scope style and the node's own styles; results are cached per distinct `inherited` object. `evaluate(condition, pointer)` is supplied by the caller (compile uses the expression engine). Caching: a node object without conditions is resolved once, nodes that only reference the same named style share one result, and named styles are resolved once. Diagnostics from a shared named style are returned on first use only, so thousands of identical nodes do not repeat them. Nodes with `styleWhen` are re-evaluated each call.
 
 ## Sections
 

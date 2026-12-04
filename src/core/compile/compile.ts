@@ -124,6 +124,7 @@ export function compile(options: CompileOptions): CompileResult {
     resolver: env.resolverFor(resolution.scope),
     frame: undefined,
     suffix: '',
+    inherited: undefined,
   };
 
   const region = (

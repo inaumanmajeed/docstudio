@@ -55,7 +55,7 @@ Structurally an expression is a literal (`null`, boolean, number, string), a pat
 
 ## Style
 
-A style object accepts only known properties: `fontSize`, `fontWeight`, `fontStyle`, `fontFamily`, `color`, `background`, `textAlign`, `lineHeight`, `letterSpacing`, `padding`, `margin`, `border`, `opacity`, `direction`, `whiteSpace`, `overflowWrap` and `textDecoration`. Values are constrained so that nothing can carry CSS injection: colours are hex values, plain colour names or token references; font families allow only letters, digits, space, comma, underscore and hyphen; numbers have ranges; enumerations are closed. `url()`, `expression()`, semicolons, braces and quotes are rejected. A token reference is `{ token: name }`.
+A style object accepts only known properties: `fontSize`, `fontWeight`, `fontStyle`, `fontFamily`, `color`, `background`, `textAlign`, `lineHeight`, `letterSpacing`, `padding`, `margin`, `border`, `opacity`, `direction`, `whiteSpace`, `overflowWrap` and `textDecoration`. Values are constrained so that nothing can carry CSS injection: colours are hex values, plain colour names or token references; font families allow only letters, digits, space, comma, underscore and hyphen; numbers have ranges; enumerations are closed. `url()`, `expression()`, semicolons, braces and quotes are rejected. A token reference is `{ token: name }`. Text properties set on a container (`stack`, `row`, `grid`, `fixed`, `section`, `table`, `component`) apply to the content inside it unless that content sets its own; `background`, `padding`, `margin`, `border` and `opacity` apply to the node itself only.
 
 ## Structural validation
 
@@ -91,6 +91,7 @@ A table can hold fixed rows next to or instead of data rows. `source` is optiona
 
 - `rows`: fixed body rows, shown before the data rows. A row is `{ cells, style? }`. A cell is `{ text?, expr?, span?, align?, style? }`: literal text or an expression, the number of columns it covers, an alignment and a style. Rows may not span more columns than the table has (diagnostic `INVALID_TABLE`).
 - `footer`: the same row and cell shape, evaluated with `$rows` available.
+- Table `style` text properties (font size, colour, weight and so on) apply to header, body and fixed cells unless a `headerStyle`, column `style` or cell `style` sets them.
 - `headerStyle`: a style applied to every header cell. A column may add `headerStyle` for its own header cell.
 - Resolved tree: `rows` contain the fixed rows first, then the data rows. Cells carry `span`, `align` and `style` when set. Columns carry `headerStyle`, and the table carries `headerStyle`.
 - Styles go through the same whitelist as every other style. An empty fixed cell renders a non breaking space so the row keeps its height.

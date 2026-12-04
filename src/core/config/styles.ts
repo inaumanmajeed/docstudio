@@ -244,14 +244,66 @@ export interface StyleResolution {
 export type ConditionEvaluator = (condition: Expr, pointer: string) => boolean;
 
 export interface StyleResolver {
-  resolve(node: StyledNode, pointer: string, evaluate: ConditionEvaluator): StyleResolution;
+  resolve(
+    node: StyledNode,
+    pointer: string,
+    evaluate: ConditionEvaluator,
+    inherited?: ResolvedStyle,
+  ): StyleResolution;
+}
+
+const inheritedByStyle = new WeakMap<ResolvedStyle, ResolvedStyle>();
+
+export function inheritedStyleOf(style: ResolvedStyle): ResolvedStyle {
+  const known = inheritedByStyle.get(style);
+  if (known !== undefined) return known;
+  const picked: Mutable<ResolvedStyle> = {};
+  if (style.fontSize !== undefined) picked.fontSize = style.fontSize;
+  if (style.fontWeight !== undefined) picked.fontWeight = style.fontWeight;
+  if (style.fontStyle !== undefined) picked.fontStyle = style.fontStyle;
+  if (style.fontFamily !== undefined) picked.fontFamily = style.fontFamily;
+  if (style.color !== undefined) picked.color = style.color;
+  if (style.textAlign !== undefined) picked.textAlign = style.textAlign;
+  if (style.lineHeight !== undefined) picked.lineHeight = style.lineHeight;
+  if (style.letterSpacing !== undefined) picked.letterSpacing = style.letterSpacing;
+  if (style.direction !== undefined) picked.direction = style.direction;
+  if (style.whiteSpace !== undefined) picked.whiteSpace = style.whiteSpace;
+  if (style.overflowWrap !== undefined) picked.overflowWrap = style.overflowWrap;
+  if (style.textDecoration !== undefined) picked.textDecoration = style.textDecoration;
+  const result = Object.freeze(picked);
+  inheritedByStyle.set(style, result);
+  return result;
+}
+
+export function mergeInherited(
+  outer: ResolvedStyle | undefined,
+  layer: ResolvedStyle | undefined,
+): ResolvedStyle | undefined {
+  if (layer === undefined) return outer;
+  const added = inheritedStyleOf(layer);
+  if (Object.keys(added).length === 0) return outer;
+  return outer === undefined ? added : Object.freeze({ ...outer, ...added });
+}
+
+interface ResolutionCaches {
+  readonly byNode: WeakMap<StyledNode, StyleResolution>;
+  readonly byReference: Map<string, StyleResolution>;
 }
 
 const NO_DIAGNOSTICS: readonly Diagnostic[] = Object.freeze([]);
 
 export function createStyleResolver(scope: ConfigScope): StyleResolver {
-  const byNode = new WeakMap<StyledNode, StyleResolution>();
-  const byReference = new Map<string, StyleResolution>();
+  const noBase: ResolutionCaches = { byNode: new WeakMap(), byReference: new Map() };
+  const perBase = new WeakMap<ResolvedStyle, ResolutionCaches>();
+  const cachesFor = (inherited: ResolvedStyle | undefined): ResolutionCaches => {
+    if (inherited === undefined) return noBase;
+    let caches = perBase.get(inherited);
+    if (caches === undefined) {
+      caches = { byNode: new WeakMap(), byReference: new Map() };
+      perBase.set(inherited, caches);
+    }
+    return caches;
+  };
   const named = new Map<string, StyleResolution>();
   const reported = new Set<string>();
 
@@ -277,7 +329,13 @@ export function createStyleResolver(scope: ConfigScope): StyleResolver {
   const quiet = (style: ResolvedStyle): StyleResolution => ({ style, diagnostics: NO_DIAGNOSTICS });
 
   return {
-    resolve(node: StyledNode, pointer: string, evaluate: ConditionEvaluator): StyleResolution {
+    resolve(
+      node: StyledNode,
+      pointer: string,
+      evaluate: ConditionEvaluator,
+      inherited?: ResolvedStyle,
+    ): StyleResolution {
+      const { byNode, byReference } = cachesFor(inherited);
       const hasConditions = node.styleWhen !== undefined && node.styleWhen.length > 0;
       const reference = !hasConditions && node.style === undefined ? node.styleRef : undefined;
       if (!hasConditions) {
@@ -292,7 +350,7 @@ export function createStyleResolver(scope: ConfigScope): StyleResolver {
         }
       }
       const diagnostics: Diagnostic[] = [];
-      let style = scope.style;
+      let style = inherited === undefined ? scope.style : mergeResolved(scope.style, inherited);
       let missingReference = false;
       if (node.styleRef !== undefined) {
         const resolution = resolveNamed(node.styleRef);

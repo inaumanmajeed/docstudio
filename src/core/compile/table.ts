@@ -1,4 +1,5 @@
 import { createItemCursor } from '../binding/scopes.js';
+import { inheritedStyleOf } from '../config/styles.js';
 import type { ResolvedStyle } from '../config/types.js';
 import type { Scope } from '../expr/evaluate.js';
 import type { ExpandedNode } from '../composite/types.js';
@@ -64,6 +65,7 @@ export function renderTable(
   id: string,
 ): RdtTable | undefined {
   const origin = node.origin;
+  const inherited = inheritedStyleOf(style);
   const rows =
     node.source === undefined
       ? []
@@ -90,6 +92,7 @@ export function renderTable(
       { style: column.style },
       `${origin}/columns/${String(index)}`,
       NEVER,
+      inherited,
     );
     env.forward(resolved.diagnostics);
     const header =
@@ -99,6 +102,7 @@ export function renderTable(
             { style: column.headerStyle },
             `${origin}/columns/${String(index)}/headerStyle`,
             NEVER,
+            inherited,
           );
     if (header !== undefined) env.forward(header.diagnostics);
     return {
@@ -113,7 +117,12 @@ export function renderTable(
   const headerStyle =
     node.headerStyle === undefined
       ? undefined
-      : ctx.resolver.resolve({ style: node.headerStyle }, `${origin}/headerStyle`, NEVER);
+      : ctx.resolver.resolve(
+          { style: node.headerStyle },
+          `${origin}/headerStyle`,
+          NEVER,
+          inherited,
+        );
   if (headerStyle !== undefined) env.forward(headerStyle.diagnostics);
 
   const staticCell = (cell: TableCell, pointer: string, scope: Scope): RdtFooterCell => {
@@ -121,7 +130,7 @@ export function renderTable(
     const style =
       cell.style === undefined
         ? undefined
-        : ctx.resolver.resolve({ style: cell.style }, `${pointer}/style`, NEVER);
+        : ctx.resolver.resolve({ style: cell.style }, `${pointer}/style`, NEVER, inherited);
     if (style !== undefined) env.forward(style.diagnostics);
     const extras = {
       span,
@@ -141,7 +150,7 @@ export function renderTable(
     const style =
       row.style === undefined
         ? undefined
-        : ctx.resolver.resolve({ style: row.style }, `${pointer}/style`, NEVER);
+        : ctx.resolver.resolve({ style: row.style }, `${pointer}/style`, NEVER, inherited);
     if (style !== undefined) env.forward(style.diagnostics);
     return {
       cells: fitFooterRow(

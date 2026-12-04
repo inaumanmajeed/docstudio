@@ -1,6 +1,6 @@
 import { createItemCursor, enterProps } from '../binding/scopes.js';
 import { enterSection } from '../config/cascade.js';
-import { resolveColorValue } from '../config/styles.js';
+import { mergeInherited, inheritedStyleOf, resolveColorValue } from '../config/styles.js';
 import type { ResolvedStyle } from '../config/types.js';
 import type { ExpandedNode } from '../composite/types.js';
 import type { Diagnostic } from '../diagnostics.js';
@@ -76,6 +76,7 @@ function renderNode(env: Env, node: ExpandedNode, ctx: Ctx, out: RdtNode[]): voi
             resolver: frame.resolver,
             frame: frame.outer,
             suffix: ctx.suffix,
+            inherited: ctx.inherited,
           };
     renderNodes(env, node.children, inner, out);
     return;
@@ -209,7 +210,7 @@ function containerOf(
   base: RdtBase,
 ): RdtContainerBase {
   const rendered: RdtNode[] = [];
-  renderNodes(env, children, ctx, rendered);
+  renderNodes(env, children, { ...ctx, inherited: inheritedStyleOf(base.style) }, rendered);
   return { ...base, children: rendered };
 }
 
@@ -222,6 +223,7 @@ function styleOf(env: Env, node: Styled, ctx: Ctx): ResolvedStyle {
       ? (condition, pointer): boolean =>
           env.binder.condition(env.expression(condition, pointer), ctx.scope)
       : NEVER,
+    ctx.inherited,
   );
   env.forward(resolution.diagnostics);
   return resolution.style;
@@ -258,7 +260,12 @@ function renderSection(
 ): void {
   const entry = enterSection(ctx.config, node.config, `${node.origin}/config`);
   env.forward(entry.diagnostics);
-  const inner: Ctx = { ...ctx, config: entry.scope, resolver: env.resolverFor(entry.scope) };
+  const inner: Ctx = {
+    ...ctx,
+    config: entry.scope,
+    resolver: env.resolverFor(entry.scope),
+    inherited: mergeInherited(ctx.inherited, entry.layer),
+  };
   const style = styleOf(env, node, inner);
   out.push({ kind: 'section', ...containerOf(env, node.children, inner, baseOf(node, style, id)) });
 }
@@ -308,6 +315,7 @@ function renderComponent(
     resolver: ctx.resolver,
     frame: { scope: ctx.scope, config: ctx.config, resolver: ctx.resolver, outer: ctx.frame },
     suffix: ctx.suffix,
+    inherited: ctx.inherited,
   };
   out.push({ kind: 'stack', ...containerOf(env, node.children, inner, base) });
 }

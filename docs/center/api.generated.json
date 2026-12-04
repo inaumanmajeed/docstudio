@@ -2214,7 +2214,7 @@
   {
    "name": "SectionEntry",
    "kind": "interface",
-   "declaration": "export interface SectionEntry {\n  readonly scope: ConfigScope;\n  readonly diagnostics: readonly Diagnostic[];\n}",
+   "declaration": "export interface SectionEntry {\n  readonly scope: ConfigScope;\n  readonly diagnostics: readonly Diagnostic[];\n  readonly layer?: ResolvedStyle;\n}",
    "signatures": []
   },
   {
@@ -2328,7 +2328,7 @@
   {
    "name": "StyleResolver",
    "kind": "interface",
-   "declaration": "export interface StyleResolver {\n  resolve(node: StyledNode, pointer: string, evaluate: ConditionEvaluator): StyleResolution;\n}",
+   "declaration": "export interface StyleResolver {\n  resolve(\n    node: StyledNode,\n    pointer: string,\n    evaluate: ConditionEvaluator,\n    inherited?: ResolvedStyle,\n  ): StyleResolution;\n}",
    "signatures": []
   },
   {

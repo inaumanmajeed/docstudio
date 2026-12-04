@@ -25,7 +25,7 @@ Every formatting panel shows the same quick settings: **Bold**, **Italic**, **Te
 
 ## Order of settings
 
-For a body cell: table style, column style, row style, then the cell style. For a header cell: column style, header row style, then the column header style.
+For a body cell: table style, column style, row style, then the cell style. For a header cell: table style, column style, header row style, then the column header style. Text settings of the table, such as font size and text color, reach every cell this way. Background, padding and borders of the table apply to the table itself only.
 
 ## Print and PDF
 
