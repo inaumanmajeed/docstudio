@@ -16,11 +16,11 @@ Items marked code are done in the repository. Items marked owner need an account
 
 ## Owner tasks, in order
 
-1. [ ] Decide the product domain and register it
+1. [x] Domain decided by the owner: `docstudio.nauman.live` (a subdomain of a domain the owner already controls). Whether the DNS record exists yet has not been checked
 2. [ ] Choose a host for a static or Node deployment (any host that runs `next start` or serves a Next.js build)
-3. [ ] Set `NEXT_PUBLIC_SITE_URL` to the final origin in the host's environment and build
-4. [ ] Point DNS at the host and enable HTTPS
-5. [ ] Redirect the non-preferred host (`www` or apex) to the canonical one
+3. [ ] Set `NEXT_PUBLIC_SITE_URL` to `https://docstudio.nauman.live` in the host's environment and build. A local build with this value was checked: every canonical, the sitemap and robots use it
+4. [ ] Add the `docstudio` record in the DNS zone of `nauman.live`, pointing at the value the host shows (usually a CNAME for a subdomain), and enable HTTPS
+5. [ ] Not needed for a single subdomain; skip unless another hostname also serves the site
 6. [ ] Open the live `/robots.txt`, `/sitemap.xml` and a few pages and confirm they use the final domain
 7. [ ] Add the site as a property in Google Search Console
 8. [ ] Verify ownership: either set `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` to the token Search Console gives you and redeploy, or use DNS verification

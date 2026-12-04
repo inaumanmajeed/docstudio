@@ -64,15 +64,8 @@ Candidates for later, written only when the product supports them:
 
 After launch, use Search Console to see which queries and pages earn impressions, then refine titles and content from that data. No ranking or traffic expectation is stated here.
 
-## Domain options
+## Domain
 
-None has been bought and availability has not been checked. Check each with a registrar before deciding.
+The owner chose `docstudio.nauman.live`. It is a subdomain, so it shares the registrable domain `nauman.live` and builds its own search reputation over time. Alternatives that were considered (`docstudio.dev`, `.io`, `.app`, `.tools`) were not checked for availability or bought. The site can move to another domain by changing `NEXT_PUBLIC_SITE_URL`; use permanent redirects from the old host if that happens after indexing.
 
-| Candidate | Notes | Availability |
-| --- | --- | --- |
-| `docstudio.dev` | Developer audience, short | Not checked |
-| `docstudio.io` | Common for developer tools, usually higher cost | Not checked |
-| `docstudio.app` | Fits a product with a designer | Not checked |
-| `docstudio.tools` | Descriptive, less common | Not checked |
-
-The name `docstudio` may also be used by other products. Search for conflicts before committing to a brand and domain.
+The name `docstudio` may also be used by other products. Search for conflicts before investing in the brand.
