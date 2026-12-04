@@ -1,9 +1,24 @@
 import { createDiagnostic, type Diagnostic } from '../diagnostics.js';
 import { appendPointer } from '../pointer.js';
 import { PATTERNS } from '../template/schema.js';
-import type { Color, Expr, Spacing, Style, StyleWhen, TokenRef } from '../template/types.js';
+import type {
+  BorderSide,
+  Color,
+  Expr,
+  Spacing,
+  Style,
+  StyleWhen,
+  TokenRef,
+} from '../template/types.js';
 import type { LockSet } from './locks.js';
-import type { ConfigScope, ResolvedBorder, ResolvedStyle, SpacingBox, TokenMap } from './types.js';
+import type {
+  ConfigScope,
+  ResolvedBorder,
+  ResolvedBorderSide,
+  ResolvedStyle,
+  SpacingBox,
+  TokenMap,
+} from './types.js';
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 
@@ -132,6 +147,27 @@ function finiteNumber(value: number | undefined): number | undefined {
   return value !== undefined && Number.isFinite(value) ? value : undefined;
 }
 
+const BORDER_SIDES = ['top', 'end', 'bottom', 'start'] as const;
+
+function borderLineAt(
+  value: BorderSide,
+  ctx: StyleContext,
+  pointer: string,
+  allowed: (key: string) => boolean,
+): Mutable<ResolvedBorderSide> {
+  const line: Mutable<ResolvedBorderSide> = {};
+  if (value.width !== undefined && allowed('width')) {
+    const width = finiteNumber(value.width);
+    if (width !== undefined) line.width = width;
+  }
+  if (value.color !== undefined && allowed('color')) {
+    const color = colorAt(value.color, ctx, pointer, 'color');
+    if (color !== undefined) line.color = color;
+  }
+  if (value.style !== undefined && allowed('style')) line.style = value.style;
+  return line;
+}
+
 export function resolveStyleLayer(layer: Style, ctx: StyleContext, pointer: string): ResolvedStyle {
   const out: Mutable<ResolvedStyle> = {};
   const allowed = (key: string): boolean => permitted(ctx, pointer, key);
@@ -176,30 +212,20 @@ export function resolveStyleLayer(layer: Style, ctx: StyleContext, pointer: stri
       reject(ctx, 'INVALID_STYLE_VALUE', 'margin must be one to four numbers', pointer, 'margin');
   }
   if (layer.border !== undefined && allowed('border')) {
-    const border: Mutable<ResolvedBorder> = {};
     const borderPointer = pointerOf(pointer, 'border');
     const sub = (key: string): boolean => permitted(ctx, pointer, 'border', key);
-    if (layer.border.width !== undefined && sub('width')) {
-      const value = finiteNumber(layer.border.width);
-      if (value !== undefined) border.width = value;
-    }
-    if (layer.border.color !== undefined && sub('color')) {
-      const value = colorAt(layer.border.color, ctx, borderPointer, 'color');
-      if (value !== undefined) border.color = value;
-    }
-    if (layer.border.style !== undefined && sub('style')) border.style = layer.border.style;
+    const border: Mutable<ResolvedBorder> = borderLineAt(layer.border, ctx, borderPointer, sub);
     if (layer.border.radius !== undefined && sub('radius')) {
       const value = finiteNumber(layer.border.radius);
       if (value !== undefined) border.radius = value;
     }
-    if (
-      border.width !== undefined ||
-      border.color !== undefined ||
-      border.style !== undefined ||
-      border.radius !== undefined
-    ) {
-      out.border = border;
+    for (const side of BORDER_SIDES) {
+      const value = layer.border[side];
+      if (value === undefined || !sub(side)) continue;
+      const resolved = borderLineAt(value, ctx, pointerOf(borderPointer, side), () => true);
+      if (Object.keys(resolved).length > 0) border[side] = resolved;
     }
+    if (Object.keys(border).length > 0) out.border = border;
   }
   if (layer.opacity !== undefined && allowed('opacity')) {
     const value = finiteNumber(layer.opacity);
@@ -218,7 +244,13 @@ export function resolveStyleLayer(layer: Style, ctx: StyleContext, pointer: stri
 export function mergeResolved(base: ResolvedStyle, overlay: ResolvedStyle): ResolvedStyle {
   const merged: Mutable<ResolvedStyle> = { ...base, ...overlay };
   if (base.border !== undefined && overlay.border !== undefined) {
-    merged.border = { ...base.border, ...overlay.border };
+    const border: Mutable<ResolvedBorder> = { ...base.border, ...overlay.border };
+    for (const side of BORDER_SIDES) {
+      const under = base.border[side];
+      const over = overlay.border[side];
+      if (under !== undefined && over !== undefined) border[side] = { ...under, ...over };
+    }
+    merged.border = border;
   }
   return merged;
 }
@@ -226,7 +258,10 @@ export function mergeResolved(base: ResolvedStyle, overlay: ResolvedStyle): Reso
 export function freezeStyle(style: ResolvedStyle): ResolvedStyle {
   if (style.padding !== undefined) Object.freeze(style.padding);
   if (style.margin !== undefined) Object.freeze(style.margin);
-  if (style.border !== undefined) Object.freeze(style.border);
+  if (style.border !== undefined) {
+    for (const side of BORDER_SIDES) Object.freeze(style.border[side]);
+    Object.freeze(style.border);
+  }
   return Object.freeze(style);
 }
 

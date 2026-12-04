@@ -17,6 +17,7 @@ import { run as renderHtml } from '../../examples/docs/src/render-html.js';
 import { run as rtl } from '../../examples/docs/src/rtl.js';
 import { run as configuration } from '../../examples/docs/src/configuration.js';
 import { run as formatters } from '../../examples/docs/src/formatters.js';
+import { run as borders } from '../../examples/docs/src/borders.js';
 import { run as migrations } from '../../examples/docs/src/migrations.js';
 import { run as headlessEditor } from '../../examples/docs/src/headless-editor.js';
 import { run as library } from '../../examples/docs/src/library.js';
@@ -138,6 +139,14 @@ describe('documentation examples run against the real implementation', () => {
     const text = textOf(formatters().body);
     expect(text).toContain('MRN-00000042');
     expect(text).toContain('$1,234.50');
+  });
+
+  it('borders draw the chosen sides and the divider line style', () => {
+    const html = borders();
+    expect(html).toContain('border-block-end:0.5mm solid #1f2933');
+    expect(html).toContain('border-top:0.3mm dashed #9aa5b1');
+    expect(html).toContain('border:0.3mm solid #d9e2ec;border-block-start:none');
+    expect(html).toContain('border-inline-start:1.2mm solid #d64545');
   });
 
   it('migrations upgrade the schema version', () => {

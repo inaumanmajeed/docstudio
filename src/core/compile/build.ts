@@ -120,6 +120,7 @@ function renderNode(env: Env, node: ExpandedNode, ctx: Ctx, out: RdtNode[]): voi
         ...base,
         ...(node.thickness === undefined ? {} : { thickness: node.thickness }),
         ...(color === undefined ? {} : { color }),
+        ...(node.line === undefined ? {} : { line: node.line }),
       });
       return;
     }

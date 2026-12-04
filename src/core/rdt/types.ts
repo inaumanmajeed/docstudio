@@ -52,6 +52,7 @@ export interface RdtDivider extends RdtBase {
   readonly kind: 'divider';
   readonly thickness?: number;
   readonly color?: string;
+  readonly line?: 'solid' | 'dashed' | 'dotted';
 }
 
 export interface RdtShape extends RdtBase {

@@ -30,6 +30,8 @@ A bound segment reads a value from the data. If the value is missing the page po
 
 Open the **Style** group: font size, weight (normal or bold), style, family, color, background, text align (start, end, center, justify), line height, letter spacing, padding, margin, border, opacity, direction, white space, overflow wrap and text decoration.
 
+The border controls set all four sides. A border on chosen sides (schema 1.1.0, for example a rule under a heading) is written in the **JSON** tab. The inspector keeps those sides when you change the other border settings and rejects a side value the schema does not allow.
+
 ## Positioning
 
 In a flow container the text takes the width of its container. Give it a **width** in **Layout** to narrow it. In a fixed region drag it and set **w** and **h** in the frame.

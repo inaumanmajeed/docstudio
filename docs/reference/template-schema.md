@@ -30,7 +30,7 @@ All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `style
 | ------------ | --------------------- | -------------------------------------------------------------------------------------------- |
 | `text`       | `content`             | `content`: array of expressions (strings or expressions)                                     |
 | `image`      | `src`                 | `alt`, `fit`                                                                                 |
-| `divider`    |                       | `thickness`, `color`                                                                         |
+| `divider`    |                       | `thickness`, `color`, `line`                                                                 |
 | `shape`      | `shape`               | `fill`, `stroke`, `strokeWidth`, `radius`                                                    |
 | `stack`      | `children`            | `gap`, `align`                                                                               |
 | `row`        | `children`            | `gap`, `align`, `justify`                                                                    |
@@ -58,6 +58,19 @@ Structurally an expression is a literal (`null`, boolean, number, string), a pat
 ## Style
 
 A style object accepts only known properties: `fontSize`, `fontWeight`, `fontStyle`, `fontFamily`, `color`, `background`, `textAlign`, `lineHeight`, `letterSpacing`, `padding`, `margin`, `border`, `opacity`, `direction`, `whiteSpace`, `overflowWrap` and `textDecoration`. Values are constrained so that nothing can carry CSS injection: colours are hex values, plain colour names or token references; font families allow only letters, digits, space, comma, underscore and hyphen; numbers have ranges; enumerations are closed. `url()`, `expression()`, semicolons, braces and quotes are rejected. A token reference is `{ token: name }`. Text properties set on a container (`stack`, `row`, `grid`, `fixed`, `section`, `table`, `component`) apply to the content inside it unless that content sets its own; `background`, `padding`, `margin`, `border` and `opacity` apply to the node itself only.
+
+## Borders and divider lines
+
+`style.border` takes `width` (millimetres, 0 to 100), `color`, `style` (`solid`, `dashed`, `dotted`, `none`) and `radius`, which apply to all four sides. Since schema 1.1.0 it also takes the sides `top`, `end`, `bottom` and `start`, each an object with `width`, `color` and `style`. `end` and `start` are logical: with a right to left direction `start` is the right edge. A side inherits any value it does not set from the border itself, then from the defaults (0.3 mm, `solid`, `#000000`), so `{ "bottom": { "width": 0.5 } }` draws a single black line under the node.
+
+- A border with sides and no `width`, `color` or `style` of its own draws only the listed sides. A border with only `radius` and no sides keeps drawing the full default border it always drew.
+- `style: "none"` on a side removes that side, so `{ "width": 0.3, "top": { "style": "none" } }` is a border on three sides.
+- Across layers (document, section, named style, node) sides merge field by field and the later layer wins.
+- Side values are validated like every other style value: a malformed colour, a negative width or an unknown line style fails validation, and a render rejects the same values with `UNSAFE_STYLE_VALUE` at `<node>/style/border/<side>`.
+
+A `divider` draws a horizontal rule. `thickness` is in millimetres, `color` a colour, and `line` (`solid`, `dashed` or `dotted`, default `solid`) the line pattern. The property is `line` because `style` on every node is the style object.
+
+Schema 1.1.0 properties are accepted in templates that declare 1.0.0, because validation runs after the identity migration (ADR 0050).
 
 ## Structural validation
 

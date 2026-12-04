@@ -98,7 +98,7 @@
   {
    "name": "Border",
    "kind": "interface",
-   "declaration": "export interface Border {\n  readonly width?: number;\n  readonly color?: Color;\n  readonly style?: 'solid' | 'dashed' | 'dotted' | 'none';\n  readonly radius?: number;\n}",
+   "declaration": "export interface Border extends BorderSide {\n  readonly radius?: number;\n  readonly top?: BorderSide;\n  readonly end?: BorderSide;\n  readonly bottom?: BorderSide;\n  readonly start?: BorderSide;\n}",
    "signatures": []
   },
   {
@@ -750,7 +750,7 @@
   {
    "name": "DividerNode",
    "kind": "interface",
-   "declaration": "export interface DividerNode extends NodeBase {\n  readonly type: 'divider';\n  readonly thickness?: number;\n  readonly color?: Color;\n}",
+   "declaration": "export interface DividerNode extends NodeBase {\n  readonly type: 'divider';\n  readonly thickness?: number;\n  readonly color?: Color;\n  readonly line?: 'solid' | 'dashed' | 'dotted';\n}",
    "signatures": []
   },
   {
@@ -1809,7 +1809,7 @@
   {
    "name": "RdtDivider",
    "kind": "interface",
-   "declaration": "export interface RdtDivider extends RdtBase {\n  readonly kind: 'divider';\n  readonly thickness?: number;\n  readonly color?: string;\n}",
+   "declaration": "export interface RdtDivider extends RdtBase {\n  readonly kind: 'divider';\n  readonly thickness?: number;\n  readonly color?: string;\n  readonly line?: 'solid' | 'dashed' | 'dotted';\n}",
    "signatures": []
   },
   {
@@ -2043,7 +2043,7 @@
   {
    "name": "ResolvedBorder",
    "kind": "interface",
-   "declaration": "export interface ResolvedBorder {\n  readonly width?: number;\n  readonly color?: string;\n  readonly style?: 'solid' | 'dashed' | 'dotted' | 'none';\n  readonly radius?: number;\n}",
+   "declaration": "export interface ResolvedBorder extends ResolvedBorderSide {\n  readonly radius?: number;\n  readonly top?: ResolvedBorderSide;\n  readonly end?: ResolvedBorderSide;\n  readonly bottom?: ResolvedBorderSide;\n  readonly start?: ResolvedBorderSide;\n}",
    "signatures": []
   },
   {

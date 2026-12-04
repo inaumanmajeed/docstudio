@@ -23,11 +23,20 @@ export type TrackSpec = number | string;
 export type Spacing = number | readonly number[];
 export type Alignment = 'start' | 'center' | 'end';
 
-export interface Border {
+export type BorderLine = 'solid' | 'dashed' | 'dotted' | 'none';
+
+export interface BorderSide {
   readonly width?: number;
   readonly color?: Color;
-  readonly style?: 'solid' | 'dashed' | 'dotted' | 'none';
+  readonly style?: BorderLine;
+}
+
+export interface Border extends BorderSide {
   readonly radius?: number;
+  readonly top?: BorderSide;
+  readonly end?: BorderSide;
+  readonly bottom?: BorderSide;
+  readonly start?: BorderSide;
 }
 
 export interface Style {
@@ -99,6 +108,7 @@ export interface DividerNode extends NodeBase {
   readonly type: 'divider';
   readonly thickness?: number;
   readonly color?: Color;
+  readonly line?: 'solid' | 'dashed' | 'dotted';
 }
 
 export interface ShapeNode extends NodeBase {

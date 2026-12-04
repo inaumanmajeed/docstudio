@@ -5,11 +5,18 @@ export type TokenMap = Readonly<Record<string, string | number>>;
 
 export type SpacingBox = readonly [number, number, number, number];
 
-export interface ResolvedBorder {
+export interface ResolvedBorderSide {
   readonly width?: number;
   readonly color?: string;
   readonly style?: 'solid' | 'dashed' | 'dotted' | 'none';
+}
+
+export interface ResolvedBorder extends ResolvedBorderSide {
   readonly radius?: number;
+  readonly top?: ResolvedBorderSide;
+  readonly end?: ResolvedBorderSide;
+  readonly bottom?: ResolvedBorderSide;
+  readonly start?: ResolvedBorderSide;
 }
 
 export interface ResolvedStyle {

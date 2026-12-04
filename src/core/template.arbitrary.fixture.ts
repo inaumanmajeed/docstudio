@@ -70,6 +70,15 @@ const exprArbitrary: fc.Arbitrary<Expr> = fc.letrec<{ expr: Expr }>((tie) => ({
   ),
 })).expr;
 
+const borderSide = fc.record(
+  {
+    width: thin,
+    color,
+    style: fc.constantFrom('solid', 'dashed', 'dotted', 'none'),
+  },
+  { requiredKeys: [] },
+);
+
 const style: fc.Arbitrary<Style> = fc.record(
   {
     fontSize: fc.oneof(fc.double({ min: 1, max: 100, noNaN: true }), tokenRef),
@@ -88,6 +97,10 @@ const style: fc.Arbitrary<Style> = fc.record(
       color,
       style: fc.constantFrom('solid', 'dashed', 'dotted', 'none'),
       radius: mm,
+      top: borderSide,
+      end: borderSide,
+      bottom: borderSide,
+      start: borderSide,
     }),
     opacity: fc.double({ min: 0, max: 1, noNaN: true }),
     direction: fc.constantFrom('ltr', 'rtl'),
@@ -195,7 +208,13 @@ export const templateNodeArbitrary: fc.Arbitrary<TemplateNode> = fc.letrec<{
         )
         .map(([b, own]): TemplateNode => ({ ...b, ...own, type: 'image' })),
       fc
-        .tuple(base, fc.record({ thickness: thin, color }, { requiredKeys: [] }))
+        .tuple(
+          base,
+          fc.record(
+            { thickness: thin, color, line: fc.constantFrom('solid', 'dashed', 'dotted') },
+            { requiredKeys: [] },
+          ),
+        )
         .map(([b, own]): TemplateNode => ({ ...b, ...own, type: 'divider' })),
       fc
         .tuple(

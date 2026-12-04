@@ -19,6 +19,49 @@ function bodyIds(doc: JsonValue): string[] {
   );
 }
 
+describe('border sides in the editor', () => {
+  const sided: JsonValue = {
+    schemaVersion: '1.1.0',
+    body: [
+      {
+        id: 't',
+        type: 'text',
+        content: ['x'],
+        style: { border: { width: 1, bottom: { width: 2, color: '#ff0000' } } },
+      },
+    ],
+  };
+
+  it('keeps the sides when another border property is edited and accepts valid side edits', () => {
+    const editor = createEditor({ template: sided });
+    const target = { kind: 'node', id: 't' } as const;
+    expect(
+      editor.execute({ kind: 'set', target, path: ['style', 'border', 'width'], value: 3 }).ok,
+    ).toBe(true);
+    expect(
+      editor.execute({ kind: 'set', target, path: ['style', 'border', 'top', 'width'], value: 4 })
+        .ok,
+    ).toBe(true);
+    const state = editor.getState();
+    expect(state.valid).toBe(true);
+    expect(JSON.stringify(state.document)).toContain(
+      '"border":{"width":3,"bottom":{"width":2,"color":"#ff0000"},"top":{"width":4}}',
+    );
+  });
+
+  it('refuses a side value that fails the schema', () => {
+    const editor = createEditor({ template: sided });
+    const target = { kind: 'node', id: 't' } as const;
+    const result = editor.execute({
+      kind: 'set',
+      target,
+      path: ['style', 'border', 'bottom', 'width'],
+      value: -1,
+    });
+    expect(result.ok).toBe(false);
+  });
+});
+
 describe('editor commands', () => {
   it('inserts a default node and selects it', () => {
     const editor = createEditor({ template: EMPTY });

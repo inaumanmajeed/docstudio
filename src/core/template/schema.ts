@@ -93,6 +93,7 @@ const NODE_DEFINITIONS: Record<string, JsonObject> = {
   divider: nodeDef('divider', {
     thickness: number({ minimum: 0, maximum: 100 }),
     color: ref('color'),
+    line: choice('solid', 'dashed', 'dotted'),
   }),
   shape: nodeDef(
     'shape',
@@ -275,6 +276,12 @@ const EXPR: JsonObject = {
 
 const colorValue: JsonObject = ref('color');
 
+const BORDER_SIDE: JsonObject = closed({
+  width: number({ minimum: 0, maximum: 100 }),
+  color: colorValue,
+  style: choice('solid', 'dashed', 'dotted', 'none'),
+});
+
 const STYLE: JsonObject = closed({
   fontSize: { anyOf: [number({ minimum: 1, maximum: 1000 }), ref('tokenRef')] },
   fontWeight: { anyOf: [number({ minimum: 100, maximum: 900 }), choice('normal', 'bold')] },
@@ -292,6 +299,10 @@ const STYLE: JsonObject = closed({
     color: colorValue,
     style: choice('solid', 'dashed', 'dotted', 'none'),
     radius: number({ minimum: 0, maximum: 1000 }),
+    top: BORDER_SIDE,
+    end: BORDER_SIDE,
+    bottom: BORDER_SIDE,
+    start: BORDER_SIDE,
   }),
   opacity: number({ minimum: 0, maximum: 1 }),
   direction: choice('ltr', 'rtl'),

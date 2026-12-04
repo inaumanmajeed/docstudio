@@ -23,7 +23,7 @@ A lock freezes the value at the end of the application tier (engine default, app
 
 Pattern syntax is `segment(.segment){0,7}` with letters, digits, `_`, `-` and `*`. A malformed pattern is an `INVALID_LOCK` error and is ignored; an unknown first segment is a warning and still applies.
 
-Lock paths: `page.size`, `page.orientation`, `page.margins`, `page.direction`, `page.mode`, `page.background`, `locale`, `missingData`, `theme`, `tokens.<name>`, `styles.<name>`, `style.<property>`, `style.border.<width|color|style|radius>`. A section's direction override is checked against `page.direction`.
+Lock paths: `page.size`, `page.orientation`, `page.margins`, `page.direction`, `page.mode`, `page.background`, `locale`, `missingData`, `theme`, `tokens.<name>`, `styles.<name>`, `style.<property>`, `style.border.<width|color|style|radius|top|end|bottom|start>`. Locking `style.border.top` locks the whole top side. A section's direction override is checked against `page.direction`.
 
 ## Tokens
 

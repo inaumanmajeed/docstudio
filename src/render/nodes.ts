@@ -18,6 +18,7 @@ import { encodeQr, qrSvg } from './qr.js';
 import { renderTable } from './table.js';
 
 const MAX_DEPTH = 64;
+const DIVIDER_LINES = ['solid', 'dashed', 'dotted'] as const;
 const ALIGN: Readonly<Record<string, string>> = {
   start: 'flex-start',
   center: 'center',
@@ -94,7 +95,7 @@ export function renderNode(
     case 'divider': {
       const thickness = length(input['thickness'] ?? 0.3, 'mm', 0, 100) ?? '0.3mm';
       const edge = color(input['color']) ?? '#000000';
-      return `<hr ${classAttr(env, 'ds-divider', [...css, 'border:0', `border-top:${thickness} solid ${edge}`, 'margin-inline:0'])}${id}>`;
+      return `<hr ${classAttr(env, 'ds-divider', [...css, 'border:0', `border-top:${thickness} ${oneOf(input['line'], DIVIDER_LINES) ?? 'solid'} ${edge}`, 'margin-inline:0'])}${id}>`;
     }
     case 'shape':
       return renderShape(env, input, css, id);

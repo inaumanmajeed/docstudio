@@ -26,20 +26,57 @@ function box(value: unknown, property: 'padding' | 'margin'): string | undefined
   return `${property}-block-start:${top ?? '0mm'};${property}-inline-end:${end ?? '0mm'};${property}-block-end:${bottom ?? '0mm'};${property}-inline-start:${start ?? '0mm'}`;
 }
 
-function border(value: ResolvedStyle['border']): string | undefined {
-  if (value === undefined) return undefined;
-  const style = oneOf(value.style, BORDER_STYLE) ?? 'solid';
+const BORDER_SIDES = [
+  ['top', 'block-start'],
+  ['end', 'inline-end'],
+  ['bottom', 'block-end'],
+  ['start', 'inline-start'],
+] as const;
+
+type BorderValue = NonNullable<ResolvedStyle['border']>;
+
+function isObject(value: unknown): value is Readonly<Record<string, unknown>> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function hasSides(value: BorderValue): boolean {
+  return BORDER_SIDES.some(([key]) => value[key] !== undefined);
+}
+
+function border(value: BorderValue): string | undefined {
   const parts: string[] = [];
-  if (style === 'none') {
-    parts.push('border:none');
-  } else {
-    const width = length(value.width ?? 0.3, 'mm', 0, 100);
-    const edge = color(value.color ?? '#000000');
-    if (width !== undefined && edge !== undefined) parts.push(`border:${width} ${style} ${edge}`);
+  const whole = value.width !== undefined || value.color !== undefined || value.style !== undefined;
+  if (whole || !hasSides(value)) {
+    const style = oneOf(value.style, BORDER_STYLE) ?? 'solid';
+    if (style === 'none') {
+      parts.push('border:none');
+    } else {
+      const width = length(value.width ?? 0.3, 'mm', 0, 100);
+      const edge = color(value.color ?? '#000000');
+      if (width !== undefined && edge !== undefined) parts.push(`border:${width} ${style} ${edge}`);
+    }
   }
   const radius = length(value.radius, 'mm', 0, 1000);
   if (radius !== undefined) parts.push(`border-radius:${radius}`);
   return parts.length === 0 ? undefined : parts.join(';');
+}
+
+function borderSide(
+  value: BorderValue,
+  key: (typeof BORDER_SIDES)[number][0],
+  edge: string,
+): string | undefined {
+  const own = value[key];
+  if (!isObject(own)) return undefined;
+  const raw = own['style'] ?? value.style;
+  const style = raw === undefined ? 'solid' : oneOf(raw, BORDER_STYLE);
+  if (style === undefined) return undefined;
+  if (style === 'none') return `border-${edge}:none`;
+  const width = length(own['width'] ?? value.width ?? 0.3, 'mm', 0, 100);
+  const line = color(own['color'] ?? value.color ?? '#000000');
+  return width === undefined || line === undefined
+    ? undefined
+    : `border-${edge}:${width} ${style} ${line}`;
 }
 
 export function styleCss(style: ResolvedStyle): StyleCss {
@@ -99,7 +136,14 @@ export function styleCss(style: ResolvedStyle): StyleCss {
   );
   add('padding', box(style.padding, 'padding'), has('padding'));
   add('margin', box(style.margin, 'margin'), has('margin'));
-  add('border', border(style.border), has('border'));
+  const frame = style.border;
+  if (frame !== undefined) {
+    const whole = border(frame);
+    add('border', whole, whole !== undefined || !hasSides(frame));
+    for (const [key, edge] of BORDER_SIDES) {
+      add(`border/${key}`, borderSide(frame, key, edge), frame[key] !== undefined);
+    }
+  }
   const opacity = finiteWithin(style.opacity, 0, 1);
   add(
     'opacity',

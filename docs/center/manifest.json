@@ -1087,6 +1087,13 @@
               "source": "docs/center/developer/ex-expressions.md"
             },
             {
+              "id": "ex-borders",
+              "title": "Borders, rules and divider lines",
+              "summary": "Borders on chosen sides, divider line styles and table rules.",
+              "keywords": ["examples", "borders", "divider", "rules", "table"],
+              "source": "docs/center/developer/ex-borders.md"
+            },
+            {
               "id": "ex-registry",
               "title": "Registry, reusable components, formatters and migrations",
               "summary": "Extending the engine.",
