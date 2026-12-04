@@ -142,20 +142,15 @@ export function preloadFaces(
 ): readonly FontPreload[] {
   const result: FontPreload[] = [];
   const registered = new Set<string>();
-  const seen = new Set<string>();
   for (const face of registry?.faces() ?? []) {
     if (!families.has(face.family)) continue;
     registered.add(face.family);
-    const entry: FontPreload = {
+    result.push({
       family: face.family,
       weight: face.weight ?? 400,
       style: face.style ?? 'normal',
       sample: sampleCharacter(face.unicodeRange),
-    };
-    const key = `${entry.family}|${String(entry.weight)}|${entry.style}|${entry.sample}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    result.push(entry);
+    });
   }
   for (const family of families) {
     if (!registered.has(family)) {

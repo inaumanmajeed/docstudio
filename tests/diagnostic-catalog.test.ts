@@ -328,6 +328,23 @@ const SCENARIOS: Record<
     const result = await service.render({ rdt: minimalRdt() });
     return result.ok ? [] : result.diagnostics;
   },
+  REGION_OVERFLOW: async () => {
+    const service = createPdfService({
+      launchBrowser: () => Promise.resolve(new FakeBrowser({ regionHeightsPx: [400, null] })),
+    });
+    const text = [{ kind: 'text', id: 'h', style: {}, runs: [{ text: 'Header', bound: false }] }];
+    const rdt: unknown = JSON.parse(
+      JSON.stringify({
+        rdtVersion: '1',
+        page: { width: 210, height: 297, margins: [10, 10, 10, 10] },
+        header: { height: 12, children: text },
+        body: [],
+      }),
+    );
+    const result = await service.render({ rdt });
+    await service.close();
+    return result.ok ? result.diagnostics : [];
+  },
   INVALID_RDT: () => render({}, { target: 'screen' }).diagnostics,
   UNKNOWN_BINDING: () =>
     checkBindings(typed(template([text('a', path('nme'))])), inferDataSchema({ name: 'x' })),

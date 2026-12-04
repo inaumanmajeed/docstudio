@@ -26,7 +26,12 @@ function stubPdf(seen: Seen, result?: ServiceResult): PdfService {
       seen.request = request;
       seen.assets = assets;
       return Promise.resolve(
-        result ?? { ok: true, pdf: new TextEncoder().encode('%PDF-1.4 stub'), pages: 1 },
+        result ?? {
+          ok: true,
+          pdf: new TextEncoder().encode('%PDF-1.4 stub'),
+          pages: 1,
+          diagnostics: [],
+        },
       );
     },
     stats: () => ({ running: 0, queued: 0, launches: 0, completed: 0 }),

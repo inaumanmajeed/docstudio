@@ -34,4 +34,5 @@ In Print and PDF the canvas shows a notice instead of the content. The real outp
 ## Limits
 
 - Header and footer content is flow content. Fixed regions work, but keep the height in mind.
+- The header starts exactly at the top margin and the footer ends exactly at the bottom margin, on every page size. If the content is taller than the height you set, the PDF service reports a `REGION_OVERFLOW` warning, because the content then overlaps the body. Raise the height or shorten the content.
 - Only text-like and simple elements are practical here. Tables and repeaters do not paginate inside a header.

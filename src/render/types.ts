@@ -24,6 +24,8 @@ export interface PdfLayout {
   };
   readonly headerTemplate: string | undefined;
   readonly footerTemplate: string | undefined;
+  readonly headerHeight: number | undefined;
+  readonly footerHeight: number | undefined;
   readonly fonts: readonly string[];
 }
 

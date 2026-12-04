@@ -7,6 +7,7 @@ export interface FakeBrowserOptions {
   readonly crash?: boolean;
   readonly failPdf?: boolean;
   readonly failLaunch?: boolean;
+  readonly regionHeightsPx?: readonly [number | null, number | null];
 }
 
 export interface Simulated {
@@ -61,7 +62,12 @@ export class FakeBrowser implements BrowserLike {
       newPage: (): Promise<PageLike> => {
         const page: PageLike = {
           goto: (): Promise<unknown> => Promise.resolve(null),
-          evaluate: (): Promise<unknown> => Promise.resolve(true),
+          evaluate: (expression: string): Promise<unknown> =>
+            Promise.resolve(
+              expression.includes('.ds-tpl')
+                ? (this.options.regionHeightsPx ?? [null, null])
+                : true,
+            ),
           pdf: async (pdfOptions: PdfOptionsLike): Promise<Uint8Array> => {
             this.lastPdfOptions = pdfOptions;
             this.running += 1;

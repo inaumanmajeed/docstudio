@@ -4,6 +4,7 @@ import { render, type AssetResolver } from '../render/index.js';
 import { prepareAssets } from './assets.js';
 import { createNodeNetwork } from './node-network.js';
 import { countPages, isPdf } from './pdf-info.js';
+import { regionDiagnostics, regionMeasureScript } from './regions.js';
 import type {
   BrowserLike,
   PdfService,
@@ -157,11 +158,15 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
           reject(new Error('page crashed'));
         });
       });
+      const warnings: Diagnostic[] = [];
       const work = (async () => {
         await page.goto(DOCUMENT_URL, { waitUntil: 'load', timeout: timeoutMs });
         await page.evaluate('document.fonts.ready.then(() => true)');
         const hasTemplates =
           layout.headerTemplate !== undefined || layout.footerTemplate !== undefined;
+        const script = regionMeasureScript(layout);
+        if (script !== undefined)
+          warnings.push(...regionDiagnostics(layout, await page.evaluate(script)));
         return page.pdf({
           preferCSSPageSize: true,
           printBackground: true,
@@ -187,7 +192,7 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
             'PDF_TOO_LARGE',
             `the PDF is larger than ${String(limits.maxPdfBytes)} bytes`,
           );
-        return { ok: true, pdf, pages: countPages(pdf) };
+        return { ok: true, pdf, pages: countPages(pdf), diagnostics: warnings };
       } catch (error) {
         work.catch(() => undefined);
         if (error instanceof JobTimeout) {

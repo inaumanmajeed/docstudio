@@ -49,6 +49,8 @@ export function printColorCss(box: PageBox): string {
   return `html{-webkit-print-color-adjust:exact;print-color-adjust:exact${background}}`;
 }
 
+export const TEMPLATE_INSET_MM = 5.29;
+
 export const FRAME_CSS =
   '.ds-frame{width:100%;border-collapse:collapse}.ds-frame>thead{display:table-header-group}.ds-frame>tfoot{display:table-footer-group}.ds-frame>thead>tr>td,.ds-frame>tbody>tr>td,.ds-frame>tfoot>tr>td{padding:0}';
 

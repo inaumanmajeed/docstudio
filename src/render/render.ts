@@ -15,6 +15,7 @@ import { renderNode } from './nodes.js';
 import {
   FRAME_CSS,
   TEMPLATE_BASE_CSS,
+  TEMPLATE_INSET_MM,
   marginBoxes,
   pageBoxOf,
   pageRule,
@@ -171,8 +172,10 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
     footer === undefined
       ? undefined
       : renderChildren(footerEnv, footer.children, '/footer/children');
-  const reservedTop = header?.height ?? 0;
-  const reservedBottom = footer?.height ?? 0;
+  const reservedTop =
+    header === undefined ? 0 : header.height + Math.max(0, TEMPLATE_INSET_MM - box.margins[0]);
+  const reservedBottom =
+    footer === undefined ? 0 : footer.height + Math.max(0, TEMPLATE_INSET_MM - box.margins[2]);
   const templateFamilies = new Set<string>([...headerEnv.families, ...footerEnv.families]);
   const preloadSpans = preloadFaces(options.fonts, templateFamilies).map(
     (face) =>
@@ -199,8 +202,8 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
     if (html === undefined) return undefined;
     const pad =
       side === 'top'
-        ? `padding-top:${length(box.margins[0], 'mm', 0, 1000) ?? '0mm'}`
-        : `padding-bottom:${length(box.margins[2], 'mm', 0, 1000) ?? '0mm'}`;
+        ? `padding-top:${length(Math.max(0, box.margins[0] - TEMPLATE_INSET_MM), 'mm', 0, 1000) ?? '0mm'}`
+        : `padding-bottom:${length(Math.max(0, box.margins[2] - TEMPLATE_INSET_MM), 'mm', 0, 1000) ?? '0mm'}`;
     const inline = `padding-left:${length(box.margins[3], 'mm', 0, 1000) ?? '0mm'};padding-right:${length(box.margins[1], 'mm', 0, 1000) ?? '0mm'}`;
     const fonts = fontFaceCss(options.fonts, env.families);
     return `<style>${TEMPLATE_BASE_CSS}.ds-tpl{${pad};${inline};direction:${direction}}${env.sheet.css()}${fonts}</style><div class="ds-tpl" dir="${direction}">${html}</div>`;
@@ -216,6 +219,8 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
     },
     headerTemplate: template(headerEnv, headerHtml, 'top'),
     footerTemplate: template(footerEnv, footerHtml, 'bottom'),
+    headerHeight: header?.height,
+    footerHeight: footer?.height,
     fonts: [...new Set<string>([...bodyEnv.families, ...templateFamilies])].sort(),
   };
   const result: RenderResult = {

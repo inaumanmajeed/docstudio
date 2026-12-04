@@ -84,7 +84,12 @@ export interface PdfServiceOptions {
 }
 
 export type ServiceResult =
-  | { readonly ok: true; readonly pdf: Uint8Array; readonly pages: number }
+  | {
+      readonly ok: true;
+      readonly pdf: Uint8Array;
+      readonly pages: number;
+      readonly diagnostics: readonly Diagnostic[];
+    }
   | {
       readonly ok: false;
       readonly status: number;

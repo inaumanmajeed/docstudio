@@ -141,12 +141,22 @@ describe('pdf target', () => {
     expect(pdf?.headerTemplate).toContain('Header text');
     expect(pdf?.headerTemplate).toContain('<style>');
     expect(pdf?.headerTemplate).toContain(
-      'padding-top:20mm;padding-left:10mm;padding-right:15mm;direction:ltr',
+      'padding-top:14.71mm;padding-left:10mm;padding-right:15mm;direction:ltr',
     );
     expect(pdf?.footerTemplate).toContain('<span class="pageNumber"></span>');
     expect(pdf?.footerTemplate).toContain('<span class="totalPages"></span>');
-    expect(pdf?.footerTemplate).toContain('padding-bottom:25mm');
+    expect(pdf?.footerTemplate).toContain('padding-bottom:19.71mm');
     expect(pdf?.fonts).toEqual(['DS Sans']);
+  });
+  it('offsets the templates by the browser inset and reserves the difference for tiny margins', () => {
+    const tiny = render(rdt({}, { margins: [3, 15, 2, 10] }), { target: 'pdf' }).pdf;
+    expect(tiny?.headerTemplate).toContain('padding-top:0mm');
+    expect(tiny?.footerTemplate).toContain('padding-bottom:0mm');
+    expect(tiny?.margins.top).toBeCloseTo(3 + 12 + 2.29, 5);
+    expect(tiny?.margins.bottom).toBeCloseTo(2 + 8 + 3.29, 5);
+    const roomy = render(rdt({}, { margins: [20, 15, 25, 10] }), { target: 'pdf' }).pdf;
+    expect(roomy?.margins.top).toBe(32);
+    expect(roomy?.margins.bottom).toBe(33);
   });
   it('omits templates and reserved space without header or footer', () => {
     const result = render(rdt({ header: undefined, footer: undefined }), { target: 'pdf' });

@@ -52,6 +52,7 @@ describe('diagnostics', () => {
       'PDF_TOO_LARGE',
       'PDF_TRANSPORT_FAILED',
       'PDF_UNAVAILABLE',
+      'REGION_OVERFLOW',
       'SCHEMA_VIOLATION',
       'SCOPE_VIOLATION',
       'TYPE_ERROR',
