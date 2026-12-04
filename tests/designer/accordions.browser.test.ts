@@ -81,11 +81,13 @@ describe('accordion behavior', () => {
       ]);
       const header = page.getByRole('button', { name: 'Header', exact: true });
       await header.click();
-      await expect(header.getAttribute('aria-expanded')).resolves.toBe('true');
-      await expect(header.getAttribute('aria-pressed')).resolves.toBe('true');
+      await page
+        .getByRole('button', { name: 'Header', exact: true, expanded: true, pressed: true })
+        .waitFor();
       await header.click();
-      await expect(header.getAttribute('aria-expanded')).resolves.toBe('false');
-      await expect(header.getAttribute('aria-pressed')).resolves.toBe('false');
+      await page
+        .getByRole('button', { name: 'Header', exact: true, expanded: false, pressed: false })
+        .waitFor();
     } finally {
       await page.close();
     }

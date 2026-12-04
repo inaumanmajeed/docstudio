@@ -52,9 +52,7 @@ describe('header and footer authoring', () => {
     try {
       expect((await regions(page)).header).toEqual([]);
       await page.getByRole('button', { name: 'Header', exact: true }).click();
-      await expect(
-        page.getByRole('button', { name: 'Header', exact: true }).getAttribute('aria-pressed'),
-      ).resolves.toBe('true');
+      await page.getByRole('button', { name: 'Header', exact: true, pressed: true }).waitFor();
       await page.locator('[data-tool="text"]').click();
       await page.waitForFunction(
         () => (globalThis.__editor?.getState().index.entries.size ?? 0) > 6,
@@ -94,9 +92,7 @@ describe('header and footer authoring', () => {
     try {
       await page.getByRole('button', { name: 'Header', exact: true }).click();
       await page.locator('[data-layer="sheet"]').click();
-      await expect(
-        page.getByRole('button', { name: 'Header', exact: true }).getAttribute('aria-pressed'),
-      ).resolves.toBe('false');
+      await page.getByRole('button', { name: 'Header', exact: true, pressed: false }).waitFor();
       await page.locator('[data-tool="text"]').click();
       await page.waitForFunction(
         () => (globalThis.__editor?.getState().index.entries.size ?? 0) > 6,
