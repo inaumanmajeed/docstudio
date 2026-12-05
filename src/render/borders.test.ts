@@ -23,7 +23,7 @@ const boxed = (border: unknown): Record<string, unknown> => ({
   runs: [{ text: 'x', bound: false }],
 });
 
-const ownRules = (html: string): string => (html.match(/\.ds-c\d+\{[^}]*\}/g) ?? []).join('');
+const ownRules = (html: string): string => (html.match(/\.ds-c[0-9a-z]+\{[^}]*\}/g) ?? []).join('');
 
 const htmlOf = (
   border: unknown,

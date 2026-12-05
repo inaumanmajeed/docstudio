@@ -201,6 +201,14 @@ export interface TableEmptyState {
   readonly text?: string;
 }
 
+export interface TableRules {
+  readonly rows?: BorderSide;
+  readonly columns?: BorderSide;
+  readonly outer?: BorderSide;
+  readonly header?: BorderSide;
+  readonly footer?: BorderSide;
+}
+
 export interface TableNode extends NodeBase {
   readonly type: 'table';
   readonly source?: Expr;
@@ -212,6 +220,7 @@ export interface TableNode extends NodeBase {
   readonly zebra?: boolean;
   readonly emptyState?: TableEmptyState;
   readonly rowBreak?: 'avoid' | 'auto';
+  readonly rules?: TableRules;
 }
 
 export interface RepeaterNode extends NodeBase {

@@ -26,24 +26,24 @@ Every object is closed except open maps (`tokens`, `styles`, component `props` a
 
 All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `styleWhen` (array of `{ when, style }`), `when`, `frame`, `width`, `height` and `break`. `type` selects the node:
 
-| Type         | Required              | Own properties                                                                               |
-| ------------ | --------------------- | -------------------------------------------------------------------------------------------- |
-| `text`       | `content`             | `content`: array of expressions (strings or expressions)                                     |
-| `image`      | `src`                 | `alt`, `fit`                                                                                 |
-| `divider`    |                       | `thickness`, `color`, `line`                                                                 |
-| `shape`      | `shape`               | `fill`, `stroke`, `strokeWidth`, `radius`                                                    |
-| `stack`      | `children`            | `gap`, `align`                                                                               |
-| `row`        | `children`            | `gap`, `align`, `justify`                                                                    |
-| `grid`       | `columns`, `children` | `gap`                                                                                        |
-| `fixed`      | `size`, `children`    | `size`: `{ w, h }`                                                                           |
-| `section`    | `children`            | `config`: `direction`, `tokens`, `style`                                                     |
-| `table`      | `columns`             | `source`, `rows`, `headerStyle`, `footer`, `repeatHeader`, `zebra`, `emptyState`, `rowBreak` |
-| `repeater`   | `source`, `children`  | `as`, `empty`                                                                                |
-| `pageNumber` |                       | `format`                                                                                     |
-| `qr`         | `value`               | `size`                                                                                       |
-| `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height`                |
-| `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                                          |
-| `slot`       | `slot`                | Placeholder for caller content inside a component template; invalid elsewhere (ADR 0015)     |
+| Type         | Required              | Own properties                                                                                        |
+| ------------ | --------------------- | ----------------------------------------------------------------------------------------------------- |
+| `text`       | `content`             | `content`: array of expressions (strings or expressions)                                              |
+| `image`      | `src`                 | `alt`, `fit`                                                                                          |
+| `divider`    |                       | `thickness`, `color`, `line`                                                                          |
+| `shape`      | `shape`               | `fill`, `stroke`, `strokeWidth`, `radius`                                                             |
+| `stack`      | `children`            | `gap`, `align`                                                                                        |
+| `row`        | `children`            | `gap`, `align`, `justify`                                                                             |
+| `grid`       | `columns`, `children` | `gap`                                                                                                 |
+| `fixed`      | `size`, `children`    | `size`: `{ w, h }`                                                                                    |
+| `section`    | `children`            | `config`: `direction`, `tokens`, `style`                                                              |
+| `table`      | `columns`             | `source`, `rows`, `headerStyle`, `footer`, `repeatHeader`, `zebra`, `emptyState`, `rowBreak`, `rules` |
+| `repeater`   | `source`, `children`  | `as`, `empty`                                                                                         |
+| `pageNumber` |                       | `format`                                                                                              |
+| `qr`         | `value`               | `size`                                                                                                |
+| `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height`                         |
+| `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                                                   |
+| `slot`       | `slot`                | Placeholder for caller content inside a component template; invalid elsewhere (ADR 0015)              |
 
 `image.src` must be an asset reference (`asset:` followed by an identifier) or an `https` URL without whitespace, quotes or angle brackets. Other schemes (`javascript:`, `data:`, `file:`, `http:`) are rejected structurally. Resolving assets is a host concern.
 
@@ -69,6 +69,22 @@ A style object accepts only known properties: `fontSize`, `fontWeight`, `fontSty
 - Side values are validated like every other style value: a malformed colour, a negative width or an unknown line style fails validation, and a render rejects the same values with `UNSAFE_STYLE_VALUE` at `<node>/style/border/<side>`.
 
 A `divider` draws a horizontal rule. `thickness` is in millimetres, `color` a colour, and `line` (`solid`, `dashed` or `dotted`, default `solid`) the line pattern. The property is `line` because `style` on every node is the style object.
+
+## Table rules
+
+A `table` takes `rules`, an object with the optional lines `rows`, `columns`, `outer`, `header` and `footer`. Each line is `{ width?, color?, style? }` with the same values and defaults as a border side (0.3 mm, `solid`, `#000000`; `style: "none"` draws nothing).
+
+- `rows`: the horizontal line between two consecutive body rows.
+- `columns`: the vertical line between two adjacent columns, in the header, the body and the footer.
+- `outer`: the frame around the whole table (top of the header, bottom of the last row, start of the first column, end of the last column).
+- `header`: the line under the header row. Falls back to `rows` when not given.
+- `footer`: the line between the last body row and the first footer row. Falls back to `rows` when not given.
+
+When `rules` is present, even as `{}`, the built-in lines of the table (the light line under every row and the heavier line under the header) are removed and only the lines you list are drawn. A table without `rules` renders exactly as before. `start` and `end` are logical, so a right to left table mirrors its column lines and frame.
+
+Precedence, from lowest to highest: `rules`, a column `style`, a row `style`, a cell `style`. A `border` set by a column, row or cell replaces the rule on the edges it sets; a full `border` (width, color or style) replaces all four edges of that cell, a side such as `bottom` only that edge. A column or cell border is written after the rule, so it wins on its own edge. A row border replaces the rule on that row's edge instead of competing with it. Style locks do not apply to `rules`, which are template structure rather than a style layer.
+
+In the PDF the last footer row's closing line is drawn after the table's footer styling, so it is not removed by the footer's built-in bold and no-line style.
 
 Schema 1.1.0 properties are accepted in templates that declare 1.0.0, because validation runs after the identity migration (ADR 0050).
 

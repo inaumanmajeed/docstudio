@@ -1,4 +1,4 @@
-import type { ResolvedStyle, SpacingBox } from '../config/types.js';
+import type { ResolvedBorderSide, ResolvedStyle, SpacingBox } from '../config/types.js';
 import type {
   Alignment,
   BreakSettings,
@@ -141,6 +141,14 @@ export interface RdtFooterRow {
   readonly style?: ResolvedStyle;
 }
 
+export interface RdtTableRules {
+  readonly rows?: ResolvedBorderSide;
+  readonly columns?: ResolvedBorderSide;
+  readonly outer?: ResolvedBorderSide;
+  readonly header?: ResolvedBorderSide;
+  readonly footer?: ResolvedBorderSide;
+}
+
 export interface RdtTable extends RdtBase {
   readonly kind: 'table';
   readonly columns: readonly RdtColumn[];
@@ -151,6 +159,7 @@ export interface RdtTable extends RdtBase {
   readonly zebra: boolean;
   readonly rowBreak: 'avoid' | 'auto';
   readonly emptyText?: string;
+  readonly rules?: RdtTableRules;
 }
 
 export type RdtNode =

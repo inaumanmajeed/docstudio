@@ -149,6 +149,15 @@ function finiteNumber(value: number | undefined): number | undefined {
 
 const BORDER_SIDES = ['top', 'end', 'bottom', 'start'] as const;
 
+export function resolveBorderLine(
+  value: BorderSide,
+  ctx: StyleContext,
+  pointer: string,
+): ResolvedBorderSide | undefined {
+  const line = borderLineAt(value, ctx, pointer, () => true);
+  return Object.keys(line).length > 0 ? line : undefined;
+}
+
 function borderLineAt(
   value: BorderSide,
   ctx: StyleContext,

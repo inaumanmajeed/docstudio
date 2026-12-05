@@ -18,6 +18,7 @@ import { run as rtl } from '../../examples/docs/src/rtl.js';
 import { run as configuration } from '../../examples/docs/src/configuration.js';
 import { run as formatters } from '../../examples/docs/src/formatters.js';
 import { run as borders } from '../../examples/docs/src/borders.js';
+import { run as tableRules } from '../../examples/docs/src/table-rules.js';
 import { run as migrations } from '../../examples/docs/src/migrations.js';
 import { run as headlessEditor } from '../../examples/docs/src/headless-editor.js';
 import { run as library } from '../../examples/docs/src/library.js';
@@ -147,6 +148,13 @@ describe('documentation examples run against the real implementation', () => {
     expect(html).toContain('border-top:0.3mm dashed #9aa5b1');
     expect(html).toContain('border:0.3mm solid #d9e2ec;border-block-start:none');
     expect(html).toContain('border-inline-start:1.2mm solid #d64545');
+  });
+
+  it('table rules replace the built-in lines with the listed ones', () => {
+    const html = tableRules();
+    expect(html).toContain('border-block-end:0.4mm solid #1f2933');
+    expect(html).toContain('border-inline-end:0.2mm dotted #d9e2ec');
+    expect(html).toContain('border-block-end:0.5mm solid #1f2933 !important');
   });
 
   it('migrations upgrade the schema version', () => {

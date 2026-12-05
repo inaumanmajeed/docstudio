@@ -1,5 +1,6 @@
 import { createItemCursor } from '../binding/scopes.js';
-import { inheritedStyleOf } from '../config/styles.js';
+import type { Diagnostic } from '../diagnostics.js';
+import { inheritedStyleOf, resolveBorderLine } from '../config/styles.js';
 import type { ResolvedStyle } from '../config/types.js';
 import type { Scope } from '../expr/evaluate.js';
 import type { ExpandedNode } from '../composite/types.js';
@@ -10,6 +11,7 @@ import type {
   RdtFooterRow,
   RdtTable,
   RdtTableRow,
+  RdtTableRules,
 } from '../rdt/types.js';
 import type { TableCell, TableColumn } from '../template/types.js';
 import type { Env } from './env.js';
@@ -55,6 +57,30 @@ function fitFooterRow(
     used += span;
   }
   return fitted;
+}
+
+const RULE_KEYS = ['rows', 'columns', 'outer', 'header', 'footer'] as const;
+
+function ruledBorders(env: Env, node: ExpandedTable, ctx: Ctx): RdtTableRules | undefined {
+  if (node.rules === undefined) return undefined;
+  const diagnostics: Diagnostic[] = [];
+  const styleContext = {
+    tokens: ctx.config.tokens,
+    locks: ctx.config.locks,
+    enforceLocks: true,
+    diagnostics,
+  };
+  const rules: { -readonly [K in keyof RdtTableRules]: RdtTableRules[K] } = {};
+  for (const key of RULE_KEYS) {
+    const value = node.rules[key];
+    const line =
+      value === undefined
+        ? undefined
+        : resolveBorderLine(value, styleContext, `${node.origin}/rules/${key}`);
+    if (line !== undefined) rules[key] = line;
+  }
+  env.forward(diagnostics);
+  return rules;
 }
 
 export function renderTable(
@@ -192,6 +218,8 @@ export function renderTable(
     staticRow(row, `${origin}/footer/${String(rowIndex)}`),
   );
 
+  const rules = ruledBorders(env, node, ctx);
+
   const emptyText =
     !hasContent && node.emptyState?.mode === 'message' ? (node.emptyState.text ?? '') : undefined;
   return {
@@ -211,5 +239,6 @@ export function renderTable(
     zebra: node.zebra ?? false,
     rowBreak: node.rowBreak ?? 'avoid',
     ...(emptyText === undefined ? {} : { emptyText }),
+    ...(rules === undefined ? {} : { rules }),
   };
 }

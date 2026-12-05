@@ -42,7 +42,7 @@ A `table` node renders a real `<table>` with a `<colgroup>`, a `<thead>` header 
 - Column `width` (`fixed` millimetres or `percent` up to 100) goes on the `<col>`; invalid widths are dropped. Column `align` (`start`, `center`, `end`) and the column style apply to the header and every cell.
 - Bound cells are wrapped in `<bdi>`; text is escaped and newlines become `<br>`.
 - Footer cell spans are clamped to the remaining columns; extra cells are dropped. Short rows are padded with empty cells.
-- `repeatHeader` (default true) keeps `thead` as a table header group so Chromium repeats it on every page; false renders it as an ordinary row group. `zebra` shades even body rows. `rowBreak` `avoid` (default) sets `break-inside: avoid` on rows; `auto` lets rows split.
+- `repeatHeader` (default true) keeps `thead` as a table header group so Chromium repeats it on every page; false renders it as an ordinary row group. `zebra` shades even body rows. `rules` removes the built-in cell lines and draws the listed lines as logical cell borders (`border-block-end`, `border-inline-end` and the frame edges); a rejected line is dropped and reported at `<table>/rules/<line>`, and `rules` that is not an object is ignored. `rowBreak` `avoid` (default) sets `break-inside: avoid` on rows; `auto` lets rows split.
 - With no rows and an `emptyText`, a single spanning message row is rendered; with neither, only the header.
 - A cell over 5,000 characters reports a `LIMIT_EXCEEDED` warning, because a row taller than a page is split by the browser regardless of `break-inside` (ADR 0003).
 - Rows and cells count toward the node limit.

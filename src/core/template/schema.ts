@@ -187,6 +187,13 @@ const NODE_DEFINITIONS: Record<string, JsonObject> = {
         ['mode'],
       ),
       rowBreak: choice('avoid', 'auto'),
+      rules: closed({
+        rows: ref('borderLine'),
+        columns: ref('borderLine'),
+        outer: ref('borderLine'),
+        header: ref('borderLine'),
+        footer: ref('borderLine'),
+      }),
     },
     ['columns'],
   ),
@@ -276,12 +283,6 @@ const EXPR: JsonObject = {
 
 const colorValue: JsonObject = ref('color');
 
-const BORDER_SIDE: JsonObject = closed({
-  width: number({ minimum: 0, maximum: 100 }),
-  color: colorValue,
-  style: choice('solid', 'dashed', 'dotted', 'none'),
-});
-
 const STYLE: JsonObject = closed({
   fontSize: { anyOf: [number({ minimum: 1, maximum: 1000 }), ref('tokenRef')] },
   fontWeight: { anyOf: [number({ minimum: 100, maximum: 900 }), choice('normal', 'bold')] },
@@ -299,10 +300,10 @@ const STYLE: JsonObject = closed({
     color: colorValue,
     style: choice('solid', 'dashed', 'dotted', 'none'),
     radius: number({ minimum: 0, maximum: 1000 }),
-    top: BORDER_SIDE,
-    end: BORDER_SIDE,
-    bottom: BORDER_SIDE,
-    start: BORDER_SIDE,
+    top: ref('borderLine'),
+    end: ref('borderLine'),
+    bottom: ref('borderLine'),
+    start: ref('borderLine'),
   }),
   opacity: number({ minimum: 0, maximum: 1 }),
   direction: choice('ltr', 'rtl'),
@@ -357,6 +358,11 @@ const DEFINITIONS: Record<string, JsonObject> = {
     type: 'object',
     additionalProperties: { anyOf: [string({ maxLength: 1024 }), number()] },
   },
+  borderLine: closed({
+    width: number({ minimum: 0, maximum: 100 }),
+    color: colorValue,
+    style: choice('solid', 'dashed', 'dotted', 'none'),
+  }),
   tableColumn: closed(
     {
       id: string({ pattern: IDENTIFIER }),

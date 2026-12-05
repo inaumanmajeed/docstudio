@@ -32,3 +32,7 @@ For a body cell: table style, column style, row style, then the cell style. For 
 Cell and row formatting render the same in the preview, print and PDF. Backgrounds print in the PDF. Browser printing may drop backgrounds unless the user enables background graphics.
 
 Related: [Table templates and size](article:guide-table-templates), [Fixed rows and cells](article:guide-table-rows).
+
+## Table lines
+
+By default a table draws a light line under every row and a heavier line under the header. To choose the lines yourself, set **Rules** in the **Table** section as JSON, for example `{ "rows": { "width": 0.2, "color": "#d9e2ec" }, "outer": { "width": 0.5 } }`. The lines are `rows`, `columns`, `outer`, `header` and `footer`, each with `width` (mm), `color` and `style` (`solid`, `dashed`, `dotted` or `none`). With **Rules** set, only the lines you list are drawn. A border you set on a column, row or cell replaces the rule on its own edges.

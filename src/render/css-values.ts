@@ -11,6 +11,12 @@ const GENERIC_FAMILIES: ReadonlySet<string> = new Set([
   'system-ui',
 ]);
 
+export type Record2 = Readonly<Record<string, unknown>>;
+
+export function isRecord(value: unknown): value is Record2 {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 export function formatNumber(value: number): string {
   const rounded = Math.round(value * 1000) / 1000;
   return Object.is(rounded, -0) ? '0' : String(rounded);

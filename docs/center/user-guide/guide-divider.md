@@ -14,7 +14,7 @@ Click **Divider** in the toolbox.
 
 ## Configure
 
-In the **Divider** section: **Thickness** (0 to 100 mm) and **Color**. Use **Position and size** to set a width.
+In the **Divider** section: **Thickness** (0 to 100 mm), **Color** and **Line** (solid, dashed or dotted). Use **Position and size** to set a width.
 
 ## Limits
 

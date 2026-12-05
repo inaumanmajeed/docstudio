@@ -1,5 +1,13 @@
 import type { ResolvedStyle } from '../core/index.js';
-import { color, finiteWithin, fontFamilies, formatNumber, length, oneOf } from './css-values.js';
+import {
+  color,
+  finiteWithin,
+  fontFamilies,
+  formatNumber,
+  isRecord,
+  length,
+  oneOf,
+} from './css-values.js';
 
 export interface StyleCss {
   readonly declarations: string;
@@ -26,21 +34,19 @@ function box(value: unknown, property: 'padding' | 'margin'): string | undefined
   return `${property}-block-start:${top ?? '0mm'};${property}-inline-end:${end ?? '0mm'};${property}-block-end:${bottom ?? '0mm'};${property}-inline-start:${start ?? '0mm'}`;
 }
 
-const BORDER_SIDES = [
-  ['top', 'block-start'],
-  ['end', 'inline-end'],
-  ['bottom', 'block-end'],
-  ['start', 'inline-start'],
-] as const;
+const SIDES = ['top', 'end', 'bottom', 'start'] as const;
+export type Side = (typeof SIDES)[number];
+const EDGE: Readonly<Record<Side, string>> = {
+  top: 'block-start',
+  end: 'inline-end',
+  bottom: 'block-end',
+  start: 'inline-start',
+};
 
 type BorderValue = NonNullable<ResolvedStyle['border']>;
 
-function isObject(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function hasSides(value: BorderValue): boolean {
-  return BORDER_SIDES.some(([key]) => value[key] !== undefined);
+  return SIDES.some((side) => value[side] !== undefined);
 }
 
 function border(value: BorderValue): string | undefined {
@@ -61,19 +67,19 @@ function border(value: BorderValue): string | undefined {
   return parts.length === 0 ? undefined : parts.join(';');
 }
 
-function borderSide(
-  value: BorderValue,
-  key: (typeof BORDER_SIDES)[number][0],
-  edge: string,
+export function borderLine(
+  own: unknown,
+  base: Readonly<{ width?: unknown; color?: unknown; style?: unknown }>,
+  side: Side,
 ): string | undefined {
-  const own = value[key];
-  if (!isObject(own)) return undefined;
-  const raw = own['style'] ?? value.style;
+  if (!isRecord(own)) return undefined;
+  const raw = own['style'] ?? base.style;
   const style = raw === undefined ? 'solid' : oneOf(raw, BORDER_STYLE);
   if (style === undefined) return undefined;
+  const edge = EDGE[side];
   if (style === 'none') return `border-${edge}:none`;
-  const width = length(own['width'] ?? value.width ?? 0.3, 'mm', 0, 100);
-  const line = color(own['color'] ?? value.color ?? '#000000');
+  const width = length(own['width'] ?? base.width ?? 0.3, 'mm', 0, 100);
+  const line = color(own['color'] ?? base.color ?? '#000000');
   return width === undefined || line === undefined
     ? undefined
     : `border-${edge}:${width} ${style} ${line}`;
@@ -140,8 +146,8 @@ export function styleCss(style: ResolvedStyle): StyleCss {
   if (frame !== undefined) {
     const whole = border(frame);
     add('border', whole, whole !== undefined || !hasSides(frame));
-    for (const [key, edge] of BORDER_SIDES) {
-      add(`border/${key}`, borderSide(frame, key, edge), frame[key] !== undefined);
+    for (const side of SIDES) {
+      add(`border/${side}`, borderLine(frame[side], frame, side), frame[side] !== undefined);
     }
   }
   const opacity = finiteWithin(style.opacity, 0, 1);

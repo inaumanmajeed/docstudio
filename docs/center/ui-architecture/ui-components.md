@@ -57,7 +57,7 @@ Guide: [Shape](article:guide-shape).
 
 ### Divider
 
-A horizontal rule. Settings: `thickness` (0 to 100) and `color`. Guide: [Divider](article:guide-divider).
+A horizontal rule. Settings: `thickness` (0 to 100), `color` and `line` (`solid`, `dashed` or `dotted`). Guide: [Divider](article:guide-divider).
 
 ### Page number
 
@@ -108,17 +108,18 @@ Inside a repeater a path starts at the current item. Use `$parent` for the outer
 
 A table can show rows from the data, rows you type in, or both. Fixed rows come first, then the rows from the data source.
 
-| Setting        | Meaning                                                                                                                                    |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `source`       | Optional. The list of data rows. A table without a source shows only its fixed rows                                                        |
-| `columns`      | Required. Each column has an id, a header, a cell expression, a width, an alignment, a visibility condition, a `style` and a `headerStyle` |
-| `headerStyle`  | Formatting of the whole header row                                                                                                         |
-| `rows`         | Fixed body rows. Each row has cells with text or a calculation, a column span, an alignment and a style, and an optional row style         |
-| `footer`       | Footer rows with text or calculated cells, formatted like fixed rows                                                                       |
-| `repeatHeader` | Repeat the header on every page                                                                                                            |
-| `zebra`        | Alternate row shading                                                                                                                      |
-| `emptyState`   | What to show without rows: `hide`, `message` with text, or `showHeader`                                                                    |
-| `rowBreak`     | `avoid` keeps a row on one page, `auto` lets it split                                                                                      |
+| Setting        | Meaning                                                                                                                                                      |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `source`       | Optional. The list of data rows. A table without a source shows only its fixed rows                                                                          |
+| `columns`      | Required. Each column has an id, a header, a cell expression, a width, an alignment, a visibility condition, a `style` and a `headerStyle`                   |
+| `headerStyle`  | Formatting of the whole header row                                                                                                                           |
+| `rows`         | Fixed body rows. Each row has cells with text or a calculation, a column span, an alignment and a style, and an optional row style                           |
+| `footer`       | Footer rows with text or calculated cells, formatted like fixed rows                                                                                         |
+| `repeatHeader` | Repeat the header on every page                                                                                                                              |
+| `zebra`        | Alternate row shading                                                                                                                                        |
+| `rules`        | Lines of the table as JSON: `rows`, `columns`, `outer`, `header`, `footer`, each with `width`, `color` and `style`. Replaces the built-in lines when present |
+| `emptyState`   | What to show without rows: `hide`, `message` with text, or `showHeader`                                                                                      |
+| `rowBreak`     | `avoid` keeps a row on one page, `auto` lets it split                                                                                                        |
 
 Guides: [Create a table](article:guide-table-create), [Table templates and size](article:guide-table-templates), [Fixed rows and cells](article:guide-table-rows), [Format a table](article:guide-table-format), [Columns](article:guide-table-columns), [Footer rows](article:guide-table-footer).
 

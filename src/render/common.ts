@@ -20,11 +20,8 @@ export interface Env {
   exhausted: boolean;
 }
 
-export type Record2 = Readonly<Record<string, unknown>>;
-
-export function isRecord(value: unknown): value is Record2 {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
+export { isRecord, type Record2 } from './css-values.js';
+import { isRecord, type Record2 } from './css-values.js';
 
 export function listOf(value: unknown): readonly unknown[] {
   return Array.isArray(value) ? value : [];

@@ -10,7 +10,7 @@ import {
 } from './common.js';
 import { length, oneOf } from './css-values.js';
 import { escapeHtml } from './escape.js';
-import { styleCss } from './style-css.js';
+import { borderLine, styleCss, type Side } from './style-css.js';
 import type { ResolvedStyle } from '../core/index.js';
 
 const LONG_CELL = 5000;
@@ -32,21 +32,6 @@ function alignCss(value: unknown): string | undefined {
   return align === undefined ? undefined : `text-align:${align}`;
 }
 
-function columnStyle(env: Env, column: Record2, pointer: string): string {
-  const style = column['style'];
-  if (!isRecord(style)) return '';
-  const result = styleCss(style satisfies ResolvedStyle);
-  for (const property of result.rejected) {
-    warn(
-      env,
-      'UNSAFE_STYLE_VALUE',
-      `style property "${property}" was rejected`,
-      `${pointer}/style/${property}`,
-    );
-  }
-  return result.declarations;
-}
-
 function styleDeclarations(env: Env, value: unknown, pointer: string): string {
   if (!isRecord(value)) return '';
   const result = styleCss(value satisfies ResolvedStyle);
@@ -59,6 +44,64 @@ function styleDeclarations(env: Env, value: unknown, pointer: string): string {
     );
   }
   return result.declarations;
+}
+
+const RULE_KEYS = ['rows', 'columns', 'outer', 'header', 'footer'] as const;
+type RuleKey = (typeof RULE_KEYS)[number];
+
+interface Spot {
+  readonly top?: boolean;
+  readonly bottom: RuleKey;
+  readonly first: boolean;
+  readonly last: boolean;
+  readonly important?: boolean;
+}
+
+type Lines = Partial<Record<RuleKey, unknown>>;
+
+function ruleLines(env: Env, value: unknown, pointer: string): Lines | undefined {
+  if (!isRecord(value)) return undefined;
+  const lines: Lines = {};
+  for (const key of RULE_KEYS) {
+    const rule = value[key];
+    if (rule === undefined) continue;
+    if (borderLine(rule, {}, 'bottom') === undefined) {
+      warn(
+        env,
+        'UNSAFE_STYLE_VALUE',
+        `table rule "${key}" was rejected`,
+        `${pointer}/rules/${key}`,
+      );
+    } else {
+      lines[key] = rule;
+    }
+  }
+  return lines;
+}
+
+function owns(style: unknown, side: Side): boolean {
+  const border = isRecord(style) ? style['border'] : undefined;
+  return (
+    isRecord(border) && ['width', 'color', 'style', side].some((key) => border[key] !== undefined)
+  );
+}
+
+function ruleCss(lines: Lines | undefined, spot: Spot, rowStyle: unknown): string[] {
+  if (lines === undefined) return [];
+  const draw = (key: RuleKey, side: Side, important = false): string => {
+    const css =
+      lines[key] === undefined || owns(rowStyle, side)
+        ? undefined
+        : borderLine(lines[key], {}, side);
+    return css === undefined ? '' : important ? `${css} !important` : css;
+  };
+  return [
+    'border:0',
+    spot.top === true ? draw('outer', 'top') : '',
+    draw(spot.bottom, 'bottom', spot.important),
+    spot.first ? draw('outer', 'start') : '',
+    spot.last ? draw('outer', 'end') : draw('columns', 'end'),
+  ];
 }
 
 function spanOf(value: unknown, remaining: number): number {
@@ -115,14 +158,19 @@ export function renderTable(
     own === '' ? classes.join(' ') : `${classes.join(' ')} ${env.sheet.className(own)}`;
 
   const colCss = columns.map((column, index) => {
-    const base = columnStyle(env, column, `${pointer}/columns/${String(index)}`);
+    const base = styleDeclarations(env, column['style'], `${pointer}/columns/${String(index)}`);
     const align = alignCss(column['align']);
     return [base, align]
       .filter((part): part is string => part !== undefined && part !== '')
       .join(';');
   });
-  const cellClass = (hook: string, index: number): string =>
-    classAttr(env, hook, [colCss[index] ?? '']);
+  const lines = ruleLines(env, node['rules'], pointer);
+  const bodyCount = rows.length > 0 ? rows.length : typeof node['emptyText'] === 'string' ? 1 : 0;
+  const boundary = (key: 'header' | 'footer'): RuleKey =>
+    lines?.[key] === undefined ? 'rows' : key;
+  const afterHeader: RuleKey =
+    bodyCount > 0 ? boundary('header') : footer.length > 0 ? boundary('footer') : 'outer';
+  const afterBody: RuleKey = footer.length > 0 ? boundary('footer') : 'outer';
 
   let html = `<table class="${tableClass}"${id}><colgroup>`;
   columns.forEach((column) => {
@@ -137,15 +185,23 @@ export function renderTable(
       column['headerStyle'],
       `${pointer}/columns/${String(index)}/headerStyle`,
     );
-    html += `<th ${classAttr(env, 'ds-th', [colCss[index] ?? '', headerBase, own])} scope="col">${escapeHtml(textOf(column['header']))}</th>`;
+    const edges = ruleCss(
+      lines,
+      { top: true, bottom: afterHeader, first: index === 0, last: index === columnCount - 1 },
+      undefined,
+    );
+    html += `<th ${classAttr(env, 'ds-th', [...edges, colCss[index] ?? '', headerBase, own])} scope="col">${escapeHtml(textOf(column['header']))}</th>`;
   });
   html += '</tr></thead><tbody class="ds-body">';
   if (rows.length === 0 && typeof node['emptyText'] === 'string') {
-    html += `<tr><td class="ds-td ds-empty" colspan="${String(columnCount)}">${escapeHtml(node['emptyText'])}</td></tr>`;
+    const edges = ruleCss(lines, { bottom: afterBody, first: true, last: true }, undefined);
+    html += `<tr><td ${classAttr(env, 'ds-td ds-empty', edges)} colspan="${String(columnCount)}">${escapeHtml(node['emptyText'])}</td></tr>`;
   }
   rows.forEach((row, rowIndex) => {
     const at = `${pointer}/rows/${String(rowIndex)}`;
     const rowStyle = isRecord(row) ? styleDeclarations(env, row['style'], at) : '';
+    const rowRaw = isRecord(row) ? row['style'] : undefined;
+    const bottom: RuleKey = rowIndex < bodyCount - 1 ? 'rows' : afterBody;
     const cells = isRecord(row) ? listOf(row['cells']) : [];
     html += rowStyle === '' ? '<tr>' : `<tr ${classAttr(env, 'ds-tr', [rowStyle])}>`;
     let used = 0;
@@ -155,13 +211,25 @@ export function renderTable(
       const span = spanOf(record['span'], columnCount - used);
       const align = alignCss(record['align']) ?? '';
       const own = styleDeclarations(env, record['style'], `${at}/cells/${String(cellIndex)}`);
-      const attributes = classAttr(env, 'ds-td', [colCss[used] ?? '', align, own]);
+      const edges = ruleCss(
+        lines,
+        { bottom, first: used === 0, last: used + span >= columnCount },
+        rowRaw,
+      );
+      const attributes = classAttr(env, 'ds-td', [...edges, colCss[used] ?? '', align, own]);
       const inner = cellHtml(env, cell, `${at}/cells/${String(cellIndex)}`);
       const filled = inner === '' && record['span'] !== undefined ? '&nbsp;' : inner;
       html += `<td ${attributes}${span > 1 ? ` colspan="${String(span)}"` : ''}>${filled}</td>`;
       used += span;
     });
-    for (; used < columnCount; used += 1) html += `<td ${cellClass('ds-td', used)}></td>`;
+    for (; used < columnCount; used += 1) {
+      const edges = ruleCss(
+        lines,
+        { bottom, first: used === 0, last: used === columnCount - 1 },
+        rowRaw,
+      );
+      html += `<td ${classAttr(env, 'ds-td', [...edges, colCss[used] ?? ''])}></td>`;
+    }
     html += '</tr>';
   });
   html += '</tbody>';
@@ -170,6 +238,8 @@ export function renderTable(
     footer.forEach((row, rowIndex) => {
       const at = `${pointer}/footer/${String(rowIndex)}`;
       const rowStyle = isRecord(row) ? styleDeclarations(env, row['style'], at) : '';
+      const rowRaw = isRecord(row) ? row['style'] : undefined;
+      const bottom: RuleKey = rowIndex < footer.length - 1 ? 'rows' : 'outer';
       html += rowStyle === '' ? '<tr>' : `<tr ${classAttr(env, 'ds-tr', [rowStyle])}>`;
       let used = 0;
       const cells = isRecord(row) ? listOf(row['cells']) : [];
@@ -181,7 +251,12 @@ export function renderTable(
           colCss[used]?.split(';').find((part) => part.startsWith('text-align')) ??
           '';
         const own = styleDeclarations(env, cell['style'], `${at}/cells/${String(cellIndex)}`);
-        html += `<td ${classAttr(env, 'ds-td', [align, own])} colspan="${String(span)}">${cellHtml(env, cell, `${at}/cells/${String(cellIndex)}`)}</td>`;
+        const edges = ruleCss(
+          lines,
+          { bottom, first: used === 0, last: used + span >= columnCount, important: true },
+          rowRaw,
+        );
+        html += `<td ${classAttr(env, 'ds-td', [...edges, align, own])} colspan="${String(span)}">${cellHtml(env, cell, `${at}/cells/${String(cellIndex)}`)}</td>`;
         used += span;
       });
       html += '</tr>';

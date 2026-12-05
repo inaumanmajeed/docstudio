@@ -102,6 +102,12 @@
    "signatures": []
   },
   {
+   "name": "BorderSide",
+   "kind": "interface",
+   "declaration": "export interface BorderSide {\n  readonly width?: number;\n  readonly color?: Color;\n  readonly style?: BorderLine;\n}",
+   "signatures": []
+  },
+  {
    "name": "BreakSettings",
    "kind": "interface",
    "declaration": "export interface BreakSettings {\n  readonly before?: boolean;\n  readonly after?: boolean;\n  readonly inside?: 'auto' | 'avoid';\n}",
@@ -1905,13 +1911,19 @@
   {
    "name": "RdtTable",
    "kind": "interface",
-   "declaration": "export interface RdtTable extends RdtBase {\n  readonly kind: 'table';\n  readonly columns: readonly RdtColumn[];\n  readonly headerStyle?: ResolvedStyle;\n  readonly rows: readonly RdtTableRow[];\n  readonly footer: readonly RdtFooterRow[];\n  readonly repeatHeader: boolean;\n  readonly zebra: boolean;\n  readonly rowBreak: 'avoid' | 'auto';\n  readonly emptyText?: string;\n}",
+   "declaration": "export interface RdtTable extends RdtBase {\n  readonly kind: 'table';\n  readonly columns: readonly RdtColumn[];\n  readonly headerStyle?: ResolvedStyle;\n  readonly rows: readonly RdtTableRow[];\n  readonly footer: readonly RdtFooterRow[];\n  readonly repeatHeader: boolean;\n  readonly zebra: boolean;\n  readonly rowBreak: 'avoid' | 'auto';\n  readonly emptyText?: string;\n  readonly rules?: RdtTableRules;\n}",
    "signatures": []
   },
   {
    "name": "RdtTableRow",
    "kind": "interface",
    "declaration": "export interface RdtTableRow {\n  readonly cells: readonly RdtCell[];\n  readonly style?: ResolvedStyle;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtTableRules",
+   "kind": "interface",
+   "declaration": "export interface RdtTableRules {\n  readonly rows?: ResolvedBorderSide;\n  readonly columns?: ResolvedBorderSide;\n  readonly outer?: ResolvedBorderSide;\n  readonly header?: ResolvedBorderSide;\n  readonly footer?: ResolvedBorderSide;\n}",
    "signatures": []
   },
   {
@@ -2044,6 +2056,12 @@
    "name": "ResolvedBorder",
    "kind": "interface",
    "declaration": "export interface ResolvedBorder extends ResolvedBorderSide {\n  readonly radius?: number;\n  readonly top?: ResolvedBorderSide;\n  readonly end?: ResolvedBorderSide;\n  readonly bottom?: ResolvedBorderSide;\n  readonly start?: ResolvedBorderSide;\n}",
+   "signatures": []
+  },
+  {
+   "name": "ResolvedBorderSide",
+   "kind": "interface",
+   "declaration": "export interface ResolvedBorderSide {\n  readonly width?: number;\n  readonly color?: string;\n  readonly style?: 'solid' | 'dashed' | 'dotted' | 'none';\n}",
    "signatures": []
   },
   {
@@ -2386,7 +2404,13 @@
   {
    "name": "TableNode",
    "kind": "interface",
-   "declaration": "export interface TableNode extends NodeBase {\n  readonly type: 'table';\n  readonly source?: Expr;\n  readonly columns: readonly TableColumn[];\n  readonly headerStyle?: Style;\n  readonly rows?: readonly TableBodyRow[];\n  readonly footer?: readonly TableFooterRow[];\n  readonly repeatHeader?: boolean;\n  readonly zebra?: boolean;\n  readonly emptyState?: TableEmptyState;\n  readonly rowBreak?: 'avoid' | 'auto';\n}",
+   "declaration": "export interface TableNode extends NodeBase {\n  readonly type: 'table';\n  readonly source?: Expr;\n  readonly columns: readonly TableColumn[];\n  readonly headerStyle?: Style;\n  readonly rows?: readonly TableBodyRow[];\n  readonly footer?: readonly TableFooterRow[];\n  readonly repeatHeader?: boolean;\n  readonly zebra?: boolean;\n  readonly emptyState?: TableEmptyState;\n  readonly rowBreak?: 'avoid' | 'auto';\n  readonly rules?: TableRules;\n}",
+   "signatures": []
+  },
+  {
+   "name": "TableRules",
+   "kind": "interface",
+   "declaration": "export interface TableRules {\n  readonly rows?: BorderSide;\n  readonly columns?: BorderSide;\n  readonly outer?: BorderSide;\n  readonly header?: BorderSide;\n  readonly footer?: BorderSide;\n}",
    "signatures": []
   },
   {

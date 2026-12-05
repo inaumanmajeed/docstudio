@@ -28,6 +28,7 @@ export type {
   Alignment,
   BarcodeNode,
   Border,
+  BorderSide,
   BreakSettings,
   CallExpr,
   Color,
@@ -66,6 +67,7 @@ export type {
   TableFooterCell,
   TableFooterRow,
   TableNode,
+  TableRules,
   Template,
   TemplateConfig,
   TemplateNode,
@@ -113,6 +115,7 @@ export type {
   EffectivePage,
   NamedStyle,
   ResolvedBorder,
+  ResolvedBorderSide,
   ResolvedStyle,
   SpacingBox,
   TokenMap,
@@ -232,6 +235,7 @@ export type {
   RdtStack,
   RdtTable,
   RdtTableRow,
+  RdtTableRules,
   RdtText,
 } from './rdt/types.js';
 export { RDT_VERSION } from './rdt/types.js';
