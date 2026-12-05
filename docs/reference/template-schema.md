@@ -84,7 +84,7 @@ When `rules` is present, even as `{}`, the built-in lines of the table (the ligh
 
 Precedence, from lowest to highest: `rules`, a column `style`, a row `style`, a cell `style`. A `border` set by a column, row or cell replaces the rule on the edges it sets; a full `border` (width, color or style) replaces all four edges of that cell, a side such as `bottom` only that edge. A column or cell border is written after the rule, so it wins on its own edge. A row border replaces the rule on that row's edge instead of competing with it. Style locks do not apply to `rules`, which are template structure rather than a style layer.
 
-In the PDF the last footer row's closing line is drawn after the table's footer styling, so it is not removed by the footer's built-in bold and no-line style.
+The closing line under the last footer row is written with `!important`, because the built-in footer style removes the line under footer cells with a more specific selector. It is not written when the footer row or the footer cell sets its own border on that edge, so explicit styling is never overridden. A footer cell's own bottom border is itself removed by that built-in selector in every table, with or without `rules`; use `outer` or `footer` to draw the line under a footer.
 
 Schema 1.1.0 properties are accepted in templates that declare 1.0.0, because validation runs after the identity migration (ADR 0050).
 

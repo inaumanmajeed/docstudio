@@ -25,4 +25,4 @@ Documents that follow a printed form need a rule under a heading, a frame open o
 
 - The designer inspector still edits the four-sided border only. Sides are authored in the JSON tab and survive inspector edits. A dedicated control is deferred with the other designer work.
 - The RDT gains optional `top`, `end`, `bottom`, `start` inside a resolved border and `line` on a resolved divider. An RDT produced by an older compiler renders as before.
-- The designer entry grows by about 360 bytes gzip for the sides and divider and about 420 bytes more for table rules. The second part does not fit the 121,000 byte budget retained by ADR 0049; see the budget decision.
+- The designer entry grows by about 360 bytes gzip for the sides and divider and about 420 bytes more for table rules. The second part did not fit the 121,000 byte budget retained by ADR 0049 and is covered by ADR 0052.

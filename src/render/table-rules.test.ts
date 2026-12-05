@@ -267,3 +267,83 @@ describe('precedence of table rules and styles', () => {
     expect(sectionRows(renderTable(node).html, 'body')[0]?.[0]).toBe('border:0');
   });
 });
+
+describe('the footer closing line and explicit styling', () => {
+  const footerWith = (cells: unknown[], rowStyle?: unknown): Record<string, unknown> =>
+    table({
+      rules: RULES,
+      footer: [{ cells, ...(rowStyle === undefined ? {} : { style: rowStyle }) }],
+    });
+  const own = { border: { bottom: { width: 2, color: '#ff0000' } } };
+
+  it('adds the important closing line only where nothing else styles that edge', () => {
+    const [footer] = sectionRows(
+      renderTable(footerWith([cell('Total', { span: 2 }), cell('9')])).html,
+      'footer',
+    );
+    expect(footer?.every((css) => css.includes('!important'))).toBe(true);
+  });
+
+  it('does not override a footer cell that sets its own bottom border', () => {
+    const [footer] = sectionRows(
+      renderTable(footerWith([cell('Total', { span: 2, style: own }), cell('9')])).html,
+      'footer',
+    );
+    expect(footer?.[0]).not.toContain('!important');
+    expect(footer?.[0]).toContain('border-block-end:2mm solid #ff0000');
+    expect(footer?.[1]).toContain('!important');
+  });
+
+  it('does not override a footer cell with a full border', () => {
+    const [footer] = sectionRows(
+      renderTable(
+        footerWith([cell('Total', { span: 3, style: { border: { width: 1, color: '#ff0000' } } })]),
+      ).html,
+      'footer',
+    );
+    expect(footer?.[0]).not.toContain('!important');
+  });
+
+  it('does not override a footer row that sets its own bottom border', () => {
+    const [footer] = sectionRows(
+      renderTable(footerWith([cell('Total', { span: 3 })], own)).html,
+      'footer',
+    );
+    expect(footer?.[0]).not.toContain('!important');
+  });
+
+  it('keeps a right edge frame and the column lines on the footer', () => {
+    const [footer] = sectionRows(
+      renderTable(footerWith([cell('Total', { span: 2, style: own }), cell('9')])).html,
+      'footer',
+    );
+    expect(footer?.[0]).toContain(line('inline-end', C));
+    expect(footer?.[1]).toContain(line('inline-end', O));
+  });
+
+  it('leaves the table element and the rows above the footer free of important', () => {
+    const html = renderTable(footerWith([cell('Total', { span: 3 })])).html;
+    expect(
+      [...sectionRows(html, 'thead'), ...sectionRows(html, 'body')].flat().join(';'),
+    ).not.toContain('!important');
+    expect(html.match(/!important/g)).toHaveLength(1);
+  });
+});
+
+describe('an empty rules object', () => {
+  const emptyRuled = renderTable(table({ rules: {} })).html;
+
+  it('removes the built-in lines in the header, body and footer', () => {
+    for (const part of ['thead', 'body', 'footer'] as const) {
+      const rows = sectionRows(emptyRuled, part);
+      expect(rows.length).toBeGreaterThan(0);
+      expect(rows.flat().every((css) => css === 'border:0')).toBe(true);
+    }
+  });
+
+  it('differs from a table without rules, which keeps the built-in lines', () => {
+    const plain = renderTable(table()).html;
+    expect(sectionRows(plain, 'body').flat().join('')).not.toContain('border:0');
+    expect(emptyRuled).not.toBe(plain);
+  });
+});
