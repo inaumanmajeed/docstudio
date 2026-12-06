@@ -55,4 +55,6 @@ Per the approved task's own stop condition: the architecture here does not, on m
 2. **Proceed with task 1 from the investigation** (lazy loading or a registry for QR, barcode and table) now, since the targeted split alone was insufficient; that was explicitly out of scope for this task and would need its own approval.
 3. **Something else the owner decides**, including accepting the current state as a partial, still valuable improvement (it is a real, tested, correct simplification of where this logic lives) while deciding separately on the budget.
 
-Nothing further is implemented. The branch is not pushed.
+## Resolution
+
+The owner chose option 1 on 2026-12-06: ADR 0056 raises `renderEntry` to 44,800/16,700 bytes and `designerEntry` to 393,500/124,000 bytes, sized to the measured shortfall above plus a small margin, not a buffer for future capabilities. `pnpm run package:check` now passes 29 of 29 with headroom: `docstudio/render` 695 bytes minified and 168 gzip to spare; `docstudio/designer` 1,647 bytes minified and 721 gzip to spare. Lazy loading for QR, barcode and table (investigation task 1) and the icon registry review remain unstarted and unapproved. The branch is still not pushed.

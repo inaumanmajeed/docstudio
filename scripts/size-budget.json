@@ -4,12 +4,12 @@
     "maxGzipBytes": 40960
   },
   "renderEntry": {
-    "maxMinifiedBytes": 40960,
-    "maxGzipBytes": 16384
+    "maxMinifiedBytes": 44800,
+    "maxGzipBytes": 16700
   },
   "designerEntry": {
-    "maxMinifiedBytes": 389500,
-    "maxGzipBytes": 122700
+    "maxMinifiedBytes": 393500,
+    "maxGzipBytes": 124000
   },
   "pdfEntry": {
     "maxMinifiedBytes": 8192,
