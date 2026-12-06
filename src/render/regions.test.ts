@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { RdtNode } from '../core/index.js';
-import type { PageBox } from './page.js';
 import {
   allShowWinners,
-  furnitureSources,
-  marginsByKind,
-  marginsForKind,
+  fallbackMargins,
   needsRegionOverlay,
   oddEvenSelectors,
-  tooTallKinds,
 } from './regions.js';
 
 const textNode = (id: string): RdtNode => ({
@@ -17,8 +13,6 @@ const textNode = (id: string): RdtNode => ({
   style: {},
   runs: [{ text: id, bound: false }],
 });
-
-const BOX: PageBox = { width: 210, height: 297, margins: [10, 10, 10, 10], background: undefined };
 
 function rdt(overrides: Record<string, unknown> = {}): {
   readonly header?: { readonly height: number; readonly children: readonly RdtNode[] };
@@ -68,117 +62,6 @@ describe('needsRegionOverlay', () => {
   });
 });
 
-describe('marginsForKind (reservation)', () => {
-  it('reserves nothing with no header, footer or regions', () => {
-    const margins = marginsByKind(furnitureSources(rdt()), new Map());
-    expect(margins.first).toEqual({ top: 0, bottom: 0 });
-    expect(margins.odd).toEqual({ top: 0, bottom: 0 });
-    expect(margins.even).toEqual({ top: 0, bottom: 0 });
-  });
-  it('reserves the implicit header and footer height on every kind', () => {
-    const sources = furnitureSources(
-      rdt({ header: { height: 20, children: [] }, footer: { height: 15, children: [] } }),
-    );
-    const margins = marginsByKind(sources, new Map());
-    for (const kind of ['first', 'odd', 'even'] as const) {
-      expect(margins[kind]).toEqual({ top: 20, bottom: 15 });
-    }
-  });
-  it('first, odd and even differ when regions target specific kinds', () => {
-    const sources = furnitureSources(
-      rdt({
-        header: { height: 10, children: [] },
-        regions: [
-          { id: 'letterhead', slot: 'header', show: 'first', height: 40, gap: 0, children: [] },
-          { id: 'evenMark', slot: 'footer', show: 'even', height: 25, gap: 0, children: [] },
-        ],
-      }),
-    );
-    const margins = marginsByKind(sources, new Map());
-    expect(margins.first.top).toBe(40);
-    expect(margins.odd.top).toBe(10);
-    expect(margins.even.top).toBe(10);
-    expect(margins.first.bottom).toBe(0);
-    expect(margins.odd.bottom).toBe(0);
-    expect(margins.even.bottom).toBe(25);
-  });
-  it('a "last" or "notLast" region reserves its height on every kind', () => {
-    const sources = furnitureSources(
-      rdt({
-        regions: [
-          { id: 'closing', slot: 'footer', show: 'last', height: 30, gap: 0, children: [] },
-        ],
-      }),
-    );
-    const margins = marginsByKind(sources, new Map());
-    expect(margins.first.bottom).toBe(30);
-    expect(margins.odd.bottom).toBe(30);
-    expect(margins.even.bottom).toBe(30);
-  });
-  it('page 1 is also physically odd: a show "odd" region reserves on the first kind too', () => {
-    const sources = furnitureSources(
-      rdt({
-        regions: [{ id: 'o', slot: 'footer', show: 'odd', height: 12, gap: 0, children: [] }],
-      }),
-    );
-    const margins = marginsByKind(sources, new Map());
-    expect(margins.first.bottom).toBe(12);
-    expect(margins.odd.bottom).toBe(12);
-    expect(margins.even.bottom).toBe(0);
-  });
-  it('resolves "auto" heights from the measured map', () => {
-    const sources = furnitureSources(
-      rdt({
-        regions: [
-          { id: 'sub', slot: 'subheader', show: 'all', height: 'auto', gap: 2, children: [] },
-        ],
-      }),
-    );
-    const unmeasured = marginsForKind(sources, 'even', new Map());
-    expect(unmeasured.top).toBe(0);
-    const measured = marginsForKind(sources, 'even', new Map([['sub', 18]]));
-    expect(measured.top).toBe(20);
-  });
-  it('adds the gap only when the region is actually present', () => {
-    const sources = furnitureSources(rdt({ header: { height: 20, children: [] } }));
-    expect(marginsForKind(sources, 'even', new Map())).toEqual({ top: 20, bottom: 0 });
-    const withSubheader = furnitureSources(
-      rdt({
-        header: { height: 20, children: [] },
-        regions: [{ id: 's', slot: 'subheader', show: 'all', height: 8, gap: 3, children: [] }],
-      }),
-    );
-    expect(marginsForKind(withSubheader, 'even', new Map())).toEqual({ top: 31, bottom: 0 });
-  });
-  it('clamps a hostile out of range height and gap defensively', () => {
-    const sources = furnitureSources(
-      rdt({
-        regions: [{ id: 'h', slot: 'header', show: 'all', height: 99999, gap: -5, children: [] }],
-      }),
-    );
-    expect(marginsForKind(sources, 'even', new Map())).toEqual({ top: 500, bottom: 0 });
-  });
-});
-
-describe('tooTallKinds', () => {
-  it('is empty when the body keeps at least 20mm on every kind', () => {
-    const margins = {
-      first: { top: 10, bottom: 10 },
-      odd: { top: 10, bottom: 10 },
-      even: { top: 10, bottom: 10 },
-    };
-    expect(tooTallKinds(BOX, margins)).toEqual([]);
-  });
-  it('names exactly the kinds whose body falls below 20mm', () => {
-    const margins = {
-      first: { top: 280, bottom: 0 },
-      odd: { top: 10, bottom: 10 },
-      even: { top: 10, bottom: 10 },
-    };
-    expect(tooTallKinds(BOX, margins)).toEqual(['first']);
-  });
-});
-
 describe('oddEvenSelectors', () => {
   it('maps odd to :right and even to :left in a left to right document', () => {
     expect(oddEvenSelectors('ltr')).toEqual({ odd: ':right', even: ':left' });
@@ -220,5 +103,36 @@ describe('allShowWinners', () => {
       }),
     );
     expect(winners.header).toMatchObject({ id: 'win', height: 30, gap: 1 });
+  });
+  it('resolves an "all" show region with an "auto" height from the measured map', () => {
+    const template = rdt({
+      regions: [
+        { id: 'sub', slot: 'subheader', show: 'all', height: 'auto', gap: 0, children: [] },
+      ],
+    });
+    expect(allShowWinners(template).subheader).toMatchObject({ height: 0 });
+    expect(allShowWinners(template, new Map([['sub', 18]])).subheader).toMatchObject({
+      height: 18,
+    });
+  });
+});
+
+describe('fallbackMargins', () => {
+  it('reserves nothing when nothing won a slot', () => {
+    expect(fallbackMargins(allShowWinners(rdt()))).toEqual({ top: 0, bottom: 0 });
+  });
+  it('sums header and subheader for the top, footer alone for the bottom', () => {
+    const winners = allShowWinners(
+      rdt({
+        header: { height: 20, children: [] },
+        footer: { height: 15, children: [] },
+        regions: [{ id: 's', slot: 'subheader', show: 'all', height: 8, gap: 3, children: [] }],
+      }),
+    );
+    expect(fallbackMargins(winners)).toEqual({ top: 20 + 8 + 3, bottom: 15 });
+  });
+  it('adds no gap when the region that would carry it is absent', () => {
+    const winners = allShowWinners(rdt({ header: { height: 20, children: [] } }));
+    expect(fallbackMargins(winners)).toEqual({ top: 20, bottom: 0 });
   });
 });

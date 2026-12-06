@@ -182,6 +182,12 @@
       "LOCK_PATTERN": {
         "purpose": "The regular expression that lock patterns must match."
       },
+      "marginsByKind": {
+        "purpose": "Computes the header, subheader and footer reservation in millimetres for the first, odd and even page kinds of a resolved document."
+      },
+      "marginsForKind": {
+        "purpose": "Computes the header, subheader and footer reservation in millimetres for one page kind of a resolved document."
+      },
       "matchesRegionShow": {
         "purpose": "Tests whether a page rule (all, first, notFirst, last, notLast, odd, even) matches a physical page number and page count."
       },
@@ -204,6 +210,9 @@
       },
       "normalizeSpacing": {
         "purpose": "Converts a spacing value (one number or four) into top, right, bottom and left values."
+      },
+      "PAGE_KINDS": {
+        "purpose": "The three page kinds a reserved space or an overlaid region can vary by: first, odd and even."
       },
       "parseComponentRef": {
         "purpose": "Parses a component reference of the form name@major.minor.patch."
@@ -264,6 +273,9 @@
       },
       "TEMPLATE_SCHEMA_VERSION": {
         "purpose": "The current template schema version, 1.1.0."
+      },
+      "tooTallKinds": {
+        "purpose": "Names which page kinds (first, odd, even) would leave less than 20mm of body once their reserved regions are subtracted."
       },
       "unescapePointerSegment": {
         "purpose": "Reverses escapePointerSegment."

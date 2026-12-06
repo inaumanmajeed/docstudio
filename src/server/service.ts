@@ -1,4 +1,10 @@
-import { createDiagnostic, type Diagnostic, type DiagnosticCode } from '../core/index.js';
+import {
+  createDiagnostic,
+  isRdt,
+  marginsByKind,
+  type Diagnostic,
+  type DiagnosticCode,
+} from '../core/index.js';
 import { validatePdfRequest } from '../pdf/index.js';
 import { render, type AssetResolver } from '../render/index.js';
 import { prepareAssets } from './assets.js';
@@ -123,12 +129,14 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
       network,
       limits.maxRemoteImageBytes,
     );
+    const regionMargins = isRdt(rdt) ? marginsByKind(rdt, new Map()) : undefined;
     const rendered = render(rdt, {
       target: 'pdf',
       ...(jobOptions.title === undefined ? {} : { title: jobOptions.title }),
       ...(jobOptions.lang === undefined ? {} : { lang: jobOptions.lang }),
       ...(assets === undefined ? {} : { assets }),
       ...(options.fonts === undefined ? {} : { fonts: options.fonts }),
+      ...(regionMargins === undefined ? {} : { regionMargins }),
     });
     if (rendered.pdf === undefined || rendered.diagnostics.some((d) => d.severity === 'error')) {
       return { ok: false, status: 400, diagnostics: rendered.diagnostics };

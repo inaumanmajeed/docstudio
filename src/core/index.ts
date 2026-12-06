@@ -257,5 +257,18 @@ export { listBindingPaths, resolveSchemaPath } from './schema-assist/paths.js';
 export type { CheckBindingsOptions } from './schema-assist/bindings.js';
 export { checkBindings } from './schema-assist/bindings.js';
 export { isRdt } from './rdt/guard.js';
-export type { ResolvedPageRegions, ResolvedSlotRegion } from './rdt/regions.js';
-export { matchesRegionShow, resolveRegionsForPage } from './rdt/regions.js';
+export type {
+  KindMargins,
+  MinimalPage,
+  PageKind,
+  ResolvedPageRegions,
+  ResolvedSlotRegion,
+} from './rdt/regions.js';
+export {
+  marginsByKind,
+  marginsForKind,
+  matchesRegionShow,
+  PAGE_KINDS,
+  resolveRegionsForPage,
+  tooTallKinds,
+} from './rdt/regions.js';

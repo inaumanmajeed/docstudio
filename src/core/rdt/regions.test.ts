@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { matchesRegionShow, resolveRegionsForPage } from './regions.js';
+import {
+  marginsByKind,
+  marginsForKind,
+  matchesRegionShow,
+  resolveRegionsForPage,
+  tooTallKinds,
+} from './regions.js';
 import type { Rdt, RdtNode, RdtPageRegion } from './types.js';
 
 const textNode = (id: string): RdtNode => ({
@@ -142,5 +148,102 @@ describe('resolveRegionsForPage', () => {
     const resolved = resolveRegionsForPage(tree, 1, 1);
     expect(resolved.header).toMatchObject({ height: 'auto', gap: 3 });
     expect(resolved.header?.children).toHaveLength(1);
+  });
+});
+
+describe('marginsForKind and marginsByKind (reservation)', () => {
+  it('reserves nothing with no header, footer or regions', () => {
+    const margins = marginsByKind(rdt(), new Map());
+    expect(margins.first).toEqual({ top: 0, bottom: 0 });
+    expect(margins.odd).toEqual({ top: 0, bottom: 0 });
+    expect(margins.even).toEqual({ top: 0, bottom: 0 });
+  });
+  it('reserves the implicit header and footer height on every kind', () => {
+    const tree = rdt({
+      header: { height: 20, children: [] },
+      footer: { height: 15, children: [] },
+    });
+    const margins = marginsByKind(tree, new Map());
+    for (const kind of ['first', 'odd', 'even'] as const) {
+      expect(margins[kind]).toEqual({ top: 20, bottom: 15 });
+    }
+  });
+  it('first, odd and even differ when regions target specific kinds', () => {
+    const tree = rdt({
+      header: { height: 10, children: [] },
+      regions: [
+        region({ id: 'letterhead', slot: 'header', show: 'first', height: 40 }),
+        region({ id: 'evenMark', slot: 'footer', show: 'even', height: 25 }),
+      ],
+    });
+    const margins = marginsByKind(tree, new Map());
+    expect(margins.first.top).toBe(40);
+    expect(margins.odd.top).toBe(10);
+    expect(margins.even.top).toBe(10);
+    expect(margins.first.bottom).toBe(0);
+    expect(margins.odd.bottom).toBe(0);
+    expect(margins.even.bottom).toBe(25);
+  });
+  it('a "last" or "notLast" region reserves its height on every kind', () => {
+    const tree = rdt({
+      regions: [region({ id: 'closing', slot: 'footer', show: 'last', height: 30 })],
+    });
+    const margins = marginsByKind(tree, new Map());
+    expect(margins.first.bottom).toBe(30);
+    expect(margins.odd.bottom).toBe(30);
+    expect(margins.even.bottom).toBe(30);
+  });
+  it('page 1 is also physically odd: a show "odd" region reserves on the first kind too', () => {
+    const tree = rdt({
+      regions: [region({ id: 'o', slot: 'footer', show: 'odd', height: 12 })],
+    });
+    const margins = marginsByKind(tree, new Map());
+    expect(margins.first.bottom).toBe(12);
+    expect(margins.odd.bottom).toBe(12);
+    expect(margins.even.bottom).toBe(0);
+  });
+  it('resolves "auto" heights from the measured map', () => {
+    const tree = rdt({
+      regions: [region({ id: 'sub', slot: 'subheader', show: 'all', height: 'auto', gap: 2 })],
+    });
+    const unmeasured = marginsForKind(tree, 'even', new Map());
+    expect(unmeasured.top).toBe(0);
+    const measured = marginsForKind(tree, 'even', new Map([['sub', 18]]));
+    expect(measured.top).toBe(20);
+  });
+  it('adds the gap only when the region is actually present', () => {
+    const tree = rdt({ header: { height: 20, children: [] } });
+    expect(marginsForKind(tree, 'even', new Map())).toEqual({ top: 20, bottom: 0 });
+    const withSubheader = rdt({
+      header: { height: 20, children: [] },
+      regions: [region({ id: 's', slot: 'subheader', show: 'all', height: 8, gap: 3 })],
+    });
+    expect(marginsForKind(withSubheader, 'even', new Map())).toEqual({ top: 31, bottom: 0 });
+  });
+  it('clamps a hostile out of range height and gap defensively', () => {
+    const tree = rdt({
+      regions: [region({ id: 'h', slot: 'header', show: 'all', height: 99999, gap: -5 })],
+    });
+    expect(marginsForKind(tree, 'even', new Map())).toEqual({ top: 500, bottom: 0 });
+  });
+});
+
+describe('tooTallKinds', () => {
+  const page = { height: 297, margins: [10, 10, 10, 10] as const };
+  it('is empty when the body keeps at least 20mm on every kind', () => {
+    const margins = {
+      first: { top: 10, bottom: 10 },
+      odd: { top: 10, bottom: 10 },
+      even: { top: 10, bottom: 10 },
+    };
+    expect(tooTallKinds(page, margins)).toEqual([]);
+  });
+  it('names exactly the kinds whose body falls below 20mm', () => {
+    const margins = {
+      first: { top: 280, bottom: 0 },
+      odd: { top: 10, bottom: 10 },
+      even: { top: 10, bottom: 10 },
+    };
+    expect(tooTallKinds(page, margins)).toEqual(['first']);
   });
 });

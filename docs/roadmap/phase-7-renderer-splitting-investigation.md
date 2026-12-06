@@ -1,16 +1,16 @@
 # Phase 7 investigation: renderer splitting and entry point architecture
 
-Status: investigation only, as directed by the owner on 2026-12-06. Nothing in this document is implemented. The page regions render slice stays on the local branch, committed but not pushed, pending this review.
+Status: the targeted split recommended below (section "Recommendation") was implemented on 2026-12-06 exactly as approved: core gained the pure reservation arithmetic, render and the server pipeline were updated, all tests pass. The measured result did not match this document's before/after estimate (section 5): actual savings were about 500 bytes per entry, not the 1,900-plus projected, so `docstudio/render` and `docstudio/designer` remain over budget. See `docs/roadmap/phase-7-renderer-splitting-outcome.md` for the exact measurement and why the estimate was wrong. Nothing further (renderer splitting, another budget change) is implemented pending owner direction.
 
 ## Why this investigation
 
 Two consecutive phase 7 capabilities landed over their designer bundle estimate:
 
-| Capability | Estimated (design doc) | Actual designer delta |
-| ----------- | ----------------------- | ---------------------- |
-| Table rules (ADR 0052) | not separately estimated | 1,118 minified, 418 gzip |
-| Page regions, schema and compile slice (ADR 0055) | 500 to 700 minified | 1,018 minified, 312 gzip |
-| Page regions, render slice (this one) | 600 to 900 minified | 5,373 minified, 1,670 gzip |
+| Capability                                        | Estimated (design doc)   | Actual designer delta      |
+| ------------------------------------------------- | ------------------------ | -------------------------- |
+| Table rules (ADR 0052)                            | not separately estimated | 1,118 minified, 418 gzip   |
+| Page regions, schema and compile slice (ADR 0055) | 500 to 700 minified      | 1,018 minified, 312 gzip   |
+| Page regions, render slice (this one)             | 600 to 900 minified      | 5,373 minified, 1,670 gzip |
 
 The render slice is the trigger: it is 6 times its own estimate and pushed both `docstudio/render` (over by 3,644 minified, 288 gzip) and `docstudio/designer` (over by 2,862 minified, 696 gzip, against the budget ADR 0055 had just raised) past budget. This document finds out why, with exact numbers, before any further code is written or any budget is raised again.
 
@@ -29,7 +29,7 @@ docstudio/pdf          core
 docstudio/server       core, render (full), pdf, Playwright (optional peer, dynamic import)
 ```
 
-Every entry that touches rendering gets the *entire* `render` module, because nothing inside it is conditionally loaded:
+Every entry that touches rendering gets the _entire_ `render` module, because nothing inside it is conditionally loaded:
 
 - `src/render/nodes.ts` statically imports `renderTable` from `table.ts`, `encodeQr`/`qrSvg` from `qr.ts`, and `barcodeBars`/`barcodeSvg` from `barcode.ts` at the top of the file, then calls them directly from a `switch` on node kind. There is no registry indirection on the rendering side (unlike `core/registry`, which the schema/validation side already has for component types). A document that never uses a QR code still pays for `qr.ts`.
 - `src/render/index.ts` exports `render` as a single function from one file tree; there is no sub-entry (`docstudio/render/table`, etc.) to import a subset.
@@ -39,12 +39,12 @@ Every entry that touches rendering gets the *entire* `render` module, because no
 
 Current measured cost of the three optional node renderers, present in every entry above:
 
-| File | Minified bytes | Share of `docstudio/render` |
-| ---- | ---------------: | -----------------------------: |
-| `qr.js` | 6,981 | 15.8% |
-| `table.js` | 4,366 | 9.9% |
-| `barcode.js` | 3,797 | 8.6% |
-| **Combined** | **15,144** | **34.3%** |
+| File         | Minified bytes | Share of `docstudio/render` |
+| ------------ | -------------: | --------------------------: |
+| `qr.js`      |          6,981 |                       15.8% |
+| `table.js`   |          4,366 |                        9.9% |
+| `barcode.js` |          3,797 |                        8.6% |
+| **Combined** |     **15,144** |                   **34.3%** |
 
 This is a pre-existing cost, not caused by this slice (`table.js` grew by 21 bytes this slice; `qr.js` and `barcode.js` did not change at all). It answers investigation task 1 on its own: a third of the render entry is code most documents never execute.
 
@@ -54,14 +54,14 @@ File level delta, `ff9db0d` to the current working tree, for the two over-budget
 
 **`docstudio/render`: 39,273 to 44,604 (+5,331)**
 
-| File | Before | After | Delta |
-| ---- | ------: | -----: | -----: |
-| `render/render.js` | 3,699 | 6,031 | +2,332 |
-| `render/regions.js` (new) | 0 | 2,000 | +2,000 |
-| `core/rdt/regions.js` | 0 | 548 | +548 |
-| `render/page.js` | 1,960 | 2,264 | +304 |
-| `render/nodes.js` | 4,522 | 4,629 | +107 |
-| everything else (6 files) | | | +40 |
+| File                      | Before | After |  Delta |
+| ------------------------- | -----: | ----: | -----: |
+| `render/render.js`        |  3,699 | 6,031 | +2,332 |
+| `render/regions.js` (new) |      0 | 2,000 | +2,000 |
+| `core/rdt/regions.js`     |      0 |   548 |   +548 |
+| `render/page.js`          |  1,960 | 2,264 |   +304 |
+| `render/nodes.js`         |  4,522 | 4,629 |   +107 |
+| everything else (6 files) |        |       |    +40 |
 
 **`docstudio/designer`: 386,989 to 392,362 (+5,373)**, same four files (render.js +2,386, regions.js +2,000, core/rdt/regions.js +548, page.js +314, nodes.js +109), plus noise under 40 bytes from designer's own files shifting slightly.
 
@@ -74,11 +74,13 @@ This directly answers investigation task 1 versus task 2: lazy-loading QR, barco
 Looking at what each piece of the four files actually does:
 
 **Must stay in render (needs HTML escaping, DOM-free node rendering, or runs for every pdf render regardless of regions):**
-- `allShowWinners` (`regions.ts`): picks which `show: "all"` region wins per slot when no overlay is needed. This is what documents with *zero or only `all`* `page.regions` use, which is the common case and must keep producing byte-identical output (confirmed by `tests/html-stability.test.ts`, unaffected by this slice).
+
+- `allShowWinners` (`regions.ts`): picks which `show: "all"` region wins per slot when no overlay is needed. This is what documents with _zero or only `all`_ `page.regions` use, which is the common case and must keep producing byte-identical output (confirmed by `tests/html-stability.test.ts`, unaffected by this slice).
 - `resolveRegionsForPage` usage in the screen and print targets: these targets never go through the server, so their region resolution must be computed in the browser-safe render path. This is the 548 bytes of `core/rdt/regions.js` plus a small slice of `render.js` and is not movable.
 - The per-region "turn `RdtNode[]` into escaped HTML" step, wherever it happens, because only `render` is allowed to translate nodes to HTML (security rule: escape everywhere, never duplicate the escaping pipeline in a second module).
 
 **Does not need to be in render (pure arithmetic over `Rdt` plus numbers, no HTML, no escaping):**
+
 - `couldApply`, `reservationForSlot`, `marginsForKind`, `marginsByKind`, `tooTallKinds` (`regions.ts`): decide, for the first/odd/even page kinds, how many millimetres to reserve. These never touch a node or produce a string; they are `Rdt` and numbers in, numbers out. This is roughly 1,900 of `regions.ts`'s 2,000 bytes.
 - `pageRulesByKind` (`page.ts`, the +304 delta): formats those numbers into an `@page` CSS string. Also pure string formatting, no node rendering.
 - The overlay branch's orchestration in `render.ts` (deciding `needsRegionOverlay`, building the `furniture` array, emitting `REGION_TOO_TALL`, assembling the final `PdfLayout`): glue code around the above, not itself HTML generation.
@@ -127,21 +129,21 @@ This means renderer splitting is real, implementable without breaking the sync c
 
 "Before" is the current, over-budget state. "After" estimates move the ~1,900 bytes of pure reservation math plus the ~304 bytes of CSS formatting from `render`/`designer` into `core` (consumed only by `server`), leaving `render`/`designer` with only the parts that must stay (screen/print resolution, `allShowWinners`, the per-region HTML fragment renderer). The per-region fragment renderer's exact cost cannot be known without writing it; the estimate below treats it as "whatever is left of the current render.js/regions.js delta after removing the arithmetic," which is a measured subtraction, not a guess at new code.
 
-| Entry | Budget | Current (over) | After moving reservation math + CSS formatting to core/server |
-| ----- | ------: | ---------------: | ---------------------------------------------------------------: |
-| `docstudio/render` minified | 40,960 | 44,604 | approximately 42,100 to 42,700 (within budget, 2,300 to 2,900 headroom) |
-| `docstudio/render` gzip | 16,384 | 16,672 | approximately 16,000 to 16,150 (within budget) |
-| `docstudio/designer` minified | 389,500 (ADR 0055) | 392,362 | approximately 389,800 to 390,400 (still slightly over or right at budget) |
-| `docstudio/designer` gzip | 122,700 (ADR 0055) | 123,396 | approximately 122,750 to 122,900 (still slightly over or right at budget) |
-| `docstudio/core` minified | 122,880 | 113,479 | approximately 115,400 (headroom drops from 9,443 to about 7,500) |
-| `docstudio/server` | no budget (Node only, never bundled to a browser) | 179,161 | grows by whatever moves in; irrelevant to any budget |
+| Entry                         |                                            Budget | Current (over) |             After moving reservation math + CSS formatting to core/server |
+| ----------------------------- | ------------------------------------------------: | -------------: | ------------------------------------------------------------------------: |
+| `docstudio/render` minified   |                                            40,960 |         44,604 |   approximately 42,100 to 42,700 (within budget, 2,300 to 2,900 headroom) |
+| `docstudio/render` gzip       |                                            16,384 |         16,672 |                            approximately 16,000 to 16,150 (within budget) |
+| `docstudio/designer` minified |                                389,500 (ADR 0055) |        392,362 | approximately 389,800 to 390,400 (still slightly over or right at budget) |
+| `docstudio/designer` gzip     |                                122,700 (ADR 0055) |        123,396 | approximately 122,750 to 122,900 (still slightly over or right at budget) |
+| `docstudio/core` minified     |                                           122,880 |        113,479 |          approximately 115,400 (headroom drops from 9,443 to about 7,500) |
+| `docstudio/server`            | no budget (Node only, never bundled to a browser) |        179,161 |                      grows by whatever moves in; irrelevant to any budget |
 
 Reading this plainly: moving the arithmetic recovers the `render` entry's own budget with real headroom to spare, but the `designer` entry, which already absorbed ADR 0055's raise, may still need either a small further increase or the renderer splitting work in section 4's second half to fully clear. This is the honest number, not a rounded-up optimistic one; it is why this document recommends measuring the actual split before deciding whether a further, much smaller designer budget change is still needed.
 
 ## 6. Migration complexity
 
 1. Move `couldApply`, `reservationForSlot`, `marginsForKind`, `marginsByKind`, `tooTallKinds` from `src/render/regions.ts` to `src/core/rdt/regions.ts` (which already holds `resolveRegionsForPage`/`matchesRegionShow`). Pure function move, same signatures, update call sites. Low risk: these are the 19 unit tests already written in `src/render/regions.test.ts`; they move with the code and keep passing unchanged (the tests call the functions, not anything render-specific).
-2. Add `regionMargins` to `RenderOptions` (approach 4a). `render()`'s overlay branch uses the supplied margins instead of computing them; if absent, it falls back to treating every kind as needing zero extra reservation beyond declared, numeric, `show: "all"` content (so a direct `render()` call without going through `server` still produces *something* safe, just without the full multi-kind optimization, consistent with the project rule that core functions are total and never throw).
+2. Add `regionMargins` to `RenderOptions` (approach 4a). `render()`'s overlay branch uses the supplied margins instead of computing them; if absent, it falls back to treating every kind as needing zero extra reservation beyond declared, numeric, `show: "all"` content (so a direct `render()` call without going through `server` still produces _something_ safe, just without the full multi-kind optimization, consistent with the project rule that core functions are total and never throw).
 3. `server`'s PDF pipeline (`src/server/service.ts`, `src/server/regions.ts`) gains the steps the design doc's "PDF overlay path" already specified: measure auto heights, compute `marginsByKind` (now from `core`), call `render()` again with `regionMargins` and `measuredRegionHeights` filled in, then do the existing render-furniture-and-merge dance (ADR 0054, not yet built). This is new work regardless of this investigation; the only change from the original plan is that the reservation call now goes into `core` instead of being inline in `render`.
 4. Re-run `tests/html-stability.test.ts` and the full `src/render/page-regions.test.ts`/`src/render/regions.test.ts` suites after the move; both are already written and are the regression guard for this refactor.
 
@@ -168,14 +170,14 @@ No runtime performance change for the common case (Case A, `show: "all"` only): 
 
 ## 10. Comparison of approaches
 
-| | A. Lazy-load qr/barcode/table | B. Move furniture math to core/server | C. Split render into base + feature entries | D. Combination |
-| - | - | - | - | - |
-| Fixes the current overage | No (0 of 5,184 attributable bytes) | Yes (recovers ~1,900 to 2,200 of 5,331/5,373) | Partially, and only for a new, currently nonexistent narrow consumer | Yes |
-| New public API surface | Registry concept (new) | One new optional `RenderOptions` field (additive) | New sub-entries, new build/export wiring | Sum of whichever parts are taken |
-| Breaks `render()` sync contract | No, if done via registry not `import()` | No | No | No |
-| Helps `designer`/`server` bundles today | No (both need every renderer) | Yes, directly | No (both still import the full base + every feature entry) | Yes, from B |
-| Implementation risk | Medium (touches the hot node-dispatch path for every render) | Low (pure function relocation, existing tests move with it) | Medium to high (new build/export surface, new consumer contract) | Medium, scoped by which parts are done now vs. later |
-| Recommended timing | Later, with a real narrow consumer or the icon registry as the forcing case | Now, as the direct fix | Later, revisit alongside A when there is a concrete case | B now; A and C deferred |
+|                                         | A. Lazy-load qr/barcode/table                                               | B. Move furniture math to core/server                       | C. Split render into base + feature entries                          | D. Combination                                       |
+| --------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------- | ---------------------------------------------------- |
+| Fixes the current overage               | No (0 of 5,184 attributable bytes)                                          | Yes (recovers ~1,900 to 2,200 of 5,331/5,373)               | Partially, and only for a new, currently nonexistent narrow consumer | Yes                                                  |
+| New public API surface                  | Registry concept (new)                                                      | One new optional `RenderOptions` field (additive)           | New sub-entries, new build/export wiring                             | Sum of whichever parts are taken                     |
+| Breaks `render()` sync contract         | No, if done via registry not `import()`                                     | No                                                          | No                                                                   | No                                                   |
+| Helps `designer`/`server` bundles today | No (both need every renderer)                                               | Yes, directly                                               | No (both still import the full base + every feature entry)           | Yes, from B                                          |
+| Implementation risk                     | Medium (touches the hot node-dispatch path for every render)                | Low (pure function relocation, existing tests move with it) | Medium to high (new build/export surface, new consumer contract)     | Medium, scoped by which parts are done now vs. later |
+| Recommended timing                      | Later, with a real narrow consumer or the icon registry as the forcing case | Now, as the direct fix                                      | Later, revisit alongside A when there is a concrete case             | B now; A and C deferred                              |
 
 ## Recommendation
 

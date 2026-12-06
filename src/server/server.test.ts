@@ -1,5 +1,7 @@
 import { request } from 'node:http';
 import { describe, expect, it } from 'vitest';
+import { isRdt, marginsByKind } from '../core/index.js';
+import { render } from '../render/index.js';
 import { isPrivateAddress } from './addresses.js';
 import { collectImageSources, prepareAssets } from './assets.js';
 import { FAKE_PDF, FakeBrowser, type FakeBrowserOptions } from './fake-browser.fixture.js';
@@ -481,6 +483,50 @@ function call(
     req.end(options.body);
   });
 }
+
+describe('page region layout handoff', () => {
+  const regionDoc = rdt([text], {
+    header: { height: 10, children: [text] },
+    regions: [
+      { id: 'letterhead', slot: 'header', show: 'first', height: 50, gap: 0, children: [text] },
+    ],
+  });
+
+  it('matches what core.marginsByKind computes for this document', () => {
+    if (!isRdt(regionDoc)) throw new Error('fixture is not a valid resolved document tree');
+    const margins = marginsByKind(regionDoc, new Map());
+    expect(margins).toEqual({
+      first: { top: 50, bottom: 0 },
+      odd: { top: 10, bottom: 0 },
+      even: { top: 10, bottom: 0 },
+    });
+  });
+
+  it('passes the server computed, kind specific margins into the rendered html', async () => {
+    const { service, browsers } = fixture();
+    const result = await service.render({ rdt: regionDoc });
+    expect(result.ok).toBe(true);
+    const html = browsers[0]?.lastHtml ?? '';
+    expect(html).toContain('@page{size:210mm 297mm;margin:25mm 15mm 15mm 15mm}');
+    expect(html).toContain('@page :first{margin-top:65mm;margin-bottom:15mm}');
+    expect(html).toContain('@page :right{margin-top:25mm;margin-bottom:15mm}');
+  });
+
+  it('without server computed margins, falls back to the "all" show winner for every kind', () => {
+    const direct = render(regionDoc, { target: 'pdf' });
+    expect(direct.pdf?.furniture).toBeDefined();
+    expect(direct.html).toContain('@page{size:210mm 297mm;margin:25mm 15mm 15mm 15mm}');
+    expect(direct.html).toContain('@page :first{margin-top:25mm;margin-bottom:15mm}');
+    expect(direct.html).toContain('@page :right{margin-top:25mm;margin-bottom:15mm}');
+  });
+
+  it('leaves a document without page regions on the unaffected, template based path', async () => {
+    const { service, browsers } = fixture();
+    const result = await service.render({ rdt: rdt([text]) });
+    expect(result.ok).toBe(true);
+    expect(browsers[0]?.lastPdfOptions?.headerTemplate).toBe('<span></span>');
+  });
+});
 
 describe('http handler', () => {
   async function withServer<T>(

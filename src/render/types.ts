@@ -1,4 +1,4 @@
-import type { Diagnostic } from '../core/index.js';
+import type { Diagnostic, KindMargins, PageKind } from '../core/index.js';
 import type { AssetResolver } from './assets.js';
 import type { FontRegistry } from './fonts.js';
 
@@ -18,6 +18,7 @@ export interface RenderOptions {
   readonly fonts?: FontRegistry;
   readonly previewPage?: PreviewPage;
   readonly measuredRegionHeights?: ReadonlyMap<string, number>;
+  readonly regionMargins?: Readonly<Record<PageKind, KindMargins>>;
 }
 
 export interface PdfFurnitureRegion {

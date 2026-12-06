@@ -4,7 +4,9 @@ import {
   DEFAULT_LIMITS,
   isRdt,
   resolveRegionsForPage,
+  tooTallKinds,
   type Diagnostic,
+  type KindMargins,
 } from '../core/index.js';
 import { DEFAULT_MAX_IMAGE_BYTES } from './assets.js';
 import { BASE_CSS } from './base-css.js';
@@ -27,12 +29,10 @@ import {
 } from './page.js';
 import {
   allShowWinners,
+  fallbackMargins,
   furnitureSources,
-  marginsByKind,
-  marginsForKind,
   needsRegionOverlay,
   oddEvenSelectors,
-  tooTallKinds,
 } from './regions.js';
 import { createStyleSheet, type StyleSheet } from './stylesheet.js';
 import type { PdfFurnitureRegion, PdfLayout, RenderOptions, RenderResult } from './types.js';
@@ -210,7 +210,9 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
   if (needsRegionOverlay(rdt)) {
     const sources = furnitureSources(rdt);
     const measured = options.measuredRegionHeights ?? new Map<string, number>();
-    const margins = marginsByKind(sources, measured);
+    const fallback = fallbackMargins(allShowWinners(rdt, measured));
+    const margins: Readonly<Record<'first' | 'odd' | 'even', KindMargins>> =
+      options.regionMargins ?? { first: fallback, odd: fallback, even: fallback };
     for (const kind of tooTallKinds(box, margins)) {
       collector.add(
         createDiagnostic(
@@ -276,9 +278,8 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
     };
   }
 
-  const winners = allShowWinners(rdt);
-  const noMeasurement = new Map<string, number>();
-  const kindMargins = marginsForKind(furnitureSources(rdt), 'even', noMeasurement);
+  const winners = allShowWinners(rdt, options.measuredRegionHeights);
+  const kindMargins = fallbackMargins(winners);
   const headerEnv = makeEnv('header', [], createStyleSheet('ds-h'));
   const subheaderEnv = makeEnv('subheader', [], headerEnv.sheet);
   const footerEnv = makeEnv('footer', [], createStyleSheet('ds-f'));

@@ -1392,6 +1392,12 @@
    "signatures": []
   },
   {
+   "name": "KindMargins",
+   "kind": "interface",
+   "declaration": "export interface KindMargins {\n  readonly top: number;\n  readonly bottom: number;\n}",
+   "signatures": []
+  },
+  {
    "name": "LIMIT_CEILINGS",
    "kind": "const",
    "declaration": "const LIMIT_CEILINGS: Limits",
@@ -1461,6 +1467,57 @@
    "kind": "interface",
    "declaration": "export interface LockSet {\n  readonly patterns: readonly string[];\n  isLocked(path: readonly string[]): boolean;\n}",
    "signatures": []
+  },
+  {
+   "name": "marginsByKind",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "marginsByKind(rdt: Rdt, measured: ReadonlyMap<string, number>): Readonly<Record<PageKind, KindMargins>>",
+     "parameters": [
+      {
+       "name": "rdt",
+       "type": "Rdt",
+       "optional": false
+      },
+      {
+       "name": "measured",
+       "type": "ReadonlyMap<string, number>",
+       "optional": false
+      }
+     ],
+     "returns": "Readonly<Record<PageKind, KindMargins>>"
+    }
+   ]
+  },
+  {
+   "name": "marginsForKind",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "marginsForKind(rdt: Rdt, kind: PageKind, measured: ReadonlyMap<string, number>): KindMargins",
+     "parameters": [
+      {
+       "name": "rdt",
+       "type": "Rdt",
+       "optional": false
+      },
+      {
+       "name": "kind",
+       "type": "PageKind",
+       "optional": false
+      },
+      {
+       "name": "measured",
+       "type": "ReadonlyMap<string, number>",
+       "optional": false
+      }
+     ],
+     "returns": "KindMargins"
+    }
+   ]
   },
   {
    "name": "matchesRegionShow",
@@ -1584,6 +1641,12 @@
    "signatures": []
   },
   {
+   "name": "MinimalPage",
+   "kind": "interface",
+   "declaration": "export interface MinimalPage {\n  readonly height: number;\n  readonly margins: SpacingBox;\n}",
+   "signatures": []
+  },
+  {
    "name": "MissingPolicy",
    "kind": "type",
    "declaration": "export type MissingPolicy = 'blank' | 'placeholder' | 'warn' | 'error';",
@@ -1656,6 +1719,12 @@
    ]
   },
   {
+   "name": "PAGE_KINDS",
+   "kind": "const",
+   "declaration": "const PAGE_KINDS: readonly PageKind[]",
+   "signatures": []
+  },
+  {
    "name": "PageConditionalRegion",
    "kind": "interface",
    "declaration": "export interface PageConditionalRegion {\n  readonly id: string;\n  readonly slot: RegionSlot;\n  readonly show?: RegionShow;\n  readonly height: number | 'auto';\n  readonly gap?: number;\n  readonly children: readonly TemplateNode[];\n}",
@@ -1677,6 +1746,12 @@
    "name": "PageFurniture",
    "kind": "interface",
    "declaration": "export interface PageFurniture {\n  readonly header?: PageRegion;\n  readonly footer?: PageRegion;\n  readonly regions?: readonly PageConditionalRegion[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "PageKind",
+   "kind": "type",
+   "declaration": "export type PageKind = 'first' | 'odd' | 'even';",
    "signatures": []
   },
   {
@@ -2566,6 +2641,29 @@
    "signatures": []
   },
   {
+   "name": "tooTallKinds",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "tooTallKinds(page: MinimalPage, margins: Readonly<Record<PageKind, KindMargins>>): readonly PageKind[]",
+     "parameters": [
+      {
+       "name": "page",
+       "type": "MinimalPage",
+       "optional": false
+      },
+      {
+       "name": "margins",
+       "type": "Readonly<Record<PageKind, KindMargins>>",
+       "optional": false
+      }
+     ],
+     "returns": "readonly PageKind[]"
+    }
+   ]
+  },
+  {
    "name": "TraceEntry",
    "kind": "interface",
    "declaration": "export interface TraceEntry {\n  readonly pointer: string;\n  readonly label: string;\n  readonly kind: 'literal' | 'path' | 'call';\n  readonly valueType: ValueType;\n  readonly state: BindingState;\n  readonly usedFallback: boolean;\n  readonly outcome: BindingOutcome;\n  readonly preview: string;\n}",
@@ -3130,7 +3228,7 @@
   {
    "name": "RenderOptions",
    "kind": "interface",
-   "declaration": "export interface RenderOptions {\n  readonly target: RenderTarget;\n  readonly title?: string;\n  readonly lang?: string;\n  readonly assets?: AssetResolver;\n  readonly maxImageBytes?: number;\n  readonly fonts?: FontRegistry;\n  readonly previewPage?: PreviewPage;\n  readonly measuredRegionHeights?: ReadonlyMap<string, number>;\n}",
+   "declaration": "export interface RenderOptions {\n  readonly target: RenderTarget;\n  readonly title?: string;\n  readonly lang?: string;\n  readonly assets?: AssetResolver;\n  readonly maxImageBytes?: number;\n  readonly fonts?: FontRegistry;\n  readonly previewPage?: PreviewPage;\n  readonly measuredRegionHeights?: ReadonlyMap<string, number>;\n  readonly regionMargins?: Readonly<Record<PageKind, KindMargins>>;\n}",
    "signatures": []
   },
   {
