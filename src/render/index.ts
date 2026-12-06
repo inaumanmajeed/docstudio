@@ -8,7 +8,14 @@ export type { StyleCss } from './style-css.js';
 export { createStyleSheet } from './stylesheet.js';
 export type { StyleSheet } from './stylesheet.js';
 export { render } from './render.js';
-export type { RenderOptions, RenderResult, RenderTarget } from './types.js';
+export type {
+  PdfFurnitureLayout,
+  PdfFurnitureRegion,
+  PreviewPage,
+  RenderOptions,
+  RenderResult,
+  RenderTarget,
+} from './types.js';
 export { encodeQr, qrSvg, QR_MAX_BYTES } from './qr.js';
 export type { QrLevel, QrOptions, QrSymbol } from './qr.js';
 export { barcodeBars, barcodeSvg } from './barcode.js';

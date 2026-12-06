@@ -4,6 +4,11 @@ import type { FontRegistry } from './fonts.js';
 
 export type RenderTarget = 'screen' | 'print' | 'pdf';
 
+export interface PreviewPage {
+  readonly number: number;
+  readonly total: number;
+}
+
 export interface RenderOptions {
   readonly target: RenderTarget;
   readonly title?: string;
@@ -11,6 +16,22 @@ export interface RenderOptions {
   readonly assets?: AssetResolver;
   readonly maxImageBytes?: number;
   readonly fonts?: FontRegistry;
+  readonly previewPage?: PreviewPage;
+  readonly measuredRegionHeights?: ReadonlyMap<string, number>;
+}
+
+export interface PdfFurnitureRegion {
+  readonly id: string | undefined;
+  readonly slot: 'header' | 'subheader' | 'footer';
+  readonly show: string;
+  readonly height: number | 'auto';
+  readonly gap: number;
+  readonly html: string;
+}
+
+export interface PdfFurnitureLayout {
+  readonly regions: readonly PdfFurnitureRegion[];
+  readonly autoRegionIds: readonly string[];
 }
 
 export interface PdfLayout {
@@ -27,6 +48,7 @@ export interface PdfLayout {
   readonly headerHeight: number | undefined;
   readonly footerHeight: number | undefined;
   readonly fonts: readonly string[];
+  readonly furniture: PdfFurnitureLayout | undefined;
 }
 
 export interface RenderResult {

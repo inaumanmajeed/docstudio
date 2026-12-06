@@ -13,7 +13,8 @@ export interface Env {
   readonly assets: AssetResolver | undefined;
   readonly maxImageBytes: number;
   readonly maxNodes: number;
-  readonly region: 'header' | 'footer' | undefined;
+  readonly region: 'header' | 'subheader' | 'footer' | undefined;
+  readonly overlay: boolean;
   readonly families: Set<string>;
   readonly pageNumbers: string[];
   nodes: number;

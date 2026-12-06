@@ -3,6 +3,7 @@ import {
   createDiagnostic,
   DEFAULT_LIMITS,
   isRdt,
+  resolveRegionsForPage,
   type Diagnostic,
 } from '../core/index.js';
 import { DEFAULT_MAX_IMAGE_BYTES } from './assets.js';
@@ -19,12 +20,22 @@ import {
   marginBoxes,
   pageBoxOf,
   pageRule,
+  pageRulesByKind,
   printColorCss,
   screenCss,
   type PageBox,
 } from './page.js';
+import {
+  allShowWinners,
+  furnitureSources,
+  marginsByKind,
+  marginsForKind,
+  needsRegionOverlay,
+  oddEvenSelectors,
+  tooTallKinds,
+} from './regions.js';
 import { createStyleSheet, type StyleSheet } from './stylesheet.js';
-import type { PdfLayout, RenderOptions, RenderResult } from './types.js';
+import type { PdfFurnitureRegion, PdfLayout, RenderOptions, RenderResult } from './types.js';
 
 const LANG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8}){0,8}$/;
 
@@ -36,20 +47,6 @@ function documentOf(
   body: string,
 ): string {
   return `<!doctype html><html lang="${escapeHtml(lang)}" dir="${direction}"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title><style>${css}</style></head><body>${body}</body></html>`;
-}
-
-interface Region {
-  readonly height: number;
-  readonly children: readonly unknown[];
-}
-
-function regionOf(value: unknown): Region | undefined {
-  if (!isRecord(value)) return undefined;
-  const height =
-    typeof value['height'] === 'number' && Number.isFinite(value['height'])
-      ? Math.min(Math.max(value['height'], 0), 500)
-      : 0;
-  return { height, children: listOf(value['children']) };
 }
 
 export function render(rdt: unknown, options: RenderOptions): RenderResult {
@@ -73,9 +70,10 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
   const page = isRecord(rdt.page) ? rdt.page : {};
   const box = pageBoxOf(page);
   const makeEnv = (
-    region: 'header' | 'footer' | undefined,
+    region: 'header' | 'subheader' | 'footer' | undefined,
     pageNumbers: string[],
     sheet: StyleSheet = createStyleSheet(),
+    overlay = false,
   ): Env => ({
     sheet,
     collector,
@@ -84,6 +82,7 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
     maxImageBytes: options.maxImageBytes ?? DEFAULT_MAX_IMAGE_BYTES,
     maxNodes: DEFAULT_LIMITS.maxJsonNodes,
     region,
+    overlay,
     families: new Set<string>(),
     pageNumbers,
     nodes: 0,
@@ -99,32 +98,45 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
 
   const bodyEnv = makeEnv(undefined, []);
   const content = renderChildren(bodyEnv, listOf(rdt.body), '/body');
-  const header = regionOf(rdt.header);
-  const footer = regionOf(rdt.footer);
   const direction = rdt.page.direction === 'rtl' ? 'rtl' : 'ltr';
   const wanted = options.lang ?? rdt.page.locale;
   const lang = LANG.test(wanted) ? wanted : 'en';
   const title = options.title ?? '';
 
   if (target === 'screen') {
+    const preview = options.previewPage ?? { number: 1, total: 1 };
+    const resolved = resolveRegionsForPage(rdt, preview.number, preview.total);
     const headerEnv = makeEnv('header', [], bodyEnv.sheet);
+    const subheaderEnv = makeEnv('subheader', [], bodyEnv.sheet);
     const footerEnv = makeEnv('footer', [], bodyEnv.sheet);
+    const gapCss = (gap: number): string =>
+      gap > 0
+        ? ` ${bodyEnv.sheet.className(`margin-top:${length(gap, 'mm', 0, 1000) ?? '0mm'}`)}`
+        : '';
     const headerHtml =
-      header === undefined
+      resolved.header === undefined
         ? ''
-        : `<header class="ds-header">${renderChildren(headerEnv, header.children, '/header/children')}</header>`;
+        : `<header class="ds-header">${renderChildren(headerEnv, resolved.header.children, '/page/header/children')}</header>`;
+    const subheaderHtml =
+      resolved.subheader === undefined
+        ? ''
+        : `<div class="ds-subheader${gapCss(resolved.subheader.gap)}">${renderChildren(subheaderEnv, resolved.subheader.children, '/page/regions')}</div>`;
     const footerHtml =
-      footer === undefined
+      resolved.footer === undefined
         ? ''
-        : `<footer class="ds-footer-region">${renderChildren(footerEnv, footer.children, '/footer/children')}</footer>`;
-    const css = renderCss([bodyEnv, headerEnv, footerEnv], options, BASE_CSS + screenCss(box));
+        : `<footer class="ds-footer-region">${renderChildren(footerEnv, resolved.footer.children, '/page/footer/children')}</footer>`;
+    const css = renderCss(
+      [bodyEnv, headerEnv, subheaderEnv, footerEnv],
+      options,
+      BASE_CSS + screenCss(box),
+    );
     return {
       html: documentOf(
         lang,
         direction,
         title,
         css,
-        `<div class="ds-sheet">${headerHtml}<main class="ds-content">${content}</main>${footerHtml}</div>`,
+        `<div class="ds-sheet">${headerHtml}${subheaderHtml}<main class="ds-content">${content}</main>${footerHtml}</div>`,
       ),
       diagnostics: collector.list(),
       pdf: undefined,
@@ -132,29 +144,62 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
   }
 
   if (target === 'print') {
+    const winners = allShowWinners(rdt);
     const headerEnv = makeEnv('header', [], bodyEnv.sheet);
+    const subheaderEnv = makeEnv('subheader', [], bodyEnv.sheet);
     const footerEnv = makeEnv('footer', [], bodyEnv.sheet);
     const headerHtml =
-      header === undefined
+      winners.header === undefined
         ? undefined
-        : renderChildren(headerEnv, header.children, '/header/children');
+        : renderChildren(headerEnv, winners.header.children, '/page/header/children');
+    const subheaderHtml =
+      winners.subheader === undefined
+        ? undefined
+        : renderChildren(subheaderEnv, winners.subheader.children, '/page/regions');
     const footerHtml =
-      footer === undefined
+      winners.footer === undefined
         ? undefined
-        : renderChildren(footerEnv, footer.children, '/footer/children');
+        : renderChildren(footerEnv, winners.footer.children, '/page/footer/children');
+    const topHtml =
+      headerHtml === undefined && subheaderHtml === undefined
+        ? undefined
+        : (headerHtml ?? '') + (subheaderHtml ?? '');
+    let inFlowHtml = '';
+    (rdt.regions ?? []).forEach((entry, index) => {
+      if (entry.show === 'all') return;
+      const pointer = `/page/regions/${String(index)}/show`;
+      if (entry.show !== 'first') {
+        collector.add(
+          createDiagnostic(
+            'PAGE_RULE_UNSUPPORTED',
+            'warning',
+            `the "${entry.show}" page rule has no equivalent in browser print output and was not rendered`,
+            pointer,
+          ),
+        );
+        return;
+      }
+      const regionEnv = makeEnv(entry.slot, [], bodyEnv.sheet);
+      inFlowHtml += renderChildren(
+        regionEnv,
+        entry.children,
+        `/page/regions/${String(index)}/children`,
+      );
+    });
     const boxes = marginBoxes(headerEnv.pageNumbers[0], footerEnv.pageNumbers[0]);
     const css = renderCss(
-      [bodyEnv, headerEnv, footerEnv],
+      [bodyEnv, headerEnv, subheaderEnv, footerEnv],
       options,
       BASE_CSS +
         pageRule(box, 0, 0, boxes) +
         printColorCss(box) +
-        (headerHtml !== undefined || footerHtml !== undefined ? FRAME_CSS : ''),
+        (topHtml !== undefined || footerHtml !== undefined ? FRAME_CSS : ''),
     );
+    const bodyWithRegions = inFlowHtml + content;
     const framed =
-      headerHtml === undefined && footerHtml === undefined
-        ? content
-        : `<table class="ds-frame">${headerHtml === undefined ? '' : `<thead><tr><td>${headerHtml}</td></tr></thead>`}<tbody><tr><td>${content}</td></tr></tbody>${footerHtml === undefined ? '' : `<tfoot><tr><td>${footerHtml}</td></tr></tfoot>`}</table>`;
+      topHtml === undefined && footerHtml === undefined
+        ? bodyWithRegions
+        : `<table class="ds-frame">${topHtml === undefined ? '' : `<thead><tr><td>${topHtml}</td></tr></thead>`}<tbody><tr><td>${bodyWithRegions}</td></tr></tbody>${footerHtml === undefined ? '' : `<tfoot><tr><td>${footerHtml}</td></tr></tfoot>`}</table>`;
     return {
       html: documentOf(lang, direction, title, css, framed),
       diagnostics: collector.list(),
@@ -162,21 +207,113 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
     };
   }
 
+  if (needsRegionOverlay(rdt)) {
+    const sources = furnitureSources(rdt);
+    const measured = options.measuredRegionHeights ?? new Map<string, number>();
+    const margins = marginsByKind(sources, measured);
+    for (const kind of tooTallKinds(box, margins)) {
+      collector.add(
+        createDiagnostic(
+          'REGION_TOO_TALL',
+          'error',
+          `the header, subheader and footer regions reserved for the ${kind} page leave less than 20mm of page body`,
+          '/page/regions',
+        ),
+      );
+    }
+    const selectors = oddEvenSelectors(direction);
+    const regionFamilies = new Set<string>();
+    const furnitureRegions: PdfFurnitureRegion[] = sources.map((source, index) => {
+      const regionEnv = makeEnv(source.slot, [], createStyleSheet(`ds-r${String(index)}`), true);
+      const pointer =
+        source.id === undefined
+          ? `/page/${source.slot}/children`
+          : `/page/regions/${String(index)}/children`;
+      const html = renderChildren(regionEnv, source.children, pointer);
+      for (const family of regionEnv.families) regionFamilies.add(family);
+      const fonts = fontFaceCss(options.fonts, regionEnv.families);
+      const wrapped = `<style>${TEMPLATE_BASE_CSS}${regionEnv.sheet.css()}${fonts}</style><div class="ds-tpl" dir="${direction}">${html}</div>`;
+      return {
+        id: source.id,
+        slot: source.slot,
+        show: source.show,
+        height: source.height,
+        gap: source.gap,
+        html: wrapped,
+      };
+    });
+    const autoRegionIds = sources.flatMap((source) =>
+      source.height === 'auto' && source.id !== undefined ? [source.id] : [],
+    );
+    const css = renderCss(
+      [bodyEnv],
+      options,
+      BASE_CSS +
+        pageRulesByKind(box, margins.even, margins.first, margins.odd, selectors.odd) +
+        printColorCss(box),
+      regionFamilies,
+    );
+    const layout: PdfLayout = {
+      width: box.width,
+      height: box.height,
+      margins: {
+        top: box.margins[0] + margins.even.top,
+        right: box.margins[1],
+        bottom: box.margins[2] + margins.even.bottom,
+        left: box.margins[3],
+      },
+      headerTemplate: undefined,
+      footerTemplate: undefined,
+      headerHeight: undefined,
+      footerHeight: undefined,
+      fonts: [...new Set<string>([...bodyEnv.families, ...regionFamilies])].sort(),
+      furniture: { regions: furnitureRegions, autoRegionIds },
+    };
+    return {
+      html: documentOf(lang, direction, title, css, content),
+      diagnostics: collector.list(),
+      pdf: layout,
+    };
+  }
+
+  const winners = allShowWinners(rdt);
+  const noMeasurement = new Map<string, number>();
+  const kindMargins = marginsForKind(furnitureSources(rdt), 'even', noMeasurement);
   const headerEnv = makeEnv('header', [], createStyleSheet('ds-h'));
+  const subheaderEnv = makeEnv('subheader', [], headerEnv.sheet);
   const footerEnv = makeEnv('footer', [], createStyleSheet('ds-f'));
   const headerHtml =
-    header === undefined
+    winners.header === undefined
       ? undefined
-      : renderChildren(headerEnv, header.children, '/header/children');
+      : renderChildren(headerEnv, winners.header.children, '/page/header/children');
+  const subheaderHtml =
+    winners.subheader === undefined
+      ? undefined
+      : renderChildren(subheaderEnv, winners.subheader.children, '/page/regions');
   const footerHtml =
-    footer === undefined
+    winners.footer === undefined
       ? undefined
-      : renderChildren(footerEnv, footer.children, '/footer/children');
+      : renderChildren(footerEnv, winners.footer.children, '/page/footer/children');
+  const headerToSubheaderGap =
+    headerHtml !== undefined && subheaderHtml !== undefined ? (winners.header?.gap ?? 0) : 0;
+  const topHtml =
+    headerHtml === undefined && subheaderHtml === undefined
+      ? undefined
+      : (headerHtml ?? '') +
+        (subheaderHtml === undefined
+          ? ''
+          : `<div class="${bodyEnv.sheet.className(`margin-top:${length(headerToSubheaderGap, 'mm', 0, 1000) ?? '0mm'}`)}">${subheaderHtml}</div>`);
   const reservedTop =
-    header === undefined ? 0 : header.height + Math.max(0, TEMPLATE_INSET_MM - box.margins[0]);
+    topHtml === undefined ? 0 : kindMargins.top + Math.max(0, TEMPLATE_INSET_MM - box.margins[0]);
   const reservedBottom =
-    footer === undefined ? 0 : footer.height + Math.max(0, TEMPLATE_INSET_MM - box.margins[2]);
-  const templateFamilies = new Set<string>([...headerEnv.families, ...footerEnv.families]);
+    footerHtml === undefined
+      ? 0
+      : kindMargins.bottom + Math.max(0, TEMPLATE_INSET_MM - box.margins[2]);
+  const templateFamilies = new Set<string>([
+    ...headerEnv.families,
+    ...subheaderEnv.families,
+    ...footerEnv.families,
+  ]);
   const preloadSpans = preloadFaces(options.fonts, templateFamilies).map(
     (face) =>
       `<span class="${bodyEnv.sheet.className(`font-family:"${face.family}";font-weight:${String(face.weight)};font-style:${face.style}`)}">${escapeText(face.sample)}</span>`,
@@ -217,11 +354,12 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
       bottom: box.margins[2] + reservedBottom,
       left: box.margins[3],
     },
-    headerTemplate: template(headerEnv, headerHtml, 'top'),
+    headerTemplate: template(headerEnv, topHtml, 'top'),
     footerTemplate: template(footerEnv, footerHtml, 'bottom'),
-    headerHeight: header?.height,
-    footerHeight: footer?.height,
+    headerHeight: topHtml === undefined ? undefined : kindMargins.top,
+    footerHeight: footerHtml === undefined ? undefined : kindMargins.bottom,
     fonts: [...new Set<string>([...bodyEnv.families, ...templateFamilies])].sort(),
+    furniture: undefined,
   };
   const result: RenderResult = {
     html: documentOf(lang, direction, title, css, `${preload}${content}`),

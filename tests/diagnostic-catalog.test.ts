@@ -346,6 +346,50 @@ const SCENARIOS: Record<
     return result.ok ? result.diagnostics : [];
   },
   INVALID_RDT: () => render({}, { target: 'screen' }).diagnostics,
+  PAGE_RULE_UNSUPPORTED: () => {
+    const result = compile({
+      template: template([], {
+        page: {
+          regions: [
+            {
+              id: 'r1',
+              slot: 'footer',
+              show: 'odd',
+              height: 10,
+              gap: 0,
+              children: [text('r1t', 'x')],
+            },
+          ],
+        },
+      }),
+      data: {},
+    });
+    if (result.tree === undefined) throw new Error('compile failed');
+    return [...render(result.tree, { target: 'print' }).diagnostics];
+  },
+  REGION_TOO_TALL: () => {
+    const result = compile({
+      template: template([], {
+        page: {
+          header: { height: 150, children: [text('h', 'x')] },
+          footer: { height: 150, children: [text('f', 'x')] },
+          regions: [
+            {
+              id: 'r1',
+              slot: 'header',
+              show: 'first',
+              height: 10,
+              gap: 0,
+              children: [text('r1t', 'x')],
+            },
+          ],
+        },
+      }),
+      data: {},
+    });
+    if (result.tree === undefined) throw new Error('compile failed');
+    return [...render(result.tree, { target: 'pdf' }).diagnostics];
+  },
   UNKNOWN_BINDING: () =>
     checkBindings(typed(template([text('a', path('nme'))])), inferDataSchema({ name: 'x' })),
   BINDING_TYPE: () =>

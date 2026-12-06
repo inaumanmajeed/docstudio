@@ -101,6 +101,9 @@ export function renderNode(
       return renderShape(env, input, css, id);
     case 'pageNumber': {
       const format = textOf(input['format']) === '' ? '{n}' : textOf(input['format']);
+      if (env.region !== undefined && env.target === 'pdf' && env.overlay) {
+        return `<div ${classAttr(env, 'ds-pagenumber', css)}${id}>${escapeText(format)}</div>`;
+      }
       if (env.region !== undefined && env.target === 'pdf') {
         const html = format
           .split(/(\{n\}|\{total\})/)

@@ -38,6 +38,20 @@ export function pageRule(
   return `@page{size:${mm(box.width)} ${mm(box.height)};margin:${mm(top + reservedTop)} ${mm(right)} ${mm(bottom + reservedBottom)} ${mm(left)}${boxes}}`;
 }
 
+export function pageRulesByKind(
+  box: PageBox,
+  evenMargins: { readonly top: number; readonly bottom: number },
+  firstMargins: { readonly top: number; readonly bottom: number },
+  oddMargins: { readonly top: number; readonly bottom: number },
+  oddSelector: ':right' | ':left',
+): string {
+  const [top, right, bottom, left] = box.margins;
+  const base = `@page{size:${mm(box.width)} ${mm(box.height)};margin:${mm(top + evenMargins.top)} ${mm(right)} ${mm(bottom + evenMargins.bottom)} ${mm(left)}}`;
+  const first = `@page :first{margin-top:${mm(top + firstMargins.top)};margin-bottom:${mm(bottom + firstMargins.bottom)}}`;
+  const odd = `@page ${oddSelector}{margin-top:${mm(top + oddMargins.top)};margin-bottom:${mm(bottom + oddMargins.bottom)}}`;
+  return base + first + odd;
+}
+
 export function screenCss(box: PageBox): string {
   const [top, right, bottom, left] = box.margins;
   const background = box.background ?? '#ffffff';

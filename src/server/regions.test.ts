@@ -14,6 +14,7 @@ function layout(overrides: Partial<PdfLayout> = {}): PdfLayout {
     headerHeight: 12,
     footerHeight: 8,
     fonts: [],
+    furniture: undefined,
     ...overrides,
   };
 }
