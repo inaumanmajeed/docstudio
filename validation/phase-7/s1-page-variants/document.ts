@@ -62,6 +62,15 @@ export function footerTemplate(label: string): string {
   return `<style>${FONTS}</style><div style="font-family:'DS Sans',sans-serif;font-size:8pt;width:100%;text-align:center">${label} Page <span class="pageNumber"></span> of <span class="totalPages"></span></div>`;
 }
 
+const PIXEL_PNG =
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+
+export function linkedOutlineDocument(lines: number): string {
+  const before = bodyLines(Math.floor(lines / 2));
+  const after = bodyLines(Math.ceil(lines / 2));
+  return `<!doctype html><html><head><meta charset="utf-8"><title>DocStudio survival check</title><meta name="author" content="DocStudio"><style>${BASE}</style><style>@page{size:A4;margin:25mm 15mm}</style></head><body>${PRELOAD}<h1 id="top">Section one</h1><p><a href="#section-two">Jump to section two</a></p><p><a href="https://example.com/docstudio">External reference</a></p><p><img src="data:image/png;base64,${PIXEL_PNG}" width="40" height="40" alt="mark"></p>${before}<h1 id="section-two">Section two</h1>${after}</body></html>`;
+}
+
 export interface FurnitureRules {
   readonly pageCount: number;
   readonly runningFrom: number;

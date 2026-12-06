@@ -310,9 +310,23 @@ export interface PageRegion {
   readonly children: readonly TemplateNode[];
 }
 
+export type RegionSlot = 'header' | 'subheader' | 'footer';
+
+export type RegionShow = 'all' | 'first' | 'notFirst' | 'last' | 'notLast' | 'odd' | 'even';
+
+export interface PageConditionalRegion {
+  readonly id: string;
+  readonly slot: RegionSlot;
+  readonly show?: RegionShow;
+  readonly height: number | 'auto';
+  readonly gap?: number;
+  readonly children: readonly TemplateNode[];
+}
+
 export interface PageFurniture {
   readonly header?: PageRegion;
   readonly footer?: PageRegion;
+  readonly regions?: readonly PageConditionalRegion[];
 }
 
 export interface Template {

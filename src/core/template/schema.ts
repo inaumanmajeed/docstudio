@@ -393,6 +393,19 @@ const DEFINITIONS: Record<string, JsonObject> = {
     'height',
     'children',
   ]),
+  pageRegion: closed(
+    {
+      id: string({ pattern: IDENTIFIER }),
+      slot: choice('header', 'subheader', 'footer'),
+      show: choice('all', 'first', 'notFirst', 'last', 'notLast', 'odd', 'even'),
+      height: {
+        anyOf: [number({ exclusiveMinimum: 0, maximum: 1000 }), { const: 'auto' }],
+      },
+      gap: number({ minimum: 0, maximum: 1000 }),
+      children: children(),
+    },
+    ['id', 'slot', 'height', 'children'],
+  ),
 };
 
 export const PAGE_CONFIG_SCHEMA: JsonObject = closed({
@@ -458,7 +471,11 @@ export const TEMPLATE_SCHEMA: JsonObject = {
       ]),
       { maxItems: 256 },
     ),
-    page: closed({ header: ref('region'), footer: ref('region') }),
+    page: closed({
+      header: ref('region'),
+      footer: ref('region'),
+      regions: arrayOf(ref('pageRegion'), { maxItems: 16 }),
+    }),
     body: arrayOf(ref('node'), { maxItems: 10000 }),
   },
   additionalProperties: false,

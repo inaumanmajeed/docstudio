@@ -1,6 +1,13 @@
 import type { Browser } from 'playwright';
 import { PDFDocument, PDFName } from '@cantoo/pdf-lib';
-import { fontReport, loadPdf, pageItems, pageText, rasterize } from '../../lib/pdf-inspect.js';
+import {
+  fontReport,
+  loadPdf,
+  pageItems,
+  pageSizePt,
+  pageText,
+  rasterize,
+} from '../../lib/pdf-inspect.js';
 import { renderPdf, type PdfOptions } from '../../lib/pdf.js';
 import { finish, newResult, record, saveArtifact, type GateResult } from '../../lib/result.js';
 import {
@@ -13,6 +20,7 @@ import {
   footerTemplate,
   furnitureDocument,
   headerTemplate,
+  linkedOutlineDocument,
   marginBoxDocument,
   plainBodyDocument,
 } from './document.js';
@@ -220,6 +228,90 @@ async function taggedSurvival(browser: Browser): Promise<Record<string, boolean>
   };
 }
 
+async function furnitureSurvival(
+  browser: Browser,
+): Promise<Record<string, boolean | number | string>> {
+  const html = linkedOutlineDocument(LINES);
+  const { pdf: sourceBytes } = await renderPdf(browser, html, {
+    ...CSS_OPTIONS,
+    tagged: true,
+    outline: true,
+  });
+  saveArtifact(GATE, 'links-outline-source.pdf', sourceBytes);
+  const sourceLoaded = await loadPdf(sourceBytes);
+  const sourceOutline = await sourceLoaded.doc.getOutline();
+  const sourceLinksByPage: number[] = [];
+  for (let p = 1; p <= sourceLoaded.pageCount; p += 1) {
+    const page = await sourceLoaded.doc.getPage(p);
+    const annotations = await page.getAnnotations();
+    sourceLinksByPage.push(
+      annotations.filter((a: { subtype?: string }) => a.subtype === 'Link').length,
+    );
+  }
+
+  const bodyDoc = await PDFDocument.load(sourceBytes);
+  const count = bodyDoc.getPageCount();
+  const furniture = await renderPdf(
+    browser,
+    furnitureDocument({ pageCount: count, runningFrom: 1 }),
+    CSS_OPTIONS,
+  );
+  const furnitureDoc = await PDFDocument.load(furniture.pdf);
+  const embedded = await bodyDoc.embedPdf(furnitureDoc, furnitureDoc.getPageIndices());
+  bodyDoc.getPages().forEach((page, index) => {
+    const layer = embedded[index];
+    if (layer !== undefined) page.drawPage(layer);
+  });
+  const mergedBytes = Buffer.from(await bodyDoc.save());
+  saveArtifact(GATE, 'links-outline-merged.pdf', mergedBytes);
+
+  const mergedLoaded = await loadPdf(mergedBytes);
+  const mergedOutline = await mergedLoaded.doc.getOutline();
+  const mergedLinksByPage: number[] = [];
+  for (let p = 1; p <= mergedLoaded.pageCount; p += 1) {
+    const page = await mergedLoaded.doc.getPage(p);
+    const annotations = await page.getAnnotations();
+    mergedLinksByPage.push(
+      annotations.filter((a: { subtype?: string }) => a.subtype === 'Link').length,
+    );
+  }
+
+  const countImages = (bytes: Buffer): number =>
+    [...bytes.toString('latin1').matchAll(/\/Subtype\s*\/Image/g)].length;
+  const sourceImages = countImages(sourceBytes);
+  const mergedImages = countImages(mergedBytes);
+
+  const sourceSize = await pageSizePt(sourceLoaded, 1);
+  const mergedSize = await pageSizePt(mergedLoaded, 1);
+  const dimensionsSurvive = sourceSize[0] === mergedSize[0] && sourceSize[1] === mergedSize[1];
+
+  const sourceTitle = bodyDoc.getTitle();
+  const mergedTitle = (await PDFDocument.load(mergedBytes)).getTitle();
+
+  return {
+    sourceOutlineEntries: sourceOutline.length,
+    sourceLinkAnnotations: sourceLinksByPage.reduce((a, b) => a + b, 0),
+    mergedOutlineEntries: mergedOutline.length,
+    mergedLinkAnnotations: mergedLinksByPage.reduce((a, b) => a + b, 0),
+    outlineSurvives: sourceOutline.length > 0 && sourceOutline.length === mergedOutline.length,
+    linksSurvive:
+      sourceLinksByPage.reduce((a, b) => a + b, 0) > 0 &&
+      sourceLinksByPage.every((v, i) => v === mergedLinksByPage[i]),
+    sourceImages,
+    mergedImages,
+    imagesSurvive: sourceImages > 0 && sourceImages === mergedImages,
+    sourceWidthPt: sourceSize[0],
+    sourceHeightPt: sourceSize[1],
+    mergedWidthPt: mergedSize[0],
+    mergedHeightPt: mergedSize[1],
+    dimensionsSurvive,
+    sourceTitle: sourceTitle ?? '',
+    mergedTitle: mergedTitle ?? '',
+    titleSurvives:
+      sourceTitle !== undefined && sourceTitle.length > 0 && sourceTitle === mergedTitle,
+  };
+}
+
 export async function runS1(browser: Browser): Promise<GateResult> {
   const result = newResult(GATE);
   result.metrics['chromium'] = browser.version();
@@ -238,6 +330,13 @@ export async function runS1(browser: Browser): Promise<GateResult> {
   reports.push(stamped.report);
   const tagged = await taggedSurvival(browser);
   for (const [k, v] of Object.entries(tagged)) result.metrics[`tagged.${k}`] = v;
+  const survival = await furnitureSurvival(browser);
+  for (const [k, v] of Object.entries(survival)) result.metrics[`survival.${k}`] = v;
+  record(result, 'C-overlay: document outline survives', survival['outlineSurvives'] === true);
+  record(result, 'C-overlay: link annotations survive', survival['linksSurvive'] === true);
+  record(result, 'C-overlay: embedded images survive', survival['imagesSurvive'] === true);
+  record(result, 'C-overlay: page dimensions survive', survival['dimensionsSurvive'] === true);
+  record(result, 'C-overlay: PDF metadata title survives', survival['titleSurvives'] === true);
   saveArtifact(GATE, 'strategies.json', `${JSON.stringify(reports, null, 2)}\n`);
   const doc = await loadPdf(stamped.bytes);
   for (const page of [1, 2, doc.pageCount]) {

@@ -4,6 +4,8 @@ import type {
   BreakSettings,
   ColumnWidth,
   Frame,
+  RegionShow,
+  RegionSlot,
   SizeSpec,
   TrackSpec,
 } from '../template/types.js';
@@ -182,10 +184,20 @@ export interface RdtRegion {
   readonly children: readonly RdtNode[];
 }
 
+export interface RdtPageRegion {
+  readonly id: string;
+  readonly slot: RegionSlot;
+  readonly show: RegionShow;
+  readonly height: number | 'auto';
+  readonly gap: number;
+  readonly children: readonly RdtNode[];
+}
+
 export interface Rdt {
   readonly rdtVersion: typeof RDT_VERSION;
   readonly page: RdtPage;
   readonly header?: RdtRegion;
   readonly footer?: RdtRegion;
+  readonly regions?: readonly RdtPageRegion[];
   readonly body: readonly RdtNode[];
 }

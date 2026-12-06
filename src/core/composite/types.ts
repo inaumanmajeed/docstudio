@@ -9,6 +9,8 @@ import type {
   ImageNode,
   PageNumberNode,
   QrNode,
+  RegionShow,
+  RegionSlot,
   RepeaterNode,
   RowNode,
   SectionNode,
@@ -89,11 +91,21 @@ export interface ExpandedRegion {
   readonly children: readonly ExpandedNode[];
 }
 
+export interface ExpandedPageRegion {
+  readonly id: string;
+  readonly slot: RegionSlot;
+  readonly show: RegionShow;
+  readonly height: number | 'auto';
+  readonly gap: number;
+  readonly children: readonly ExpandedNode[];
+}
+
 export interface ExpandedTemplate {
   readonly source: Template;
   readonly body: readonly ExpandedNode[];
   readonly header: ExpandedRegion | undefined;
   readonly footer: ExpandedRegion | undefined;
+  readonly regions: readonly ExpandedPageRegion[];
 }
 
 export interface ExpansionResult {

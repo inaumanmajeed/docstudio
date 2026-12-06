@@ -182,6 +182,9 @@
       "LOCK_PATTERN": {
         "purpose": "The regular expression that lock patterns must match."
       },
+      "matchesRegionShow": {
+        "purpose": "Tests whether a page rule (all, first, notFirst, last, notLast, odd, even) matches a physical page number and page count."
+      },
       "mergeResolved": {
         "purpose": "Merges two resolved styles, the overlay winning."
       },
@@ -234,6 +237,9 @@
       },
       "resolvePageDimensions": {
         "purpose": "Returns the page width and height in millimetres for a size and orientation."
+      },
+      "resolveRegionsForPage": {
+        "purpose": "Resolves which header, subheader and footer region apply to a page, the last matching rule winning per slot."
       },
       "resolveSchemaPath": {
         "purpose": "Looks up the schema node for a dotted data path."

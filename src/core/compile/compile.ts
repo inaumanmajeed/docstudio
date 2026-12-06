@@ -13,7 +13,14 @@ import { isJsonValue } from '../json.js';
 import { DEFAULT_LIMITS, LIMIT_CEILINGS, type Limits } from '../limits.js';
 import { migrate } from '../migration/migrate.js';
 import type { MigrationRegistry } from '../migration/registry.js';
-import { RDT_VERSION, type Rdt, type RdtNode, type RdtPage, type RdtRegion } from '../rdt/types.js';
+import {
+  RDT_VERSION,
+  type Rdt,
+  type RdtNode,
+  type RdtPage,
+  type RdtPageRegion,
+  type RdtRegion,
+} from '../rdt/types.js';
 import { createDefaultRegistry } from '../registry/builtins.js';
 import { createFormatterRegistry } from '../registry/formatters.js';
 import type { Registry } from '../registry/types.js';
@@ -138,6 +145,18 @@ export function compile(options: CompileOptions): CompileResult {
   };
   const header = region(expansion.expanded.header);
   const footer = region(expansion.expanded.footer);
+  const conditionalRegions: RdtPageRegion[] = expansion.expanded.regions.map((source) => {
+    const children: RdtNode[] = [];
+    renderNodes(env, source.children, root, children);
+    return {
+      id: source.id,
+      slot: source.slot,
+      show: source.show,
+      height: source.height,
+      gap: source.gap,
+      children,
+    };
+  });
   const body: RdtNode[] = [];
   renderNodes(env, expansion.expanded.body, root, body);
   addAll(binder.report().diagnostics);
@@ -159,6 +178,7 @@ export function compile(options: CompileOptions): CompileResult {
     page,
     ...(header === undefined ? {} : { header }),
     ...(footer === undefined ? {} : { footer }),
+    ...(conditionalRegions.length === 0 ? {} : { regions: conditionalRegions }),
     body,
   };
   const hashOf = (value: unknown, bound: Limits, what: string): string | undefined => {

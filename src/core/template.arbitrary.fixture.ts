@@ -378,6 +378,18 @@ const region = fc.record({
   children: fc.array(templateNodeArbitrary, { maxLength: 2 }),
 });
 
+const pageRegion = fc.record(
+  {
+    id: identifier,
+    slot: fc.constantFrom('header', 'subheader', 'footer'),
+    show: fc.constantFrom('all', 'first', 'notFirst', 'last', 'notLast', 'odd', 'even'),
+    height: fc.oneof(positive, fc.constant('auto' as const)),
+    gap: mm,
+    children: fc.array(templateNodeArbitrary, { maxLength: 2 }),
+  },
+  { requiredKeys: ['id', 'slot', 'height', 'children'] },
+);
+
 export const templateArbitrary: fc.Arbitrary<Template> = fc.record(
   {
     schemaVersion: fc.constant('1.0.0'),
@@ -415,7 +427,14 @@ export const templateArbitrary: fc.Arbitrary<Template> = fc.record(
       }),
       { maxLength: 3 },
     ),
-    page: fc.record({ header: region, footer: region }, { requiredKeys: [] }),
+    page: fc.record(
+      {
+        header: region,
+        footer: region,
+        regions: fc.array(pageRegion, { maxLength: 3 }),
+      },
+      { requiredKeys: [] },
+    ),
     body: fc.array(templateNodeArbitrary, { maxLength: 4 }),
   },
   { requiredKeys: ['schemaVersion', 'body'] },

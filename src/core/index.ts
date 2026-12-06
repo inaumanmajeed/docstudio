@@ -43,6 +43,7 @@ export type {
   ImportRef,
   NodeBase,
   NodeType,
+  PageConditionalRegion,
   PageConfig,
   PageFurniture,
   PageNumberNode,
@@ -50,6 +51,8 @@ export type {
   PageSize,
   PathExpr,
   QrNode,
+  RegionShow,
+  RegionSlot,
   RepeaterNode,
   RowNode,
   SectionConfig,
@@ -226,6 +229,7 @@ export type {
   RdtNode,
   RdtPage,
   RdtPageNumber,
+  RdtPageRegion,
   RdtQr,
   RdtRegion,
   RdtRow,
@@ -253,3 +257,5 @@ export { listBindingPaths, resolveSchemaPath } from './schema-assist/paths.js';
 export type { CheckBindingsOptions } from './schema-assist/bindings.js';
 export { checkBindings } from './schema-assist/bindings.js';
 export { isRdt } from './rdt/guard.js';
+export type { ResolvedPageRegions, ResolvedSlotRegion } from './rdt/regions.js';
+export { matchesRegionShow, resolveRegionsForPage } from './rdt/regions.js';

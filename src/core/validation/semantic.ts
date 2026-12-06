@@ -95,6 +95,21 @@ export function validateTemplateSemantics(
       );
     }
   }
+  const regionIds = new Map<string, string>();
+  (template.page?.regions ?? []).forEach((entry, index) => {
+    const pointer = appendPointer('/page/regions', index);
+    const earlier = regionIds.get(entry.id);
+    if (earlier !== undefined) {
+      addError(
+        'DUPLICATE_ID',
+        `page region id "${entry.id}" is already used at ${earlier}`,
+        appendPointer(pointer, 'id'),
+      );
+    } else {
+      regionIds.set(entry.id, pointer);
+    }
+    pushAll(entry.children, appendPointer(pointer, 'children'), top, 'page');
+  });
   pushAll(template.body, '/body', top, 'body');
 
   while (stack.length > 0) {

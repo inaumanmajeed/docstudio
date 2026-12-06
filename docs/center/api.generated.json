@@ -1010,7 +1010,7 @@
   {
    "name": "ExpandedTemplate",
    "kind": "interface",
-   "declaration": "export interface ExpandedTemplate {\n  readonly source: Template;\n  readonly body: readonly ExpandedNode[];\n  readonly header: ExpandedRegion | undefined;\n  readonly footer: ExpandedRegion | undefined;\n}",
+   "declaration": "export interface ExpandedTemplate {\n  readonly source: Template;\n  readonly body: readonly ExpandedNode[];\n  readonly header: ExpandedRegion | undefined;\n  readonly footer: ExpandedRegion | undefined;\n  readonly regions: readonly ExpandedPageRegion[];\n}",
    "signatures": []
   },
   {
@@ -1463,6 +1463,34 @@
    "signatures": []
   },
   {
+   "name": "matchesRegionShow",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "matchesRegionShow(show: RegionShow, pageNumber: number, totalPages: number): boolean",
+     "parameters": [
+      {
+       "name": "show",
+       "type": "RegionShow",
+       "optional": false
+      },
+      {
+       "name": "pageNumber",
+       "type": "number",
+       "optional": false
+      },
+      {
+       "name": "totalPages",
+       "type": "number",
+       "optional": false
+      }
+     ],
+     "returns": "boolean"
+    }
+   ]
+  },
+  {
    "name": "mergeResolved",
    "kind": "function",
    "declaration": "",
@@ -1628,6 +1656,12 @@
    ]
   },
   {
+   "name": "PageConditionalRegion",
+   "kind": "interface",
+   "declaration": "export interface PageConditionalRegion {\n  readonly id: string;\n  readonly slot: RegionSlot;\n  readonly show?: RegionShow;\n  readonly height: number | 'auto';\n  readonly gap?: number;\n  readonly children: readonly TemplateNode[];\n}",
+   "signatures": []
+  },
+  {
    "name": "PageConfig",
    "kind": "interface",
    "declaration": "export interface PageConfig {\n  readonly size?: PageSize;\n  readonly orientation?: 'portrait' | 'landscape';\n  readonly margins?: Spacing;\n  readonly direction?: 'ltr' | 'rtl';\n  readonly mode?: 'flow' | 'fixed';\n  readonly background?: Color;\n}",
@@ -1642,7 +1676,7 @@
   {
    "name": "PageFurniture",
    "kind": "interface",
-   "declaration": "export interface PageFurniture {\n  readonly header?: PageRegion;\n  readonly footer?: PageRegion;\n}",
+   "declaration": "export interface PageFurniture {\n  readonly header?: PageRegion;\n  readonly footer?: PageRegion;\n  readonly regions?: readonly PageConditionalRegion[];\n}",
    "signatures": []
   },
   {
@@ -1773,7 +1807,7 @@
   {
    "name": "Rdt",
    "kind": "interface",
-   "declaration": "export interface Rdt {\n  readonly rdtVersion: typeof RDT_VERSION;\n  readonly page: RdtPage;\n  readonly header?: RdtRegion;\n  readonly footer?: RdtRegion;\n  readonly body: readonly RdtNode[];\n}",
+   "declaration": "export interface Rdt {\n  readonly rdtVersion: typeof RDT_VERSION;\n  readonly page: RdtPage;\n  readonly header?: RdtRegion;\n  readonly footer?: RdtRegion;\n  readonly regions?: readonly RdtPageRegion[];\n  readonly body: readonly RdtNode[];\n}",
    "signatures": []
   },
   {
@@ -1867,6 +1901,12 @@
    "signatures": []
   },
   {
+   "name": "RdtPageRegion",
+   "kind": "interface",
+   "declaration": "export interface RdtPageRegion {\n  readonly id: string;\n  readonly slot: RegionSlot;\n  readonly show: RegionShow;\n  readonly height: number | 'auto';\n  readonly gap: number;\n  readonly children: readonly RdtNode[];\n}",
+   "signatures": []
+  },
+  {
    "name": "RdtQr",
    "kind": "interface",
    "declaration": "export interface RdtQr extends RdtBase {\n  readonly kind: 'qr';\n  readonly value: string;\n  readonly size?: number;\n}",
@@ -1930,6 +1970,18 @@
    "name": "RdtText",
    "kind": "interface",
    "declaration": "export interface RdtText extends RdtBase {\n  readonly kind: 'text';\n  readonly runs: readonly RdtRun[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "RegionShow",
+   "kind": "type",
+   "declaration": "export type RegionShow = 'all' | 'first' | 'notFirst' | 'last' | 'notLast' | 'odd' | 'even';",
+   "signatures": []
+  },
+  {
+   "name": "RegionSlot",
+   "kind": "type",
+   "declaration": "export type RegionSlot = 'header' | 'subheader' | 'footer';",
    "signatures": []
   },
   {
@@ -2065,6 +2117,18 @@
    "signatures": []
   },
   {
+   "name": "ResolvedPageRegions",
+   "kind": "type",
+   "declaration": "export type ResolvedPageRegions = { readonly [slot in RegionSlot]?: ResolvedSlotRegion };",
+   "signatures": []
+  },
+  {
+   "name": "ResolvedSlotRegion",
+   "kind": "interface",
+   "declaration": "export interface ResolvedSlotRegion {\n  readonly id: string | undefined;\n  readonly height: number | 'auto';\n  readonly gap: number;\n  readonly children: readonly RdtNode[];\n}",
+   "signatures": []
+  },
+  {
    "name": "ResolvedStyle",
    "kind": "interface",
    "declaration": "export interface ResolvedStyle {\n  readonly fontSize?: number;\n  readonly fontWeight?: number | 'normal' | 'bold';\n  readonly fontStyle?: 'normal' | 'italic';\n  readonly fontFamily?: string;\n  readonly color?: string;\n  readonly background?: string;\n  readonly textAlign?: 'start' | 'end' | 'center' | 'justify';\n  readonly lineHeight?: number;\n  readonly letterSpacing?: number;\n  readonly padding?: SpacingBox;\n  readonly margin?: SpacingBox;\n  readonly border?: ResolvedBorder;\n  readonly opacity?: number;\n  readonly direction?: 'ltr' | 'rtl';\n  readonly whiteSpace?: 'normal' | 'nowrap' | 'pre-wrap';\n  readonly overflowWrap?: 'normal' | 'anywhere' | 'break-word';\n  readonly textDecoration?: 'none' | 'underline' | 'line-through';\n}",
@@ -2091,6 +2155,34 @@
       }
      ],
      "returns": "PageDimensions"
+    }
+   ]
+  },
+  {
+   "name": "resolveRegionsForPage",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "resolveRegionsForPage(rdt: Rdt, pageNumber: number, totalPages: number): ResolvedPageRegions",
+     "parameters": [
+      {
+       "name": "rdt",
+       "type": "Rdt",
+       "optional": false
+      },
+      {
+       "name": "pageNumber",
+       "type": "number",
+       "optional": false
+      },
+      {
+       "name": "totalPages",
+       "type": "number",
+       "optional": false
+      }
+     ],
+     "returns": "ResolvedPageRegions"
     }
    ]
   },

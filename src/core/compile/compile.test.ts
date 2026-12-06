@@ -132,6 +132,73 @@ describe('pipeline', () => {
   });
 });
 
+describe('page regions', () => {
+  it('omits regions from the tree when the template declares none', () => {
+    const result = run([text('a', 'x')], {});
+    expect(result.tree?.regions).toBeUndefined();
+  });
+  it('compiles a conditional region into rdt.regions with its slot, show, height and gap', () => {
+    const result = run(
+      [text('a', 'x')],
+      { name: 'Ann' },
+      {
+        extra: {
+          page: {
+            regions: [
+              {
+                id: 'subheader',
+                slot: 'subheader',
+                show: 'notFirst',
+                height: 'auto',
+                gap: 2,
+                children: [text('sub', path('name'))],
+              },
+            ],
+          },
+        },
+      },
+    );
+    expect(result.ok).toBe(true);
+    expect(result.tree?.regions).toEqual([
+      {
+        id: 'subheader',
+        slot: 'subheader',
+        show: 'notFirst',
+        height: 'auto',
+        gap: 2,
+        children: [expect.objectContaining({ kind: 'text', id: 'sub' })],
+      },
+    ]);
+  });
+  it('defaults show to "all" and gap to 0 when absent from the template', () => {
+    const result = run(
+      [text('a', 'x')],
+      {},
+      {
+        extra: {
+          page: {
+            regions: [{ id: 'r', slot: 'header', height: 10, children: [text('h', 'hi')] }],
+          },
+        },
+      },
+    );
+    expect(result.tree?.regions?.[0]).toMatchObject({ show: 'all', gap: 0, height: 10 });
+  });
+  it('counts region nodes in the compile stats', () => {
+    const without = run([text('a', 'x')], {});
+    const withRegion = run(
+      [text('a', 'x')],
+      {},
+      {
+        extra: {
+          page: { regions: [{ id: 'r', slot: 'footer', height: 5, children: [text('f', 'bye')] }] },
+        },
+      },
+    );
+    expect(withRegion.meta?.stats.nodes).toBe((without.meta?.stats.nodes ?? 0) + 1);
+  });
+});
+
 describe('leaf nodes', () => {
   it('binds text with bound and literal runs and merges neighbours', () => {
     const result = run([text('t', 'Hello ', path('name'), ', ', path('last'), '!')], {

@@ -58,4 +58,18 @@ A tagged PDF from Chromium (`tagged: true`) keeps its structure tree through a l
 
 ## Recommendation
 
-Adopt C for the PDF service and A plus the in flow header for browser print. Model the schema as page rules (`show: all | first | notFirst | last | notLast | odd | even`) on header, footer and additional named regions. Record an ADR for the optional peer dependency. Open item for the ADR: confirm the overlay keeps hyperlinks and any outline from the body (not tested here).
+Adopt C for the PDF service and A plus the in flow header for browser print. Model the schema as page rules (`show: all | first | notFirst | last | notLast | odd | even`) on header, footer and additional named regions. Record an ADR for the optional peer dependency.
+
+## Overlay survival check (owner gate for ADR 0054)
+
+A second document (`linkedOutlineDocument`, headings for a two entry outline, an internal and an external link, an embedded image, a `<title>`) was rendered with `tagged: true, outline: true`, then merged through the same embed and draw path as strategy C. Results, 6 pages:
+
+| Property                 | Source          | After overlay   | Survives |
+| ------------------------ | --------------- | --------------- | -------- |
+| Document outline entries | 2               | 2               | yes      |
+| Link annotations         | 2               | 2               | yes      |
+| Embedded image XObjects  | 1               | 1               | yes      |
+| Page dimensions (pt)     | 594.96 x 841.92 | 594.96 x 841.92 | yes      |
+| PDF metadata title       | set             | identical       | yes      |
+
+Fonts (subset embedding, `fontReport`) and Arabic/RTL content were already checked for strategy C in the table above and both pass. All six properties the owner asked for (hyperlinks, outlines, fonts, embedded resources, RTL content, metadata, page dimensions) survive the overlay unchanged. Nothing here blocks accepting `@cantoo/pdf-lib` as the optional peer for the furniture overlay.
