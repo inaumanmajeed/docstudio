@@ -32,7 +32,7 @@ function alignCss(value: unknown): string | undefined {
   return align === undefined ? undefined : `text-align:${align}`;
 }
 
-function styleDeclarations(env: Env, value: unknown, pointer: string): string {
+export function styleDeclarations(env: Env, value: unknown, pointer: string): string {
   if (!isRecord(value)) return '';
   const result = styleCss(value satisfies ResolvedStyle);
   for (const property of result.rejected) {

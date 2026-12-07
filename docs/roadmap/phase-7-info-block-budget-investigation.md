@@ -54,6 +54,29 @@ What was considered and not pursued, with reasons:
 - **`src/core/validation/semantic.ts` (+334 bytes):** `checkFieldList`'s duplicate-item-id loop is structurally identical to three existing blocks in the same file (import aliases, page region ids, table column ids), each with its own wording. A shared helper could save bytes across all four, but retrofitting the three existing, already-tested call sites is a larger and riskier change than this gap justifies for 513 bytes, and was not attempted.
 - **`src/core/schema-assist/bindings.ts` (+161 bytes) and `src/core/composite/expand.ts` (+16 bytes):** both are minimal, single-case additions already at the size of the smallest comparable cases (`qr`/`barcode`). Nothing to cut without removing behavior.
 
-## Conclusion
+## Conclusion (schema and compile slice)
 
-A genuine, safe shrink was found and applied (284 bytes). What remains is 513 bytes minified, against data (an approved schema) and glue code already at the size of its nearest comparable node types. Gzip, the measure that matters for transfer size, is not over budget for designer, core or render. This reads as the page-regions budget (ADR 0056) having been set with enough headroom for exactly that feature and nothing added after it, not as a sign that `fieldList`'s implementation is heavier than it should be.
+A genuine, safe shrink was found and applied (284 bytes). What remains is 513 bytes minified, against data (an approved schema) and glue code already at the size of its nearest comparable node types. Gzip, the measure that matters for transfer size, is not over budget for designer, core or render. This reads as the page-regions budget (ADR 0056) having been set with enough headroom for exactly that feature and nothing added after it, not as a sign that `fieldList`'s implementation is heavier than it should be. ADR 0058 raised `designerEntry` by the measured shortfall plus a small margin; `pnpm run package:check` passed 29 of 29 after it.
+
+## Render case
+
+With ADR 0058 in place, the `fieldList` render case (`src/render/field-list.ts`: a CSS grid container, one item per field, `stacked` or `inline` layout, `labelStyle`/`valueStyle` resolution, reusing `escapeCell`, `renderRuns`, `classAttr` and the now-shared `styleDeclarations` from `table.ts`) was measured the same way, isolated for the `docstudio/render` entry (`src/render/index.ts`) as well as `designer`:
+
+| Entry    | Before (with ADR 0058) |            Budget |             After |               Over by |
+| -------- | ---------------------: | ----------------: | ----------------: | --------------------: |
+| render   |        44,367 / 16,622 |   44,800 / 16,700 |   45,508 / 16,978 |             708 / 278 |
+| designer |      394,013 / 123,814 | 394,200 / 124,000 | 395,170 / 124,138 |             970 / 138 |
+| root     |       159,822 / 53,218 |  163,840 / 53,248 |  160,976 / 53,552 | 0 minified / 304 gzip |
+
+Per-file breakdown of the render entry's growth (`src/render/index.ts`, same esbuild metafile method, before and after `git stash`):
+
+| File                                                            | Before | After |  Delta |
+| --------------------------------------------------------------- | -----: | ----: | -----: |
+| `src/render/field-list.ts` (new)                                |      0 | 1,106 | +1,106 |
+| `src/render/nodes.ts` (one switch case)                         |  4,714 | 4,751 |    +37 |
+| `src/render/table.ts` (`styleDeclarations` exported, same body) |  4,362 | 4,354 |     −8 |
+| Everything else                                                 |        |       |      0 |
+
+Unlike the compile slice, there was nothing to extract here: `field-list.ts` already reuses every shared helper available (`escapeCell`, `renderRuns`, `classAttr`, `listOf`, `isRecord`, `warn` from `common.ts`; `length`, `oneOf` from `css-values.ts`; `styleDeclarations` from `table.ts`, exported for this purpose rather than duplicated). The 1,106 bytes are the grid container, the per-item loop with span clamping, and the `stacked`/`inline` branch, none of it repeated from elsewhere. For comparison, `table.ts`'s renderer, a substantially larger feature (columns, rows, footer, rules, zebra, spans, widths), is 4,354 bytes; 1,106 bytes for a grid of label/value pairs is proportionate, not inflated.
+
+This is the third capability in a row (after the two page-regions ADRs, 0055 and 0056) to need a bundle budget increase on first measurement, each time with little or no further headroom found on investigation. That pattern, not this one slice, is the thing worth a decision.

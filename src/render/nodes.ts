@@ -16,6 +16,7 @@ import {
 } from './common.js';
 import { color, length, oneOf, trackValue } from './css-values.js';
 import { escapeHtml, escapeText } from './escape.js';
+import { renderFieldList } from './field-list.js';
 import { encodeQr, qrSvg } from './qr.js';
 import { renderTable } from './table.js';
 
@@ -193,6 +194,8 @@ export function renderNode(
       return `<section ${classAttr(env, 'ds-section', css)}${id}>${children(env, input, pointer, 'section', depth)}</section>`;
     case 'table':
       return renderTable(env, input, pointer, css, id);
+    case 'fieldList':
+      return renderFieldList(env, input, pointer, css, id);
     default:
       warn(env, 'INVALID_RDT', 'a node of an unknown kind was skipped', pointer);
       return '';

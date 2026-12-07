@@ -28,6 +28,7 @@ Every RDT node kind except tables (R3) renders to one element with a hook class 
 | `pageNumber`                      | A span with the format filled in for one page; target-specific handling follows in R4                                                                                                                                                                                                                                                                                                         |
 | `qr`                              | Inline SVG generated without dependencies: byte mode, error correction level M by default, versions 1 to 40, up to 2,331 UTF-8 bytes (`encodeQr(text, { level, mask? })` also offers levels L, Q and H, up to 2,953 bytes at L), four module quiet border; verified by decoding every version and level with an independent scanner and by comparing every symbol with an independent encoder |
 | `barcode`                         | Inline SVG: Code 128 (set B, checksum), Code 39 and EAN-13 (12 or 13 digits with check digit validation), up to 80 characters                                                                                                                                                                                                                                                                 |
+| `fieldList`                       | A CSS grid of label and value pairs; see Field lists below                                                                                                                                                                                                                                                                                                                                    |
 
 Nodes that are not objects, have no kind or have an unknown kind are skipped with an `INVALID_RDT` warning. Nesting is limited to 64 levels and the node count to `maxJsonNodes`.
 
@@ -49,6 +50,17 @@ A `table` node renders a real `<table>` with a `<colgroup>`, a `<thead>` header 
 - Alignment and padding use logical properties, so right-to-left pages mirror the column order and alignment automatically.
 
 The base stylesheet (box sizing, zero body margin, table defaults) is emitted first, then the deduplicated style classes.
+
+## Field lists
+
+A `fieldList` node renders as `<div class="ds-fieldlist">`, a CSS grid with `grid-template-columns: repeat(columns, 1fr)` and the declared `gap`, one `<div class="ds-fieldlist-item">` per field with `grid-column: span <span>` (clamped to `columns`).
+
+- Each item holds a `<div class="ds-fieldlist-label">` (literal runs escaped, bound runs in `<bdi>`, same as `text`) and a `<div class="ds-fieldlist-value">` (one run, escaped or `<bdi>`-wrapped the same way).
+- `labelStyle` and `valueStyle` resolve once and apply to every item's label and value respectively, the same mechanism as a table's `headerStyle`.
+- `layout: "stacked"` (default) stacks the label above the value as ordinary block flow, with a small fixed gap between them; `layout: "inline"` makes the item a flex row (`align-items: baseline`) with the label first, so the label reads before the value in both directions once the page's `dir` is applied.
+- Output is byte-identical across `screen`, `print` and `pdf`: this node is ordinary flow content, with no per-target branching and no PDF overlay involvement, unlike page regions.
+- A field list with no items is skipped with an `INVALID_RDT` warning (the schema requires at least one, so this only happens from a hand-built or migrated RDT).
+- All sizing uses logical properties, so right-to-left pages mirror field order and the label and value relationship automatically, the same guarantee `table` and `grid` give (ADR 0004).
 
 ## Page, targets and fonts
 
