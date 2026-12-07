@@ -4,11 +4,18 @@ import {
   marginsByKind,
   type Diagnostic,
   type DiagnosticCode,
+  type Rdt,
 } from '../core/index.js';
 import { validatePdfRequest } from '../pdf/index.js';
-import { render, type AssetResolver } from '../render/index.js';
+import { render, type AssetResolver, type PdfLayout } from '../render/index.js';
 import { prepareAssets } from './assets.js';
+import {
+  buildFurnitureDocument,
+  furnitureMeasureScript,
+  parseFurnitureMeasurements,
+} from './furniture.js';
 import { createNodeNetwork } from './node-network.js';
+import { loadPdfLib, overlayFurniture } from './pdf-lib.js';
 import { countPages, isPdf } from './pdf-info.js';
 import { regionDiagnostics, regionMeasureScript } from './regions.js';
 import type {
@@ -32,6 +39,7 @@ export const DEFAULT_SERVICE_LIMITS: ServiceLimits = Object.freeze({
 
 const DOCUMENT_ORIGIN = 'https://render.docstudio.invalid';
 const DOCUMENT_URL = `${DOCUMENT_ORIGIN}/document.html`;
+const FURNITURE_URL = `${DOCUMENT_ORIGIN}/furniture.html`;
 export const DOCUMENT_CSP =
   "default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'none'; base-uri 'none'; form-action 'none'";
 const EMPTY_TEMPLATE = '<span></span>';
@@ -41,6 +49,15 @@ function failure(status: number, code: DiagnosticCode, message: string): Service
 }
 
 class JobTimeout extends Error {}
+class FurnitureUnavailable extends Error {}
+class FurnitureMismatch extends Error {
+  constructor(
+    readonly bodyPages: number,
+    readonly furniturePages: number,
+  ) {
+    super('furniture page count mismatch');
+  }
+}
 
 export function createPdfService(options: PdfServiceOptions): PdfService {
   const limits: ServiceLimits = { ...DEFAULT_SERVICE_LIMITS, ...options.limits };
@@ -149,13 +166,23 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
       viewport: { width: 1024, height: 768 },
     });
     try {
+      let documentBody = rendered.html;
+      let furnitureBody = '';
       await context.route('**/*', (route) => route.abort());
       await context.route(DOCUMENT_URL, (route) =>
         route.fulfill({
           status: 200,
           contentType: 'text/html; charset=utf-8',
           headers: { 'content-security-policy': DOCUMENT_CSP, 'cache-control': 'no-store' },
-          body: rendered.html,
+          body: documentBody,
+        }),
+      );
+      await context.route(FURNITURE_URL, (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: 'text/html; charset=utf-8',
+          headers: { 'content-security-policy': DOCUMENT_CSP, 'cache-control': 'no-store' },
+          body: furnitureBody,
         }),
       );
       const page = await context.newPage();
@@ -167,22 +194,85 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
         });
       });
       const warnings: Diagnostic[] = [];
-      const work = (async () => {
+      const renderBody = async (): Promise<void> => {
         await page.goto(DOCUMENT_URL, { waitUntil: 'load', timeout: timeoutMs });
         await page.evaluate('document.fonts.ready.then(() => true)');
-        const hasTemplates =
-          layout.headerTemplate !== undefined || layout.footerTemplate !== undefined;
-        const script = regionMeasureScript(layout);
-        if (script !== undefined)
-          warnings.push(...regionDiagnostics(layout, await page.evaluate(script)));
-        return page.pdf({
+      };
+      const work = (async () => {
+        await renderBody();
+        if (layout.furniture === undefined) {
+          const hasTemplates =
+            layout.headerTemplate !== undefined || layout.footerTemplate !== undefined;
+          const script = regionMeasureScript(layout);
+          if (script !== undefined)
+            warnings.push(...regionDiagnostics(layout, await page.evaluate(script)));
+          return page.pdf({
+            preferCSSPageSize: true,
+            printBackground: true,
+            displayHeaderFooter: hasTemplates,
+            tagged: options.features?.tagged ?? true,
+            headerTemplate: layout.headerTemplate ?? EMPTY_TEMPLATE,
+            footerTemplate: layout.footerTemplate ?? EMPTY_TEMPLATE,
+          });
+        }
+        const pdfLib = await loadPdfLib();
+        if (pdfLib === undefined) throw new FurnitureUnavailable();
+        if (!isRdt(rdt)) throw new Error('unreachable: furniture requires a valid rdt');
+        const tree: Rdt = rdt;
+        let finalLayout: PdfLayout = layout;
+        let measuredMap: ReadonlyMap<string, number> = new Map();
+        const contentWidth = layout.width - layout.margins.left - layout.margins.right;
+        const measureScript = furnitureMeasureScript(layout.furniture, contentWidth);
+        if (measureScript !== undefined) {
+          measuredMap = parseFurnitureMeasurements(await page.evaluate(measureScript));
+          const remeasuredMargins = marginsByKind(tree, measuredMap);
+          const rerendered = render(tree, {
+            target: 'pdf',
+            ...(jobOptions.title === undefined ? {} : { title: jobOptions.title }),
+            ...(jobOptions.lang === undefined ? {} : { lang: jobOptions.lang }),
+            ...(assets === undefined ? {} : { assets }),
+            ...(options.fonts === undefined ? {} : { fonts: options.fonts }),
+            regionMargins: remeasuredMargins,
+            measuredRegionHeights: measuredMap,
+          });
+          if (
+            rerendered.pdf !== undefined &&
+            !rerendered.diagnostics.some((d) => d.severity === 'error')
+          ) {
+            documentBody = rerendered.html;
+            finalLayout = rerendered.pdf;
+            await renderBody();
+          }
+        }
+        const bodyPdf = await page.pdf({
           preferCSSPageSize: true,
           printBackground: true,
-          displayHeaderFooter: hasTemplates,
+          displayHeaderFooter: false,
           tagged: options.features?.tagged ?? true,
-          headerTemplate: layout.headerTemplate ?? EMPTY_TEMPLATE,
-          footerTemplate: layout.footerTemplate ?? EMPTY_TEMPLATE,
+          headerTemplate: EMPTY_TEMPLATE,
+          footerTemplate: EMPTY_TEMPLATE,
         });
+        if (!isPdf(bodyPdf))
+          throw new Error('the browser did not produce a body PDF for the overlay');
+        const bodyPages = countPages(bodyPdf);
+        if (finalLayout.furniture === undefined)
+          throw new Error('unreachable: furniture layout lost');
+        furnitureBody = buildFurnitureDocument(tree, finalLayout.furniture, bodyPages, measuredMap);
+        await page.goto(FURNITURE_URL, { waitUntil: 'load', timeout: timeoutMs });
+        await page.evaluate('document.fonts.ready.then(() => true)');
+        const furniturePdf = await page.pdf({
+          preferCSSPageSize: true,
+          printBackground: true,
+          displayHeaderFooter: false,
+          tagged: false,
+          headerTemplate: EMPTY_TEMPLATE,
+          footerTemplate: EMPTY_TEMPLATE,
+        });
+        if (!isPdf(furniturePdf))
+          throw new Error('the browser did not produce a furniture PDF for the overlay');
+        const furniturePages = countPages(furniturePdf);
+        if (furniturePages !== bodyPages) throw new FurnitureMismatch(bodyPages, furniturePages);
+        return overlayFurniture(pdfLib, bodyPdf, furniturePdf);
       })();
       let timer: ReturnType<typeof setTimeout> | undefined;
       const timeout = new Promise<never>((_resolve, reject) => {
@@ -206,6 +296,20 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
         if (error instanceof JobTimeout) {
           flags.recycle = true;
           return failure(504, 'PDF_TIMEOUT', 'the job took longer than the allowed time');
+        }
+        if (error instanceof FurnitureUnavailable) {
+          return failure(
+            500,
+            'PDF_FURNITURE_UNAVAILABLE',
+            'this document needs the page region overlay, which needs the optional @cantoo/pdf-lib peer, which is not installed',
+          );
+        }
+        if (error instanceof FurnitureMismatch) {
+          return failure(
+            500,
+            'PDF_FURNITURE_MISMATCH',
+            `the furniture document has ${String(error.furniturePages)} pages but the body document has ${String(error.bodyPages)} pages`,
+          );
         }
         if (crash2.crashed || !launched.isConnected()) flags.recycle = true;
         return failure(500, 'PDF_RENDER_FAILED', 'the document could not be rendered');

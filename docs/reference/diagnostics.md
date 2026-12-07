@@ -117,10 +117,12 @@ Diagnostic output is capped by `maxDiagnostics`; when the cap is hit the last en
 
 ## PDF service
 
-| Code                | Severity | Raised by   | Meaning                                                                                   |
-| ------------------- | -------- | ----------- | ----------------------------------------------------------------------------------------- |
-| `PDF_QUEUE_FULL`    | error    | PDF service | All workers are busy and the queue is full (HTTP 429)                                     |
-| `PDF_TIMEOUT`       | error    | PDF service | The job exceeded its time limit (HTTP 504); the browser is recycled                       |
-| `PDF_RENDER_FAILED` | error    | PDF service | The browser failed, crashed or produced no PDF (HTTP 500); no internal detail is returned |
-| `PDF_TOO_LARGE`     | error    | PDF service | The request or the resulting PDF exceeds its size limit (HTTP 413)                        |
-| `PDF_UNAVAILABLE`   | error    | PDF service | The service is shutting down (HTTP 503)                                                   |
+| Code                        | Severity | Raised by   | Meaning                                                                                      |
+| --------------------------- | -------- | ----------- | -------------------------------------------------------------------------------------------- |
+| `PDF_QUEUE_FULL`            | error    | PDF service | All workers are busy and the queue is full (HTTP 429)                                        |
+| `PDF_TIMEOUT`               | error    | PDF service | The job exceeded its time limit (HTTP 504); the browser is recycled                          |
+| `PDF_RENDER_FAILED`         | error    | PDF service | The browser failed, crashed or produced no PDF (HTTP 500); no internal detail is returned    |
+| `PDF_TOO_LARGE`             | error    | PDF service | The request or the resulting PDF exceeds its size limit (HTTP 413)                           |
+| `PDF_UNAVAILABLE`           | error    | PDF service | The service is shutting down (HTTP 503)                                                      |
+| `PDF_FURNITURE_UNAVAILABLE` | error    | PDF service | A document needs the page region overlay but `@cantoo/pdf-lib` is not installed (HTTP 500)   |
+| `PDF_FURNITURE_MISMATCH`    | error    | PDF service | The furniture document's page count does not match the body document's page count (HTTP 500) |

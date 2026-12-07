@@ -503,13 +503,53 @@ describe('page region layout handoff', () => {
   });
 
   it('passes the server computed, kind specific margins into the rendered html', async () => {
-    const { service, browsers } = fixture();
+    const { service, browsers } = fixture({ realPdfPages: 1 });
     const result = await service.render({ rdt: regionDoc });
     expect(result.ok).toBe(true);
-    const html = browsers[0]?.lastHtml ?? '';
+    const html = browsers[0]?.htmlByUrl.get('https://render.docstudio.invalid/document.html') ?? '';
     expect(html).toContain('@page{size:210mm 297mm;margin:25mm 15mm 15mm 15mm}');
     expect(html).toContain('@page :first{margin-top:65mm;margin-bottom:15mm}');
     expect(html).toContain('@page :right{margin-top:25mm;margin-bottom:15mm}');
+  });
+
+  it('completes the full furniture overlay and returns a valid merged PDF', async () => {
+    const { service, browsers } = fixture({ realPdfPages: 2 });
+    const result = await service.render({ rdt: regionDoc });
+    expect(result).toMatchObject({ ok: true, pages: 2 });
+    if (!result.ok) throw new Error('expected success');
+    expect(isPdf(result.pdf)).toBe(true);
+    expect(countPages(result.pdf)).toBe(2);
+    expect(browsers[0]?.lastPdfOptions?.displayHeaderFooter).toBe(false);
+  });
+
+  it('fails with PDF_FURNITURE_MISMATCH when the furniture page count differs from the body', async () => {
+    const { service } = fixture({ realPdfPages: 2, realFurniturePdfPages: 3 });
+    const result = await service.render({ rdt: regionDoc });
+    expect(result).toMatchObject({
+      ok: false,
+      status: 500,
+      diagnostics: [{ code: 'PDF_FURNITURE_MISMATCH' }],
+    });
+  });
+
+  it('measures an auto height region and reserves the measured space', async () => {
+    const autoDoc = rdt([text], {
+      regions: [
+        { id: 'sub', slot: 'subheader', show: 'all', height: 'auto', gap: 0, children: [text] },
+      ],
+    });
+    const measuredPx = 192;
+    const measuredMm = measuredPx / (96 / 25.4);
+    const { service, browsers } = fixture({
+      realPdfPages: 1,
+      furnitureHeightsPx: new Map([['sub', measuredPx]]),
+    });
+    const result = await service.render({ rdt: autoDoc });
+    expect(result.ok).toBe(true);
+    const html = browsers[0]?.htmlByUrl.get('https://render.docstudio.invalid/document.html') ?? '';
+    expect(html).toContain(
+      `@page{size:210mm 297mm;margin:${String(15 + measuredMm)}mm 15mm 15mm 15mm}`,
+    );
   });
 
   it('without server computed margins, falls back to the "all" show winner for every kind', () => {

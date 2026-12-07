@@ -6,6 +6,9 @@ import { styleCss } from './style-css.js';
 import type { StyleSheet } from './stylesheet.js';
 import type { RenderTarget } from './types.js';
 
+export const FURNITURE_PAGE_NUMBER_MARKER = '<span class="ds-furniture-n"></span>';
+export const FURNITURE_TOTAL_PAGES_MARKER = '<span class="ds-furniture-total"></span>';
+
 export interface Env {
   readonly sheet: StyleSheet;
   readonly collector: DiagnosticCollector;

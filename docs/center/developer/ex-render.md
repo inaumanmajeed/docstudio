@@ -20,6 +20,14 @@ Render the `print` target, load it into a sandboxed frame and call `print`.
 
 ```
 
+## Page regions
+
+Different header or footer content on the first page, the last page, or odd and even pages. The renderer resolves every matching region for the `pdf` target into a separate furniture layout.
+
+```ts file=page-regions
+
+```
+
 ## PDF service
 
 Needs Playwright and Chromium on the machine that runs it. Keep one service per process and close it on shutdown.

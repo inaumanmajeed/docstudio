@@ -46,6 +46,8 @@ describe('diagnostics', () => {
       'NEWER_VERSION',
       'NON_FINITE',
       'PAGE_RULE_UNSUPPORTED',
+      'PDF_FURNITURE_MISMATCH',
+      'PDF_FURNITURE_UNAVAILABLE',
       'PDF_QUEUE_FULL',
       'PDF_RENDER_FAILED',
       'PDF_SERVER_ERROR',

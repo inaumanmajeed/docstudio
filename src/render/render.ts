@@ -234,13 +234,15 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
       const html = renderChildren(regionEnv, source.children, pointer);
       for (const family of regionEnv.families) regionFamilies.add(family);
       const fonts = fontFaceCss(options.fonts, regionEnv.families);
-      const wrapped = `<style>${TEMPLATE_BASE_CSS}${regionEnv.sheet.css()}${fonts}</style><div class="ds-tpl" dir="${direction}">${html}</div>`;
+      const style = `<style>${TEMPLATE_BASE_CSS}${regionEnv.sheet.css()}${fonts}</style>`;
+      const wrapped = `<div class="ds-tpl" dir="${direction}">${html}</div>`;
       return {
         id: source.id,
         slot: source.slot,
         show: source.show,
         height: source.height,
         gap: source.gap,
+        style,
         html: wrapped,
       };
     });

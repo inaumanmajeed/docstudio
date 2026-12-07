@@ -22,20 +22,21 @@ import { createPdfService } from 'docstudio/server';
 
 ## Requirements
 
-| Requirement         | Version                       | Needed for                                                              |
-| ------------------- | ----------------------------- | ----------------------------------------------------------------------- |
-| Node.js             | 20.19.0 or later              | Everything that runs in Node (core, render, server) and tooling         |
-| Module system       | ESM only                      | All imports. There is no CommonJS build                                 |
-| React and React DOM | 18 or later                   | Only `docstudio/designer`. Optional peer dependency                     |
-| `@dnd-kit/core`     | 6.3.1 or later, below 7       | Only `docstudio/designer`. Optional peer dependency                     |
-| Playwright          | 1.50 or later                 | Only `docstudio/server` PDF output. Optional peer dependency            |
-| Chromium            | A version Playwright supports | Only the PDF service. Installed separately by Playwright, never bundled |
+| Requirement         | Version                       | Needed for                                                                                               |
+| ------------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Node.js             | 20.19.0 or later              | Everything that runs in Node (core, render, server) and tooling                                          |
+| Module system       | ESM only                      | All imports. There is no CommonJS build                                                                  |
+| React and React DOM | 18 or later                   | Only `docstudio/designer`. Optional peer dependency                                                      |
+| `@dnd-kit/core`     | 6.3.1 or later, below 7       | Only `docstudio/designer`. Optional peer dependency                                                      |
+| Playwright          | 1.50 or later                 | Only `docstudio/server` PDF output. Optional peer dependency                                             |
+| Chromium            | A version Playwright supports | Only the PDF service. Installed separately by Playwright, never bundled                                  |
+| `@cantoo/pdf-lib`   | 2.11.1                        | Only `docstudio/server` PDF output for documents with page conditional regions. Optional peer dependency |
 
 The package has **one runtime dependency**, `@cfworker/json-schema` (pinned, with no transitive dependencies), which npm installs for you. It validates templates without generating code. Core, render and the PDF client need nothing else.
 
 ## What is not installed for you
 
-React, React DOM, dnd-kit and Playwright are optional peers. A project that only uses core installs none of them. The package has no install scripts.
+React, React DOM, dnd-kit, Playwright and `@cantoo/pdf-lib` are optional peers. A project that only uses core installs none of them. The package has no install scripts.
 
 ## Browsers
 

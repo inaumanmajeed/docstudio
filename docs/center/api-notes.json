@@ -328,6 +328,12 @@
       "fontFaceCss": {
         "purpose": "Builds the CSS font-face rules for the families a document uses."
       },
+      "FURNITURE_PAGE_NUMBER_MARKER": {
+        "purpose": "The marker a page region's current page number renders as in the pdf overlay path, for the server to substitute per furniture page."
+      },
+      "FURNITURE_TOTAL_PAGES_MARKER": {
+        "purpose": "The marker a page region's total page count renders as in the pdf overlay path, for the server to substitute per furniture page."
+      },
       "imageSource": {
         "purpose": "Resolves an image reference through an asset resolver into a data URI, checking size and type."
       },

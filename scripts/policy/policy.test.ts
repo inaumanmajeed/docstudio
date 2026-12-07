@@ -293,6 +293,7 @@ describe('single package manifest', () => {
       'react-dom': { optional: true },
       playwright: { optional: true },
       '@dnd-kit/core': { optional: true },
+      '@cantoo/pdf-lib': { optional: true },
     },
   };
   it('accepts the expected manifest', () => {

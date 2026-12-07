@@ -2,14 +2,14 @@
 
 ## Which module may import which
 
-| Module             | May import                                               |
-| ------------------ | -------------------------------------------------------- |
-| core               | Nothing. No React, DOM or Node APIs                      |
-| render             | core                                                     |
-| designer           | core, render, React (optional peer)                      |
-| pdf                | core. Browser safe: never Playwright or Node built-ins   |
-| server             | core, render, pdf. Node and Playwright only, never React |
-| root (`docstudio`) | core, render                                             |
+| Module             | May import                                                                  |
+| ------------------ | --------------------------------------------------------------------------- |
+| core               | Nothing. No React, DOM or Node APIs                                         |
+| render             | core                                                                        |
+| designer           | core, render, React (optional peer)                                         |
+| pdf                | core. Browser safe: never Playwright or Node built-ins                      |
+| server             | core, render, pdf. Node, Playwright and `@cantoo/pdf-lib` only, never React |
+| root (`docstudio`) | core, render                                                                |
 
 The direction is acyclic. Modules import each other only through the target module's `index`. A policy check in the repository fails on deep imports, self imports and wrong directions.
 
@@ -40,4 +40,4 @@ One: `@cfworker/json-schema`, pinned to an exact version. It has no transitive d
 
 ## Optional peers
 
-React, React DOM and `@dnd-kit/core` for the designer, and Playwright for the PDF service. They are never installed implicitly.
+React, React DOM and `@dnd-kit/core` for the designer, Playwright for the PDF service, and `@cantoo/pdf-lib` for the PDF service's page region overlay. They are never installed implicitly.

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   checkBindings,
   checkJsonData,
@@ -344,6 +344,53 @@ const SCENARIOS: Record<
     const result = await service.render({ rdt });
     await service.close();
     return result.ok ? result.diagnostics : [];
+  },
+  PDF_FURNITURE_MISMATCH: async () => {
+    const service = createPdfService({
+      launchBrowser: () =>
+        Promise.resolve(new FakeBrowser({ fakePdfPages: 2, fakeFurniturePdfPages: 3 })),
+    });
+    const text = [{ kind: 'text', id: 'b', style: {}, runs: [{ text: 'Body', bound: false }] }];
+    const rdt: unknown = JSON.parse(
+      JSON.stringify({
+        rdtVersion: '1',
+        page: { width: 210, height: 297, margins: [10, 10, 10, 10] },
+        regions: [{ id: 'r', slot: 'header', show: 'first', height: 10, gap: 0, children: text }],
+        body: [],
+      }),
+    );
+    const result = await service.render({ rdt });
+    await service.close();
+    return result.ok ? [] : result.diagnostics;
+  },
+  PDF_FURNITURE_UNAVAILABLE: async () => {
+    vi.resetModules();
+    vi.doMock('@cantoo/pdf-lib', () => {
+      throw new Error('optional peer not installed');
+    });
+    try {
+      const { createPdfService: freshCreatePdfService } = await import('../src/server/service.js');
+      const { FakeBrowser: FreshFakeBrowser } =
+        await import('../src/server/fake-browser.fixture.js');
+      const service = freshCreatePdfService({
+        launchBrowser: () => Promise.resolve(new FreshFakeBrowser()),
+      });
+      const text = [{ kind: 'text', id: 'b', style: {}, runs: [{ text: 'Body', bound: false }] }];
+      const rdt: unknown = JSON.parse(
+        JSON.stringify({
+          rdtVersion: '1',
+          page: { width: 210, height: 297, margins: [10, 10, 10, 10] },
+          regions: [{ id: 'r', slot: 'header', show: 'first', height: 10, gap: 0, children: text }],
+          body: [],
+        }),
+      );
+      const result = await service.render({ rdt });
+      await service.close();
+      return result.ok ? [] : result.diagnostics;
+    } finally {
+      vi.doUnmock('@cantoo/pdf-lib');
+      vi.resetModules();
+    }
   },
   INVALID_RDT: () => render({}, { target: 'screen' }).diagnostics,
   PAGE_RULE_UNSUPPORTED: () => {

@@ -189,7 +189,7 @@ describe('pdf target with the overlay (a non "all" show is present)', () => {
       5,
     );
   });
-  it('preserves the {n} and {total} placeholders literally for the server to substitute', () => {
+  it('emits page number and total pages markers for the server to substitute', () => {
     const result = render(
       rdt({
         regions: [
@@ -201,7 +201,9 @@ describe('pdf target with the overlay (a non "all" show is present)', () => {
       { target: 'pdf' },
     );
     const furnitureRegion = result.pdf?.furniture?.regions.find((r) => r.id === 'r1');
-    expect(furnitureRegion?.html).toContain('Page {n} of {total}');
+    expect(furnitureRegion?.html).toContain(
+      'Page <span class="ds-furniture-n"></span> of <span class="ds-furniture-total"></span>',
+    );
   });
   it('maps odd and even to the right CSS page selectors for the document direction', () => {
     const ltr = render(rdt({ regions: [region({ show: 'odd' })] }), { target: 'pdf' });

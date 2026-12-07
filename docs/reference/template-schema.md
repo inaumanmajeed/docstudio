@@ -6,21 +6,42 @@ The schema is plain JSON data (JSON Schema 2020-12) and the TypeScript types are
 
 ## Template
 
-| Property                    | Type                     | Notes                                                    |
-| --------------------------- | ------------------------ | -------------------------------------------------------- |
-| `schemaVersion`             | string, required         | Semantic version such as `1.0.0`                         |
-| `body`                      | array of nodes, required | At most 10,000 entries (and `maxTemplateNodes` overall)  |
-| `id`, `name`, `description` | strings                  | `id` matches the node id pattern                         |
-| `config`                    | object                   | `page`, `locale`, `missingData`, `tokens`, `theme`       |
-| `styles`                    | map                      | Named styles, each a style object                        |
-| `imports`                   | array                    | `{ alias, ref }` where `ref` is `name@major.minor.patch` |
-| `page`                      | object                   | `header` and `footer` regions: `{ height, children }`    |
+| Property                    | Type                     | Notes                                                                                                       |
+| --------------------------- | ------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| `schemaVersion`             | string, required         | Semantic version such as `1.0.0`                                                                            |
+| `body`                      | array of nodes, required | At most 10,000 entries (and `maxTemplateNodes` overall)                                                     |
+| `id`, `name`, `description` | strings                  | `id` matches the node id pattern                                                                            |
+| `config`                    | object                   | `page`, `locale`, `missingData`, `tokens`, `theme`                                                          |
+| `styles`                    | map                      | Named styles, each a style object                                                                           |
+| `imports`                   | array                    | `{ alias, ref }` where `ref` is `name@major.minor.patch`                                                    |
+| `page`                      | object                   | `header` and `footer` regions (`{ height, children }`) and `regions` (page conditional regions, at most 16) |
 
 Every object is closed except open maps (`tokens`, `styles`, component `props` and `slots`). Unknown properties are errors.
 
 `locale` is a language tag of 2 or 3 letters followed by subtags of 1 to 8 letters or digits, so Unicode extensions such as `ar-u-nu-arab` are valid. Configuration resolution checks the tag with the runtime and replaces one it cannot use with `en` and a `SCHEMA_VIOLATION` warning (ADR 0048).
 
 `config.page`: `size` (`A3`, `A4`, `A5`, `A6`, `Letter`, `Legal`, or `{ w, h }` in millimetres), `orientation`, `margins`, `direction` (`ltr` or `rtl`), `mode` (`flow` or `fixed`), `background`. `config.missingData`: `blank`, `placeholder`, `warn` or `error`.
+
+## Page regions
+
+`page.regions` is an array of at most 16 conditional regions, each `{ id, slot, show?, height, gap?, children }` (ADR 0053, ADR 0054):
+
+| Property   | Type                            | Notes                                                                                                           |
+| ---------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `id`       | string, required                | Unique among `page.regions`; duplicates are a semantic error                                                    |
+| `slot`     | `header`, `subheader`, `footer` | Which page furniture area the region belongs to                                                                 |
+| `show`     | string, default `all`           | `all`, `first`, `notFirst`, `last`, `notLast`, `odd` or `even`                                                  |
+| `height`   | number or `auto`                | Millimetres, or `auto` to measure the content before printing                                                   |
+| `gap`      | number, default 0               | Millimetres between this region and the next one down (header and subheader) or up (footer, from the page edge) |
+| `children` | array of nodes, required        | Flow content, the same node set as the body                                                                     |
+
+`page.header` and `page.footer` still work unchanged and behave as an implicit `show: "all"` region in the header or footer slot. When more than one region in a slot matches a given page, the **last matching entry wins**: list the broad case first (for example `all`) and the exceptions after it, so the exception overrides the default on the pages it matches.
+
+Resolution depends on the page number and the total page count, so it happens after pagination, not at compile time: `screen` and `print` targets resolve it in the browser-safe renderer; the `pdf` target resolves it once per page while composing the PDF (`server.md`).
+
+Browser print has no way to detect the first, last or alternating page from CSS alone, so `print` only honors `all` and `first` (`first` in flow at the top of the first page, like the existing header). `notFirst`, `last`, `notLast`, `odd` and `even` are reported as `PAGE_RULE_UNSUPPORTED` and dropped for that target; the `pdf` target supports every `show` value.
+
+The millimetres reserved above and below the body differ by page kind (first page, odd pages, even pages) once any region's `show` is not `all`. If that reservation leaves less than 20 mm of body on any page kind, the renderer reports `REGION_TOO_TALL` (error); see `diagnostics.md`.
 
 ## Nodes
 

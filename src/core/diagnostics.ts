@@ -62,6 +62,8 @@ export const DIAGNOSTIC_CODES = [
   'PDF_RENDER_FAILED',
   'PDF_TOO_LARGE',
   'PDF_UNAVAILABLE',
+  'PDF_FURNITURE_MISMATCH',
+  'PDF_FURNITURE_UNAVAILABLE',
 ] as const;
 
 export type DiagnosticCode = (typeof DIAGNOSTIC_CODES)[number];

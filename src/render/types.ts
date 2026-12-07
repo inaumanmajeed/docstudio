@@ -27,6 +27,7 @@ export interface PdfFurnitureRegion {
   readonly show: string;
   readonly height: number | 'auto';
   readonly gap: number;
+  readonly style: string;
   readonly html: string;
 }
 

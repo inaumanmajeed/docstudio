@@ -72,6 +72,18 @@ Nastaliq families (any family name containing "Nastaliq") get a line height of a
 
 `html` carries `dir` from the page direction and templates carry `direction`. Padding, margin, alignment and table padding use logical properties; bound values are isolated with `<bdi>`; fixed-region frames use physical left and top (ADR 0004).
 
+## Page regions and the furniture overlay
+
+When `rdt.regions` has at least one entry whose `show` is not `all`, the `pdf` target cannot rely on Chromium's single `headerTemplate`/`footerTemplate` strings, because those are the same on every page. `render` detects this (`needsRegionOverlay`) and, instead of `headerTemplate`/`footerTemplate`, returns `result.pdf.furniture`: a `PdfFurnitureLayout` with `regions` (one `PdfFurnitureRegion` per `page.regions` entry, each `{ id, slot, show, height, gap, style, html }`) and `autoRegionIds` (the ids whose `height` is `auto`, so the caller knows which ones still need measuring). `style` and `html` are kept apart so a caller that repeats a region across many pages writes its font faces and classes once instead of once per page.
+
+The main body document is still rendered with `@page` margins reserved for the tallest furniture on each page kind (first page, odd pages, even pages), computed by `tooTallKinds`/`marginsByKind` (core). A caller composing a PDF (`server.md`) renders the furniture separately, once per real page, and draws it over the body; `render` itself never touches a browser or a PDF library; it only produces the HTML fragments and the margins to reserve.
+
+A region's page number node renders as `FURNITURE_PAGE_NUMBER_MARKER` and `FURNITURE_TOTAL_PAGES_MARKER` (two fixed marker strings, exported from `docstudio/render`) in this path, instead of Chromium's `pageNumber`/`totalPages` classes, because a furniture region is composed once and then reused across every page it matches: the real numbers are substituted in afterward, per page, by whoever builds the final furniture document.
+
+`options.regionMargins` (`Readonly<Record<PageKind, KindMargins>>`) lets a caller supply the per-kind margins up front, for example after measuring `auto` heights in a browser; without it, `render` falls back to a margin computed from the declared (non-auto) heights only, treating an undetermined `auto` region as zero height for that first pass.
+
+Browser print (`print` target) only honors `all` and `first`; every other `show` value on a `print` target is dropped with a `PAGE_RULE_UNSUPPORTED` warning, because there is no page selector for "last", "odd", "even" or "not first" in CSS paged media.
+
 ## Class names across regions
 
 In the `screen` and `print` targets the body, header and footer share one style sheet, so a class name always means one set of declarations. In the `pdf` target the header and footer templates are separate documents that Chromium evaluates in one style scope, so their classes use the prefixes `ds-h` and `ds-f`. A page number node renders as a block element, so `textAlign` and `width` apply to it in the `screen` and `pdf` targets.

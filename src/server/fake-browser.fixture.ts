@@ -8,6 +8,26 @@ export interface FakeBrowserOptions {
   readonly failPdf?: boolean;
   readonly failLaunch?: boolean;
   readonly regionHeightsPx?: readonly [number | null, number | null];
+  readonly furnitureHeightsPx?: ReadonlyMap<string, number>;
+  readonly realPdfPages?: number;
+  readonly realFurniturePdfPages?: number;
+  readonly fakePdfPages?: number;
+  readonly fakeFurniturePdfPages?: number;
+}
+
+async function realPdf(pageCount: number): Promise<Uint8Array> {
+  const { PDFDocument } = await import('@cantoo/pdf-lib');
+  const doc = await PDFDocument.create();
+  for (let i = 0; i < pageCount; i += 1) {
+    const page = doc.addPage([595, 842]);
+    page.drawRectangle({ x: 0, y: 0, width: 1, height: 1, opacity: 0 });
+  }
+  return doc.save();
+}
+
+function fakePdf(pageCount: number): Uint8Array {
+  const pages = '/Type /Page\n'.repeat(pageCount);
+  return new TextEncoder().encode(`%PDF-1.4\n${pages}%%EOF`);
 }
 
 export interface Simulated {
@@ -29,6 +49,7 @@ export class FakeBrowser implements BrowserLike {
   running = 0;
   maxRunning = 0;
   lastHtml = '';
+  readonly htmlByUrl = new Map<string, string>();
   lastPdfOptions: PdfOptionsLike | undefined;
   readonly handlers: { pattern: string; handler: (route: RouteLike) => unknown }[] = [];
   private waiters: (() => void)[] = [];
@@ -60,23 +81,29 @@ export class FakeBrowser implements BrowserLike {
         return Promise.resolve();
       },
       newPage: (): Promise<PageLike> => {
+        let currentUrl = 'https://render.docstudio.invalid/document.html';
+        let pdfCalls = 0;
         const page: PageLike = {
-          goto: (): Promise<unknown> => Promise.resolve(null),
+          goto: (url: string): Promise<unknown> => {
+            currentUrl = url;
+            return Promise.resolve(null);
+          },
           evaluate: (expression: string): Promise<unknown> =>
             Promise.resolve(
-              expression.includes('.ds-tpl')
-                ? (this.options.regionHeightsPx ?? [null, null])
-                : true,
+              expression.includes('entries.map')
+                ? [...(this.options.furnitureHeightsPx ?? new Map())]
+                : expression.includes('.ds-tpl')
+                  ? (this.options.regionHeightsPx ?? [null, null])
+                  : true,
             ),
           pdf: async (pdfOptions: PdfOptionsLike): Promise<Uint8Array> => {
             this.lastPdfOptions = pdfOptions;
             this.running += 1;
             this.maxRunning = Math.max(this.maxRunning, this.running);
             try {
-              const simulated = await context.simulate(
-                'https://render.docstudio.invalid/document.html',
-              );
+              const simulated = await context.simulate(currentUrl);
               this.lastHtml = simulated.body ?? '';
+              this.htmlByUrl.set(currentUrl, this.lastHtml);
               if (this.options.crash) {
                 for (const handler of crashHandlers) handler();
                 return await new Promise<Uint8Array>(() => undefined);
@@ -85,6 +112,21 @@ export class FakeBrowser implements BrowserLike {
               if (this.options.gate)
                 await new Promise<void>((resolve) => this.waiters.push(resolve));
               if (this.options.failPdf) throw new Error('chromium exploded with secret content');
+              pdfCalls += 1;
+              if (this.options.fakePdfPages !== undefined) {
+                const pages =
+                  pdfCalls >= 2 && this.options.fakeFurniturePdfPages !== undefined
+                    ? this.options.fakeFurniturePdfPages
+                    : this.options.fakePdfPages;
+                return fakePdf(pages);
+              }
+              if (this.options.realPdfPages !== undefined) {
+                const pages =
+                  pdfCalls >= 2 && this.options.realFurniturePdfPages !== undefined
+                    ? this.options.realFurniturePdfPages
+                    : this.options.realPdfPages;
+                return await realPdf(pages);
+              }
               return this.options.pdf ?? FAKE_PDF;
             } finally {
               this.running -= 1;

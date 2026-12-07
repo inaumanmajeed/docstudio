@@ -15,6 +15,7 @@ import { run as reusable } from '../../examples/docs/src/reusable.js';
 import { run as diagnostics } from '../../examples/docs/src/diagnostics.js';
 import { run as renderHtml } from '../../examples/docs/src/render-html.js';
 import { run as rtl } from '../../examples/docs/src/rtl.js';
+import { run as pageRegions } from '../../examples/docs/src/page-regions.js';
 import { run as configuration } from '../../examples/docs/src/configuration.js';
 import { run as formatters } from '../../examples/docs/src/formatters.js';
 import { run as borders } from '../../examples/docs/src/borders.js';
@@ -129,6 +130,12 @@ describe('documentation examples run against the real implementation', () => {
     const html = rtl();
     expect(html).toContain('dir="rtl"');
     expect(html).toContain('شركة النور');
+  });
+
+  it('page regions resolve each show condition into its own furniture region', () => {
+    const result = pageRegions();
+    expect(result.regionIds).toEqual(['all-header', 'first-header', 'odd-footer', 'even-footer']);
+    expect(result.show).toEqual(['all', 'first', 'odd', 'even']);
   });
 
   it('configuration applies the application config and limits', () => {

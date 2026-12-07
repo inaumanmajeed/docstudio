@@ -20,6 +20,22 @@ await service.close();
 
 `render` takes the wire request from `pdf.md`, never throws, and returns `{ ok: true, pdf, pages, diagnostics }` or `{ ok: false, status, diagnostics }` with an HTTP-style status (`diagnostics` of a successful render holds warnings, for example `REGION_OVERFLOW` when header or footer content is taller than its declared height; it is measured in the browser before printing): 400 invalid request or tree, 413 too large, 429 queue full, 500 render failure, 503 shutting down, 504 timeout.
 
+## Page regions and the furniture overlay
+
+A tree whose `page.regions` resolve to anything other than the same content on every page (ADR 0053 through 0056) cannot be printed with a single `headerTemplate`/`footerTemplate`. The service detects this from `render`'s `result.pdf.furniture` (`render.md`) and composes the PDF in four steps, all inside the one browser context already opened for the job:
+
+1. **Measure.** If any region's height is `auto`, the content for just those regions is parsed into a detached shadow root in the main document (the same sandboxed, script-free measurement already used for header and footer overflow) and its rendered height is read back in millimetres.
+2. **Reserve and render the body.** The measured heights feed `marginsByKind` (core) to compute the per-page-kind margins, which are passed back into `render` as `regionMargins` so the body document reserves the right space on first, odd and even pages; the body PDF is printed with `displayHeaderFooter` off, since the furniture is composed separately.
+3. **Render the furniture document.** A second, self-contained HTML document is built with one sheet per real page (`buildFurnitureDocument`): for each page number it resolves which region wins each slot (`resolveRegionsForPage`, last match wins) and positions its HTML at the page's margins, substituting `FURNITURE_PAGE_NUMBER_MARKER`/`FURNITURE_TOTAL_PAGES_MARKER` with that page's real number and the total. Each distinct region's `style` is written once in the document head, not once per page, so a furniture document with embedded fonts does not grow with the page count. This document is printed to its own PDF, one page per sheet.
+4. **Merge.** The body PDF and the furniture PDF are merged with the optional `@cantoo/pdf-lib` peer: the furniture pages are embedded into the body document and drawn onto the matching body page, in place, so the body PDF (its tags, outlines, embedded fonts and metadata) is the one that is loaded and saved, not rebuilt from scratch.
+
+Two failures are specific to this path:
+
+- `PDF_FURNITURE_UNAVAILABLE` (500): `@cantoo/pdf-lib` is not installed. A document without conditional page regions never reaches this check and never needs the peer.
+- `PDF_FURNITURE_MISMATCH` (500): the furniture document did not come out with the same number of pages as the body document (for example because of a Chromium pagination edge case), so nothing is merged rather than drawing furniture on the wrong page.
+
+`@cantoo/pdf-lib` is an optional peer dependency of `docstudio/server` only, loaded with a dynamic `import()` the first time a job needs it; it is never imported by `core`, `render`, `designer` or `pdf`, and a browser bundle never resolves it.
+
 ## Isolation and safety
 
 - **One long-lived browser, one context per job.** Each job gets a fresh browser context with downloads off and service workers blocked; the context is always closed, including after errors and timeouts.

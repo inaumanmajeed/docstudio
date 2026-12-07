@@ -2,6 +2,8 @@ import { imageSource } from './assets.js';
 import { barcodeBars, barcodeSvg, BARCODE_MAX_LENGTH, type BarcodeFormat } from './barcode.js';
 import {
   classAttr,
+  FURNITURE_PAGE_NUMBER_MARKER,
+  FURNITURE_TOTAL_PAGES_MARKER,
   idAttr,
   isRecord,
   listOf,
@@ -102,7 +104,17 @@ export function renderNode(
     case 'pageNumber': {
       const format = textOf(input['format']) === '' ? '{n}' : textOf(input['format']);
       if (env.region !== undefined && env.target === 'pdf' && env.overlay) {
-        return `<div ${classAttr(env, 'ds-pagenumber', css)}${id}>${escapeText(format)}</div>`;
+        const html = format
+          .split(/(\{n\}|\{total\})/)
+          .map((part) =>
+            part === '{n}'
+              ? FURNITURE_PAGE_NUMBER_MARKER
+              : part === '{total}'
+                ? FURNITURE_TOTAL_PAGES_MARKER
+                : escapeText(part),
+          )
+          .join('');
+        return `<div ${classAttr(env, 'ds-pagenumber', css)}${id}>${html}</div>`;
       }
       if (env.region !== undefined && env.target === 'pdf') {
         const html = format
