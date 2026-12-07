@@ -141,6 +141,17 @@ That is 1,100 to 1,600 bytes minified, about 400 to 600 gzip: at or just over th
 - Region content cannot depend on the page except through page numbers and totals.
 - The designer authors regions through JSON for now.
 
+## Measured performance baseline (implementation, step 3)
+
+The spike measured strategy C at 1.9 s for 91 pages without fonts (Limitations and trade-offs, above). The built implementation, measured in isolation with `tests/pdf/page-regions-overlay.test.ts` against the shipped server (real embedded Noto Sans and Noto Naskh Arabic fonts, `jobTimeoutMs: 280_000`):
+
+| Target    | Actual pages | Measured time | Bound |
+| --------- | ------------ | ------------- | ----- |
+| 91 pages  | 92           | 4.4 s         | 60 s  |
+| 500 pages | 627          | 13.4 s        | 300 s |
+
+The 500 page case is the regression baseline for this feature: it is the one place a style-bloat regression (a furniture region's `<style>` block repeated once per page instead of once per document, the defect found and fixed during this implementation) would reappear as a large jump in this number or an outright Chromium crash. A future change to the furniture document builder (`src/server/furniture.ts`) or to font embedding should be re-measured against this baseline before being accepted; a regression is a result that approaches or exceeds the 300 s bound, not a small variance from machine load.
+
 ## Implementation order, if approved
 
 1. ADR 0053 (regions) and ADR 0054 (optional PDF library peer with the impact analysis and the hyperlink and outline check). Tests first for schema, compile and resolution. Measure the designer cost. Separate commit.

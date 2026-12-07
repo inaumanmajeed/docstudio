@@ -24,13 +24,13 @@ The direction is acyclic. Modules import each other only through the target modu
 
 The repository enforces size budgets for each entry point with the package check. They are budgets for the minified and gzipped bundle with peers external:
 
-| Entry    | Minified | Gzip   |
-| -------- | -------- | ------ |
-| core     | 122,880  | 40,960 |
-| render   | 40,960   | 16,384 |
-| designer | 311,296  | 99,840 |
-| pdf      | 8,192    | 4,096  |
-| root     | 163,840  | 53,248 |
+| Entry    | Minified | Gzip    |
+| -------- | -------- | ------- |
+| core     | 122,880  | 40,960  |
+| render   | 44,800   | 16,700  |
+| designer | 393,500  | 124,000 |
+| pdf      | 8,192    | 4,096   |
+| root     | 163,840  | 53,248  |
 
 Budgets are in bytes and are an upper limit, not the current size. Raising one needs a recorded decision.
 
