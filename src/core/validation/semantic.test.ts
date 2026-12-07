@@ -39,7 +39,20 @@ describe('ids and imports', () => {
     const body = [text('a'), { id: 'g', type: 'stack', children: [text('a'), text('b')] }];
     const diagnostics = run(template(body));
     expect(codes(diagnostics)).toEqual(['DUPLICATE_ID@/body/1/children/0/id']);
-    expect(diagnostics[0]?.message).toContain('/body/0');
+    expect(diagnostics[0]?.message).toBe('node id "a" is already used at /body/0');
+  });
+  it('reports a duplicate page region id naming the first', () => {
+    const input = template([text('a')], {
+      page: {
+        regions: [
+          { id: 'r', slot: 'footer', show: 'odd', height: 10, children: [] },
+          { id: 'r', slot: 'footer', show: 'even', height: 10, children: [] },
+        ],
+      },
+    });
+    const diagnostics = run(input);
+    expect(codes(diagnostics)).toEqual(['DUPLICATE_ID@/page/regions/1/id']);
+    expect(diagnostics[0]?.message).toBe('page region id "r" is already used at /page/regions/0');
   });
   it('checks ids across header, footer, body and component slots', () => {
     const input = template(
@@ -64,6 +77,7 @@ describe('ids and imports', () => {
       'UNUSED_IMPORT@/imports/0',
       'UNUSED_IMPORT@/imports/1',
     ]);
+    expect(diagnostics[0]?.message).toBe('import alias "card" is already used at /imports/0');
     expect(validateTemplate(input).valid).toBe(false);
   });
 });
@@ -258,11 +272,13 @@ describe('tables', () => {
       ],
       footer: [{ cells: [{ text: 'x', span: 2 }, { text: 'y' }] }],
     });
-    expect(codes(run(input))).toEqual([
+    const diagnostics = run(input);
+    expect(codes(diagnostics)).toEqual([
       'INVALID_TABLE@/body/0/columns/1/id',
       'INVALID_TABLE@/body/0/columns',
       'INVALID_TABLE@/body/0/footer/0/cells',
     ]);
+    expect(diagnostics[0]?.message).toBe('column id "a" repeats column 0');
   });
   it('warns about empty footer cells and accepts a consistent table', () => {
     const empty = table({ columns: [{ id: 'a', header: 'A' }], footer: [{ cells: [{}] }] });
@@ -290,7 +306,9 @@ describe('field lists', () => {
         { id: 'a', label: ['B'], value: 'y' },
       ],
     });
-    expect(codes(run(input))).toEqual(['DUPLICATE_ID@/body/0/items/1/id']);
+    const diagnostics = run(input);
+    expect(codes(diagnostics)).toEqual(['DUPLICATE_ID@/body/0/items/1/id']);
+    expect(diagnostics[0]?.message).toBe('field list item id "a" repeats item 0');
   });
   it('checks label and value expressions for scope violations', () => {
     const input = fieldList({
