@@ -280,6 +280,40 @@ describe('tables', () => {
   });
 });
 
+describe('field lists', () => {
+  const fieldList = (extra: Record<string, unknown>) =>
+    template([{ id: 'fl', type: 'fieldList', ...extra }]);
+  it('rejects duplicate item ids', () => {
+    const input = fieldList({
+      items: [
+        { id: 'a', label: ['A'], value: 'x' },
+        { id: 'a', label: ['B'], value: 'y' },
+      ],
+    });
+    expect(codes(run(input))).toEqual(['DUPLICATE_ID@/body/0/items/1/id']);
+  });
+  it('checks label and value expressions for scope violations', () => {
+    const input = fieldList({
+      items: [{ id: 'a', label: [{ path: '$rows' }], value: { path: '$index' } }],
+    });
+    const diagnostics = run(input);
+    expect(codes(diagnostics)).toEqual([
+      'SCOPE_VIOLATION@/body/0/items/0/label/0',
+      'SCOPE_VIOLATION@/body/0/items/0/value',
+    ]);
+  });
+  it('accepts a consistent field list', () => {
+    const input = fieldList({
+      items: [
+        { id: 'a', label: ['Patient'], value: { path: 'patient.name' } },
+        { id: 'b', label: ['MRN'], value: { path: 'patient.mrn' }, span: 2 },
+      ],
+      columns: 2,
+    });
+    expect(run(input)).toEqual([]);
+  });
+});
+
 describe('styles', () => {
   it('warns about an undefined named style', () => {
     const input = template([{ ...text('a', 'x'), styleRef: 'body' }], {

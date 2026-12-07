@@ -252,6 +252,20 @@ export function checkBindings(
           pushAll(children, appendPointer(at('slots'), slot), context);
         }
         break;
+      case 'fieldList':
+        node.items.forEach((item, index) => {
+          const itemPointer = appendPointer(at('items'), index);
+          item.label.forEach((segment, segmentIndex) => {
+            checkExpression(
+              segment,
+              appendPointer(appendPointer(itemPointer, 'label'), segmentIndex),
+              context,
+              'text',
+            );
+          });
+          checkExpression(item.value, appendPointer(itemPointer, 'value'), context, 'text');
+        });
+        break;
       case 'image':
       case 'divider':
       case 'shape':

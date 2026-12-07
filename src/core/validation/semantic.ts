@@ -3,7 +3,13 @@ import { createDefaultRegistry } from '../registry/builtins.js';
 import type { Registry } from '../registry/types.js';
 import { DEFAULT_LIMITS, type Limits } from '../limits.js';
 import { appendPointer } from '../pointer.js';
-import type { TableCell, TableNode, Template, TemplateNode } from '../template/types.js';
+import type {
+  FieldListNode,
+  TableCell,
+  TableNode,
+  Template,
+  TemplateNode,
+} from '../template/types.js';
 import {
   checkExpression,
   deeper,
@@ -210,6 +216,9 @@ export function validateTemplateSemantics(
       case 'barcode':
         checkExpression(check, node.value, appendPointer(pointer, 'value'), context);
         break;
+      case 'fieldList':
+        checkFieldList(node, pointer, context, check, addError);
+        break;
       case 'component':
         usedRefs.add(node.ref);
         if (!importedRefs.has(node.ref)) {
@@ -336,4 +345,35 @@ function checkTable(
   };
   checkStaticRows('rows', node.rows ?? []);
   checkStaticRows('footer', node.footer ?? []);
+}
+
+function checkFieldList(
+  node: FieldListNode,
+  pointer: string,
+  context: ScopeContext,
+  check: ExpressionCheck,
+  addError: (code: Diagnostic['code'], message: string, pointer: string) => void,
+): void {
+  const itemsPointer = appendPointer(pointer, 'items');
+  const seen = new Map<string, number>();
+  node.items.forEach((item, index) => {
+    const at = appendPointer(itemsPointer, index);
+    const first = seen.get(item.id);
+    if (first === undefined) seen.set(item.id, index);
+    else
+      addError(
+        'DUPLICATE_ID',
+        `field list item id "${item.id}" repeats item ${String(first)}`,
+        appendPointer(at, 'id'),
+      );
+    item.label.forEach((segment, segmentIndex) => {
+      checkExpression(
+        check,
+        segment,
+        appendPointer(appendPointer(at, 'label'), segmentIndex),
+        context,
+      );
+    });
+    checkExpression(check, item.value, appendPointer(at, 'value'), context);
+  });
 }

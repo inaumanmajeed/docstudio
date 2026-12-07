@@ -27,6 +27,7 @@ const BUILTIN_SPECS: Readonly<Record<BuiltinType, BuiltinSpec>> = {
   fixed: container,
   section: container,
   table: { category: 'data', childSlots: [] },
+  fieldList: { category: 'data', childSlots: [] },
   repeater: { category: 'data', childSlots: ['children', 'empty'] },
 };
 

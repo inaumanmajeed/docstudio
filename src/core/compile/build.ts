@@ -5,11 +5,13 @@ import type { ResolvedStyle } from '../config/types.js';
 import type { ExpandedNode } from '../composite/types.js';
 import type { Diagnostic } from '../diagnostics.js';
 import type { JsonValue } from '../json.js';
-import type { RdtBase, RdtContainerBase, RdtNode, RdtRun } from '../rdt/types.js';
+import type { RdtBase, RdtContainerBase, RdtNode } from '../rdt/types.js';
 import type { Color, NodeBase } from '../template/types.js';
 import type { Ctx } from './context.js';
 import type { Env } from './env.js';
+import { renderFieldList } from './field-list.js';
 import { renderTable } from './table.js';
+import { textRuns } from './text-runs.js';
 
 type Styled = Exclude<ExpandedNode, { type: 'slotContent' }>;
 type ComponentScopeNode = Extract<ExpandedNode, { type: 'componentScope' }>;
@@ -102,7 +104,11 @@ function renderNode(env: Env, node: ExpandedNode, ctx: Ctx, out: RdtNode[]): voi
   const origin = node.origin;
   switch (node.type) {
     case 'text':
-      out.push({ kind: 'text', ...base, runs: textRuns(env, node.content, origin, ctx) });
+      out.push({
+        kind: 'text',
+        ...base,
+        runs: textRuns(env, node.content, `${origin}/content`, ctx),
+      });
       return;
     case 'image':
       out.push({
@@ -166,6 +172,9 @@ function renderNode(env: Env, node: ExpandedNode, ctx: Ctx, out: RdtNode[]): voi
       if (table !== undefined) out.push(table);
       return;
     }
+    case 'fieldList':
+      out.push(renderFieldList(env, node, ctx, style, id));
+      return;
     case 'stack':
       out.push({
         kind: 'stack',
@@ -228,28 +237,6 @@ function styleOf(env: Env, node: Styled, ctx: Ctx): ResolvedStyle {
   );
   env.forward(resolution.diagnostics);
   return resolution.style;
-}
-
-function textRuns(env: Env, content: readonly unknown[], origin: string, ctx: Ctx): RdtRun[] {
-  const runs: RdtRun[] = [];
-  content.forEach((segment, index) => {
-    const bound = typeof segment !== 'string';
-    const text =
-      typeof segment === 'string'
-        ? segment
-        : env.binder.bindText(
-            env.expression(segment, `${origin}/content/${String(index)}`),
-            ctx.scope,
-          ).text;
-    if (text === '') return;
-    const last = runs.at(-1);
-    if (last !== undefined && last.bound === bound) {
-      runs[runs.length - 1] = { text: last.text + text, bound };
-    } else {
-      runs.push({ text, bound });
-    }
-  });
-  return runs;
 }
 
 function renderSection(

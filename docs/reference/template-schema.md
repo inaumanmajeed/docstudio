@@ -63,6 +63,7 @@ All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `style
 | `pageNumber` |                       | `format`                                                                                              |
 | `qr`         | `value`               | `size`                                                                                                |
 | `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height`                         |
+| `fieldList`  | `items`               | `columns`, `gap`, `layout`, `labelStyle`, `valueStyle`                                                |
 | `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                                                   |
 | `slot`       | `slot`                | Placeholder for caller content inside a component template; invalid elsewhere (ADR 0015)              |
 
@@ -149,3 +150,19 @@ A table can hold fixed rows next to or instead of data rows. `source` is optiona
 - Styles go through the same whitelist as every other style. An empty fixed cell renders a non breaking space so the row keeps its height.
 
 The change is additive: templates written before it remain valid. See ADR 0039.
+
+## Field lists
+
+A `fieldList` is a grid of label and value pairs for a fixed, template-authored set of fields (a patient name and MRN, an invoice number and date), the same role `table` plays for tabular data (ADR 0057).
+
+- `items` (1 to 100, required): each `{ id, label, value, span? }`. `id` is unique within the node (`DUPLICATE_ID` otherwise). `label` is an array of expressions, the same shape as `text.content`. `value` is one expression, the same shape as `qr.value`. `span` (1 to 12, default 1) is how many columns the field occupies.
+- `columns` (1 to 12, default 2): the grid's equal-width columns.
+- `gap` (millimetres, default 4): space between fields, both directions.
+- `layout` (`stacked` or `inline`, default `stacked`): `stacked` puts the label above the value, `inline` puts them on one line.
+- `labelStyle`, `valueStyle`: style objects applied to every item's label and value respectively.
+
+`items` is fixed at template-authoring time; it does not bind to a data-driven collection the way `table.source` or `repeater.source` do. A variable-length list of fields from data is a `repeater` of `text` pairs today.
+
+Resolution compiles and binds `label` and `value` exactly like `text.content` and `qr.value`: no new binding scope, no new expression function. Rendering is identical across `screen`, `print` and `pdf`, with no per-target branching and no PDF overlay involvement, unlike page regions.
+
+The designer authors `fieldList` through the JSON tab only for v1; there is no toolbox tool or inspector panel yet.

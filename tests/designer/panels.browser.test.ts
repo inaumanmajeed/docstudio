@@ -70,14 +70,14 @@ describe('layers and toolbox', () => {
   );
 
   it('lists every registered definition in the toolbox', async () => {
-    const COMPONENT_ONLY = ['slot'];
+    const NOT_IN_TOOLBOX = ['slot', 'fieldList'];
     const registered = createDefaultRegistry()
       .types()
-      .filter((type) => !COMPONENT_ONLY.includes(type))
+      .filter((type) => !NOT_IN_TOOLBOX.includes(type))
       .sort();
     const withFactory = registered.filter((type) => Object.hasOwn(DEFAULT_NODE_FACTORIES, type));
     expect(withFactory).toEqual(registered);
-    expect(COMPONENT_ONLY.some((type) => Object.hasOwn(DEFAULT_NODE_FACTORIES, type))).toBe(false);
+    expect(NOT_IN_TOOLBOX.some((type) => Object.hasOwn(DEFAULT_NODE_FACTORIES, type))).toBe(false);
     const page = await openGolden(browser, 'flow-report');
     try {
       const tools = await page.evaluate(() =>

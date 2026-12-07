@@ -263,7 +263,9 @@ describe('feature coverage', () => {
             ? 'QR code'
             : type === 'fixed'
               ? 'Fixed region'
-              : type.charAt(0).toUpperCase() + type.slice(1);
+              : type === 'fieldList'
+                ? 'Field list'
+                : type.charAt(0).toUpperCase() + type.slice(1);
       expect(components.includes(`### ${heading}`), type).toBe(true);
       for (const field of nodeFields(type)) {
         if (field.key === 'width' || field.key === 'height') continue;

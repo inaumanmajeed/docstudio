@@ -247,6 +247,22 @@ describe('checkBindings', () => {
       'UNKNOWN_BINDING@/body/1/children/0/children/0/content/2',
     ]);
   });
+  it('checks field list labels and values', () => {
+    const body = [
+      {
+        id: 'fl',
+        type: 'fieldList',
+        items: [
+          { id: 'a', label: ['Customer'], value: path('customer.name') },
+          { id: 'b', label: [path('customer.nmae')], value: path('nope') },
+        ],
+      },
+    ];
+    expect(check(body)).toEqual([
+      'UNKNOWN_BINDING@/body/0/items/1/label/0',
+      'UNKNOWN_BINDING@/body/0/items/1/value',
+    ]);
+  });
   it('checks conditions, fallbacks, props, slots, qr and the page regions', () => {
     const body = [
       {

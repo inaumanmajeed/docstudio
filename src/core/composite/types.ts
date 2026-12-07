@@ -4,6 +4,7 @@ import type {
   BarcodeNode,
   ComponentNode,
   DividerNode,
+  FieldListNode,
   FixedNode,
   GridNode,
   ImageNode,
@@ -50,7 +51,15 @@ interface Origin {
 }
 
 export type ExpandedLeaf = (
-  TextNode | ImageNode | DividerNode | ShapeNode | TableNode | PageNumberNode | QrNode | BarcodeNode
+  | TextNode
+  | ImageNode
+  | DividerNode
+  | ShapeNode
+  | TableNode
+  | PageNumberNode
+  | QrNode
+  | BarcodeNode
+  | FieldListNode
 ) &
   Origin;
 

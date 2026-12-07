@@ -17,6 +17,7 @@ export const NODE_TYPES = [
   'pageNumber',
   'qr',
   'barcode',
+  'fieldList',
   'component',
   'slot',
 ] as const;
@@ -219,6 +220,18 @@ const NODE_DEFINITIONS: Record<string, JsonObject> = {
     },
     ['value', 'format'],
   ),
+  fieldList: nodeDef(
+    'fieldList',
+    {
+      items: arrayOf(ref('fieldListItem'), { minItems: 1, maxItems: 100 }),
+      columns: integer({ minimum: 1, maximum: 12 }),
+      gap: number({ minimum: 0, maximum: 1000 }),
+      layout: choice('stacked', 'inline'),
+      labelStyle: ref('style'),
+      valueStyle: ref('style'),
+    },
+    ['items'],
+  ),
   slot: nodeDef('slot', { slot: string({ pattern: IDENTIFIER }) }, ['slot']),
   component: nodeDef(
     'component',
@@ -250,6 +263,7 @@ const DISCRIMINATION_ORDER: readonly (typeof NODE_TYPES)[number][] = [
   'pageNumber',
   'qr',
   'barcode',
+  'fieldList',
   'component',
   'slot',
 ];
@@ -389,6 +403,15 @@ const DEFINITIONS: Record<string, JsonObject> = {
     align: choice('start', 'center', 'end'),
     style: ref('style'),
   }),
+  fieldListItem: closed(
+    {
+      id: string({ pattern: IDENTIFIER }),
+      label: arrayOf(ref('expr'), { minItems: 1, maxItems: 16 }),
+      value: ref('expr'),
+      span: integer({ minimum: 1, maximum: 12 }),
+    },
+    ['id', 'label', 'value'],
+  ),
   region: closed({ height: number({ exclusiveMinimum: 0, maximum: 1000 }), children: children() }, [
     'height',
     'children',

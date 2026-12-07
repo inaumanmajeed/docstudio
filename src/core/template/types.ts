@@ -248,6 +248,23 @@ export interface BarcodeNode extends NodeBase {
   readonly format: 'code128' | 'code39' | 'ean13';
 }
 
+export interface FieldListItem {
+  readonly id: string;
+  readonly label: readonly Expr[];
+  readonly value: Expr;
+  readonly span?: number;
+}
+
+export interface FieldListNode extends NodeBase {
+  readonly type: 'fieldList';
+  readonly items: readonly FieldListItem[];
+  readonly columns?: number;
+  readonly gap?: number;
+  readonly layout?: 'stacked' | 'inline';
+  readonly labelStyle?: Style;
+  readonly valueStyle?: Style;
+}
+
 export interface SlotNode extends NodeBase {
   readonly type: 'slot';
   readonly slot: string;
@@ -275,6 +292,7 @@ export type TemplateNode =
   | PageNumberNode
   | QrNode
   | BarcodeNode
+  | FieldListNode
   | ComponentNode
   | SlotNode;
 

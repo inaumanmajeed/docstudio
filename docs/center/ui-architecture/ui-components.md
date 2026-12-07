@@ -123,6 +123,19 @@ A table can show rows from the data, rows you type in, or both. Fixed rows come 
 
 Guides: [Create a table](article:guide-table-create), [Table templates and size](article:guide-table-templates), [Fixed rows and cells](article:guide-table-rows), [Format a table](article:guide-table-format), [Columns](article:guide-table-columns), [Footer rows](article:guide-table-footer).
 
+### Field list
+
+A grid of label and value pairs, for a fixed set of fields shown together (a patient name and MRN, an invoice number and date). Not yet in the toolbox: author it in the JSON tab for now.
+
+| Setting      | Meaning                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------- |
+| `items`      | Required. Each field has an id, a `label`, a `value` expression and an optional `span`      |
+| `columns`    | Number of equal-width columns a field can span across. Default 2                            |
+| `gap`        | Space between fields. Default 4mm                                                           |
+| `layout`     | `stacked` puts the label above the value, `inline` puts them on one line. Default `stacked` |
+| `labelStyle` | Formatting applied to every field's label                                                   |
+| `valueStyle` | Formatting applied to every field's value                                                   |
+
 ## Settings every element has
 
 | Setting                          | Meaning                                                  |

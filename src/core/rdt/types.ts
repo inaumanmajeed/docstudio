@@ -164,6 +164,23 @@ export interface RdtTable extends RdtBase {
   readonly rules?: RdtTableRules;
 }
 
+export interface RdtFieldListItem {
+  readonly id: string;
+  readonly label: readonly RdtRun[];
+  readonly value: RdtRun;
+  readonly span: number;
+}
+
+export interface RdtFieldList extends RdtBase {
+  readonly kind: 'fieldList';
+  readonly items: readonly RdtFieldListItem[];
+  readonly columns: number;
+  readonly gap: number;
+  readonly layout: 'stacked' | 'inline';
+  readonly labelStyle?: ResolvedStyle;
+  readonly valueStyle?: ResolvedStyle;
+}
+
 export type RdtNode =
   | RdtText
   | RdtImage
@@ -177,7 +194,8 @@ export type RdtNode =
   | RdtGrid
   | RdtFixed
   | RdtSection
-  | RdtTable;
+  | RdtTable
+  | RdtFieldList;
 
 export interface RdtRegion {
   readonly height: number;

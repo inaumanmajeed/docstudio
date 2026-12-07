@@ -181,6 +181,16 @@ const footerCell = fc.record(
   { requiredKeys: [] },
 );
 
+const fieldListItem = fc.record(
+  {
+    id: identifier,
+    label: fc.array(exprArbitrary, { minLength: 1, maxLength: 3 }),
+    value: exprArbitrary,
+    span: fc.integer({ min: 1, max: 6 }),
+  },
+  { requiredKeys: ['id', 'label', 'value'] },
+);
+
 export const templateNodeArbitrary: fc.Arbitrary<TemplateNode> = fc.letrec<{
   node: TemplateNode;
 }>((tie) => {
@@ -356,6 +366,22 @@ export const templateNodeArbitrary: fc.Arbitrary<TemplateNode> = fc.letrec<{
           value,
           format,
         })),
+      fc
+        .tuple(
+          base,
+          fc.array(fieldListItem, { minLength: 1, maxLength: 3 }),
+          fc.record(
+            {
+              columns: fc.integer({ min: 1, max: 6 }),
+              gap: mm,
+              layout: fc.constantFrom('stacked', 'inline'),
+              labelStyle: style,
+              valueStyle: style,
+            },
+            { requiredKeys: [] },
+          ),
+        )
+        .map(([b, items, own]): TemplateNode => ({ ...b, ...own, type: 'fieldList', items })),
       fc
         .tuple(
           base,

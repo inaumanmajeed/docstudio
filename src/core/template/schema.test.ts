@@ -173,6 +173,7 @@ describe('template schema rules (ADR 0008)', () => {
       pageNumber: true,
       qr: true,
       barcode: true,
+      fieldList: true,
       component: true,
       slot: true,
     };

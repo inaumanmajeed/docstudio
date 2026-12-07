@@ -169,6 +169,7 @@ export function expandComponents(template: Template, options: ExpandOptions): Ex
       case 'pageNumber':
       case 'qr':
       case 'barcode':
+      case 'fieldList':
         return [{ ...node, id, origin }];
       case 'stack':
       case 'row':

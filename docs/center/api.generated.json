@@ -980,7 +980,7 @@
   {
    "name": "ExpandedLeaf",
    "kind": "type",
-   "declaration": "export type ExpandedLeaf = (\n  TextNode | ImageNode | DividerNode | ShapeNode | TableNode | PageNumberNode | QrNode | BarcodeNode\n) &\n  Origin;",
+   "declaration": "export type ExpandedLeaf = (\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | TableNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | FieldListNode\n) &\n  Origin;",
    "signatures": []
   },
   {
@@ -1065,6 +1065,18 @@
      "returns": "readonly ComponentRef[]"
     }
    ]
+  },
+  {
+   "name": "FieldListItem",
+   "kind": "interface",
+   "declaration": "export interface FieldListItem {\n  readonly id: string;\n  readonly label: readonly Expr[];\n  readonly value: Expr;\n  readonly span?: number;\n}",
+   "signatures": []
+  },
+  {
+   "name": "FieldListNode",
+   "kind": "interface",
+   "declaration": "export interface FieldListNode extends NodeBase {\n  readonly type: 'fieldList';\n  readonly items: readonly FieldListItem[];\n  readonly columns?: number;\n  readonly gap?: number;\n  readonly layout?: 'stacked' | 'inline';\n  readonly labelStyle?: Style;\n  readonly valueStyle?: Style;\n}",
+   "signatures": []
   },
   {
    "name": "FixedNode",
@@ -1661,7 +1673,7 @@
   {
    "name": "NODE_TYPES",
    "kind": "const",
-   "declaration": "const NODE_TYPES: readonly [\"text\", \"image\", \"divider\", \"shape\", \"stack\", \"row\", \"grid\", \"fixed\", \"section\", \"table\", \"repeater\", \"pageNumber\", \"qr\", \"barcode\", \"component\", \"slot\"]",
+   "declaration": "const NODE_TYPES: readonly [\"text\", \"image\", \"divider\", \"shape\", \"stack\", \"row\", \"grid\", \"fixed\", \"section\", \"table\", \"repeater\", \"pageNumber\", \"qr\", \"barcode\", \"fieldList\", \"component\", \"slot\"]",
    "signatures": []
   },
   {
@@ -1928,6 +1940,18 @@
    "signatures": []
   },
   {
+   "name": "RdtFieldList",
+   "kind": "interface",
+   "declaration": "export interface RdtFieldList extends RdtBase {\n  readonly kind: 'fieldList';\n  readonly items: readonly RdtFieldListItem[];\n  readonly columns: number;\n  readonly gap: number;\n  readonly layout: 'stacked' | 'inline';\n  readonly labelStyle?: ResolvedStyle;\n  readonly valueStyle?: ResolvedStyle;\n}",
+   "signatures": []
+  },
+  {
+   "name": "RdtFieldListItem",
+   "kind": "interface",
+   "declaration": "export interface RdtFieldListItem {\n  readonly id: string;\n  readonly label: readonly RdtRun[];\n  readonly value: RdtRun;\n  readonly span: number;\n}",
+   "signatures": []
+  },
+  {
    "name": "RdtFixed",
    "kind": "interface",
    "declaration": "export interface RdtFixed extends RdtContainerBase {\n  readonly kind: 'fixed';\n  readonly size: { readonly w: number; readonly h: number };\n}",
@@ -1960,7 +1984,7 @@
   {
    "name": "RdtNode",
    "kind": "type",
-   "declaration": "export type RdtNode =\n  | RdtText\n  | RdtImage\n  | RdtDivider\n  | RdtShape\n  | RdtPageNumber\n  | RdtQr\n  | RdtBarcode\n  | RdtStack\n  | RdtRow\n  | RdtGrid\n  | RdtFixed\n  | RdtSection\n  | RdtTable;",
+   "declaration": "export type RdtNode =\n  | RdtText\n  | RdtImage\n  | RdtDivider\n  | RdtShape\n  | RdtPageNumber\n  | RdtQr\n  | RdtBarcode\n  | RdtStack\n  | RdtRow\n  | RdtGrid\n  | RdtFixed\n  | RdtSection\n  | RdtTable\n  | RdtFieldList;",
    "signatures": []
   },
   {
@@ -2607,7 +2631,7 @@
   {
    "name": "TemplateNode",
    "kind": "type",
-   "declaration": "export type TemplateNode =\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | StackNode\n  | RowNode\n  | GridNode\n  | FixedNode\n  | SectionNode\n  | TableNode\n  | RepeaterNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | ComponentNode\n  | SlotNode;",
+   "declaration": "export type TemplateNode =\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | StackNode\n  | RowNode\n  | GridNode\n  | FixedNode\n  | SectionNode\n  | TableNode\n  | RepeaterNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | FieldListNode\n  | ComponentNode\n  | SlotNode;",
    "signatures": []
   },
   {
