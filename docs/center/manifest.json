@@ -388,6 +388,13 @@
               "summary": "Page numbers and totals in headers and footers.",
               "keywords": ["page number", "pagination", "footer", "format"],
               "source": "docs/center/user-guide/guide-page-number.md"
+            },
+            {
+              "id": "guide-field-list",
+              "title": "Field list",
+              "summary": "A fixed set of label and value pairs laid out as a grid.",
+              "keywords": ["field list", "label", "value", "grid", "info block"],
+              "source": "docs/center/user-guide/guide-field-list.md"
             }
           ]
         },

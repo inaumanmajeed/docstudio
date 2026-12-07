@@ -783,6 +783,7 @@ export const DEFAULT_MESSAGES: Messages = {
     pageNumber: 'Pg number',
     qr: 'QR code',
     barcode: 'Barcode',
+    fieldList: 'Field list',
   },
 };
 

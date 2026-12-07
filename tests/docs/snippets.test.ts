@@ -10,6 +10,7 @@ import { run as expressions } from '../../examples/docs/src/expressions.js';
 import { run as conditional } from '../../examples/docs/src/conditional.js';
 import { run as repeater } from '../../examples/docs/src/repeater.js';
 import { run as table } from '../../examples/docs/src/table.js';
+import { run as fieldList } from '../../examples/docs/src/field-list.js';
 import { run as registry } from '../../examples/docs/src/registry.js';
 import { run as reusable } from '../../examples/docs/src/reusable.js';
 import { run as diagnostics } from '../../examples/docs/src/diagnostics.js';
@@ -96,6 +97,17 @@ describe('documentation examples run against the real implementation', () => {
     ]);
     expect(textOf(tree.body)).toContain('25.5');
     expect(textOf(table([]).body)).toContain('No lines');
+  });
+
+  it('field list binds values and formats a spanning total field', () => {
+    const tree = fieldList({
+      number: 'PO-1042',
+      date: '2026-01-15',
+      customer: 'Example Co',
+      total: 1234.5,
+    });
+    expect(textOf(tree.body)).toContain('PO-1042');
+    expect(textOf(tree.body)).toContain('$1,234.50');
   });
 
   it('registry accepts a custom component', () => {

@@ -29,3 +29,11 @@ Columns, calculated cells, a footer total and an empty state message.
 ```ts file=table
 
 ```
+
+## Field lists
+
+A fixed set of label and value pairs laid out as a grid, with one field spanning two columns and a formatted value.
+
+```ts file=field-list
+
+```

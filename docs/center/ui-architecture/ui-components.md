@@ -136,6 +136,8 @@ A grid of label and value pairs, for a fixed set of fields shown together (a pat
 | `labelStyle` | Formatting applied to every field's label                                                   |
 | `valueStyle` | Formatting applied to every field's value                                                   |
 
+Guide: [Field list](article:guide-field-list).
+
 ## Settings every element has
 
 | Setting                          | Meaning                                                  |
