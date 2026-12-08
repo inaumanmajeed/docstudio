@@ -209,6 +209,10 @@ export const templateNodeArbitrary: fc.Arbitrary<TemplateNode> = fc.letrec<{
               src: fc.oneof(
                 fc.stringMatching(/^asset:[A-Za-z0-9_./-]{1,30}$/),
                 fc.stringMatching(/^https:\/\/[a-z0-9.-]{1,20}\/[a-z0-9_./-]{0,20}$/),
+                fc.record(
+                  { path: fc.stringMatching(/^[a-z]{1,8}(\.[a-z]{1,8}){0,2}$/) },
+                  { requiredKeys: ['path'] },
+                ),
               ),
               alt: text,
               fit: fc.constantFrom('contain', 'cover', 'fill', 'none'),

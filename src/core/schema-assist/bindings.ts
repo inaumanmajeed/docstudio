@@ -267,6 +267,8 @@ export function checkBindings(
         });
         break;
       case 'image':
+        checkExpression(node.src, at('src'), context, 'text');
+        break;
       case 'divider':
       case 'shape':
       case 'pageNumber':

@@ -3,6 +3,7 @@ import { createDefaultRegistry } from '../registry/builtins.js';
 import type { Registry } from '../registry/types.js';
 import { DEFAULT_LIMITS, type Limits } from '../limits.js';
 import { appendPointer } from '../pointer.js';
+import { PATTERNS } from '../template/schema.js';
 import type {
   FieldListNode,
   TableCell,
@@ -16,6 +17,8 @@ import {
   type ExpressionCheck,
   type ScopeContext,
 } from './semantic-expressions.js';
+
+const ASSET_REFERENCE = new RegExp(PATTERNS.assetReference);
 
 export interface SemanticOptions {
   readonly limits?: Limits;
@@ -238,6 +241,17 @@ export function validateTemplateSemantics(
         }
         break;
       case 'image':
+        checkExpression(check, node.src, appendPointer(pointer, 'src'), context);
+        if (typeof node.src !== 'object' || node.src === null) {
+          if (typeof node.src !== 'string' || !ASSET_REFERENCE.test(node.src)) {
+            addError(
+              'ASSET_REJECTED',
+              'the image source is not an asset identifier or an https address',
+              appendPointer(pointer, 'src'),
+            );
+          }
+        }
+        break;
       case 'divider':
       case 'shape':
       case 'pageNumber':

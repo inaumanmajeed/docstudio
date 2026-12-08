@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { validateTemplateStructure } from './structure.js';
+import { validateTemplate } from './template.js';
 
 const minimal: { schemaVersion: string; body: unknown[] } = { schemaVersion: '1.0.0', body: [] };
 
@@ -125,9 +126,26 @@ describe('hostile template corpus', () => {
     ];
     for (const input of inputs) expectRejectedQuickly(input);
   });
-  it('rejects hostile asset references structurally', () => {
+  it('accepts a literal image source structurally since src is now a bindable expression', () => {
     const image = (src: string) =>
       validateTemplateStructure({ ...minimal, body: [{ id: 'a', type: 'image', src }] }).valid;
+    for (const anyString of [
+      'javascript:alert(1)',
+      'data:text/html;base64,PHNjcmlwdD4=',
+      'file:///etc/passwd',
+      'http://example.com/a.png',
+      'ftp://example.com/a',
+      '',
+      '//example.com/a.png',
+      'asset:logos/main.png',
+      'https://cdn.example.com/a/b.png?v=1',
+    ]) {
+      expect(image(anyString), anyString).toBe(true);
+    }
+  });
+  it('rejects hostile asset references semantically, with the full pipeline', () => {
+    const image = (src: string) =>
+      validateTemplate({ ...minimal, body: [{ id: 'a', type: 'image', src }] });
     for (const bad of [
       'javascript:alert(1)',
       'data:text/html;base64,PHNjcmlwdD4=',
@@ -139,10 +157,15 @@ describe('hostile template corpus', () => {
       '',
       '//example.com/a.png',
     ]) {
-      expect(image(bad), bad).toBe(false);
+      const result = image(bad);
+      expect(result.valid, bad).toBe(false);
+      expect(
+        result.diagnostics.map((d) => d.code),
+        bad,
+      ).toContain('ASSET_REJECTED');
     }
-    expect(image('asset:logos/main.png')).toBe(true);
-    expect(image('https://cdn.example.com/a/b.png?v=1')).toBe(true);
+    expect(image('asset:logos/main.png').valid).toBe(true);
+    expect(image('https://cdn.example.com/a/b.png?v=1').valid).toBe(true);
   });
   it('rejects unknown node types, duplicate-looking types and type confusion', () => {
     for (const type of [

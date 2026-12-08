@@ -332,6 +332,28 @@ describe('field lists', () => {
   });
 });
 
+describe('images', () => {
+  const image = (src: unknown) => template([{ id: 'i', type: 'image', src }]);
+  it('accepts a literal asset reference and a literal https address', () => {
+    expect(run(image('asset:logos/main.png'))).toEqual([]);
+    expect(run(image('https://cdn.example.com/a/b.png?v=1'))).toEqual([]);
+  });
+  it('rejects a literal source that is not an asset reference or an https address', () => {
+    for (const bad of ['javascript:alert(1)', 'http://example.com/a.png', '', 42, true, null]) {
+      const diagnostics = run(image(bad));
+      expect(codes(diagnostics), JSON.stringify(bad)).toEqual(['ASSET_REJECTED@/body/0/src']);
+    }
+  });
+  it('does not statically reject a bound source, even one that looks unlikely', () => {
+    expect(run(image({ path: 'patient.photoAssetId' }))).toEqual([]);
+    expect(run(image({ fn: 'concat', args: ['asset:logos/', { path: 'tenant.id' }] }))).toEqual([]);
+  });
+  it('still checks a bound source expression for scope violations', () => {
+    const diagnostics = run(image({ path: '$rows' }));
+    expect(codes(diagnostics)).toEqual(['SCOPE_VIOLATION@/body/0/src']);
+  });
+});
+
 describe('styles', () => {
   it('warns about an undefined named style', () => {
     const input = template([{ ...text('a', 'x'), styleRef: 'body' }], {

@@ -85,7 +85,7 @@ const NODE_DEFINITIONS: Record<string, JsonObject> = {
   image: nodeDef(
     'image',
     {
-      src: string({ pattern: ASSET_REFERENCE }),
+      src: ref('expr'),
       alt: string({ maxLength: 1024 }),
       fit: choice('contain', 'cover', 'fill', 'none'),
     },
@@ -468,6 +468,7 @@ export const SHARED_DEFINITIONS: Record<string, JsonObject> = {
 };
 
 export const PATTERNS = {
+  assetReference: ASSET_REFERENCE,
   color: COLOR,
   fontFamily: FONT_FAMILY,
   identifier: IDENTIFIER,

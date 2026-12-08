@@ -114,7 +114,7 @@ function renderNode(env: Env, node: ExpandedNode, ctx: Ctx, out: RdtNode[]): voi
       out.push({
         kind: 'image',
         ...base,
-        src: node.src,
+        src: env.binder.bindText(env.expression(node.src, `${origin}/src`), ctx.scope).text,
         ...(node.alt === undefined ? {} : { alt: node.alt }),
         ...(node.fit === undefined ? {} : { fit: node.fit }),
       });

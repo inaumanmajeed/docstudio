@@ -274,6 +274,21 @@ describe('leaf nodes', () => {
     expect(nodes[4]).toMatchObject({ value: '123', size: 40 });
     expect(nodes[5]).toMatchObject({ value: 'X123', format: 'code128' });
   });
+  it('binds a bound image src like qr.value, resolving per record', () => {
+    const body = [{ id: 'photo', type: 'image', src: path('patient.photoAssetId') }];
+    const result = run(body, { patient: { photoAssetId: 'asset:patients/42.jpg' } });
+    expect(bodyOf(result)[0]).toMatchObject({ kind: 'image', src: 'asset:patients/42.jpg' });
+  });
+  it('applies the missing-data policy to a bound image src like other bound text', () => {
+    const body = [{ id: 'photo', type: 'image', src: path('patient.photoAssetId') }];
+    expect(bodyOf(run(body, {}, { config: { missingData: 'blank' } }))[0]).toMatchObject({
+      src: '',
+    });
+    const warned = run(body, {}, { config: { missingData: 'warn' } });
+    expect(warned.diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'MISSING_DATA', path: '/body/0/src' }),
+    );
+  });
   it('resolves named, inline and conditional styles', () => {
     const body = [
       { ...text('a', 'x'), styleRef: 'title' },

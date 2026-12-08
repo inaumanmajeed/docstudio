@@ -99,7 +99,7 @@ export interface TextNode extends NodeBase {
 
 export interface ImageNode extends NodeBase {
   readonly type: 'image';
-  readonly src: string;
+  readonly src: Expr;
   readonly alt?: string;
   readonly fit?: 'contain' | 'cover' | 'fill' | 'none';
 }

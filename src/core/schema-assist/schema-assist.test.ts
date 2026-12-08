@@ -187,6 +187,15 @@ describe('checkBindings', () => {
       'BINDING_TYPE@/body/1/source',
     ]);
   });
+  it('checks a bound image src like other bound text', () => {
+    expect(check([{ id: 'i', type: 'image', src: path('customer.name') }])).toEqual([]);
+    expect(check([{ id: 'i', type: 'image', src: path('customer.nmae') }])).toEqual([
+      'UNKNOWN_BINDING@/body/0/src',
+    ]);
+    expect(check([{ id: 'i', type: 'image', src: path('customer') }])).toEqual([
+      'BINDING_TYPE@/body/0/src',
+    ]);
+  });
   it('follows repeater, table, parent, rows and aggregate scopes', () => {
     const body = [
       {
