@@ -1757,7 +1757,7 @@
   {
    "name": "PageFurniture",
    "kind": "interface",
-   "declaration": "export interface PageFurniture {\n  readonly header?: PageRegion;\n  readonly footer?: PageRegion;\n  readonly regions?: readonly PageConditionalRegion[];\n}",
+   "declaration": "export interface PageFurniture {\n  readonly header?: PageRegion;\n  readonly footer?: PageRegion;\n  readonly regions?: readonly PageConditionalRegion[];\n  readonly watermark?: Watermark;\n}",
    "signatures": []
   },
   {
@@ -1894,7 +1894,7 @@
   {
    "name": "Rdt",
    "kind": "interface",
-   "declaration": "export interface Rdt {\n  readonly rdtVersion: typeof RDT_VERSION;\n  readonly page: RdtPage;\n  readonly header?: RdtRegion;\n  readonly footer?: RdtRegion;\n  readonly regions?: readonly RdtPageRegion[];\n  readonly body: readonly RdtNode[];\n}",
+   "declaration": "export interface Rdt {\n  readonly rdtVersion: typeof RDT_VERSION;\n  readonly page: RdtPage;\n  readonly header?: RdtRegion;\n  readonly footer?: RdtRegion;\n  readonly regions?: readonly RdtPageRegion[];\n  readonly watermark?: RdtWatermark;\n  readonly body: readonly RdtNode[];\n}",
    "signatures": []
   },
   {

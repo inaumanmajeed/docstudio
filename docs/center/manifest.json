@@ -452,6 +452,13 @@
               "source": "docs/center/user-guide/guide-header-footer.md"
             },
             {
+              "id": "guide-watermark",
+              "title": "Watermark",
+              "summary": "Repeat text behind the body on every page, such as DRAFT or CONFIDENTIAL.",
+              "keywords": ["watermark", "draft", "confidential", "page furniture", "opacity"],
+              "source": "docs/center/user-guide/guide-watermark.md"
+            },
+            {
               "id": "guide-nesting",
               "title": "Nested and repeating layouts",
               "summary": "Combine containers and repeaters.",

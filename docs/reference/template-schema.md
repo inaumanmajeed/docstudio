@@ -43,6 +43,19 @@ Browser print has no way to detect the first, last or alternating page from CSS 
 
 The millimetres reserved above and below the body differ by page kind (first page, odd pages, even pages) once any region's `show` is not `all`. If that reservation leaves less than 20 mm of body on any page kind, the renderer reports `REGION_TOO_TALL` (error); see `diagnostics.md`.
 
+## Watermark
+
+`page.watermark` is `{ text, opacity?, rotate?, style? }` (ADR 0062), the same on every page, with no per-page condition:
+
+| Property  | Type                                       | Notes                                                |
+| --------- | ------------------------------------------ | ---------------------------------------------------- |
+| `text`    | array of expressions, required (1 to 1000) | Same shape as `text.content`, including a styled run |
+| `opacity` | number, 0 to 1, default 0.12               |                                                      |
+| `rotate`  | number, -360 to 360, default -30           | Degrees, same convention as `frame.rotate`           |
+| `style`   | style object                               | Applied to the whole watermark text                  |
+
+Unlike `page.regions`, this is ordinary CSS: one `position: fixed` element, which the CSS Paged Media specification repeats on every printed page, confirmed against a real multi-page document through the server PDF path (`validation/phase-7/w1-watermark-repeat`). No per-target branching, no PDF furniture overlay involvement, no page-number-dependent resolution.
+
 ## Nodes
 
 All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `styleWhen` (array of `{ when, style }`), `when`, `frame`, `width`, `height` and `break`. `type` selects the node:

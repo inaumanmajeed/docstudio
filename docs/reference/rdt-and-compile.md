@@ -16,9 +16,11 @@ Stages, in order: migrate, structural and semantic validation, data bounds check
 
 ## The tree
 
-`Rdt` is plain JSON: `{ rdtVersion: '1', page, header?, footer?, body }`. It contains no bindings, expressions, conditions, repeaters, components or slots. It is the only contract between compilation and output adapters. No layout is computed; flow layout, pagination and measurement belong to the renderer.
+`Rdt` is plain JSON: `{ rdtVersion: '1', page, header?, footer?, regions?, watermark?, body }`. It contains no bindings, expressions, conditions, repeaters, components or slots. It is the only contract between compilation and output adapters. No layout is computed; flow layout, pagination and measurement belong to the renderer.
 
 `page` has `width` and `height` in millimetres (orientation applied), `orientation`, `margins` (top, right, bottom, left, millimetres), `direction`, `mode` (`flow` or `fixed`), `locale` and an optional `background`. `header` and `footer` are `{ height, children }`.
+
+`watermark`, present only when the template declares `page.watermark`, is `{ runs: { text, bound, style? }[], opacity, rotate, style? }`: `runs` resolves exactly like a `text` node's, `opacity` and `rotate` are always present (defaulted to 0.12 and -30 at compile time if the template did not set them), and the renderer draws it once as a single `position: fixed` element, which repeats on every printed page without any per-target branching.
 
 Every node has `kind`, `id` (unique in the document), a `style` and optional `name`, `width`, `height`, `frame` and `break`. `style` is the full effective style for that node after the cascade (engine defaults, application, theme, template, section, named style, node style, conditional styles), with tokens resolved to values. The style object is shared between nodes with the same resolution, so serialize it once if size matters.
 
