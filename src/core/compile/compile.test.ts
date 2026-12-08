@@ -199,6 +199,73 @@ describe('page regions', () => {
   });
 });
 
+describe('watermark', () => {
+  it('omits watermark from the tree when the template declares none', () => {
+    expect(run([text('a', 'x')], {}).tree?.watermark).toBeUndefined();
+  });
+  it('resolves bound and styled text, and defaults opacity and rotate', () => {
+    const result = run(
+      [text('a', 'x')],
+      { status: 'COPY' },
+      {
+        extra: {
+          page: {
+            watermark: {
+              text: ['DRAFT ', { text: path('status'), style: { fontWeight: 'bold' } }],
+            },
+          },
+        },
+      },
+    );
+    expect(result.tree?.watermark).toMatchObject({
+      runs: [
+        { text: 'DRAFT ', bound: false },
+        { text: 'COPY', bound: true, style: { fontWeight: 'bold' } },
+      ],
+      opacity: 0.12,
+      rotate: -30,
+    });
+    expect(result.tree?.watermark).not.toHaveProperty('style');
+  });
+  it('respects explicit opacity, rotate and its own style', () => {
+    const result = run(
+      [text('a', 'x')],
+      {},
+      {
+        extra: {
+          page: {
+            watermark: {
+              text: ['DRAFT'],
+              opacity: 0.3,
+              rotate: 15,
+              style: { color: '#ff0000' },
+            },
+          },
+        },
+      },
+    );
+    expect(result.tree?.watermark).toMatchObject({
+      opacity: 0.3,
+      rotate: 15,
+      style: { color: '#ff0000' },
+    });
+  });
+  it('applies the missing-data policy to bound watermark text', () => {
+    const warned = run(
+      [text('a', 'x')],
+      {},
+      {
+        config: { missingData: 'warn' },
+        extra: { page: { watermark: { text: [path('nothing')] } } },
+      },
+    );
+    expect(warned.diagnostics).toContainEqual(
+      expect.objectContaining({ code: 'MISSING_DATA', path: '/page/watermark/text/0' }),
+    );
+    expect(warned.tree?.watermark?.runs).toEqual([]);
+  });
+});
+
 describe('leaf nodes', () => {
   it('binds text with bound and literal runs and merges neighbours', () => {
     const result = run([text('t', 'Hello ', path('name'), ', ', path('last'), '!')], {

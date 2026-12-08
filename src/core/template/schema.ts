@@ -435,6 +435,15 @@ const DEFINITIONS: Record<string, JsonObject> = {
     },
     ['id', 'slot', 'height', 'children'],
   ),
+  watermark: closed(
+    {
+      text: arrayOf(ref('textSegment'), { minItems: 1, maxItems: 1000 }),
+      opacity: number({ minimum: 0, maximum: 1 }),
+      rotate: number({ minimum: -360, maximum: 360 }),
+      style: ref('style'),
+    },
+    ['text'],
+  ),
 };
 
 export const PAGE_CONFIG_SCHEMA: JsonObject = closed({
@@ -505,6 +514,7 @@ export const TEMPLATE_SCHEMA: JsonObject = {
       header: ref('region'),
       footer: ref('region'),
       regions: arrayOf(ref('pageRegion'), { maxItems: 16 }),
+      watermark: ref('watermark'),
     }),
     body: arrayOf(ref('node'), { maxItems: 10000 }),
   },

@@ -120,6 +120,18 @@ export function validateTemplateSemantics(
     }
     pushAll(entry.children, appendPointer(pointer, 'children'), top, 'page');
   });
+  const watermark = template.page?.watermark;
+  if (watermark !== undefined) {
+    watermark.text.forEach((segment, index) => {
+      const itemPointer = appendPointer('/page/watermark/text', index);
+      checkExpression(
+        check,
+        exprOfSegment(segment),
+        exprPointerOfSegment(segment, itemPointer),
+        top,
+      );
+    });
+  }
   pushAll(template.body, '/body', top, 'body');
 
   while (stack.length > 0) {

@@ -291,3 +291,88 @@ describe('page number element', () => {
     });
   }
 });
+
+describe('watermark', () => {
+  const template = (watermark: Record<string, unknown>): Record<string, unknown> => ({
+    schemaVersion: '1.0.0',
+    page: { watermark },
+    body: [{ id: 't', type: 'text', content: ['x'] }],
+  });
+
+  for (const target of ['screen', 'print', 'pdf'] as const) {
+    it(`renders position:fixed, rotation, opacity and the resolved style in the ${target} target`, () => {
+      const compiled = compile({
+        template: template({
+          text: ['DRAFT'],
+          opacity: 0.2,
+          rotate: 15,
+          style: { fontWeight: 'bold' },
+        }),
+        data: {},
+      });
+      if (compiled.tree === undefined) throw new Error('did not compile');
+      const html = render(compiled.tree, { target }).html;
+      expect(html).toMatch(/<div class="ds-watermark [^"]*">DRAFT<\/div>/);
+      expect(html).toContain('position:fixed');
+      expect(html).toContain('opacity:0.2');
+      expect(html).toContain('transform:rotate(15deg)');
+      expect(html).toContain('font-weight:bold');
+    });
+  }
+
+  it('renders nothing when the template declares no watermark', () => {
+    const compiled = compile({
+      template: { schemaVersion: '1.0.0', body: [{ id: 't', type: 'text', content: ['x'] }] },
+      data: {},
+    });
+    if (compiled.tree === undefined) throw new Error('did not compile');
+    expect(render(compiled.tree, { target: 'screen' }).html).not.toContain('ds-watermark');
+  });
+
+  it('escapes hostile watermark text and reports a rejected style value', () => {
+    const rdt = {
+      rdtVersion: '1',
+      page: { width: 210, height: 297, margins: [15, 15, 15, 15] },
+      watermark: {
+        runs: [{ text: '<script>alert(1)</script>', bound: false }],
+        opacity: 0.12,
+        rotate: 0,
+        style: { color: 'red;background:url(x)' },
+      },
+      body: [],
+    };
+    const result = render(rdt, { target: 'screen' });
+    expect(result.html).not.toContain('<script');
+    expect(result.html).toContain('&lt;script&gt;');
+    expect(result.diagnostics).toEqual([
+      expect.objectContaining({
+        code: 'UNSAFE_STYLE_VALUE',
+        path: '/page/watermark/style/color',
+      }),
+    ]);
+  });
+
+  it('binds a per-document watermark value and isolates it with bdi', () => {
+    const compiled = compile({
+      template: template({ text: ['DRAFT ', { path: 'status' }] }),
+      data: { status: 'COPY' },
+    });
+    if (compiled.tree === undefined) throw new Error('did not compile');
+    const html = render(compiled.tree, { target: 'screen' }).html;
+    expect(html).toContain('DRAFT <bdi>COPY</bdi>');
+  });
+
+  it('still isolates a bound watermark value with bdi in a right to left document', () => {
+    const compiled = compile({
+      template: {
+        ...template({ text: ['DRAFT ', { path: 'status' }] }),
+        config: { page: { direction: 'rtl' } },
+      },
+      data: { status: 'COPY' },
+    });
+    if (compiled.tree === undefined) throw new Error('did not compile');
+    const html = render(compiled.tree, { target: 'screen' }).html;
+    expect(html).toContain('dir="rtl"');
+    expect(html).toContain('DRAFT <bdi>COPY</bdi>');
+  });
+});

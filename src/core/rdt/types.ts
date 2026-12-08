@@ -12,6 +12,19 @@ import type {
 
 export const RDT_VERSION = '1';
 
+export interface RdtRun {
+  readonly text: string;
+  readonly bound: boolean;
+  readonly style?: ResolvedStyle;
+}
+
+export interface RdtWatermark {
+  readonly runs: readonly RdtRun[];
+  readonly opacity: number;
+  readonly rotate: number;
+  readonly style?: ResolvedStyle;
+}
+
 export interface RdtPage {
   readonly width: number;
   readonly height: number;
@@ -21,12 +34,6 @@ export interface RdtPage {
   readonly mode: 'flow' | 'fixed';
   readonly locale: string;
   readonly background?: string;
-}
-
-export interface RdtRun {
-  readonly text: string;
-  readonly bound: boolean;
-  readonly style?: ResolvedStyle;
 }
 
 export interface RdtBase {
@@ -224,5 +231,6 @@ export interface Rdt {
   readonly header?: RdtRegion;
   readonly footer?: RdtRegion;
   readonly regions?: readonly RdtPageRegion[];
+  readonly watermark?: RdtWatermark;
   readonly body: readonly RdtNode[];
 }

@@ -178,6 +178,15 @@ export function checkBindings(
   };
   pushAll(template.page?.footer?.children ?? [], '/page/footer/children', rootContext);
   pushAll(template.page?.header?.children ?? [], '/page/header/children', rootContext);
+  (template.page?.watermark?.text ?? []).forEach((segment, index) => {
+    const itemPointer = appendPointer('/page/watermark/text', index);
+    checkExpression(
+      exprOfSegment(segment),
+      exprPointerOfSegment(segment, itemPointer),
+      rootContext,
+      'text',
+    );
+  });
   pushAll(template.body, '/body', rootContext);
 
   for (let next = pending.pop(); next !== undefined; next = pending.pop()) {

@@ -306,7 +306,10 @@ describe('checkBindings', () => {
     const template = {
       schemaVersion: '1.0.0',
       imports: [{ alias: 'x', ref: 'x@1.0.0' }],
-      page: { header: { height: 10, children: [text('h', path('nope7'))] } },
+      page: {
+        header: { height: 10, children: [text('h', path('nope7'))] },
+        watermark: { text: [{ text: path('nope8'), style: { fontWeight: 'bold' } }] },
+      },
       body,
     };
     if (!isValidTemplate(template)) throw new Error('invalid');
@@ -323,6 +326,7 @@ describe('checkBindings', () => {
         '/body/3/props/p',
         '/body/3/slots/s/0/content/0',
         '/page/header/children/0/content/0',
+        '/page/watermark/text/0/text',
       ].sort(),
     );
   });

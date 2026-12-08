@@ -203,6 +203,38 @@ describe('pagination', () => {
   }, 180_000);
 });
 
+describe('watermark', () => {
+  it('repeats a bound watermark on every page of a real multi-page PDF', async () => {
+    const template = reportTemplate(60);
+    const withWatermark = {
+      ...template,
+      page: {
+        ...isRecordOf(template['page']),
+        watermark: {
+          text: ['DRAFT ', { path: 'status' }],
+          opacity: 0.1,
+          rotate: -30,
+        },
+      },
+    };
+    const bytes = await pdfOf(
+      service,
+      compileTree({
+        template: withWatermark,
+        data: { ...isRecordOf(rowsOf(60)), status: 'COPY' },
+      }),
+    );
+    save('watermark.pdf', bytes);
+    const pdf = await loadPdf(bytes);
+    expect(pdf.pageCount).toBeGreaterThan(1);
+    for (let page = 1; page <= pdf.pageCount; page += 1) {
+      const text = await pageText(pdf, page);
+      expect(text, `page ${String(page)} watermark`).toContain('DRAFT COPY');
+    }
+    expect(await pageText(pdf, 1)).toContain('Report header');
+  }, 120_000);
+});
+
 describe('print geometry and parity', () => {
   it('places body text at the page margin within one point in the PDF, matching the print layout', async () => {
     const tree = reference('invoice');

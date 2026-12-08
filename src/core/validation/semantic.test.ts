@@ -396,6 +396,28 @@ describe('checkboxes', () => {
   });
 });
 
+describe('watermark', () => {
+  const withWatermark = (watermark: Record<string, unknown>) =>
+    template([text('a', 'x')], { page: { watermark } });
+  it('accepts literal and styled watermark text', () => {
+    expect(run(withWatermark({ text: ['DRAFT'] }))).toEqual([]);
+    expect(
+      run(withWatermark({ text: [{ text: 'DRAFT', style: { fontWeight: 'bold' } }] })),
+    ).toEqual([]);
+    expect(run(withWatermark({ text: [{ path: 'status' }], opacity: 0.2, rotate: -45 }))).toEqual(
+      [],
+    );
+  });
+  it('checks watermark text for scope violations, pointing at a styled run text', () => {
+    expect(codes(run(withWatermark({ text: [{ path: '$rows' }] })))).toEqual([
+      'SCOPE_VIOLATION@/page/watermark/text/0',
+    ]);
+    expect(
+      codes(run(withWatermark({ text: [{ text: { path: '$rows' }, style: { opacity: 0.5 } }] }))),
+    ).toEqual(['SCOPE_VIOLATION@/page/watermark/text/0/text']);
+  });
+});
+
 describe('styles', () => {
   it('warns about an undefined named style', () => {
     const input = template([{ ...text('a', 'x'), styleRef: 'body' }], {

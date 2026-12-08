@@ -3,6 +3,7 @@ import { createBinder } from '../binding/binder.js';
 import { resolveConfig } from '../config/cascade.js';
 import { isApplicationConfig, validateApplicationConfig } from '../config/application.js';
 import { resolvePageDimensions } from '../config/page.js';
+import { inheritedStyleOf } from '../config/styles.js';
 import type { ApplicationConfig } from '../config/types.js';
 import { expandComponents } from '../composite/expand.js';
 import type { ComponentStore } from '../composite/types.js';
@@ -20,6 +21,7 @@ import {
   type RdtPage,
   type RdtPageRegion,
   type RdtRegion,
+  type RdtWatermark,
 } from '../rdt/types.js';
 import { createDefaultRegistry } from '../registry/builtins.js';
 import { createFormatterRegistry } from '../registry/formatters.js';
@@ -30,6 +32,9 @@ import { renderNodes } from './build.js';
 import type { Ctx } from './context.js';
 import { createEnv } from './env.js';
 import { countSeverities, statsOf, type CompileMeta, type CompileTrace } from './meta.js';
+import { textRuns } from './text-runs.js';
+
+const NEVER_CONDITION = (): boolean => false;
 
 export interface CompileOptions {
   readonly template: unknown;
@@ -159,6 +164,30 @@ export function compile(options: CompileOptions): CompileResult {
   });
   const body: RdtNode[] = [];
   renderNodes(env, expansion.expanded.body, root, body);
+
+  const sourceWatermark = template.page?.watermark;
+  const watermark: RdtWatermark | undefined =
+    sourceWatermark === undefined
+      ? undefined
+      : (() => {
+          const resolvedStyle =
+            sourceWatermark.style === undefined
+              ? undefined
+              : root.resolver.resolve(
+                  { style: sourceWatermark.style },
+                  '/page/watermark/style',
+                  NEVER_CONDITION,
+                  undefined,
+                );
+          if (resolvedStyle !== undefined) env.forward(resolvedStyle.diagnostics);
+          const inherited = inheritedStyleOf(resolvedStyle?.style ?? {});
+          return {
+            runs: textRuns(env, sourceWatermark.text, '/page/watermark/text', root, inherited),
+            opacity: sourceWatermark.opacity ?? 0.12,
+            rotate: sourceWatermark.rotate ?? -30,
+            ...(resolvedStyle === undefined ? {} : { style: resolvedStyle.style }),
+          };
+        })();
   addAll(binder.report().diagnostics);
 
   const config = resolution.config;
@@ -179,6 +208,7 @@ export function compile(options: CompileOptions): CompileResult {
     ...(header === undefined ? {} : { header }),
     ...(footer === undefined ? {} : { footer }),
     ...(conditionalRegions.length === 0 ? {} : { regions: conditionalRegions }),
+    ...(watermark === undefined ? {} : { watermark }),
     body,
   };
   const hashOf = (value: unknown, bound: Limits, what: string): string | undefined => {

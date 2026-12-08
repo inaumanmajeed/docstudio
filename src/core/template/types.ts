@@ -354,10 +354,18 @@ export interface PageConditionalRegion {
   readonly children: readonly TemplateNode[];
 }
 
+export interface Watermark {
+  readonly text: readonly TextSegment[];
+  readonly opacity?: number;
+  readonly rotate?: number;
+  readonly style?: Style;
+}
+
 export interface PageFurniture {
   readonly header?: PageRegion;
   readonly footer?: PageRegion;
   readonly regions?: readonly PageConditionalRegion[];
+  readonly watermark?: Watermark;
 }
 
 export interface Template {

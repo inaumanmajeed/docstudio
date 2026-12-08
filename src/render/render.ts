@@ -10,8 +10,8 @@ import {
 } from '../core/index.js';
 import { DEFAULT_MAX_IMAGE_BYTES } from './assets.js';
 import { BASE_CSS } from './base-css.js';
-import { listOf, isRecord, type Env } from './common.js';
-import { length } from './css-values.js';
+import { classAttr, listOf, isRecord, renderRuns, styleDeclarations, type Env } from './common.js';
+import { finiteWithin, formatNumber, length } from './css-values.js';
 import { escapeHtml, escapeText } from './escape.js';
 import { fontFaceCss, preloadFaces } from './fonts.js';
 import { renderNode } from './nodes.js';
@@ -38,6 +38,28 @@ import { createStyleSheet, type StyleSheet } from './stylesheet.js';
 import type { PdfFurnitureRegion, PdfLayout, RenderOptions, RenderResult } from './types.js';
 
 const LANG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8}){0,8}$/;
+
+function watermarkHtml(env: Env, watermark: unknown): string {
+  if (!isRecord(watermark)) return '';
+  const text = renderRuns(env, listOf(watermark['runs']), '/page/watermark/runs');
+  if (text === '') return '';
+  const opacity = finiteWithin(watermark['opacity'], 0, 1) ?? 0.12;
+  const rotate = finiteWithin(watermark['rotate'], -360, 360) ?? 0;
+  const ownStyle = styleDeclarations(env, watermark['style'], '/page/watermark');
+  const css = [
+    'position:fixed',
+    'inset:0',
+    'display:flex',
+    'align-items:center',
+    'justify-content:center',
+    'pointer-events:none',
+    'white-space:nowrap',
+    `opacity:${formatNumber(opacity)}`,
+    ...(rotate === 0 ? [] : [`transform:rotate(${formatNumber(rotate)}deg)`]),
+    ...(ownStyle === '' ? [] : [ownStyle]),
+  ];
+  return `<div ${classAttr(env, 'ds-watermark', css)}>${text}</div>`;
+}
 
 function documentOf(
   lang: string,
@@ -97,7 +119,8 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
   };
 
   const bodyEnv = makeEnv(undefined, []);
-  const content = renderChildren(bodyEnv, listOf(rdt.body), '/body');
+  const content =
+    watermarkHtml(bodyEnv, rdt.watermark) + renderChildren(bodyEnv, listOf(rdt.body), '/body');
   const direction = rdt.page.direction === 'rtl' ? 'rtl' : 'ltr';
   const wanted = options.lang ?? rdt.page.locale;
   const lang = LANG.test(wanted) ? wanted : 'en';
