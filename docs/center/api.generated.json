@@ -1205,7 +1205,7 @@
   {
    "name": "ImageNode",
    "kind": "interface",
-   "declaration": "export interface ImageNode extends NodeBase {\n  readonly type: 'image';\n  readonly src: string;\n  readonly alt?: string;\n  readonly fit?: 'contain' | 'cover' | 'fill' | 'none';\n}",
+   "declaration": "export interface ImageNode extends NodeBase {\n  readonly type: 'image';\n  readonly src: Expr;\n  readonly alt?: string;\n  readonly fit?: 'contain' | 'cover' | 'fill' | 'none';\n}",
    "signatures": []
   },
   {

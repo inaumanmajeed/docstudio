@@ -11,6 +11,7 @@ import { run as conditional } from '../../examples/docs/src/conditional.js';
 import { run as repeater } from '../../examples/docs/src/repeater.js';
 import { run as table } from '../../examples/docs/src/table.js';
 import { run as fieldList } from '../../examples/docs/src/field-list.js';
+import { run as imageBinding } from '../../examples/docs/src/image-binding.js';
 import { run as registry } from '../../examples/docs/src/registry.js';
 import { run as reusable } from '../../examples/docs/src/reusable.js';
 import { run as diagnostics } from '../../examples/docs/src/diagnostics.js';
@@ -108,6 +109,15 @@ describe('documentation examples run against the real implementation', () => {
     });
     expect(textOf(tree.body)).toContain('PO-1042');
     expect(textOf(tree.body)).toContain('$1,234.50');
+  });
+
+  it('image src binds a per-tenant logo from data', () => {
+    expect(imageBinding({ logoAssetId: 'acme-logo' })).toContain(
+      'src="https://cdn.example.com/logos/acme-logo.png"',
+    );
+    expect(imageBinding({ logoAssetId: 'northwind-logo' })).toContain(
+      'src="https://cdn.example.com/logos/northwind-logo.png"',
+    );
   });
 
   it('registry accepts a custom component', () => {

@@ -16,11 +16,11 @@ Click **Image** in the toolbox.
 
 In the **Image** section:
 
-| Setting | Meaning                                                                                          |
-| ------- | ------------------------------------------------------------------------------------------------ |
-| src     | `asset:logo` for the asset named `logo`, or an `https://` address                                |
-| alt     | Alternative text for accessibility                                                               |
-| fit     | `contain` (whole image visible), `cover` (fills the box and crops), `fill` (stretches) or `none` |
+| Setting | Meaning                                                                                                               |
+| ------- | --------------------------------------------------------------------------------------------------------------------- |
+| src     | `asset:logo` for the asset named `logo`, or an `https://` address; can also be bound to data (see Data binding below) |
+| alt     | Alternative text for accessibility                                                                                    |
+| fit     | `contain` (whole image visible), `cover` (fills the box and crops), `fill` (stretches) or `none`                      |
 
 Set the size in **Position and size**: width and height in millimetres, `auto` or a percentage.
 
@@ -33,7 +33,7 @@ Other schemes such as `data:` or `http:` are rejected by validation.
 
 ## Data binding
 
-The `src` is a fixed text. To show different images per document, give the assets different ids and choose the id in the template, or build the document for each case.
+The `src` can be a fixed text, as above, or bound to data, so each document shows a different picture (a per-record photo, signature or logo) for the same template. A bound source still resolves to an asset id or an `https` address, the same rules as a fixed one, checked once the data is known. Today, binding `src` to data is done in the JSON tab; there is no inspector control for it yet.
 
 ## Limits
 

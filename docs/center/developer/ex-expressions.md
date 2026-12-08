@@ -37,3 +37,11 @@ A fixed set of label and value pairs laid out as a grid, with one field spanning
 ```ts file=field-list
 
 ```
+
+## Images bound to data
+
+An image's `src` can be a fixed asset reference or, as here, an expression that resolves to a different one per document, such as a per-tenant logo.
+
+```ts file=image-binding
+
+```

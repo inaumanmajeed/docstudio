@@ -67,7 +67,7 @@ All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `style
 | `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                                                   |
 | `slot`       | `slot`                | Placeholder for caller content inside a component template; invalid elsewhere (ADR 0015)              |
 
-`image.src` must be an asset reference (`asset:` followed by an identifier) or an `https` URL without whitespace, quotes or angle brackets. Other schemes (`javascript:`, `data:`, `file:`, `http:`) are rejected structurally. Resolving assets is a host concern.
+`image.src` is an expression, like `qr.value`: a literal asset reference (`asset:` followed by an identifier, or an `https` URL without whitespace, quotes or angle brackets) or a bound value that resolves to one at render time (for example a per-record photo or logo). A literal source is checked against that format in semantic validation; other schemes (`javascript:`, `data:`, `file:`, `http:`) are rejected there with `ASSET_REJECTED`. A bound source is checked at render time once resolved, by the same rule, the same way `qr.value` and `barcode.value` have no static shape to check in advance. Resolving assets is a host concern.
 
 Table columns have `id`, `header` and optional `cell`, `width` (`{ mode: auto | fixed | percent, value }`), `align`, `visible` and `style`. A footer row has `cells`, each with `text`, `expr`, `span` and `align`.
 
