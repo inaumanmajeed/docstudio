@@ -2,7 +2,7 @@
 
 ## Status
 
-**Proposed.** Not yet accepted. This document changes nothing: `scripts/size-budget.json` is untouched pending the owner's explicit decision. Written per `docs/roadmap/phase-7-bundle-architecture-review.md`, section 6, item 2.
+**Accepted** (2026-12-08). `scripts/size-budget.json` is updated to the proposed figures below. Written per `docs/roadmap/phase-7-bundle-architecture-review.md`, section 6, item 2.
 
 ## Context
 
@@ -67,7 +67,7 @@ The architecture review flagged four duplicate-id-check blocks in `src/core/vali
 - Measured result: **116,708 minified core (+28), 395,221 minified designer (+28)**, the generic helper plus its two message closures cost more than the inline duplication it replaced. Reverted; the regression tests were kept (`d53467e`, committed, not pushed) since they are real, previously-missing coverage independent of the refactor's outcome.
 - Conclusion: this specific saving does not exist once actually measured. It is not included in this ADR's sizing.
 
-## Decision (proposed, pending approval)
+## Decision
 
 Raise the following budgets in `scripts/size-budget.json`, as one pool covering capabilities 6 through 9 together, not a per-capability sub-budget:
 
@@ -111,4 +111,4 @@ This is sized toward the middle of the 5,800 to 17,700 combined reasoned range a
 - `pnpm run package:check`'s budget checks remain exactly as strict as today: a hard pass/fail against `scripts/size-budget.json`, enforced in `pnpm run verify` and in CI. Nothing here loosens that gate; it only resets where the ceiling sits, once, deliberately, instead of four more times reactively.
 - No source code, public API, export, dependency, or rendering behavior changes as part of this ADR. The semantic.ts deduplication investigated alongside this document was not kept (see above) and is not part of this decision.
 - Headroom after this ADR, while larger than today, is not unlimited: each entry still has a specific, stated ceiling, and the pool is sized from the real historical range, not an open-ended buffer.
-- If accepted, this ADR supersedes ADR 0052, 0055, 0056, 0058 and 0059's "this increase does not pre-authorize headroom for the next capability" language for capabilities 6 to 9 specifically. It does not relax that language for anything beyond capability 9.
+- This ADR supersedes ADR 0052, 0055, 0056, 0058 and 0059's "this increase does not pre-authorize headroom for the next capability" language for capabilities 6 to 9 specifically. It does not relax that language for anything beyond capability 9.
