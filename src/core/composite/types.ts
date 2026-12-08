@@ -2,6 +2,7 @@ import type { Diagnostic } from '../diagnostics.js';
 import type { JsonObject } from '../json.js';
 import type {
   BarcodeNode,
+  CheckboxNode,
   ComponentNode,
   DividerNode,
   FieldListNode,
@@ -60,6 +61,7 @@ export type ExpandedLeaf = (
   | QrNode
   | BarcodeNode
   | FieldListNode
+  | CheckboxNode
 ) &
   Origin;
 

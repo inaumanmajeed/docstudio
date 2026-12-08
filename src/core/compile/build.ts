@@ -107,7 +107,7 @@ function renderNode(env: Env, node: ExpandedNode, ctx: Ctx, out: RdtNode[]): voi
       out.push({
         kind: 'text',
         ...base,
-        runs: textRuns(env, node.content, `${origin}/content`, ctx),
+        runs: textRuns(env, node.content, `${origin}/content`, ctx, inheritedStyleOf(style)),
       });
       return;
     case 'image':
@@ -174,6 +174,13 @@ function renderNode(env: Env, node: ExpandedNode, ctx: Ctx, out: RdtNode[]): voi
     }
     case 'fieldList':
       out.push(renderFieldList(env, node, ctx, style, id));
+      return;
+    case 'checkbox':
+      out.push({
+        kind: 'checkbox',
+        ...base,
+        checked: env.binder.condition(env.expression(node.checked, `${origin}/checked`), ctx.scope),
+      });
       return;
     case 'stack':
       out.push({

@@ -18,6 +18,7 @@ export const NODE_TYPES = [
   'qr',
   'barcode',
   'fieldList',
+  'checkbox',
   'component',
   'slot',
 ] as const;
@@ -81,7 +82,7 @@ const nodeDef = (
 const children = (): JsonObject => arrayOf(ref('node'), { maxItems: 5000 });
 
 const NODE_DEFINITIONS: Record<string, JsonObject> = {
-  text: nodeDef('text', { content: arrayOf(ref('expr'), { maxItems: 1000 }) }, ['content']),
+  text: nodeDef('text', { content: arrayOf(ref('textSegment'), { maxItems: 1000 }) }, ['content']),
   image: nodeDef(
     'image',
     {
@@ -232,6 +233,7 @@ const NODE_DEFINITIONS: Record<string, JsonObject> = {
     },
     ['items'],
   ),
+  checkbox: nodeDef('checkbox', { checked: ref('expr') }, ['checked']),
   slot: nodeDef('slot', { slot: string({ pattern: IDENTIFIER }) }, ['slot']),
   component: nodeDef(
     'component',
@@ -264,6 +266,7 @@ const DISCRIMINATION_ORDER: readonly (typeof NODE_TYPES)[number][] = [
   'qr',
   'barcode',
   'fieldList',
+  'checkbox',
   'component',
   'slot',
 ];
@@ -352,6 +355,9 @@ const DEFINITIONS: Record<string, JsonObject> = {
     ],
   },
   style: STYLE,
+  textSegment: {
+    anyOf: [ref('expr'), closed({ text: ref('expr'), style: ref('style') }, ['text'])],
+  },
   frame: closed(
     {
       x: number({ minimum: -10000, maximum: 10000 }),
@@ -406,7 +412,7 @@ const DEFINITIONS: Record<string, JsonObject> = {
   fieldListItem: closed(
     {
       id: string({ pattern: IDENTIFIER }),
-      label: arrayOf(ref('expr'), { minItems: 1, maxItems: 16 }),
+      label: arrayOf(ref('textSegment'), { minItems: 1, maxItems: 16 }),
       value: ref('expr'),
       span: integer({ minimum: 1, maximum: 12 }),
     },

@@ -354,6 +354,48 @@ describe('images', () => {
   });
 });
 
+describe('styled text runs', () => {
+  it('accepts a mix of bare and wrapped segments', () => {
+    const input = template([
+      text('t', 'Result: ', { text: { path: 'lab.value' }, style: { fontWeight: 'bold' } }),
+    ]);
+    expect(run(input)).toEqual([]);
+  });
+  it('points a scope violation inside a wrapped run at its own text, not the wrapper', () => {
+    const input = template([text('t', { text: { path: '$rows' }, style: { fontWeight: 'bold' } })]);
+    expect(codes(run(input))).toEqual(['SCOPE_VIOLATION@/body/0/content/0/text']);
+  });
+  it('checks a wrapped run inside a field list label the same way', () => {
+    const input = template([
+      {
+        id: 'fl',
+        type: 'fieldList',
+        items: [
+          {
+            id: 'a',
+            label: [{ text: { path: '$rows' }, style: { fontWeight: 'bold' } }],
+            value: 'x',
+          },
+        ],
+      },
+    ]);
+    expect(codes(run(input))).toEqual(['SCOPE_VIOLATION@/body/0/items/0/label/0/text']);
+  });
+});
+
+describe('checkboxes', () => {
+  const checkbox = (checked: unknown) => template([{ id: 'c', type: 'checkbox', checked }]);
+  it('accepts a literal and a bound checked expression', () => {
+    expect(run(checkbox(true))).toEqual([]);
+    expect(run(checkbox(false))).toEqual([]);
+    expect(run(checkbox({ path: 'lab.abnormal' }))).toEqual([]);
+  });
+  it('checks checked for scope violations', () => {
+    const diagnostics = run(checkbox({ path: '$rows' }));
+    expect(codes(diagnostics)).toEqual(['SCOPE_VIOLATION@/body/0/checked']);
+  });
+});
+
 describe('styles', () => {
   it('warns about an undefined named style', () => {
     const input = template([{ ...text('a', 'x'), styleRef: 'body' }], {

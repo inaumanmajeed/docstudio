@@ -4,6 +4,7 @@ import type { Registry } from '../registry/types.js';
 import { DEFAULT_LIMITS, type Limits } from '../limits.js';
 import { appendPointer } from '../pointer.js';
 import { PATTERNS } from '../template/schema.js';
+import { exprOfSegment, exprPointerOfSegment } from '../template/text-segment.js';
 import type {
   FieldListNode,
   TableCell,
@@ -182,10 +183,11 @@ export function validateTemplateSemantics(
     switch (node.type) {
       case 'text':
         node.content.forEach((segment, index) => {
+          const itemPointer = appendPointer(appendPointer(pointer, 'content'), index);
           checkExpression(
             check,
-            segment,
-            appendPointer(appendPointer(pointer, 'content'), index),
+            exprOfSegment(segment),
+            exprPointerOfSegment(segment, itemPointer),
             context,
           );
         });
@@ -221,6 +223,9 @@ export function validateTemplateSemantics(
         break;
       case 'fieldList':
         checkFieldList(node, pointer, context, check, addError);
+        break;
+      case 'checkbox':
+        checkExpression(check, node.checked, appendPointer(pointer, 'checked'), context);
         break;
       case 'component':
         usedRefs.add(node.ref);
@@ -381,10 +386,11 @@ function checkFieldList(
         appendPointer(at, 'id'),
       );
     item.label.forEach((segment, segmentIndex) => {
+      const itemPointer = appendPointer(appendPointer(at, 'label'), segmentIndex);
       checkExpression(
         check,
-        segment,
-        appendPointer(appendPointer(at, 'label'), segmentIndex),
+        exprOfSegment(segment),
+        exprPointerOfSegment(segment, itemPointer),
         context,
       );
     });

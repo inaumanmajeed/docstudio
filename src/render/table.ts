@@ -3,6 +3,7 @@ import {
   escapeCell,
   isRecord,
   listOf,
+  styleDeclarations,
   textOf,
   warn,
   type Env,
@@ -10,8 +11,7 @@ import {
 } from './common.js';
 import { length, oneOf } from './css-values.js';
 import { escapeHtml } from './escape.js';
-import { borderLine, styleCss, type Side } from './style-css.js';
-import type { ResolvedStyle } from '../core/index.js';
+import { borderLine, type Side } from './style-css.js';
 
 const LONG_CELL = 5000;
 const ALIGN = ['start', 'center', 'end'] as const;
@@ -30,20 +30,6 @@ function widthCss(value: unknown): string | undefined {
 function alignCss(value: unknown): string | undefined {
   const align = oneOf(value, ALIGN);
   return align === undefined ? undefined : `text-align:${align}`;
-}
-
-export function styleDeclarations(env: Env, value: unknown, pointer: string): string {
-  if (!isRecord(value)) return '';
-  const result = styleCss(value satisfies ResolvedStyle);
-  for (const property of result.rejected) {
-    warn(
-      env,
-      'UNSAFE_STYLE_VALUE',
-      `style property "${property}" was rejected`,
-      `${pointer}/style/${property}`,
-    );
-  }
-  return result.declarations;
 }
 
 const RULE_KEYS = ['rows', 'columns', 'outer', 'header', 'footer'] as const;

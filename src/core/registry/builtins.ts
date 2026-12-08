@@ -21,6 +21,7 @@ const BUILTIN_SPECS: Readonly<Record<BuiltinType, BuiltinSpec>> = {
   slot: leaf,
   qr: leaf,
   barcode: leaf,
+  checkbox: leaf,
   stack: container,
   row: container,
   grid: container,

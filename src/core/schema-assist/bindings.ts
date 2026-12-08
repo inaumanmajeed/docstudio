@@ -3,6 +3,7 @@ import type { CompiledNode, PathNode } from '../expr/compiled.js';
 import { parseExpression } from '../expr/parse.js';
 import { DEFAULT_LIMITS, type Limits } from '../limits.js';
 import { appendPointer } from '../pointer.js';
+import { exprOfSegment, exprPointerOfSegment } from '../template/text-segment.js';
 import type { Template, TemplateNode } from '../template/types.js';
 import {
   closestName,
@@ -189,7 +190,13 @@ export function checkBindings(
     switch (node.type) {
       case 'text':
         node.content.forEach((segment, index) => {
-          checkExpression(segment, appendPointer(at('content'), index), context, 'text');
+          const itemPointer = appendPointer(at('content'), index);
+          checkExpression(
+            exprOfSegment(segment),
+            exprPointerOfSegment(segment, itemPointer),
+            context,
+            'text',
+          );
         });
         break;
       case 'qr':
@@ -256,9 +263,10 @@ export function checkBindings(
         node.items.forEach((item, index) => {
           const itemPointer = appendPointer(at('items'), index);
           item.label.forEach((segment, segmentIndex) => {
+            const labelPointer = appendPointer(appendPointer(itemPointer, 'label'), segmentIndex);
             checkExpression(
-              segment,
-              appendPointer(appendPointer(itemPointer, 'label'), segmentIndex),
+              exprOfSegment(segment),
+              exprPointerOfSegment(segment, labelPointer),
               context,
               'text',
             );
@@ -268,6 +276,9 @@ export function checkBindings(
         break;
       case 'image':
         checkExpression(node.src, at('src'), context, 'text');
+        break;
+      case 'checkbox':
+        checkExpression(node.checked, at('checked'), context, 'none');
         break;
       case 'divider':
       case 'shape':

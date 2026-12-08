@@ -784,6 +784,7 @@ export const DEFAULT_MESSAGES: Messages = {
     qr: 'QR code',
     barcode: 'Barcode',
     fieldList: 'Field list',
+    checkbox: 'Checkbox',
   },
 };
 

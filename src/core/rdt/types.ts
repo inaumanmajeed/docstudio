@@ -26,6 +26,7 @@ export interface RdtPage {
 export interface RdtRun {
   readonly text: string;
   readonly bound: boolean;
+  readonly style?: ResolvedStyle;
 }
 
 export interface RdtBase {
@@ -181,6 +182,11 @@ export interface RdtFieldList extends RdtBase {
   readonly valueStyle?: ResolvedStyle;
 }
 
+export interface RdtCheckbox extends RdtBase {
+  readonly kind: 'checkbox';
+  readonly checked: boolean;
+}
+
 export type RdtNode =
   | RdtText
   | RdtImage
@@ -195,7 +201,8 @@ export type RdtNode =
   | RdtFixed
   | RdtSection
   | RdtTable
-  | RdtFieldList;
+  | RdtFieldList
+  | RdtCheckbox;
 
 export interface RdtRegion {
   readonly height: number;

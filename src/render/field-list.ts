@@ -4,12 +4,12 @@ import {
   isRecord,
   listOf,
   renderRuns,
+  styleDeclarations,
   warn,
   type Env,
   type Record2,
 } from './common.js';
 import { length, oneOf } from './css-values.js';
-import { styleDeclarations } from './table.js';
 
 export function renderFieldList(
   env: Env,
@@ -36,7 +36,7 @@ export function renderFieldList(
   const valueBase = styleDeclarations(env, node['valueStyle'], `${pointer}/valueStyle`);
 
   let html = `<div ${classAttr(env, 'ds-fieldlist', ['display:grid', `grid-template-columns:repeat(${String(columns)},1fr)`, `gap:${gap}`, ...css])}${id}>`;
-  items.forEach((item) => {
+  items.forEach((item, itemIndex) => {
     const requested =
       typeof item['span'] === 'number' && Number.isInteger(item['span']) ? item['span'] : 1;
     const span = Math.max(1, Math.min(requested, columns));
@@ -47,7 +47,7 @@ export function renderFieldList(
     const labelCss = [labelBase, ...(inline ? [] : ['margin-block-end:1mm'])];
     const value = isRecord(item['value']) ? item['value'] : {};
     html += `<div ${classAttr(env, 'ds-fieldlist-item', itemCss)}>`;
-    html += `<div ${classAttr(env, 'ds-fieldlist-label', labelCss)}>${renderRuns(listOf(item['label']))}</div>`;
+    html += `<div ${classAttr(env, 'ds-fieldlist-label', labelCss)}>${renderRuns(env, listOf(item['label']), `${pointer}/items/${String(itemIndex)}/label`)}</div>`;
     html += `<div ${classAttr(env, 'ds-fieldlist-value', [valueBase])}>${escapeCell(typeof value['text'] === 'string' ? value['text'] : '', value['bound'] === true)}</div>`;
     html += '</div>';
   });

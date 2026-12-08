@@ -54,6 +54,15 @@ function children(env: Env, node: Record2, pointer: string, kind: string, depth:
   return html;
 }
 
+function checkboxSvg(checked: boolean): string {
+  const box =
+    '<rect x="1" y="1" width="18" height="18" rx="2" fill="none" stroke="#000" stroke-width="2"/>';
+  const mark = checked
+    ? '<path d="M5 10l4 4 6-8" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" role="img" aria-label="${checked ? 'checked' : 'unchecked'}">${box}${mark}</svg>`;
+}
+
 function symbolBox(node: Record2, defaultSize: string, existing: readonly string[]): string[] {
   const css: string[] = ['display:block'];
   const size = length(node['size'], 'mm', 1, 1000);
@@ -92,7 +101,7 @@ export function renderNode(
   const id = idAttr(input);
   switch (kind) {
     case 'text':
-      return `<p ${classAttr(env, 'ds-text', css)}${id}>${renderRuns(listOf(input['runs']))}</p>`;
+      return `<p ${classAttr(env, 'ds-text', css)}${id}>${renderRuns(env, listOf(input['runs']), `${pointer}/runs`)}</p>`;
     case 'image':
       return renderImage(env, input, pointer, css, id);
     case 'divider': {
@@ -196,6 +205,8 @@ export function renderNode(
       return renderTable(env, input, pointer, css, id);
     case 'fieldList':
       return renderFieldList(env, input, pointer, css, id);
+    case 'checkbox':
+      return `<div ${classAttr(env, 'ds-checkbox', [...css, ...symbolBox(input, '5mm', css)])}${id}>${checkboxSvg(input['checked'] === true)}</div>`;
     default:
       warn(env, 'INVALID_RDT', 'a node of an unknown kind was skipped', pointer);
       return '';

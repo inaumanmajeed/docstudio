@@ -174,6 +174,7 @@ describe('template schema rules (ADR 0008)', () => {
       qr: true,
       barcode: true,
       fieldList: true,
+      checkbox: true,
       component: true,
       slot: true,
     };

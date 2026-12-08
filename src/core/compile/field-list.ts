@@ -39,7 +39,7 @@ export function renderFieldList(
     ).text;
     return {
       id: item.id,
-      label: textRuns(env, item.label, `${pointer}/label`, ctx),
+      label: textRuns(env, item.label, `${pointer}/label`, ctx, inherited),
       value: { text: valueText, bound: valueBound },
       span: item.span ?? 1,
     };

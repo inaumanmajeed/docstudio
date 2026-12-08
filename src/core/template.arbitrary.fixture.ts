@@ -45,6 +45,11 @@ const track = fc.oneof(
   fc.integer({ min: 0, max: 100 }).map((n) => `${String(n)}%`),
 );
 
+const pathExprArbitrary = fc.record(
+  { path: fc.stringMatching(/^[a-z]{1,8}(\.[a-z]{1,8}){0,2}$/) },
+  { requiredKeys: ['path'] },
+);
+
 const exprArbitrary: fc.Arbitrary<Expr> = fc.letrec<{ expr: Expr }>((tie) => ({
   expr: fc.oneof(
     { depthSize: 'small', maxDepth: 3 },
@@ -199,7 +204,16 @@ export const templateNodeArbitrary: fc.Arbitrary<TemplateNode> = fc.letrec<{
     node: fc.oneof(
       { depthSize: 'small', maxDepth: 3 },
       fc
-        .tuple(base, fc.array(exprArbitrary, { minLength: 1, maxLength: 3 }))
+        .tuple(
+          base,
+          fc.array(
+            fc.oneof(
+              exprArbitrary,
+              fc.record({ text: exprArbitrary, style: styleArbitrary }, { requiredKeys: ['text'] }),
+            ),
+            { minLength: 1, maxLength: 3 },
+          ),
+        )
         .map(([b, content]): TemplateNode => ({ ...b, type: 'text', content })),
       fc
         .tuple(
@@ -209,10 +223,7 @@ export const templateNodeArbitrary: fc.Arbitrary<TemplateNode> = fc.letrec<{
               src: fc.oneof(
                 fc.stringMatching(/^asset:[A-Za-z0-9_./-]{1,30}$/),
                 fc.stringMatching(/^https:\/\/[a-z0-9.-]{1,20}\/[a-z0-9_./-]{0,20}$/),
-                fc.record(
-                  { path: fc.stringMatching(/^[a-z]{1,8}(\.[a-z]{1,8}){0,2}$/) },
-                  { requiredKeys: ['path'] },
-                ),
+                pathExprArbitrary,
               ),
               alt: text,
               fit: fc.constantFrom('contain', 'cover', 'fill', 'none'),
@@ -356,6 +367,9 @@ export const templateNodeArbitrary: fc.Arbitrary<TemplateNode> = fc.letrec<{
       fc
         .tuple(base, exprArbitrary, fc.record({ size: positive }, { requiredKeys: [] }))
         .map(([b, value, own]): TemplateNode => ({ ...b, ...own, type: 'qr', value })),
+      fc
+        .tuple(base, fc.oneof(fc.boolean(), pathExprArbitrary))
+        .map(([b, checked]): TemplateNode => ({ ...b, type: 'checkbox', checked })),
       fc
         .tuple(
           base,

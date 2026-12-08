@@ -92,9 +92,21 @@ export interface NodeBase {
   readonly break?: BreakSettings;
 }
 
+export interface StyledRun {
+  readonly text: Expr;
+  readonly style?: Style;
+}
+
+export type TextSegment = Expr | StyledRun;
+
 export interface TextNode extends NodeBase {
   readonly type: 'text';
-  readonly content: readonly Expr[];
+  readonly content: readonly TextSegment[];
+}
+
+export interface CheckboxNode extends NodeBase {
+  readonly type: 'checkbox';
+  readonly checked: Expr;
 }
 
 export interface ImageNode extends NodeBase {
@@ -250,7 +262,7 @@ export interface BarcodeNode extends NodeBase {
 
 export interface FieldListItem {
   readonly id: string;
-  readonly label: readonly Expr[];
+  readonly label: readonly TextSegment[];
   readonly value: Expr;
   readonly span?: number;
 }
@@ -293,6 +305,7 @@ export type TemplateNode =
   | QrNode
   | BarcodeNode
   | FieldListNode
+  | CheckboxNode
   | ComponentNode
   | SlotNode;
 

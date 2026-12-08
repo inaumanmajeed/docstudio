@@ -216,6 +216,56 @@ describe('leaf nodes', () => {
     const joined = bodyOf(run([text('t', path('a'), path('b'))], { a: 'x', b: 'y' }))[0];
     expect(joined?.kind === 'text' ? joined.runs : []).toEqual([{ text: 'xy', bound: true }]);
   });
+  it('resolves a styled run and never merges it into an adjacent unstyled run', () => {
+    const body = [
+      {
+        id: 't',
+        type: 'text',
+        content: [
+          'Result: ',
+          { text: path('lab.value'), style: { fontWeight: 'bold' } },
+          '!',
+          { text: 'also bold', style: { fontWeight: 'bold' } },
+        ],
+      },
+    ];
+    const [node] = bodyOf(run(body, { lab: { value: 'Positive' } }));
+    const runs = node?.kind === 'text' ? node.runs : [];
+    expect(runs).toMatchObject([
+      { text: 'Result: ', bound: false },
+      { text: 'Positive', bound: true, style: { fontWeight: 'bold' } },
+      { text: '!', bound: false },
+      { text: 'also bold', bound: false, style: { fontWeight: 'bold' } },
+    ]);
+    expect(runs[2]).not.toHaveProperty('style');
+  });
+  it('points a missing-data diagnostic for a styled run at its own text, not the wrapper', () => {
+    const body = [
+      {
+        id: 't',
+        type: 'text',
+        content: [{ text: path('nothing'), style: { fontWeight: 'bold' } }],
+      },
+    ];
+    const warned = run(body, {}, { config: { missingData: 'warn' } });
+    expect(warned.diagnostics).toEqual([
+      expect.objectContaining({ code: 'MISSING_DATA', path: '/body/0/content/0/text' }),
+    ]);
+  });
+  it('binds checkbox.checked like when, with no missing-data diagnostic', () => {
+    const body = [
+      { id: 'a', type: 'checkbox', checked: true },
+      { id: 'b', type: 'checkbox', checked: path('flag') },
+      { id: 'c', type: 'checkbox', checked: path('missing') },
+    ];
+    const result = run(body, { flag: true });
+    expect(bodyOf(result).map((n) => (n.kind === 'checkbox' ? n.checked : undefined))).toEqual([
+      true,
+      true,
+      false,
+    ]);
+    expect(result.diagnostics).toEqual([]);
+  });
   it('applies the missing-data policy', () => {
     const body = [text('t', 'A', path('nothing'), 'B')];
     expect(textOf(bodyOf(run(body, {}, { config: { missingData: 'blank' } }))[0])).toBe('AB');

@@ -125,14 +125,33 @@ export function idAttr(node: Record2): string {
   return typeof id === 'string' && id.length > 0 ? ` data-ds-id="${escapeHtml(id)}"` : '';
 }
 
-export function renderRuns(runs: readonly unknown[]): string {
-  let html = '';
-  for (const run of runs) {
-    if (!isRecord(run)) continue;
-    const text = textOf(run['text']);
-    if (text === '') continue;
-    html += run['bound'] === true ? `<bdi>${escapeText(text)}</bdi>` : escapeText(text);
+export function styleDeclarations(env: Env, value: unknown, pointer: string): string {
+  if (!isRecord(value)) return '';
+  const result = styleCss(value satisfies ResolvedStyle);
+  for (const property of result.rejected) {
+    warn(
+      env,
+      'UNSAFE_STYLE_VALUE',
+      `style property "${property}" was rejected`,
+      `${pointer}/style/${property}`,
+    );
   }
+  return result.declarations;
+}
+
+export function renderRuns(env: Env, runs: readonly unknown[], pointer: string): string {
+  let html = '';
+  runs.forEach((run, index) => {
+    if (!isRecord(run)) return;
+    const text = textOf(run['text']);
+    if (text === '') return;
+    const inner = run['bound'] === true ? `<bdi>${escapeText(text)}</bdi>` : escapeText(text);
+    const declarations = styleDeclarations(env, run['style'], `${pointer}/${String(index)}`);
+    html +=
+      declarations === ''
+        ? inner
+        : `<span ${classAttr(env, 'ds-run', [declarations])}>${inner}</span>`;
+  });
   return html;
 }
 

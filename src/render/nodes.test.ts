@@ -106,6 +106,57 @@ describe('text', () => {
     expect(result.html).toContain('font-size:12pt');
     expect(result.html).not.toContain('url(');
   });
+  it('wraps a styled run in a span with its own resolved class, nesting bdi for a bound one', () => {
+    const result = html([
+      text('t', [
+        { text: 'Plain ', bound: false },
+        { text: 'Bold', bound: false, style: { fontWeight: 'bold' } },
+        { text: ' and ', bound: false },
+        { text: 'Ada', bound: true, style: { color: '#ff0000' } },
+      ]),
+    ]);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.html).toContain('Plain <span class="ds-run');
+    expect(result.html).toContain('font-weight:bold');
+    expect(result.html).toContain(' and <span class="ds-run');
+    expect(result.html).toContain('color:#ff0000');
+    expect(result.html).toMatch(/<span class="ds-run [^"]+"><bdi>Ada<\/bdi><\/span>/);
+  });
+  it('never merges a styled run into an adjacent unstyled one of the same bound state', () => {
+    const result = html([
+      text('t', [
+        { text: 'A', bound: false },
+        { text: 'B', bound: false, style: { fontWeight: 'bold' } },
+        { text: 'C', bound: false },
+      ]),
+    ]);
+    expect(result.html).toContain('A<span class="ds-run');
+    expect(result.html).toContain('>B</span>C');
+  });
+  it('reports a rejected style value on a run at its own pointer and keeps the text', () => {
+    const result = html([
+      text('t', [{ text: 'x', bound: false, style: { color: 'red;background:url(x)' } }]),
+    ]);
+    expect(result.diagnostics).toEqual([
+      {
+        code: 'UNSAFE_STYLE_VALUE',
+        severity: 'warning',
+        message: 'style property "color" was rejected',
+        path: '/body/0/runs/0/style/color',
+      },
+    ]);
+    expect(result.html).toContain('>x<');
+  });
+  it('still isolates a bound styled run with bdi inside a right to left document', () => {
+    const result = render(
+      rdtOf([text('t', [{ text: 'Ada', bound: true, style: { fontWeight: 'bold' } }])], {
+        direction: 'rtl',
+      }),
+      { target: 'screen' },
+    );
+    expect(result.html).toContain('dir="rtl"');
+    expect(result.html).toMatch(/<span class="ds-run [^"]+"><bdi>Ada<\/bdi><\/span>/);
+  });
 });
 
 describe('containers', () => {
@@ -553,6 +604,26 @@ describe('QR codes', () => {
     expect(html([{ kind: 'qr', id: 'q', style: STYLE, value: '"><script>' }]).html).not.toContain(
       '<script',
     );
+  });
+});
+
+describe('checkboxes', () => {
+  it('renders a checkmark path only when checked is true', () => {
+    const checked = html([{ kind: 'checkbox', id: 'c', style: STYLE, checked: true }]).html;
+    const unchecked = html([{ kind: 'checkbox', id: 'c', style: STYLE, checked: false }]).html;
+    expect(checked).toContain('<path d=');
+    expect(unchecked).not.toContain('<path d=');
+    expect(checked).toContain('aria-label="checked"');
+    expect(unchecked).toContain('aria-label="unchecked"');
+    expect(checked).toContain('<rect x="1" y="1" width="18" height="18"');
+  });
+  it('defaults to a 5mm box and respects an explicit width and height', () => {
+    const defaultSized = html([{ kind: 'checkbox', id: 'c', style: STYLE, checked: false }]);
+    expect(defaultSized.html).toContain('width:5mm;height:5mm');
+    const explicit = html([
+      { kind: 'checkbox', id: 'c', style: STYLE, checked: false, width: 10, height: 10 },
+    ]);
+    expect(explicit.html).toContain('width:10mm;height:10mm');
   });
 });
 

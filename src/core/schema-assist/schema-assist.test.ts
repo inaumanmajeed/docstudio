@@ -196,6 +196,20 @@ describe('checkBindings', () => {
       'BINDING_TYPE@/body/0/src',
     ]);
   });
+  it('checks a wrapped styled run the same as a bare one, pointing at its own text', () => {
+    const styled = (p: string) => ({ text: path(p), style: { fontWeight: 'bold' } });
+    expect(check([text('t', styled('customer.name'))])).toEqual([]);
+    expect(check([text('t', styled('customer.nmae'))])).toEqual([
+      'UNKNOWN_BINDING@/body/0/content/0/text',
+    ]);
+    expect(check([text('t', styled('customer'))])).toEqual(['BINDING_TYPE@/body/0/content/0/text']);
+  });
+  it('checks checkbox.checked with no binding-type check, like when', () => {
+    expect(check([{ id: 'c', type: 'checkbox', checked: path('customer.nmae') }])).toEqual([
+      'UNKNOWN_BINDING@/body/0/checked',
+    ]);
+    expect(check([{ id: 'c', type: 'checkbox', checked: path('customer') }])).toEqual([]);
+  });
   it('follows repeater, table, parent, rows and aggregate scopes', () => {
     const body = [
       {
