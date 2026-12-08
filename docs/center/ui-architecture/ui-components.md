@@ -148,6 +148,21 @@ A small square, filled with a checkmark when its value is true. Drawn the same w
 
 Guide: [Checkbox](article:guide-checkbox).
 
+### Icon
+
+A small vector symbol drawn as inline SVG from a name the host has registered. Stays sharp in print and PDF, independent of any font. Not yet in the toolbox: author it in the JSON tab for now.
+
+| Setting       | Meaning                                                                     |
+| ------------- | --------------------------------------------------------------------------- |
+| `name`        | Required. The icon's name in the host's icon registry                       |
+| `size`        | Millimetres. Default 5                                                      |
+| `color`       | Colour or token. Default the inherited text colour                          |
+| `strokeWidth` | Default 2                                                                   |
+| `alt`         | Accessible name; with none the icon is decorative                           |
+| `mirror`      | `auto` (default) mirrors a directional icon in `rtl`; `never` never mirrors |
+
+Guide: [Icon](article:guide-icon).
+
 ## Settings every element has
 
 | Setting                          | Meaning                                                  |

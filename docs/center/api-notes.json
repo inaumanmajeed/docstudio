@@ -310,6 +310,9 @@
       "createFontRegistry": {
         "purpose": "Creates a registry of font faces that are embedded into rendered documents."
       },
+      "createIconRegistry": {
+        "purpose": "Creates a registry of host-supplied vector icons that icon nodes draw by name."
+      },
       "createStyleSheet": {
         "purpose": "Creates a stylesheet builder that turns style declarations into short class names."
       },

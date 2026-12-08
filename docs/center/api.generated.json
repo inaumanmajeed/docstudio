@@ -572,11 +572,11 @@
    "declaration": "",
    "signatures": [
     {
-     "text": "createDiagnostic(code: \"LIMIT_EXCEEDED\" | \"INVALID_JSON_VALUE\" | \"INVALID_LIMIT\" | \"DIAGNOSTICS_TRUNCATED\" | \"SCHEMA_VIOLATION\" | \"VALIDATOR_FAILURE\" | \"INVALID_EXPRESSION\" | \"UNKNOWN_FUNCTION\" | \"ARITY\" | \"TYPE_ERROR\" | \"DIVISION_BY_ZERO\" | \"NON_FINITE\" | \"UNSAFE_PATH\" | \"INVALID_PATH\" | \"UNKNOWN_FORMATTER\" | \"FORMATTER_FAILURE\" | \"LOCKED_PROPERTY\" | \"UNKNOWN_THEME\" | \"UNKNOWN_TOKEN\" | \"INVALID_STYLE_VALUE\" | \"UNKNOWN_STYLE\" | \"INVALID_LOCK\" | \"MISSING_DATA\" | \"WRONG_TYPE\" | \"INVALID_REGISTRATION\" | \"DUPLICATE_REGISTRATION\" | \"DUPLICATE_ID\" | \"UNKNOWN_COMPONENT\" | \"UNUSED_IMPORT\" | \"SCOPE_VIOLATION\" | \"FRAME_OUTSIDE_FIXED\" | \"FRAME_MISSING\" | \"INVALID_TABLE\" | \"INVALID_VERSION\" | \"UNSUPPORTED_VERSION\" | \"NEWER_VERSION\" | \"MIGRATION_GAP\" | \"MIGRATION_FAILED\" | \"COMPONENT_NOT_FOUND\" | \"COMPONENT_INVALID\" | \"UNPINNED_COMPONENT\" | \"COMPOSITE_CYCLE\" | \"UNKNOWN_SLOT\" | \"UNKNOWN_BINDING\" | \"BINDING_TYPE\" | \"INVALID_RDT\" | \"REGION_OVERFLOW\" | \"REGION_TOO_TALL\" | \"PAGE_RULE_UNSUPPORTED\" | \"UNSAFE_STYLE_VALUE\" | \"ASSET_NOT_FOUND\" | \"ASSET_REJECTED\" | \"FONT_REJECTED\" | \"INVALID_PDF_REQUEST\" | \"PDF_TRANSPORT_FAILED\" | \"PDF_SERVER_ERROR\" | \"PDF_QUEUE_FULL\" | \"PDF_TIMEOUT\" | \"PDF_RENDER_FAILED\" | \"PDF_TOO_LARGE\" | \"PDF_UNAVAILABLE\" | \"PDF_FURNITURE_MISMATCH\" | \"PDF_FURNITURE_UNAVAILABLE\", severity: Severity, message: string, path?: string): Diagnostic",
+     "text": "createDiagnostic(code: \"LIMIT_EXCEEDED\" | \"INVALID_JSON_VALUE\" | \"INVALID_LIMIT\" | \"DIAGNOSTICS_TRUNCATED\" | \"SCHEMA_VIOLATION\" | \"VALIDATOR_FAILURE\" | \"INVALID_EXPRESSION\" | \"UNKNOWN_FUNCTION\" | \"ARITY\" | \"TYPE_ERROR\" | \"DIVISION_BY_ZERO\" | \"NON_FINITE\" | \"UNSAFE_PATH\" | \"INVALID_PATH\" | \"UNKNOWN_FORMATTER\" | \"FORMATTER_FAILURE\" | \"LOCKED_PROPERTY\" | \"UNKNOWN_THEME\" | \"UNKNOWN_TOKEN\" | \"INVALID_STYLE_VALUE\" | \"UNKNOWN_STYLE\" | \"INVALID_LOCK\" | \"MISSING_DATA\" | \"WRONG_TYPE\" | \"INVALID_REGISTRATION\" | \"DUPLICATE_REGISTRATION\" | \"DUPLICATE_ID\" | \"UNKNOWN_COMPONENT\" | \"UNUSED_IMPORT\" | \"SCOPE_VIOLATION\" | \"FRAME_OUTSIDE_FIXED\" | \"FRAME_MISSING\" | \"INVALID_TABLE\" | \"INVALID_VERSION\" | \"UNSUPPORTED_VERSION\" | \"NEWER_VERSION\" | \"MIGRATION_GAP\" | \"MIGRATION_FAILED\" | \"COMPONENT_NOT_FOUND\" | \"COMPONENT_INVALID\" | \"UNPINNED_COMPONENT\" | \"COMPOSITE_CYCLE\" | \"UNKNOWN_SLOT\" | \"UNKNOWN_BINDING\" | \"BINDING_TYPE\" | \"INVALID_RDT\" | \"REGION_OVERFLOW\" | \"REGION_TOO_TALL\" | \"PAGE_RULE_UNSUPPORTED\" | \"UNSAFE_STYLE_VALUE\" | \"ASSET_NOT_FOUND\" | \"ASSET_REJECTED\" | \"FONT_REJECTED\" | \"ICON_NOT_FOUND\" | \"ICON_REJECTED\" | \"INVALID_PDF_REQUEST\" | \"PDF_TRANSPORT_FAILED\" | \"PDF_SERVER_ERROR\" | \"PDF_QUEUE_FULL\" | \"PDF_TIMEOUT\" | \"PDF_RENDER_FAILED\" | \"PDF_TOO_LARGE\" | \"PDF_UNAVAILABLE\" | \"PDF_FURNITURE_MISMATCH\" | \"PDF_FURNITURE_UNAVAILABLE\", severity: Severity, message: string, path?: string): Diagnostic",
      "parameters": [
       {
        "name": "code",
-       "type": "\"LIMIT_EXCEEDED\" | \"INVALID_JSON_VALUE\" | \"INVALID_LIMIT\" | \"DIAGNOSTICS_TRUNCATED\" | \"SCHEMA_VIOLATION\" | \"VALIDATOR_FAILURE\" | \"INVALID_EXPRESSION\" | \"UNKNOWN_FUNCTION\" | \"ARITY\" | \"TYPE_ERROR\" | \"DIVISION_BY_ZERO\" | \"NON_FINITE\" | \"UNSAFE_PATH\" | \"INVALID_PATH\" | \"UNKNOWN_FORMATTER\" | \"FORMATTER_FAILURE\" | \"LOCKED_PROPERTY\" | \"UNKNOWN_THEME\" | \"UNKNOWN_TOKEN\" | \"INVALID_STYLE_VALUE\" | \"UNKNOWN_STYLE\" | \"INVALID_LOCK\" | \"MISSING_DATA\" | \"WRONG_TYPE\" | \"INVALID_REGISTRATION\" | \"DUPLICATE_REGISTRATION\" | \"DUPLICATE_ID\" | \"UNKNOWN_COMPONENT\" | \"UNUSED_IMPORT\" | \"SCOPE_VIOLATION\" | \"FRAME_OUTSIDE_FIXED\" | \"FRAME_MISSING\" | \"INVALID_TABLE\" | \"INVALID_VERSION\" | \"UNSUPPORTED_VERSION\" | \"NEWER_VERSION\" | \"MIGRATION_GAP\" | \"MIGRATION_FAILED\" | \"COMPONENT_NOT_FOUND\" | \"COMPONENT_INVALID\" | \"UNPINNED_COMPONENT\" | \"COMPOSITE_CYCLE\" | \"UNKNOWN_SLOT\" | \"UNKNOWN_BINDING\" | \"BINDING_TYPE\" | \"INVALID_RDT\" | \"REGION_OVERFLOW\" | \"REGION_TOO_TALL\" | \"PAGE_RULE_UNSUPPORTED\" | \"UNSAFE_STYLE_VALUE\" | \"ASSET_NOT_FOUND\" | \"ASSET_REJECTED\" | \"FONT_REJECTED\" | \"INVALID_PDF_REQUEST\" | \"PDF_TRANSPORT_FAILED\" | \"PDF_SERVER_ERROR\" | \"PDF_QUEUE_FULL\" | \"PDF_TIMEOUT\" | \"PDF_RENDER_FAILED\" | \"PDF_TOO_LARGE\" | \"PDF_UNAVAILABLE\" | \"PDF_FURNITURE_MISMATCH\" | \"PDF_FURNITURE_UNAVAILABLE\"",
+       "type": "\"LIMIT_EXCEEDED\" | \"INVALID_JSON_VALUE\" | \"INVALID_LIMIT\" | \"DIAGNOSTICS_TRUNCATED\" | \"SCHEMA_VIOLATION\" | \"VALIDATOR_FAILURE\" | \"INVALID_EXPRESSION\" | \"UNKNOWN_FUNCTION\" | \"ARITY\" | \"TYPE_ERROR\" | \"DIVISION_BY_ZERO\" | \"NON_FINITE\" | \"UNSAFE_PATH\" | \"INVALID_PATH\" | \"UNKNOWN_FORMATTER\" | \"FORMATTER_FAILURE\" | \"LOCKED_PROPERTY\" | \"UNKNOWN_THEME\" | \"UNKNOWN_TOKEN\" | \"INVALID_STYLE_VALUE\" | \"UNKNOWN_STYLE\" | \"INVALID_LOCK\" | \"MISSING_DATA\" | \"WRONG_TYPE\" | \"INVALID_REGISTRATION\" | \"DUPLICATE_REGISTRATION\" | \"DUPLICATE_ID\" | \"UNKNOWN_COMPONENT\" | \"UNUSED_IMPORT\" | \"SCOPE_VIOLATION\" | \"FRAME_OUTSIDE_FIXED\" | \"FRAME_MISSING\" | \"INVALID_TABLE\" | \"INVALID_VERSION\" | \"UNSUPPORTED_VERSION\" | \"NEWER_VERSION\" | \"MIGRATION_GAP\" | \"MIGRATION_FAILED\" | \"COMPONENT_NOT_FOUND\" | \"COMPONENT_INVALID\" | \"UNPINNED_COMPONENT\" | \"COMPOSITE_CYCLE\" | \"UNKNOWN_SLOT\" | \"UNKNOWN_BINDING\" | \"BINDING_TYPE\" | \"INVALID_RDT\" | \"REGION_OVERFLOW\" | \"REGION_TOO_TALL\" | \"PAGE_RULE_UNSUPPORTED\" | \"UNSAFE_STYLE_VALUE\" | \"ASSET_NOT_FOUND\" | \"ASSET_REJECTED\" | \"FONT_REJECTED\" | \"ICON_NOT_FOUND\" | \"ICON_REJECTED\" | \"INVALID_PDF_REQUEST\" | \"PDF_TRANSPORT_FAILED\" | \"PDF_SERVER_ERROR\" | \"PDF_QUEUE_FULL\" | \"PDF_TIMEOUT\" | \"PDF_RENDER_FAILED\" | \"PDF_TOO_LARGE\" | \"PDF_UNAVAILABLE\" | \"PDF_FURNITURE_MISMATCH\" | \"PDF_FURNITURE_UNAVAILABLE\"",
        "optional": false
       },
       {
@@ -980,7 +980,7 @@
   {
    "name": "ExpandedLeaf",
    "kind": "type",
-   "declaration": "export type ExpandedLeaf = (\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | TableNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | FieldListNode\n  | CheckboxNode\n) &\n  Origin;",
+   "declaration": "export type ExpandedLeaf = (\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | TableNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | FieldListNode\n  | CheckboxNode\n  | IconNode\n) &\n  Origin;",
    "signatures": []
   },
   {
@@ -1673,7 +1673,7 @@
   {
    "name": "NODE_TYPES",
    "kind": "const",
-   "declaration": "const NODE_TYPES: readonly [\"text\", \"image\", \"divider\", \"shape\", \"stack\", \"row\", \"grid\", \"fixed\", \"section\", \"table\", \"repeater\", \"pageNumber\", \"qr\", \"barcode\", \"fieldList\", \"checkbox\", \"component\", \"slot\"]",
+   "declaration": "const NODE_TYPES: readonly [\"text\", \"image\", \"divider\", \"shape\", \"stack\", \"row\", \"grid\", \"fixed\", \"section\", \"table\", \"repeater\", \"pageNumber\", \"qr\", \"barcode\", \"fieldList\", \"checkbox\", \"icon\", \"component\", \"slot\"]",
    "signatures": []
   },
   {
@@ -1984,7 +1984,7 @@
   {
    "name": "RdtNode",
    "kind": "type",
-   "declaration": "export type RdtNode =\n  | RdtText\n  | RdtImage\n  | RdtDivider\n  | RdtShape\n  | RdtPageNumber\n  | RdtQr\n  | RdtBarcode\n  | RdtStack\n  | RdtRow\n  | RdtGrid\n  | RdtFixed\n  | RdtSection\n  | RdtTable\n  | RdtFieldList\n  | RdtCheckbox;",
+   "declaration": "export type RdtNode =\n  | RdtText\n  | RdtImage\n  | RdtDivider\n  | RdtShape\n  | RdtPageNumber\n  | RdtQr\n  | RdtBarcode\n  | RdtStack\n  | RdtRow\n  | RdtGrid\n  | RdtFixed\n  | RdtSection\n  | RdtTable\n  | RdtFieldList\n  | RdtCheckbox\n  | RdtIcon;",
    "signatures": []
   },
   {
@@ -2631,7 +2631,7 @@
   {
    "name": "TemplateNode",
    "kind": "type",
-   "declaration": "export type TemplateNode =\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | StackNode\n  | RowNode\n  | GridNode\n  | FixedNode\n  | SectionNode\n  | TableNode\n  | RepeaterNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | FieldListNode\n  | CheckboxNode\n  | ComponentNode\n  | SlotNode;",
+   "declaration": "export type TemplateNode =\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | StackNode\n  | RowNode\n  | GridNode\n  | FixedNode\n  | SectionNode\n  | TableNode\n  | RepeaterNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | FieldListNode\n  | CheckboxNode\n  | IconNode\n  | ComponentNode\n  | SlotNode;",
    "signatures": []
   },
   {
@@ -2957,6 +2957,18 @@
    ]
   },
   {
+   "name": "createIconRegistry",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "createIconRegistry(): IconRegistry",
+     "parameters": [],
+     "returns": "IconRegistry"
+    }
+   ]
+  },
+  {
    "name": "createStyleSheet",
    "kind": "function",
    "declaration": "",
@@ -3090,6 +3102,30 @@
    "name": "FURNITURE_TOTAL_PAGES_MARKER",
    "kind": "const",
    "declaration": "const FURNITURE_TOTAL_PAGES_MARKER: \"<span class=\\\"ds-furniture-total\\\"></span>\"",
+   "signatures": []
+  },
+  {
+   "name": "IconElement",
+   "kind": "interface",
+   "declaration": "export interface IconElement {\n  readonly tag: IconTag;\n  readonly attrs: Readonly<Record<string, string | number>>;\n}",
+   "signatures": []
+  },
+  {
+   "name": "IconNodeData",
+   "kind": "interface",
+   "declaration": "export interface IconNodeData {\n  readonly viewBox?: string;\n  readonly elements: readonly IconElement[];\n  readonly directional?: boolean;\n  readonly mode?: 'stroke' | 'fill';\n}",
+   "signatures": []
+  },
+  {
+   "name": "IconRegistry",
+   "kind": "interface",
+   "declaration": "export interface IconRegistry {\n  register(name: string, icon: IconNodeData): Diagnostic | undefined;\n  get(name: string): IconNodeData | undefined;\n  names(): readonly string[];\n}",
+   "signatures": []
+  },
+  {
+   "name": "IconTag",
+   "kind": "type",
+   "declaration": "export type IconTag = 'path' | 'circle' | 'ellipse' | 'rect' | 'line' | 'polyline' | 'polygon';",
    "signatures": []
   },
   {
@@ -3264,7 +3300,7 @@
   {
    "name": "RenderOptions",
    "kind": "interface",
-   "declaration": "export interface RenderOptions {\n  readonly target: RenderTarget;\n  readonly title?: string;\n  readonly lang?: string;\n  readonly assets?: AssetResolver;\n  readonly maxImageBytes?: number;\n  readonly fonts?: FontRegistry;\n  readonly previewPage?: PreviewPage;\n  readonly measuredRegionHeights?: ReadonlyMap<string, number>;\n  readonly regionMargins?: Readonly<Record<PageKind, KindMargins>>;\n}",
+   "declaration": "export interface RenderOptions {\n  readonly target: RenderTarget;\n  readonly title?: string;\n  readonly lang?: string;\n  readonly assets?: AssetResolver;\n  readonly maxImageBytes?: number;\n  readonly icons?: IconRegistry;\n  readonly fonts?: FontRegistry;\n  readonly previewPage?: PreviewPage;\n  readonly measuredRegionHeights?: ReadonlyMap<string, number>;\n  readonly regionMargins?: Readonly<Record<PageKind, KindMargins>>;\n}",
    "signatures": []
   },
   {
@@ -5571,7 +5607,7 @@
   {
    "name": "PdfServiceOptions",
    "kind": "interface",
-   "declaration": "export interface PdfServiceOptions {\n  readonly launchBrowser: () => Promise<BrowserLike>;\n  readonly assets?: AssetResolver;\n  readonly fonts?: FontRegistry;\n  readonly limits?: Partial<ServiceLimits>;\n  readonly features?: Partial<PdfFeatures>;\n  readonly network?: NetworkAdapter;\n  readonly log?: (entry: JobLog) => void;\n}",
+   "declaration": "export interface PdfServiceOptions {\n  readonly launchBrowser: () => Promise<BrowserLike>;\n  readonly assets?: AssetResolver;\n  readonly fonts?: FontRegistry;\n  readonly icons?: IconRegistry;\n  readonly limits?: Partial<ServiceLimits>;\n  readonly features?: Partial<PdfFeatures>;\n  readonly network?: NetworkAdapter;\n  readonly log?: (entry: JobLog) => void;\n}",
    "signatures": []
   },
   {
@@ -5807,7 +5843,7 @@
   {
    "name": "RenderDocumentOptions",
    "kind": "interface",
-   "declaration": "export interface RenderDocumentOptions {\n  readonly target?: RenderTarget;\n  readonly title?: string;\n  readonly lang?: string;\n  readonly assets?: RenderOptions['assets'];\n  readonly maxImageBytes?: number;\n  readonly fonts?: RenderOptions['fonts'];\n  readonly compile?: Omit<CompileOptions, 'template' | 'data'>;\n}",
+   "declaration": "export interface RenderDocumentOptions {\n  readonly target?: RenderTarget;\n  readonly title?: string;\n  readonly lang?: string;\n  readonly assets?: RenderOptions['assets'];\n  readonly maxImageBytes?: number;\n  readonly fonts?: RenderOptions['fonts'];\n  readonly icons?: RenderOptions['icons'];\n  readonly compile?: Omit<CompileOptions, 'template' | 'data'>;\n}",
    "signatures": []
   },
   {

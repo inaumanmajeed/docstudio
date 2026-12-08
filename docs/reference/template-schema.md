@@ -60,28 +60,31 @@ Unlike `page.regions`, this is ordinary CSS: one `position: fixed` element, whic
 
 All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `styleWhen` (array of `{ when, style }`), `when`, `frame`, `width`, `height` and `break`. `type` selects the node:
 
-| Type         | Required              | Own properties                                                                                        |
-| ------------ | --------------------- | ----------------------------------------------------------------------------------------------------- |
-| `text`       | `content`             | `content`: array of expressions, or `{ text: <expression>, style? }` for a segment with its own style |
-| `image`      | `src`                 | `alt`, `fit`                                                                                          |
-| `divider`    |                       | `thickness`, `color`, `line`                                                                          |
-| `shape`      | `shape`               | `fill`, `stroke`, `strokeWidth`, `radius`                                                             |
-| `stack`      | `children`            | `gap`, `align`                                                                                        |
-| `row`        | `children`            | `gap`, `align`, `justify`                                                                             |
-| `grid`       | `columns`, `children` | `gap`                                                                                                 |
-| `fixed`      | `size`, `children`    | `size`: `{ w, h }`                                                                                    |
-| `section`    | `children`            | `config`: `direction`, `tokens`, `style`                                                              |
-| `table`      | `columns`             | `source`, `rows`, `headerStyle`, `footer`, `repeatHeader`, `zebra`, `emptyState`, `rowBreak`, `rules` |
-| `repeater`   | `source`, `children`  | `as`, `empty`                                                                                         |
-| `pageNumber` |                       | `format`                                                                                              |
-| `qr`         | `value`               | `size`                                                                                                |
-| `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height`                         |
-| `fieldList`  | `items`               | `columns`, `gap`, `layout`, `labelStyle`, `valueStyle`                                                |
-| `checkbox`   | `checked`             | `checked`: an expression evaluated like a condition (`when`), no missing-data diagnostic              |
-| `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                                                   |
-| `slot`       | `slot`                | Placeholder for caller content inside a component template; invalid elsewhere (ADR 0015)              |
+| Type         | Required              | Own properties                                                                                         |
+| ------------ | --------------------- | ------------------------------------------------------------------------------------------------------ |
+| `text`       | `content`             | `content`: array of expressions, or `{ text: <expression>, style? }` for a segment with its own style  |
+| `image`      | `src`                 | `alt`, `fit`                                                                                           |
+| `divider`    |                       | `thickness`, `color`, `line`                                                                           |
+| `shape`      | `shape`               | `fill`, `stroke`, `strokeWidth`, `radius`                                                              |
+| `stack`      | `children`            | `gap`, `align`                                                                                         |
+| `row`        | `children`            | `gap`, `align`, `justify`                                                                              |
+| `grid`       | `columns`, `children` | `gap`                                                                                                  |
+| `fixed`      | `size`, `children`    | `size`: `{ w, h }`                                                                                     |
+| `section`    | `children`            | `config`: `direction`, `tokens`, `style`                                                               |
+| `table`      | `columns`             | `source`, `rows`, `headerStyle`, `footer`, `repeatHeader`, `zebra`, `emptyState`, `rowBreak`, `rules`  |
+| `repeater`   | `source`, `children`  | `as`, `empty`                                                                                          |
+| `pageNumber` |                       | `format`                                                                                               |
+| `qr`         | `value`               | `size`                                                                                                 |
+| `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height`                          |
+| `fieldList`  | `items`               | `columns`, `gap`, `layout`, `labelStyle`, `valueStyle`                                                 |
+| `checkbox`   | `checked`             | `checked`: an expression evaluated like a condition (`when`), no missing-data diagnostic               |
+| `icon`       | `name`                | `size` (default 5mm), `color`, `strokeWidth` (default 2), `alt`, `mirror` (`auto` default, or `never`) |
+| `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                                                    |
+| `slot`       | `slot`                | Placeholder for caller content inside a component template; invalid elsewhere (ADR 0015)               |
 
 `image.src` is an expression, like `qr.value`: a literal asset reference (`asset:` followed by an identifier, or an `https` URL without whitespace, quotes or angle brackets) or a bound value that resolves to one at render time (for example a per-record photo or logo). A literal source is checked against that format in semantic validation; other schemes (`javascript:`, `data:`, `file:`, `http:`) are rejected there with `ASSET_REJECTED`. A bound source is checked at render time once resolved, by the same rule, the same way `qr.value` and `barcode.value` have no static shape to check in advance. Resolving assets is a host concern.
+
+`icon.name` identifies an icon in the host's icon registry (ADR 0064); resolving it, like resolving an asset, is a render-time concern, not a compile-time one, so an unregistered name is not a template validation error.
 
 Table columns have `id`, `header` and optional `cell`, `width` (`{ mode: auto | fixed | percent, value }`), `align`, `visible` and `style`. A footer row has `cells`, each with `text`, `expr`, `span` and `align`.
 

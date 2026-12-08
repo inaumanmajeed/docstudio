@@ -402,6 +402,13 @@
               "summary": "A checked or unchecked box bound to a true or false value.",
               "keywords": ["checkbox", "checked", "boolean", "condition", "form"],
               "source": "docs/center/user-guide/guide-checkbox.md"
+            },
+            {
+              "id": "guide-icon",
+              "title": "Icon",
+              "summary": "A small vector symbol drawn as inline SVG from a host-registered icon.",
+              "keywords": ["icon", "svg", "vector", "registry", "symbol"],
+              "source": "docs/center/user-guide/guide-icon.md"
             }
           ]
         },

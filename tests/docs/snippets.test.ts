@@ -12,6 +12,7 @@ import { run as repeater } from '../../examples/docs/src/repeater.js';
 import { run as table } from '../../examples/docs/src/table.js';
 import { run as fieldList } from '../../examples/docs/src/field-list.js';
 import { run as imageBinding } from '../../examples/docs/src/image-binding.js';
+import { run as iconRegistry } from '../../examples/docs/src/icon-registry.js';
 import { run as registry } from '../../examples/docs/src/registry.js';
 import { run as reusable } from '../../examples/docs/src/reusable.js';
 import { run as diagnostics } from '../../examples/docs/src/diagnostics.js';
@@ -118,6 +119,14 @@ describe('documentation examples run against the real implementation', () => {
     expect(imageBinding({ logoAssetId: 'northwind-logo' })).toContain(
       'src="https://cdn.example.com/logos/northwind-logo.png"',
     );
+  });
+
+  it('icon registry draws a different registered icon in two unrelated documents', () => {
+    const result = iconRegistry();
+    expect(result.invoice).toContain('<path d="M20 6 9 17l-5-5"/>');
+    expect(result.invoice).toContain('stroke="#15803d"');
+    expect(result.labReport).toContain('<path d="M12 9v4"/>');
+    expect(result.labReport).toContain('stroke="#b91c1c"');
   });
 
   it('registry accepts a custom component', () => {

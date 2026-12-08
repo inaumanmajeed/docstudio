@@ -20,6 +20,14 @@ Render the `print` target, load it into a sandboxed frame and call `print`.
 
 ```
 
+## Icons
+
+Register an icon by name, then use it from a template with an `icon` node. The package ships no icons; this example registers two small ones and uses each in an unrelated document (an invoice's paid mark, a lab report's abnormal flag).
+
+```ts file=icon-registry
+
+```
+
 ## Page regions
 
 Different header or footer content on the first page, the last page, or odd and even pages. The renderer resolves every matching region for the `pdf` target into a separate furniture layout.

@@ -9,6 +9,7 @@ const service = createPdfService({
   launchBrowser: () => launchPlaywright(),
   assets, // optional AssetResolver
   fonts, // optional FontRegistry
+  icons, // optional IconRegistry
   limits, // optional overrides
   log, // optional callback with job metadata only
 });

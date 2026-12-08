@@ -34,17 +34,26 @@ The original draft of this document proposed a toolbox tool and an inspector pic
 ## Data model (schema 1.1.0, additive)
 
 ```json
-{ "id": "tick", "type": "icon", "name": "check", "size": 5, "color": "#15803d", "strokeWidth": 2, "alt": "Paid", "mirror": "auto" }
+{
+  "id": "tick",
+  "type": "icon",
+  "name": "check",
+  "size": 5,
+  "color": "#15803d",
+  "strokeWidth": 2,
+  "alt": "Paid",
+  "mirror": "auto"
+}
 ```
 
-| Property     | Type                                         | Notes                                                               |
-| ------------ | --------------------------------------------- | ----------------------------------------------------------------------- |
-| `name`       | string, required                              | The identifier pattern used elsewhere (`^[A-Za-z][A-Za-z0-9_-]{0,63}$`) |
-| `size`       | number, millimetres, default 5                |                                                                           |
-| `color`      | colour or token, default the inherited text colour |                                                                      |
-| `strokeWidth`| number in icon units, default 2               |                                                                           |
-| `alt`        | string                                        | Accessible name; omitted means decorative                               |
-| `mirror`     | `auto` (default) or `never`                   | `auto` mirrors a directional icon when the page direction is `rtl`      |
+| Property      | Type                                               | Notes                                                                   |
+| ------------- | -------------------------------------------------- | ----------------------------------------------------------------------- |
+| `name`        | string, required                                   | The identifier pattern used elsewhere (`^[A-Za-z][A-Za-z0-9_-]{0,63}$`) |
+| `size`        | number, millimetres, default 5                     |                                                                         |
+| `color`       | colour or token, default the inherited text colour |                                                                         |
+| `strokeWidth` | number in icon units, default 2                    |                                                                         |
+| `alt`         | string                                             | Accessible name; omitted means decorative                               |
+| `mirror`      | `auto` (default) or `never`                        | `auto` mirrors a directional icon when the page direction is `rtl`      |
 
 An unknown `name` renders nothing and reports a diagnostic at `<node>/name`, the same as a missing image asset. Compile carries the node through to the resolved tree unchanged (`name`, resolved `color`, numeric properties); the renderer resolves the name against the registry and draws it, the same division of work `image.src` and the font registry already have between compile (template-shape concerns) and render (asset-resolution concerns).
 
@@ -82,14 +91,14 @@ PASSED in `validation/phase-7/i1-icons`: inline SVG icons print as vector in the
 
 ## Test matrix
 
-| Area       | Cases                                                                                                                       |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Registry   | Accept a valid icon; reject each hostile case (script-shaped tag, `href`/`style` attribute, oversized path data, unknown tag), property-based on path data grammar |
-| Schema     | Valid node shapes, `mirror` enum, 1.0.0 documents reject the unknown node type                                                 |
-| Compile    | Node passes through with resolved `color`; unknown `name` is not a compile-time error (registry is a render-time concern, like asset resolution) |
-| Render     | Vector SVG output on all three targets; `mirror: auto` flips only when `directional` and page direction is `rtl`; `mirror: never` never flips; unknown name renders nothing with a diagnostic |
+| Area          | Cases                                                                                                                                                                                           |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Registry      | Accept a valid icon; reject each hostile case (script-shaped tag, `href`/`style` attribute, oversized path data, unknown tag), property-based on path data grammar                              |
+| Schema        | Valid node shapes, `mirror` enum, 1.0.0 documents reject the unknown node type                                                                                                                  |
+| Compile       | Node passes through with resolved `color`; unknown `name` is not a compile-time error (registry is a render-time concern, like asset resolution)                                                |
+| Render        | Vector SVG output on all three targets; `mirror: auto` flips only when `directional` and page direction is `rtl`; `mirror: never` never flips; unknown name renders nothing with a diagnostic   |
 | Demonstration | At least two unrelated document types (phase-7-plan.md's own rule): a non-medical case (an invoice status icon or a certificate seal) alongside an EMR reference (an abnormal-result indicator) |
-| Regression | The four reference documents (no icons) are unaffected and their pinned HTML hashes stay identical |
+| Regression    | The four reference documents (no icons) are unaffected and their pinned HTML hashes stay identical                                                                                              |
 
 ## Documentation
 
