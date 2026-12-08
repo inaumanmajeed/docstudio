@@ -391,6 +391,15 @@ describe('leaf nodes', () => {
     expect(nodes[4]).toMatchObject({ value: '123', size: 40 });
     expect(nodes[5]).toMatchObject({ value: 'X123', format: 'code128' });
   });
+  it('passes pageNumber.counterStyle through unchanged, omitted when absent', () => {
+    const body = [
+      { id: 'a', type: 'pageNumber', format: 'Page {n}' },
+      { id: 'b', type: 'pageNumber', format: 'Page {n}', counterStyle: 'upperRoman' },
+    ];
+    const [a, b] = bodyOf(run(body, {}));
+    expect(a).not.toHaveProperty('counterStyle');
+    expect(b).toMatchObject({ counterStyle: 'upperRoman' });
+  });
   it('binds a bound image src like qr.value, resolving per record', () => {
     const body = [{ id: 'photo', type: 'image', src: path('patient.photoAssetId') }];
     const result = run(body, { patient: { photoAssetId: 'asset:patients/42.jpg' } });

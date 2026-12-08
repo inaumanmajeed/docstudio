@@ -210,7 +210,10 @@ const NODE_DEFINITIONS: Record<string, JsonObject> = {
     },
     ['source', 'children'],
   ),
-  pageNumber: nodeDef('pageNumber', { format: string({ maxLength: 256 }) }),
+  pageNumber: nodeDef('pageNumber', {
+    format: string({ maxLength: 256 }),
+    counterStyle: choice('decimal', 'lowerRoman', 'upperRoman', 'lowerAlpha', 'upperAlpha'),
+  }),
   qr: nodeDef('qr', { value: ref('expr'), size: number({ exclusiveMinimum: 0, maximum: 1000 }) }, [
     'value',
   ]),

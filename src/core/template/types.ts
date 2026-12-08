@@ -23,6 +23,8 @@ export type TrackSpec = number | string;
 export type Spacing = number | readonly number[];
 export type Alignment = 'start' | 'center' | 'end';
 
+export type CounterStyle = 'decimal' | 'lowerRoman' | 'upperRoman' | 'lowerAlpha' | 'upperAlpha';
+
 export type BorderLine = 'solid' | 'dashed' | 'dotted' | 'none';
 
 export interface BorderSide {
@@ -256,6 +258,7 @@ export interface RepeaterNode extends NodeBase {
 export interface PageNumberNode extends NodeBase {
   readonly type: 'pageNumber';
   readonly format?: string;
+  readonly counterStyle?: CounterStyle;
 }
 
 export interface QrNode extends NodeBase {

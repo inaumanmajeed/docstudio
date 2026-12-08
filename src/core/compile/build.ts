@@ -149,6 +149,7 @@ function renderNode(env: Env, node: ExpandedNode, ctx: Ctx, out: RdtNode[]): voi
         kind: 'pageNumber',
         ...base,
         ...(node.format === undefined ? {} : { format: node.format }),
+        ...(node.counterStyle === undefined ? {} : { counterStyle: node.counterStyle }),
       });
       return;
     case 'qr':

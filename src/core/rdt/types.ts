@@ -3,6 +3,7 @@ import type {
   Alignment,
   BreakSettings,
   ColumnWidth,
+  CounterStyle,
   Frame,
   RegionShow,
   RegionSlot,
@@ -77,6 +78,7 @@ export interface RdtShape extends RdtBase {
 export interface RdtPageNumber extends RdtBase {
   readonly kind: 'pageNumber';
   readonly format?: string;
+  readonly counterStyle?: CounterStyle;
 }
 
 export interface RdtQr extends RdtBase {

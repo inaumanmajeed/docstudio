@@ -362,7 +362,22 @@ export const templateNodeArbitrary: fc.Arbitrary<TemplateNode> = fc.letrec<{
           children: kids,
         })),
       fc
-        .tuple(base, fc.record({ format: text }, { requiredKeys: [] }))
+        .tuple(
+          base,
+          fc.record(
+            {
+              format: text,
+              counterStyle: fc.constantFrom(
+                'decimal',
+                'lowerRoman',
+                'upperRoman',
+                'lowerAlpha',
+                'upperAlpha',
+              ),
+            },
+            { requiredKeys: [] },
+          ),
+        )
         .map(([b, own]): TemplateNode => ({ ...b, ...own, type: 'pageNumber' })),
       fc
         .tuple(base, exprArbitrary, fc.record({ size: positive }, { requiredKeys: [] }))
