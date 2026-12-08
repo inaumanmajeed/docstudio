@@ -395,6 +395,13 @@
               "summary": "A fixed set of label and value pairs laid out as a grid.",
               "keywords": ["field list", "label", "value", "grid", "info block"],
               "source": "docs/center/user-guide/guide-field-list.md"
+            },
+            {
+              "id": "guide-checkbox",
+              "title": "Checkbox",
+              "summary": "A checked or unchecked box bound to a true or false value.",
+              "keywords": ["checkbox", "checked", "boolean", "condition", "form"],
+              "source": "docs/center/user-guide/guide-checkbox.md"
             }
           ]
         },

@@ -32,6 +32,18 @@ Open the **Style** group: font size, weight (normal or bold), style, family, col
 
 The border controls set all four sides. A border on chosen sides (schema 1.1.0, for example a rule under a heading) is written in the **JSON** tab. The inspector keeps those sides when you change the other border settings and rejects a side value the schema does not allow.
 
+## Styled segments
+
+A single segment can carry its own style, so one word in a sentence can be bold while the rest is not ("Result: **Positive**"). This is authored in the JSON tab for now; the inspector's **Add text** and **Add binding** controls do not offer a per-segment style yet. A segment becomes `{ "text": <the usual fixed text or binding>, "style": { ... } }` with any of the same style properties the element itself accepts:
+
+```json
+{
+  "id": "result",
+  "type": "text",
+  "content": ["Result: ", { "text": { "path": "lab.value" }, "style": { "fontWeight": "bold" } }]
+}
+```
+
 ## Positioning
 
 In a flow container the text takes the width of its container. Give it a **width** in **Layout** to narrow it. In a fixed region drag it and set **w** and **h** in the frame.
@@ -39,7 +51,7 @@ In a flow container the text takes the width of its container. Give it a **width
 ## Limits
 
 - There is no on-canvas typing. Edit text in the inspector.
-- There is no rich text inside one element: use several elements for different styles.
+- A per-segment style (see Styled segments above) is JSON-only for now: no inspector control for it, and no per-segment style override for fields in a field list's label (those use the field list's own `labelStyle` for every field).
 - Long text wraps. In a fixed region it can overflow the frame height, and the frame does not grow.
 
 ## Example workflow

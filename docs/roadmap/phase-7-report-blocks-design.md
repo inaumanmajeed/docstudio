@@ -40,12 +40,12 @@ Structurally unambiguous: `PathExpr` and `CallExpr` are closed schemas with no `
 
 ### Test matrix
 
-| Area    | Cases                                                                                                                                 |
-| ------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Schema  | A bare item and a wrapped item in the same `content` array; a wrapped item with no `style`; a malformed wrapper (`text` missing) rejected |
-| Compile | A literal wrapped run, a bound wrapped run, an unresolved/rejected style property producing `UNSAFE_STYLE_VALUE`, adjacent styled runs stay separate (no incorrect merge) |
-| Render  | Resolved style becomes a scoped class; bound and literal styled runs both render; an RTL case confirms a styled run still mirrors like plain bound text |
-| Regression | Unstyled `content` arrays produce byte-identical output to today (the four reference documents) |
+| Area       | Cases                                                                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schema     | A bare item and a wrapped item in the same `content` array; a wrapped item with no `style`; a malformed wrapper (`text` missing) rejected                                 |
+| Compile    | A literal wrapped run, a bound wrapped run, an unresolved/rejected style property producing `UNSAFE_STYLE_VALUE`, adjacent styled runs stay separate (no incorrect merge) |
+| Render     | Resolved style becomes a scoped class; bound and literal styled runs both render; an RTL case confirms a styled run still mirrors like plain bound text                   |
+| Regression | Unstyled `content` arrays produce byte-identical output to today (the four reference documents)                                                                           |
 
 ## B. Checkbox glyph
 
@@ -61,9 +61,9 @@ One new node type, `checkbox`, the 18th entry in `NODE_TYPES`.
 { "id": "abnormal", "type": "checkbox", "checked": { "path": "lab.abnormal" } }
 ```
 
-| Property  | Type              | Notes                                                        |
-| --------- | ----------------- | -------------------------------------------------------------- |
-| `checked` | `Expr`, required  | A literal `true`/`false` or a bound expression, evaluated like `when` |
+| Property  | Type             | Notes                                                                 |
+| --------- | ---------------- | --------------------------------------------------------------------- |
+| `checked` | `Expr`, required | A literal `true`/`false` or a bound expression, evaluated like `when` |
 
 No `size` or glyph-choice property in v1: sizing uses the common `width`/`height` a node already accepts (as `image` does), and the glyph itself is one fixed, self-generated mark (a square with a checkmark when true, an empty square when false), not a picker.
 
@@ -81,12 +81,12 @@ A small, self-generated inline SVG, the same trust model `qr`/`barcode` already 
 
 ### Test matrix
 
-| Area    | Cases                                                                                     |
-| ------- | ------------------------------------------------------------------------------------------ |
-| Schema  | Literal `true`/`false`, a bound path, 1.0.0 documents reject the unknown node type          |
-| Compile | Bound true, bound false, missing data (falsy), a non-boolean truthy/falsy value coerces the same way `when` does |
-| Render  | Checked and unchecked SVG differ only in the checkmark path; screen, print and pdf identical |
-| Semantic | A scope violation inside `checked` is reported at `/checked`                               |
+| Area     | Cases                                                                                                            |
+| -------- | ---------------------------------------------------------------------------------------------------------------- |
+| Schema   | Literal `true`/`false`, a bound path, 1.0.0 documents reject the unknown node type                               |
+| Compile  | Bound true, bound false, missing data (falsy), a non-boolean truthy/falsy value coerces the same way `when` does |
+| Render   | Checked and unchecked SVG differ only in the checkmark path; screen, print and pdf identical                     |
+| Semantic | A scope violation inside `checked` is reported at `/checked`                                                     |
 
 ## C. Watermark
 
@@ -120,12 +120,12 @@ A new optional `watermark` on the existing `Template.page` (`PageFurniture`), a 
 }
 ```
 
-| Property  | Type                        | Notes                                                        |
-| --------- | --------------------------- | ---------------------------------------------------------------- |
-| `text`    | array of expressions, required | Same shape as `text.content`, including part A's styled runs |
-| `opacity` | number, 0 to 1, default 0.12  | |
-| `rotate`  | number, -360 to 360, default -30 | Degrees, same convention as `frame.rotate` |
-| `style`   | style object                | Applied to the whole watermark text, same `Style` as everywhere else |
+| Property  | Type                             | Notes                                                                |
+| --------- | -------------------------------- | -------------------------------------------------------------------- |
+| `text`    | array of expressions, required   | Same shape as `text.content`, including part A's styled runs         |
+| `opacity` | number, 0 to 1, default 0.12     |                                                                      |
+| `rotate`  | number, -360 to 360, default -30 | Degrees, same convention as `frame.rotate`                           |
+| `style`   | style object                     | Applied to the whole watermark text, same `Style` as everywhere else |
 
 ### Compile and RDT
 
@@ -137,14 +137,14 @@ One `<div class="ds-watermark">` with `position:fixed; inset:0; display:flex; al
 
 ### Test matrix
 
-| Area              | Cases                                                                                                            |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Spike (before schema work) | The `position:fixed` repeat claim, verified against a real multi-page PDF through the server path, with evidence |
-| Schema            | Literal and bound `text`, `opacity`/`rotate` range validation, 1.0.0 documents unaffected (no `watermark` key)     |
-| Compile           | Styled and bound watermark text resolves like a `text` node's content                                             |
-| Render            | Rotation and opacity reflected in CSS; RTL: watermark text mirrors like any other bound text                      |
-| PDF               | Multi-page document confirms the watermark text is extractable on the first and last page (and, if the spike used a synthetic document, the real 627-page baseline too) |
-| Regression guard  | The four reference documents (no `watermark`) are unaffected and their pinned HTML hashes stay identical            |
+| Area                       | Cases                                                                                                                                                                   |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spike (before schema work) | The `position:fixed` repeat claim, verified against a real multi-page PDF through the server path, with evidence                                                        |
+| Schema                     | Literal and bound `text`, `opacity`/`rotate` range validation, 1.0.0 documents unaffected (no `watermark` key)                                                          |
+| Compile                    | Styled and bound watermark text resolves like a `text` node's content                                                                                                   |
+| Render                     | Rotation and opacity reflected in CSS; RTL: watermark text mirrors like any other bound text                                                                            |
+| PDF                        | Multi-page document confirms the watermark text is extractable on the first and last page (and, if the spike used a synthetic document, the real 627-page baseline too) |
+| Regression guard           | The four reference documents (no `watermark`) are unaffected and their pinned HTML hashes stay identical                                                                |
 
 ## Bundle impact
 

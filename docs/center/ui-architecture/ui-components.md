@@ -138,6 +138,16 @@ A grid of label and value pairs, for a fixed set of fields shown together (a pat
 
 Guide: [Field list](article:guide-field-list).
 
+### Checkbox
+
+A small square, filled with a checkmark when its value is true. Drawn the same way on screen, in print and in a PDF, independent of any font's own checkbox glyph. Not yet in the toolbox: author it in the JSON tab for now.
+
+| Setting   | Meaning                                                       |
+| --------- | ------------------------------------------------------------- |
+| `checked` | A fixed `true` or `false`, or a data path, the same as `when` |
+
+Guide: [Checkbox](article:guide-checkbox).
+
 ## Settings every element has
 
 | Setting                          | Meaning                                                  |

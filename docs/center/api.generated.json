@@ -980,7 +980,7 @@
   {
    "name": "ExpandedLeaf",
    "kind": "type",
-   "declaration": "export type ExpandedLeaf = (\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | TableNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | FieldListNode\n) &\n  Origin;",
+   "declaration": "export type ExpandedLeaf = (\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | TableNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | FieldListNode\n  | CheckboxNode\n) &\n  Origin;",
    "signatures": []
   },
   {
@@ -1069,7 +1069,7 @@
   {
    "name": "FieldListItem",
    "kind": "interface",
-   "declaration": "export interface FieldListItem {\n  readonly id: string;\n  readonly label: readonly Expr[];\n  readonly value: Expr;\n  readonly span?: number;\n}",
+   "declaration": "export interface FieldListItem {\n  readonly id: string;\n  readonly label: readonly TextSegment[];\n  readonly value: Expr;\n  readonly span?: number;\n}",
    "signatures": []
   },
   {
@@ -1673,7 +1673,7 @@
   {
    "name": "NODE_TYPES",
    "kind": "const",
-   "declaration": "const NODE_TYPES: readonly [\"text\", \"image\", \"divider\", \"shape\", \"stack\", \"row\", \"grid\", \"fixed\", \"section\", \"table\", \"repeater\", \"pageNumber\", \"qr\", \"barcode\", \"fieldList\", \"component\", \"slot\"]",
+   "declaration": "const NODE_TYPES: readonly [\"text\", \"image\", \"divider\", \"shape\", \"stack\", \"row\", \"grid\", \"fixed\", \"section\", \"table\", \"repeater\", \"pageNumber\", \"qr\", \"barcode\", \"fieldList\", \"checkbox\", \"component\", \"slot\"]",
    "signatures": []
   },
   {
@@ -1984,7 +1984,7 @@
   {
    "name": "RdtNode",
    "kind": "type",
-   "declaration": "export type RdtNode =\n  | RdtText\n  | RdtImage\n  | RdtDivider\n  | RdtShape\n  | RdtPageNumber\n  | RdtQr\n  | RdtBarcode\n  | RdtStack\n  | RdtRow\n  | RdtGrid\n  | RdtFixed\n  | RdtSection\n  | RdtTable\n  | RdtFieldList;",
+   "declaration": "export type RdtNode =\n  | RdtText\n  | RdtImage\n  | RdtDivider\n  | RdtShape\n  | RdtPageNumber\n  | RdtQr\n  | RdtBarcode\n  | RdtStack\n  | RdtRow\n  | RdtGrid\n  | RdtFixed\n  | RdtSection\n  | RdtTable\n  | RdtFieldList\n  | RdtCheckbox;",
    "signatures": []
   },
   {
@@ -2026,7 +2026,7 @@
   {
    "name": "RdtRun",
    "kind": "interface",
-   "declaration": "export interface RdtRun {\n  readonly text: string;\n  readonly bound: boolean;\n}",
+   "declaration": "export interface RdtRun {\n  readonly text: string;\n  readonly bound: boolean;\n  readonly style?: ResolvedStyle;\n}",
    "signatures": []
   },
   {
@@ -2631,7 +2631,7 @@
   {
    "name": "TemplateNode",
    "kind": "type",
-   "declaration": "export type TemplateNode =\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | StackNode\n  | RowNode\n  | GridNode\n  | FixedNode\n  | SectionNode\n  | TableNode\n  | RepeaterNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | FieldListNode\n  | ComponentNode\n  | SlotNode;",
+   "declaration": "export type TemplateNode =\n  | TextNode\n  | ImageNode\n  | DividerNode\n  | ShapeNode\n  | StackNode\n  | RowNode\n  | GridNode\n  | FixedNode\n  | SectionNode\n  | TableNode\n  | RepeaterNode\n  | PageNumberNode\n  | QrNode\n  | BarcodeNode\n  | FieldListNode\n  | CheckboxNode\n  | ComponentNode\n  | SlotNode;",
    "signatures": []
   },
   {
@@ -2643,7 +2643,7 @@
   {
    "name": "TextNode",
    "kind": "interface",
-   "declaration": "export interface TextNode extends NodeBase {\n  readonly type: 'text';\n  readonly content: readonly Expr[];\n}",
+   "declaration": "export interface TextNode extends NodeBase {\n  readonly type: 'text';\n  readonly content: readonly TextSegment[];\n}",
    "signatures": []
   },
   {

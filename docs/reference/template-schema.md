@@ -49,7 +49,7 @@ All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `style
 
 | Type         | Required              | Own properties                                                                                        |
 | ------------ | --------------------- | ----------------------------------------------------------------------------------------------------- |
-| `text`       | `content`             | `content`: array of expressions (strings or expressions)                                              |
+| `text`       | `content`             | `content`: array of expressions, or `{ text: <expression>, style? }` for a segment with its own style |
 | `image`      | `src`                 | `alt`, `fit`                                                                                          |
 | `divider`    |                       | `thickness`, `color`, `line`                                                                          |
 | `shape`      | `shape`               | `fill`, `stroke`, `strokeWidth`, `radius`                                                             |
@@ -64,6 +64,7 @@ All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `style
 | `qr`         | `value`               | `size`                                                                                                |
 | `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height`                         |
 | `fieldList`  | `items`               | `columns`, `gap`, `layout`, `labelStyle`, `valueStyle`                                                |
+| `checkbox`   | `checked`             | `checked`: an expression evaluated like a condition (`when`), no missing-data diagnostic              |
 | `component`  | `ref`                 | `props` (open object), `slots` (map of node arrays)                                                   |
 | `slot`       | `slot`                | Placeholder for caller content inside a component template; invalid elsewhere (ADR 0015)              |
 
