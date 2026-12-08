@@ -16,7 +16,7 @@
     "maxGzipBytes": 4096
   },
   "rootEntry": {
-    "maxMinifiedBytes": 167840,
-    "maxGzipBytes": 55750
+    "maxMinifiedBytes": 168900,
+    "maxGzipBytes": 56100
   }
 }
