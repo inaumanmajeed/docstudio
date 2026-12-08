@@ -109,6 +109,16 @@ export interface CheckboxNode extends NodeBase {
   readonly checked: Expr;
 }
 
+export interface IconNode extends NodeBase {
+  readonly type: 'icon';
+  readonly name: string;
+  readonly size?: number;
+  readonly color?: Color;
+  readonly strokeWidth?: number;
+  readonly alt?: string;
+  readonly mirror?: 'auto' | 'never';
+}
+
 export interface ImageNode extends NodeBase {
   readonly type: 'image';
   readonly src: Expr;
@@ -306,6 +316,7 @@ export type TemplateNode =
   | BarcodeNode
   | FieldListNode
   | CheckboxNode
+  | IconNode
   | ComponentNode
   | SlotNode;
 

@@ -8,6 +8,7 @@ import type {
   FieldListNode,
   FixedNode,
   GridNode,
+  IconNode,
   ImageNode,
   PageNumberNode,
   QrNode,
@@ -62,6 +63,7 @@ export type ExpandedLeaf = (
   | BarcodeNode
   | FieldListNode
   | CheckboxNode
+  | IconNode
 ) &
   Origin;
 

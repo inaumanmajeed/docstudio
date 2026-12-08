@@ -70,7 +70,7 @@ describe('layers and toolbox', () => {
   );
 
   it('lists every registered definition in the toolbox', async () => {
-    const NOT_IN_TOOLBOX = ['slot', 'fieldList', 'checkbox'];
+    const NOT_IN_TOOLBOX = ['slot', 'fieldList', 'checkbox', 'icon'];
     const registered = createDefaultRegistry()
       .types()
       .filter((type) => !NOT_IN_TOOLBOX.includes(type))

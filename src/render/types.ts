@@ -1,6 +1,7 @@
 import type { Diagnostic, KindMargins, PageKind } from '../core/index.js';
 import type { AssetResolver } from './assets.js';
 import type { FontRegistry } from './fonts.js';
+import type { IconRegistry } from './icons.js';
 
 export type RenderTarget = 'screen' | 'print' | 'pdf';
 
@@ -15,6 +16,7 @@ export interface RenderOptions {
   readonly lang?: string;
   readonly assets?: AssetResolver;
   readonly maxImageBytes?: number;
+  readonly icons?: IconRegistry;
   readonly fonts?: FontRegistry;
   readonly previewPage?: PreviewPage;
   readonly measuredRegionHeights?: ReadonlyMap<string, number>;

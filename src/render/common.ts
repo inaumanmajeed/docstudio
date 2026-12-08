@@ -2,6 +2,7 @@ import { createDiagnostic, type DiagnosticCollector, type ResolvedStyle } from '
 import type { AssetResolver } from './assets.js';
 import { familyNames, finiteWithin, formatNumber, length, oneOf, sizeValue } from './css-values.js';
 import { escapeHtml, escapeText } from './escape.js';
+import type { IconRegistry } from './icons.js';
 import { styleCss } from './style-css.js';
 import type { StyleSheet } from './stylesheet.js';
 import type { RenderTarget } from './types.js';
@@ -15,6 +16,7 @@ export interface Env {
   readonly target: RenderTarget;
   readonly assets: AssetResolver | undefined;
   readonly maxImageBytes: number;
+  readonly icons: IconRegistry | undefined;
   readonly maxNodes: number;
   readonly region: 'header' | 'subheader' | 'footer' | undefined;
   readonly overlay: boolean;

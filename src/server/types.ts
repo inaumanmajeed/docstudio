@@ -1,5 +1,5 @@
 import type { Diagnostic } from '../core/index.js';
-import type { AssetResolver, FontRegistry } from '../render/index.js';
+import type { AssetResolver, FontRegistry, IconRegistry } from '../render/index.js';
 
 export interface RequestLike {
   url(): string;
@@ -77,6 +77,7 @@ export interface PdfServiceOptions {
   readonly launchBrowser: () => Promise<BrowserLike>;
   readonly assets?: AssetResolver;
   readonly fonts?: FontRegistry;
+  readonly icons?: IconRegistry;
   readonly limits?: Partial<ServiceLimits>;
   readonly features?: Partial<PdfFeatures>;
   readonly network?: NetworkAdapter;

@@ -1,7 +1,7 @@
 import { request } from 'node:http';
 import { describe, expect, it } from 'vitest';
 import { isRdt, marginsByKind } from '../core/index.js';
-import { render } from '../render/index.js';
+import { createIconRegistry, render } from '../render/index.js';
 import { isPrivateAddress } from './addresses.js';
 import { collectImageSources, prepareAssets } from './assets.js';
 import { FAKE_PDF, FakeBrowser, type FakeBrowserOptions } from './fake-browser.fixture.js';
@@ -313,6 +313,26 @@ describe('service', () => {
     expect(logs).toHaveLength(1);
     expect(Object.keys(logs[0] ?? {}).sort()).toEqual(['bytes', 'id', 'ms', 'pages', 'status']);
     expect(JSON.stringify(logs)).not.toContain('Secret');
+  });
+  it('passes the icon registry through to the rendered HTML', async () => {
+    const icons = createIconRegistry();
+    icons.register('check', { elements: [{ tag: 'circle', attrs: { cx: 5, cy: 5, r: 4 } }] });
+    const icon = {
+      kind: 'icon',
+      id: 'i',
+      style: {},
+      name: 'check',
+      size: 5,
+      strokeWidth: 2,
+      mirror: 'auto',
+    };
+    const { service, browsers } = fixture({}, { icons });
+    const result = await service.render({ rdt: rdt([icon]) });
+    expect(result.ok).toBe(true);
+    expect(browsers[0]?.lastHtml).toContain('<circle cx="5" cy="5" r="4"/>');
+    const { service: without, browsers: browsersWithout } = fixture();
+    await without.render({ rdt: rdt([icon]) });
+    expect(browsersWithout[0]?.lastHtml).not.toContain('<circle');
   });
   it('passes header and footer templates to Chromium', async () => {
     const { service, browsers } = fixture();

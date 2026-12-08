@@ -31,7 +31,7 @@ import {
 import { createPdfClient, validatePdfRequest } from '../src/pdf/index.js';
 import { FakeBrowser } from '../src/server/fake-browser.fixture.js';
 import { createPdfService } from '../src/server/index.js';
-import { createFontRegistry, render } from '../src/render/index.js';
+import { createFontRegistry, createIconRegistry, render } from '../src/render/index.js';
 
 const text = (id: string, ...content: unknown[]): Record<string, unknown> => ({
   id,
@@ -291,6 +291,17 @@ const SCENARIOS: Record<
       format: 'woff2',
       data: new Uint8Array([1]),
     });
+    return diagnostic === undefined ? [] : [diagnostic];
+  },
+  ICON_NOT_FOUND: () =>
+    render(
+      JSON.parse(
+        '{"rdtVersion":"1","page":{"width":210,"height":297,"margins":[1,1,1,1]},"body":[{"kind":"icon","id":"i","style":{},"name":"missing","size":5,"strokeWidth":2,"mirror":"auto"}]}',
+      ),
+      { target: 'screen', icons: createIconRegistry() },
+    ).diagnostics,
+  ICON_REJECTED: () => {
+    const diagnostic = createIconRegistry().register('a;b', { elements: [] });
     return diagnostic === undefined ? [] : [diagnostic];
   },
   INVALID_PDF_REQUEST: () => validatePdfRequest({}).diagnostics,

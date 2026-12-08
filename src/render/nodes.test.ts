@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render } from './render.js';
 import { base64, imageSource, matchesMime, type AssetResolver } from './assets.js';
+import { createIconRegistry, type IconRegistry } from './icons.js';
 import {
   BARCODE_MAX_LENGTH,
   CODE128_PATTERNS,
@@ -42,7 +43,7 @@ const text = (
   runs: unknown[],
   extra: Record<string, unknown> = {},
 ): Record<string, unknown> => ({ kind: 'text', id, style: STYLE, runs, ...extra });
-const html = (body: unknown[], options: { assets?: AssetResolver } = {}) =>
+const html = (body: unknown[], options: { assets?: AssetResolver; icons?: IconRegistry } = {}) =>
   render(rdtOf(body), { target: 'screen', ...options });
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
@@ -624,6 +625,108 @@ describe('checkboxes', () => {
       { kind: 'checkbox', id: 'c', style: STYLE, checked: false, width: 10, height: 10 },
     ]);
     expect(explicit.html).toContain('width:10mm;height:10mm');
+  });
+});
+
+describe('icons', () => {
+  function registry(): IconRegistry {
+    const reg = createIconRegistry();
+    reg.register('check', {
+      viewBox: '0 0 24 24',
+      elements: [{ tag: 'path', attrs: { d: 'M20 6 9 17l-5-5' } }],
+    });
+    reg.register('arrow', {
+      viewBox: '0 0 24 24',
+      elements: [{ tag: 'path', attrs: { d: 'M5 12h14' } }],
+      directional: true,
+    });
+    return reg;
+  }
+  const icon = (extra: Record<string, unknown> = {}) => ({
+    kind: 'icon',
+    id: 'i',
+    style: STYLE,
+    name: 'check',
+    size: 5,
+    strokeWidth: 2,
+    mirror: 'auto',
+    ...extra,
+  });
+
+  it('renders a registered icon as inline SVG with its elements', () => {
+    const result = html([icon()], { icons: registry() });
+    expect(result.diagnostics).toEqual([]);
+    expect(result.html).toContain('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"');
+    expect(result.html).toContain('<path d="M20 6 9 17l-5-5"/>');
+  });
+
+  it('reports ICON_NOT_FOUND and renders nothing for an unregistered name', () => {
+    const result = html([icon({ name: 'missing' })], { icons: registry() });
+    expect(result.html).not.toContain('<svg');
+    expect(result.diagnostics).toEqual([
+      expect.objectContaining({ code: 'ICON_NOT_FOUND', path: '/body/0/name' }),
+    ]);
+  });
+
+  it('renders nothing when no icon registry is supplied', () => {
+    const result = html([icon()]);
+    expect(result.html).not.toContain('<svg');
+    expect(result.diagnostics).toEqual([expect.objectContaining({ code: 'ICON_NOT_FOUND' })]);
+  });
+
+  it('defaults to stroke mode with currentColor and applies color and strokeWidth', () => {
+    const result = html([icon({ color: '#ff0000', strokeWidth: 3 })], { icons: registry() });
+    expect(result.html).toContain('stroke="#ff0000"');
+    expect(result.html).toContain('fill="none"');
+    expect(result.html).toContain('stroke-width="3"');
+    const noColor = html([icon()], { icons: registry() });
+    expect(noColor.html).toContain('stroke="currentColor"');
+  });
+
+  it('honors fill mode when the registered icon declares it', () => {
+    const reg = registry();
+    reg.register('dot', {
+      elements: [{ tag: 'circle', attrs: { cx: 12, cy: 12, r: 10 } }],
+      mode: 'fill',
+    });
+    const result = html([icon({ name: 'dot', color: '#00ff00' })], { icons: reg });
+    expect(result.html).toContain('fill="#00ff00"');
+    expect(result.html).toContain('stroke="none"');
+  });
+
+  it('is decorative with no alt, and accessible with one', () => {
+    const decorative = html([icon()], { icons: registry() });
+    expect(decorative.html).toContain('aria-hidden="true"');
+    const accessible = html([icon({ alt: 'Done' })], { icons: registry() });
+    expect(accessible.html).toContain('role="img" aria-label="Done"');
+  });
+
+  it('mirrors only a directional icon, only when mirror is auto and the direction is rtl', () => {
+    const rtlStyle = { ...STYLE, direction: 'rtl' as const };
+    const ltr = html([icon({ name: 'arrow' })], { icons: registry() }).html;
+    expect(ltr).not.toContain('scaleX(-1)');
+    const rtl = html([icon({ name: 'arrow', style: rtlStyle })], { icons: registry() }).html;
+    expect(rtl).toContain('transform:scaleX(-1)');
+    const nonDirectional = html([icon({ name: 'check', style: rtlStyle })], {
+      icons: registry(),
+    }).html;
+    expect(nonDirectional).not.toContain('scaleX(-1)');
+    const never = html([icon({ name: 'arrow', mirror: 'never', style: rtlStyle })], {
+      icons: registry(),
+    }).html;
+    expect(never).not.toContain('scaleX(-1)');
+  });
+
+  it('defaults to a 5mm box and respects an explicit width and height', () => {
+    const defaultSized = html([icon()], { icons: registry() });
+    expect(defaultSized.html).toContain('width:5mm;height:5mm');
+    const explicit = html([icon({ width: 12, height: 12 })], { icons: registry() });
+    expect(explicit.html).toContain('width:12mm;height:12mm');
+  });
+
+  it('escapes a hostile alt value', () => {
+    const result = html([icon({ alt: '"><script>alert(1)</script>' })], { icons: registry() });
+    expect(result.html).not.toContain('<script');
   });
 });
 

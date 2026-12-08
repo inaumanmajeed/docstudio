@@ -396,6 +396,28 @@ describe('checkboxes', () => {
   });
 });
 
+describe('icons', () => {
+  it('accepts a minimal and a fully specified icon node', () => {
+    expect(run(template([{ id: 'i', type: 'icon', name: 'check' }]))).toEqual([]);
+    expect(
+      run(
+        template([
+          {
+            id: 'i',
+            type: 'icon',
+            name: 'alert',
+            size: 8,
+            color: '#ff0000',
+            strokeWidth: 1,
+            alt: 'Warning',
+            mirror: 'never',
+          },
+        ]),
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe('watermark', () => {
   const withWatermark = (watermark: Record<string, unknown>) =>
     template([text('a', 'x')], { page: { watermark } });

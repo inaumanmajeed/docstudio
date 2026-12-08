@@ -292,6 +292,7 @@ export function checkBindings(
       case 'divider':
       case 'shape':
       case 'pageNumber':
+      case 'icon':
       case 'slot':
         break;
     }

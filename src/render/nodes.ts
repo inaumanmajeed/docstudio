@@ -14,9 +14,10 @@ import {
   type Env,
   type Record2,
 } from './common.js';
-import { color, length, oneOf, trackValue } from './css-values.js';
+import { color, finiteWithin, formatNumber, length, oneOf, trackValue } from './css-values.js';
 import { escapeHtml, escapeText } from './escape.js';
 import { renderFieldList } from './field-list.js';
+import type { IconElement, IconNodeData } from './icons.js';
 import { encodeQr, qrSvg } from './qr.js';
 import { renderTable } from './table.js';
 
@@ -61,6 +62,34 @@ function checkboxSvg(checked: boolean): string {
     ? '<path d="M5 10l4 4 6-8" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
     : '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" role="img" aria-label="${checked ? 'checked' : 'unchecked'}">${box}${mark}</svg>`;
+}
+
+function iconElementSvg(element: IconElement): string {
+  const attrs = Object.entries(element.attrs)
+    .map(
+      ([key, value]) =>
+        `${key}="${typeof value === 'number' ? formatNumber(value) : escapeHtml(value)}"`,
+    )
+    .join(' ');
+  return `<${element.tag} ${attrs}/>`;
+}
+
+function iconSvg(
+  icon: IconNodeData,
+  iconColor: string,
+  strokeWidth: number,
+  mirror: boolean,
+  alt: string,
+): string {
+  const mode = icon.mode ?? 'stroke';
+  const fill = mode === 'fill' ? iconColor : 'none';
+  const stroke = mode === 'stroke' ? iconColor : 'none';
+  const style = mirror ? ' style="transform:scaleX(-1)"' : '';
+  const viewBox = escapeHtml(icon.viewBox ?? '0 0 24 24');
+  const elements = icon.elements.map(iconElementSvg).join('');
+  const accessible =
+    alt === '' ? ' aria-hidden="true"' : ` role="img" aria-label="${escapeHtml(alt)}"`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}" width="100%" height="100%" fill="${fill}" stroke="${stroke}" stroke-width="${formatNumber(strokeWidth)}" stroke-linecap="round" stroke-linejoin="round"${style}${accessible}>${elements}</svg>`;
 }
 
 function symbolBox(node: Record2, defaultSize: string, existing: readonly string[]): string[] {
@@ -207,6 +236,23 @@ export function renderNode(
       return renderFieldList(env, input, pointer, css, id);
     case 'checkbox':
       return `<div ${classAttr(env, 'ds-checkbox', [...css, ...symbolBox(input, '5mm', css)])}${id}>${checkboxSvg(input['checked'] === true)}</div>`;
+    case 'icon': {
+      const name = textOf(input['name']);
+      const icon = env.icons?.get(name);
+      if (icon === undefined) {
+        warn(env, 'ICON_NOT_FOUND', `icon "${name}" was not found`, `${pointer}/name`);
+        return '';
+      }
+      const iconColor = color(input['color']) ?? 'currentColor';
+      const strokeWidth = finiteWithin(input['strokeWidth'], 0, 100) ?? 2;
+      const mirrorSetting = oneOf(input['mirror'], ['auto', 'never'] as const) ?? 'auto';
+      const nodeStyle = input['style'];
+      const rtl = isRecord(nodeStyle) && nodeStyle['direction'] === 'rtl';
+      const mirror = mirrorSetting === 'auto' && icon.directional === true && rtl;
+      const alt = textOf(input['alt']);
+      const svg = iconSvg(icon, iconColor, strokeWidth, mirror, alt);
+      return `<div ${classAttr(env, 'ds-icon', [...css, ...symbolBox(input, '5mm', css)])}${id}>${svg}</div>`;
+    }
     default:
       warn(env, 'INVALID_RDT', 'a node of an unknown kind was skipped', pointer);
       return '';

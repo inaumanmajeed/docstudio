@@ -8,6 +8,7 @@ export interface RenderDocumentOptions {
   readonly assets?: RenderOptions['assets'];
   readonly maxImageBytes?: number;
   readonly fonts?: RenderOptions['fonts'];
+  readonly icons?: RenderOptions['icons'];
   readonly compile?: Omit<CompileOptions, 'template' | 'data'>;
 }
 
@@ -33,6 +34,7 @@ export function renderDocument(
     ...(options.assets === undefined ? {} : { assets: options.assets }),
     ...(options.maxImageBytes === undefined ? {} : { maxImageBytes: options.maxImageBytes }),
     ...(options.fonts === undefined ? {} : { fonts: options.fonts }),
+    ...(options.icons === undefined ? {} : { icons: options.icons }),
   });
   const diagnostics = [...compiled.diagnostics, ...rendered.diagnostics];
   return {

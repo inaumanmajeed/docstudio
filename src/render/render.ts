@@ -102,6 +102,7 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
     target,
     assets: options.assets,
     maxImageBytes: options.maxImageBytes ?? DEFAULT_MAX_IMAGE_BYTES,
+    icons: options.icons,
     maxNodes: DEFAULT_LIMITS.maxJsonNodes,
     region,
     overlay,

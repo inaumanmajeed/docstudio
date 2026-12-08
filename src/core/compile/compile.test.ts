@@ -427,6 +427,41 @@ describe('leaf nodes', () => {
       '#111111',
     );
   });
+  it('passes an icon node through with resolved color and defaults', () => {
+    const body = [
+      { id: 'a', type: 'icon', name: 'check' },
+      {
+        id: 'b',
+        type: 'icon',
+        name: 'alert',
+        size: 8,
+        color: { token: 'accent' },
+        strokeWidth: 1,
+        alt: 'Warning',
+        mirror: 'never',
+      },
+    ];
+    const result = run(body, {}, { config: { ...blank, tokens: { accent: '#ff0000' } } });
+    const nodes = bodyOf(result);
+    expect(nodes[0]).toMatchObject({
+      kind: 'icon',
+      name: 'check',
+      size: 5,
+      strokeWidth: 2,
+      mirror: 'auto',
+    });
+    expect(nodes[0]).not.toHaveProperty('color');
+    expect(nodes[0]).not.toHaveProperty('alt');
+    expect(nodes[1]).toMatchObject({
+      kind: 'icon',
+      name: 'alert',
+      size: 8,
+      strokeWidth: 1,
+      mirror: 'never',
+      color: '#ff0000',
+      alt: 'Warning',
+    });
+  });
 });
 
 describe('containers and sections', () => {

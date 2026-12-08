@@ -785,6 +785,7 @@ export const DEFAULT_MESSAGES: Messages = {
     barcode: 'Barcode',
     fieldList: 'Field list',
     checkbox: 'Checkbox',
+    icon: 'Icon',
   },
 };
 

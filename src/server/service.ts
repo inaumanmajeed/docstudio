@@ -153,6 +153,7 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
       ...(jobOptions.lang === undefined ? {} : { lang: jobOptions.lang }),
       ...(assets === undefined ? {} : { assets }),
       ...(options.fonts === undefined ? {} : { fonts: options.fonts }),
+      ...(options.icons === undefined ? {} : { icons: options.icons }),
       ...(regionMargins === undefined ? {} : { regionMargins }),
     });
     if (rendered.pdf === undefined || rendered.diagnostics.some((d) => d.severity === 'error')) {
@@ -232,6 +233,7 @@ export function createPdfService(options: PdfServiceOptions): PdfService {
             ...(jobOptions.lang === undefined ? {} : { lang: jobOptions.lang }),
             ...(assets === undefined ? {} : { assets }),
             ...(options.fonts === undefined ? {} : { fonts: options.fonts }),
+            ...(options.icons === undefined ? {} : { icons: options.icons }),
             regionMargins: remeasuredMargins,
             measuredRegionHeights: measuredMap,
           });

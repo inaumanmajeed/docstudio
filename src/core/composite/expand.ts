@@ -171,6 +171,7 @@ export function expandComponents(template: Template, options: ExpandOptions): Ex
       case 'barcode':
       case 'fieldList':
       case 'checkbox':
+      case 'icon':
         return [{ ...node, id, origin }];
       case 'stack':
       case 'row':

@@ -194,6 +194,16 @@ export interface RdtCheckbox extends RdtBase {
   readonly checked: boolean;
 }
 
+export interface RdtIcon extends RdtBase {
+  readonly kind: 'icon';
+  readonly name: string;
+  readonly size: number;
+  readonly strokeWidth: number;
+  readonly mirror: 'auto' | 'never';
+  readonly color?: string;
+  readonly alt?: string;
+}
+
 export type RdtNode =
   | RdtText
   | RdtImage
@@ -209,7 +219,8 @@ export type RdtNode =
   | RdtSection
   | RdtTable
   | RdtFieldList
-  | RdtCheckbox;
+  | RdtCheckbox
+  | RdtIcon;
 
 export interface RdtRegion {
   readonly height: number;

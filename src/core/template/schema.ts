@@ -19,6 +19,7 @@ export const NODE_TYPES = [
   'barcode',
   'fieldList',
   'checkbox',
+  'icon',
   'component',
   'slot',
 ] as const;
@@ -234,6 +235,18 @@ const NODE_DEFINITIONS: Record<string, JsonObject> = {
     ['items'],
   ),
   checkbox: nodeDef('checkbox', { checked: ref('expr') }, ['checked']),
+  icon: nodeDef(
+    'icon',
+    {
+      name: string({ pattern: IDENTIFIER }),
+      size: number({ exclusiveMinimum: 0, maximum: 1000 }),
+      color: ref('color'),
+      strokeWidth: number({ minimum: 0, maximum: 100 }),
+      alt: string({ maxLength: 1024 }),
+      mirror: choice('auto', 'never'),
+    },
+    ['name'],
+  ),
   slot: nodeDef('slot', { slot: string({ pattern: IDENTIFIER }) }, ['slot']),
   component: nodeDef(
     'component',
@@ -267,6 +280,7 @@ const DISCRIMINATION_ORDER: readonly (typeof NODE_TYPES)[number][] = [
   'barcode',
   'fieldList',
   'checkbox',
+  'icon',
   'component',
   'slot',
 ];

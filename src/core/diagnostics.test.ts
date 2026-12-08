@@ -27,6 +27,8 @@ describe('diagnostics', () => {
       'FORMATTER_FAILURE',
       'FRAME_MISSING',
       'FRAME_OUTSIDE_FIXED',
+      'ICON_NOT_FOUND',
+      'ICON_REJECTED',
       'INVALID_EXPRESSION',
       'INVALID_JSON_VALUE',
       'INVALID_LIMIT',

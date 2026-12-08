@@ -92,7 +92,7 @@ describe('built-in definitions', () => {
   it('cover every schema node type except component, exactly once', () => {
     const expected = NODE_TYPES.filter((type) => type !== 'component').sort();
     expect([...BUILTIN_TYPES].sort()).toEqual(expected);
-    expect(new Set(builtinDefinitions().map((d) => d.type)).size).toBe(17);
+    expect(new Set(builtinDefinitions().map((d) => d.type)).size).toBe(18);
     expect([...createDefaultRegistry().types()].sort()).toEqual(expected);
   });
   it('have the expected categories and slots', () => {

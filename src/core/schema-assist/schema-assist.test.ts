@@ -210,6 +210,9 @@ describe('checkBindings', () => {
     ]);
     expect(check([{ id: 'c', type: 'checkbox', checked: path('customer') }])).toEqual([]);
   });
+  it('is a no-op for icon, like divider or shape', () => {
+    expect(check([{ id: 'i', type: 'icon', name: 'check' }])).toEqual([]);
+  });
   it('follows repeater, table, parent, rows and aggregate scopes', () => {
     const body = [
       {

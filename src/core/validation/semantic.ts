@@ -272,6 +272,7 @@ export function validateTemplateSemantics(
       case 'divider':
       case 'shape':
       case 'pageNumber':
+      case 'icon':
         break;
       case 'slot':
         if (options.allowSlots !== true) {

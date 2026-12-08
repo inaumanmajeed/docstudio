@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderDocument } from './document.js';
+import { createIconRegistry } from './render/index.js';
 
 const TEMPLATE = {
   schemaVersion: '1.0.0',
@@ -34,6 +35,16 @@ describe('renderDocument', () => {
   it('passes the title and compile options through', () => {
     const result = renderDocument(TEMPLATE, {}, { title: 'My report', compile: { trace: false } });
     expect(result.html).toContain('<title>My report</title>');
+  });
+
+  it('passes an icon registry through to the renderer', () => {
+    const template = { schemaVersion: '1.1.0', body: [{ id: 'i', type: 'icon', name: 'check' }] };
+    const icons = createIconRegistry();
+    icons.register('check', { elements: [{ tag: 'circle', attrs: { cx: 5, cy: 5, r: 4 } }] });
+    const withIcons = renderDocument(template, {}, { target: 'screen', icons });
+    expect(withIcons.html).toContain('<circle cx="5" cy="5" r="4"/>');
+    const withoutIcons = renderDocument(template, {}, { target: 'screen' });
+    expect(withoutIcons.diagnostics.some((d) => d.code === 'ICON_NOT_FOUND')).toBe(true);
   });
 
   it('is not ok when a diagnostic is an error', () => {

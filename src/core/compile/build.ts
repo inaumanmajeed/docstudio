@@ -182,6 +182,20 @@ function renderNode(env: Env, node: ExpandedNode, ctx: Ctx, out: RdtNode[]): voi
         checked: env.binder.condition(env.expression(node.checked, `${origin}/checked`), ctx.scope),
       });
       return;
+    case 'icon': {
+      const color = colorOf(env, ctx, node.color, `${origin}/color`);
+      out.push({
+        kind: 'icon',
+        ...base,
+        name: node.name,
+        size: node.size ?? 5,
+        strokeWidth: node.strokeWidth ?? 2,
+        mirror: node.mirror ?? 'auto',
+        ...(color === undefined ? {} : { color }),
+        ...(node.alt === undefined ? {} : { alt: node.alt }),
+      });
+      return;
+    }
     case 'stack':
       out.push({
         kind: 'stack',

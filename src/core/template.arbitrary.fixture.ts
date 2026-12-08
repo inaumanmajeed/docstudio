@@ -373,6 +373,22 @@ export const templateNodeArbitrary: fc.Arbitrary<TemplateNode> = fc.letrec<{
       fc
         .tuple(
           base,
+          identifier,
+          fc.record(
+            {
+              size: positive,
+              color,
+              strokeWidth: thin,
+              alt: text,
+              mirror: fc.constantFrom('auto', 'never'),
+            },
+            { requiredKeys: [] },
+          ),
+        )
+        .map(([b, name, own]): TemplateNode => ({ ...b, ...own, type: 'icon', name })),
+      fc
+        .tuple(
+          base,
           exprArbitrary,
           fc.constantFrom('code128', 'code39', 'ean13'),
           fc.record({ height: positive }, { requiredKeys: [] }),
