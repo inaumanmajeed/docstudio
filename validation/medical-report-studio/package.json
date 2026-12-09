@@ -7,7 +7,8 @@
   "scripts": {
     "lint": "cd ../../examples/integration/medical-report-studio && eslint --config ../../../validation/medical-report-studio/eslint.config.js src",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "e2e": "tsx e2e/run.ts"
+    "e2e": "tsx e2e/run.ts",
+    "e2e:preview": "tsx e2e/run-feature-preview.ts"
   },
   "devDependencies": {
     "@eslint/js": "9.39.2",
