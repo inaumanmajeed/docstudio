@@ -34,6 +34,7 @@ export type {
   Color,
   ColumnWidth,
   ComponentNode,
+  CounterStyle,
   DividerNode,
   Expr,
   FieldListItem,

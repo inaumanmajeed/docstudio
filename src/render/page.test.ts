@@ -13,11 +13,12 @@ const text = (
   style,
   runs: [{ text: content, bound: false }],
 });
-const pageNumber = (format: string): Record<string, unknown> => ({
+const pageNumber = (format: string, counterStyle?: string): Record<string, unknown> => ({
   kind: 'pageNumber',
   id: 'pn',
   style: STYLE,
   format,
+  ...(counterStyle === undefined ? {} : { counterStyle }),
 });
 
 function rdt(extra: Record<string, unknown> = {}, page: Record<string, unknown> = {}): unknown {
@@ -101,6 +102,23 @@ describe('print target', () => {
     const { html } = render(arabic, { target: 'print' });
     expect(html).toContain('@bottom-center{content:"صفحة " counter(page) " من " counter(pages)}');
     expect(html).toContain('@top-center{content:"ص " counter(page)}');
+  });
+  it('threads a non-decimal counterStyle into the CSS counter, leaving decimal unchanged', () => {
+    const doc = rdt({
+      footer: { height: 8, children: [pageNumber('Page {n} of {total}', 'upperRoman')] },
+      header: { height: 12, children: [pageNumber('{n}', 'lowerAlpha')] },
+    });
+    const { html } = render(doc, { target: 'print' });
+    expect(html).toContain(
+      '@bottom-center{content:"Page " counter(page,upper-roman) " of " counter(pages,upper-roman)}',
+    );
+    expect(html).toContain('@top-center{content:counter(page,lower-alpha)}');
+    const decimalExplicit = render(
+      rdt({ footer: { height: 8, children: [pageNumber('{n}', 'decimal')] } }),
+      { target: 'print' },
+    );
+    expect(decimalExplicit.html).toContain('@bottom-center{content:counter(page)}');
+    expect(decimalExplicit.html).not.toContain('decimal');
   });
   it('keeps hostile page number formats inside one well formed CSS string', () => {
     const hostile = rdt({

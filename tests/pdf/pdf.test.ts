@@ -12,7 +12,7 @@ import {
   pageText,
   rasterize,
 } from '../../validation/lib/pdf-inspect.js';
-import { render } from '../../src/render/index.js';
+import { formatCounter, render } from '../../src/render/index.js';
 import type { PdfService } from '../../src/server/index.js';
 import { FONT_STACK, compileTree, createTestService, pdfOf, testFonts } from './support.js';
 
@@ -230,6 +230,43 @@ describe('watermark', () => {
     for (let page = 1; page <= pdf.pageCount; page += 1) {
       const text = await pageText(pdf, page);
       expect(text, `page ${String(page)} watermark`).toContain('DRAFT COPY');
+    }
+    expect(await pageText(pdf, 1)).toContain('Report header');
+  }, 120_000);
+});
+
+describe('page number formats', () => {
+  it('renders lower roman numerals on every page of a real multi-page PDF, via the forced overlay', async () => {
+    const template = reportTemplate(60);
+    const withRomanFooter = {
+      ...template,
+      page: {
+        ...isRecordOf(template['page']),
+        footer: {
+          height: 10,
+          children: [
+            {
+              id: 'f',
+              type: 'pageNumber',
+              format: 'Page {n} of {total}',
+              counterStyle: 'lowerRoman',
+            },
+          ],
+        },
+      },
+    };
+    const bytes = await pdfOf(
+      service,
+      compileTree({ template: withRomanFooter, data: rowsOf(60) }),
+    );
+    save('page-number-roman.pdf', bytes);
+    const pdf = await loadPdf(bytes);
+    expect(pdf.pageCount).toBeGreaterThan(1);
+    const total = formatCounter(pdf.pageCount, 'lowerRoman');
+    for (let page = 1; page <= Math.min(pdf.pageCount, 4); page += 1) {
+      const text = await pageText(pdf, page);
+      const expected = formatCounter(page, 'lowerRoman');
+      expect(text, `page ${String(page)}`).toContain(`Page ${expected} of ${total}`);
     }
     expect(await pageText(pdf, 1)).toContain('Report header');
   }, 120_000);

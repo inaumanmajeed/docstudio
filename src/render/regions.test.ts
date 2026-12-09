@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { RdtNode } from '../core/index.js';
+import type { CounterStyle, RdtNode } from '../core/index.js';
 import {
   allShowWinners,
   fallbackMargins,
@@ -56,6 +56,55 @@ describe('needsRegionOverlay', () => {
       needsRegionOverlay(
         rdt({
           regions: [{ id: 'r', slot: 'header', show: 'all', height: 'auto', gap: 0, children: [] }],
+        }),
+      ),
+    ).toBe(true);
+  });
+  const pageNumber = (counterStyle?: CounterStyle): RdtNode => ({
+    id: 'p',
+    kind: 'pageNumber',
+    style: {},
+    ...(counterStyle === undefined ? {} : { counterStyle }),
+  });
+  it('is false for a plain header or footer with a decimal (or absent) page number', () => {
+    expect(needsRegionOverlay(rdt({ header: { height: 10, children: [pageNumber()] } }))).toBe(
+      false,
+    );
+    expect(
+      needsRegionOverlay(rdt({ footer: { height: 10, children: [pageNumber('decimal')] } })),
+    ).toBe(false);
+  });
+  it('is true for a plain header or footer with a non-decimal page number, with no page.regions at all', () => {
+    expect(
+      needsRegionOverlay(rdt({ header: { height: 10, children: [pageNumber('lowerRoman')] } })),
+    ).toBe(true);
+    expect(
+      needsRegionOverlay(rdt({ footer: { height: 10, children: [pageNumber('upperAlpha')] } })),
+    ).toBe(true);
+  });
+  it('is true for a non-decimal page number nested inside a container', () => {
+    const nested: RdtNode = {
+      id: 'row',
+      kind: 'row',
+      style: {},
+      children: [{ id: 'stack', kind: 'stack', style: {}, children: [pageNumber('upperRoman')] }],
+    };
+    expect(needsRegionOverlay(rdt({ header: { height: 10, children: [nested] } }))).toBe(true);
+  });
+  it('is true for a non-decimal page number inside a page.regions entry', () => {
+    expect(
+      needsRegionOverlay(
+        rdt({
+          regions: [
+            {
+              id: 'r',
+              slot: 'footer',
+              show: 'all',
+              height: 10,
+              gap: 0,
+              children: [pageNumber('lowerAlpha')],
+            },
+          ],
         }),
       ),
     ).toBe(true);

@@ -205,6 +205,51 @@ describe('pdf target with the overlay (a non "all" show is present)', () => {
       'Page <span class="ds-furniture-n"></span> of <span class="ds-furniture-total"></span>',
     );
   });
+  it('carries a non-decimal counterStyle into the furniture marker', () => {
+    const result = render(
+      rdt({
+        regions: [
+          region({
+            children: [
+              {
+                kind: 'pageNumber',
+                id: 'pn',
+                style: {},
+                format: 'Page {n} of {total}',
+                counterStyle: 'upperRoman',
+              },
+            ],
+          }),
+        ],
+      }),
+      { target: 'pdf' },
+    );
+    const furnitureRegion = result.pdf?.furniture?.regions.find((r) => r.id === 'r1');
+    expect(furnitureRegion?.html).toContain(
+      'Page <span class="ds-furniture-n" data-style="upperRoman"></span> of <span class="ds-furniture-total" data-style="upperRoman"></span>',
+    );
+  });
+  it('forces the furniture overlay for a non-decimal page number even with no page.regions at all', () => {
+    const decimalDoc = rdt({
+      header: {
+        height: 12,
+        children: [{ kind: 'pageNumber', id: 'pn', style: {}, format: '{n}' }],
+      },
+    });
+    expect(render(decimalDoc, { target: 'pdf' }).pdf?.furniture).toBeUndefined();
+    const romanDoc = rdt({
+      header: {
+        height: 12,
+        children: [
+          { kind: 'pageNumber', id: 'pn', style: {}, format: '{n}', counterStyle: 'lowerRoman' },
+        ],
+      },
+    });
+    const result = render(romanDoc, { target: 'pdf' });
+    expect(result.pdf?.furniture).not.toBeUndefined();
+    const headerRegion = result.pdf?.furniture?.regions.find((r) => r.slot === 'header');
+    expect(headerRegion?.html).toContain('data-style="lowerRoman"');
+  });
   it('maps odd and even to the right CSS page selectors for the document direction', () => {
     const ltr = render(rdt({ regions: [region({ show: 'odd' })] }), { target: 'pdf' });
     expect(ltr.html).toContain('@page :right{');

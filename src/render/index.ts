@@ -3,7 +3,13 @@ import { CORE_MODULE_ID } from '../core/index.js';
 export const RENDER_MODULE_ID = 'ds:render' as const;
 export const RENDER_DEPENDS_ON = CORE_MODULE_ID;
 export { escapeHtml, escapeText } from './escape.js';
-export { FURNITURE_PAGE_NUMBER_MARKER, FURNITURE_TOTAL_PAGES_MARKER } from './common.js';
+export {
+  FURNITURE_PAGE_NUMBER_MARKER,
+  FURNITURE_TOTAL_PAGES_MARKER,
+  furniturePageNumberMarker,
+  furnitureTotalPagesMarker,
+} from './common.js';
+export { counterStyleCss, formatCounter } from './counter-style.js';
 export { styleCss } from './style-css.js';
 export type { StyleCss } from './style-css.js';
 export { createStyleSheet } from './stylesheet.js';

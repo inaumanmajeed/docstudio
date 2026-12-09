@@ -22,8 +22,29 @@ interface MinimalRdt {
   }[];
 }
 
+function hasNonDecimalPageNumber(nodes: readonly RdtNode[]): boolean {
+  for (const node of nodes) {
+    if (
+      node.kind === 'pageNumber' &&
+      node.counterStyle !== undefined &&
+      node.counterStyle !== 'decimal'
+    ) {
+      return true;
+    }
+    if ('children' in node && hasNonDecimalPageNumber(node.children)) return true;
+  }
+  return false;
+}
+
 export function needsRegionOverlay(rdt: MinimalRdt): boolean {
-  return (rdt.regions ?? []).some((entry) => entry.show !== 'all' || entry.height === 'auto');
+  if ((rdt.regions ?? []).some((entry) => entry.show !== 'all' || entry.height === 'auto')) {
+    return true;
+  }
+  return (
+    hasNonDecimalPageNumber(rdt.header?.children ?? []) ||
+    hasNonDecimalPageNumber(rdt.footer?.children ?? []) ||
+    (rdt.regions ?? []).some((entry) => hasNonDecimalPageNumber(entry.children))
+  );
 }
 
 export function furnitureSources(rdt: MinimalRdt): readonly FurnitureSource[] {

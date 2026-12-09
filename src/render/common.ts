@@ -1,4 +1,9 @@
-import { createDiagnostic, type DiagnosticCollector, type ResolvedStyle } from '../core/index.js';
+import {
+  createDiagnostic,
+  type CounterStyle,
+  type DiagnosticCollector,
+  type ResolvedStyle,
+} from '../core/index.js';
 import type { AssetResolver } from './assets.js';
 import { familyNames, finiteWithin, formatNumber, length, oneOf, sizeValue } from './css-values.js';
 import { escapeHtml, escapeText } from './escape.js';
@@ -9,6 +14,23 @@ import type { RenderTarget } from './types.js';
 
 export const FURNITURE_PAGE_NUMBER_MARKER = '<span class="ds-furniture-n"></span>';
 export const FURNITURE_TOTAL_PAGES_MARKER = '<span class="ds-furniture-total"></span>';
+
+export function furniturePageNumberMarker(counterStyle: CounterStyle): string {
+  return counterStyle === 'decimal'
+    ? FURNITURE_PAGE_NUMBER_MARKER
+    : `<span class="ds-furniture-n" data-style="${counterStyle}"></span>`;
+}
+
+export function furnitureTotalPagesMarker(counterStyle: CounterStyle): string {
+  return counterStyle === 'decimal'
+    ? FURNITURE_TOTAL_PAGES_MARKER
+    : `<span class="ds-furniture-total" data-style="${counterStyle}"></span>`;
+}
+
+export interface PageNumberEntry {
+  readonly format: string;
+  readonly counterStyle: CounterStyle;
+}
 
 export interface Env {
   readonly sheet: StyleSheet;
@@ -21,7 +43,7 @@ export interface Env {
   readonly region: 'header' | 'subheader' | 'footer' | undefined;
   readonly overlay: boolean;
   readonly families: Set<string>;
-  readonly pageNumbers: string[];
+  readonly pageNumbers: PageNumberEntry[];
   nodes: number;
   exhausted: boolean;
 }

@@ -2,8 +2,8 @@ import { imageSource } from './assets.js';
 import { barcodeBars, barcodeSvg, BARCODE_MAX_LENGTH, type BarcodeFormat } from './barcode.js';
 import {
   classAttr,
-  FURNITURE_PAGE_NUMBER_MARKER,
-  FURNITURE_TOTAL_PAGES_MARKER,
+  furniturePageNumberMarker,
+  furnitureTotalPagesMarker,
   idAttr,
   isRecord,
   listOf,
@@ -14,12 +14,15 @@ import {
   type Env,
   type Record2,
 } from './common.js';
+import { formatCounter } from './counter-style.js';
 import { color, finiteWithin, formatNumber, length, oneOf, trackValue } from './css-values.js';
 import { escapeHtml, escapeText } from './escape.js';
 import { renderFieldList } from './field-list.js';
 import type { IconElement, IconNodeData } from './icons.js';
 import { encodeQr, qrSvg } from './qr.js';
 import { renderTable } from './table.js';
+
+const COUNTER_STYLES = ['decimal', 'lowerRoman', 'upperRoman', 'lowerAlpha', 'upperAlpha'] as const;
 
 const MAX_DEPTH = 64;
 const DIVIDER_LINES = ['solid', 'dashed', 'dotted'] as const;
@@ -142,14 +145,15 @@ export function renderNode(
       return renderShape(env, input, css, id);
     case 'pageNumber': {
       const format = textOf(input['format']) === '' ? '{n}' : textOf(input['format']);
+      const counterStyle = oneOf(input['counterStyle'], COUNTER_STYLES) ?? 'decimal';
       if (env.region !== undefined && env.target === 'pdf' && env.overlay) {
         const html = format
           .split(/(\{n\}|\{total\})/)
           .map((part) =>
             part === '{n}'
-              ? FURNITURE_PAGE_NUMBER_MARKER
+              ? furniturePageNumberMarker(counterStyle)
               : part === '{total}'
-                ? FURNITURE_TOTAL_PAGES_MARKER
+                ? furnitureTotalPagesMarker(counterStyle)
                 : escapeText(part),
           )
           .join('');
@@ -169,10 +173,11 @@ export function renderNode(
         return `<div ${classAttr(env, 'ds-pagenumber', css)}${id}>${html}</div>`;
       }
       if (env.region !== undefined && env.target === 'print') {
-        env.pageNumbers.push(format);
+        env.pageNumbers.push({ format, counterStyle });
         return '';
       }
-      return `<div ${classAttr(env, 'ds-pagenumber', css)}${id}>${escapeText(format.replaceAll('{n}', '1').replaceAll('{total}', '1'))}</div>`;
+      const one = formatCounter(1, counterStyle);
+      return `<div ${classAttr(env, 'ds-pagenumber', css)}${id}>${escapeText(format.replaceAll('{n}', one).replaceAll('{total}', one))}</div>`;
     }
     case 'qr': {
       const value = textOf(input['value']);

@@ -1,10 +1,27 @@
-import { resolveRegionsForPage, type Rdt, type RegionSlot } from '../core/index.js';
 import {
-  FURNITURE_PAGE_NUMBER_MARKER,
-  FURNITURE_TOTAL_PAGES_MARKER,
+  resolveRegionsForPage,
+  type CounterStyle,
+  type Rdt,
+  type RegionSlot,
+} from '../core/index.js';
+import {
+  formatCounter,
   type PdfFurnitureLayout,
   type PdfFurnitureRegion,
 } from '../render/index.js';
+
+function isCounterStyle(value: string): value is CounterStyle {
+  return (
+    value === 'decimal' ||
+    value === 'lowerRoman' ||
+    value === 'upperRoman' ||
+    value === 'lowerAlpha' ||
+    value === 'upperAlpha'
+  );
+}
+
+const PAGE_NUMBER_MARKER =
+  /<span class="ds-furniture-(n|total)"(?: data-style="([a-zA-Z]+)")?><\/span>/g;
 
 const PX_PER_MM = 96 / 25.4;
 
@@ -69,9 +86,11 @@ function heightOf(
 }
 
 function substitutePageNumbers(html: string, pageNumber: number, totalPages: number): string {
-  return html
-    .replaceAll(FURNITURE_PAGE_NUMBER_MARKER, String(pageNumber))
-    .replaceAll(FURNITURE_TOTAL_PAGES_MARKER, String(totalPages));
+  return html.replaceAll(PAGE_NUMBER_MARKER, (_match, kind: string, style: string | undefined) => {
+    const counterStyle: CounterStyle =
+      style !== undefined && isCounterStyle(style) ? style : 'decimal';
+    return formatCounter(kind === 'n' ? pageNumber : totalPages, counterStyle);
+  });
 }
 
 export function buildFurnitureDocument(

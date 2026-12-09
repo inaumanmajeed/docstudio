@@ -10,7 +10,15 @@ import {
 } from '../core/index.js';
 import { DEFAULT_MAX_IMAGE_BYTES } from './assets.js';
 import { BASE_CSS } from './base-css.js';
-import { classAttr, listOf, isRecord, renderRuns, styleDeclarations, type Env } from './common.js';
+import {
+  classAttr,
+  listOf,
+  isRecord,
+  renderRuns,
+  styleDeclarations,
+  type Env,
+  type PageNumberEntry,
+} from './common.js';
 import { finiteWithin, formatNumber, length } from './css-values.js';
 import { escapeHtml, escapeText } from './escape.js';
 import { fontFaceCss, preloadFaces } from './fonts.js';
@@ -93,7 +101,7 @@ export function render(rdt: unknown, options: RenderOptions): RenderResult {
   const box = pageBoxOf(page);
   const makeEnv = (
     region: 'header' | 'subheader' | 'footer' | undefined,
-    pageNumbers: string[],
+    pageNumbers: PageNumberEntry[],
     sheet: StyleSheet = createStyleSheet(),
     overlay = false,
   ): Env => ({

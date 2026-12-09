@@ -279,6 +279,21 @@ describe('simple nodes', () => {
     expect(result.html).toContain('Page 1 of 1 &lt;b&gt;');
     expect(result.html).not.toContain('red;x');
   });
+  it('formats the screen preview number through counterStyle, decimal unchanged', () => {
+    const pageNumber = (counterStyle?: string) => ({
+      kind: 'pageNumber',
+      id: 'p',
+      style: STYLE,
+      format: 'Page {n}',
+      ...(counterStyle === undefined ? {} : { counterStyle }),
+    });
+    expect(html([pageNumber()]).html).toContain('Page 1');
+    expect(html([pageNumber('decimal')]).html).toContain('Page 1');
+    expect(html([pageNumber('lowerRoman')]).html).toContain('Page i');
+    expect(html([pageNumber('upperRoman')]).html).toContain('Page I');
+    expect(html([pageNumber('lowerAlpha')]).html).toContain('Page a');
+    expect(html([pageNumber('upperAlpha')]).html).toContain('Page A');
+  });
 });
 
 describe('images', () => {

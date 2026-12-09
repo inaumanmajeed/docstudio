@@ -1,3 +1,5 @@
+import type { CounterStyle } from '../core/index.js';
+import { counterStyleCss } from './counter-style.js';
 import { color, length } from './css-values.js';
 
 export interface PageBox {
@@ -90,21 +92,34 @@ function cssStringText(text: string): string {
   return escaped;
 }
 
-function marginContent(format: string): string {
+function marginContent(format: string, counterStyle: CounterStyle): string {
+  const suffix = counterStyle === 'decimal' ? '' : `,${counterStyleCss(counterStyle)}`;
   const parts = format.split(/(\{n\}|\{total\})/);
   const items: string[] = [];
   for (const part of parts) {
-    if (part === '{n}') items.push('counter(page)');
-    else if (part === '{total}') items.push('counter(pages)');
+    if (part === '{n}') items.push(`counter(page${suffix})`);
+    else if (part === '{total}') items.push(`counter(pages${suffix})`);
     else if (part !== '') items.push(`"${cssStringText(part)}"`);
   }
   return items.length === 0 ? '""' : items.join(' ');
 }
 
-export function marginBoxes(header: string | undefined, footer: string | undefined): string {
+export interface PageNumberContent {
+  readonly format: string;
+  readonly counterStyle: CounterStyle;
+}
+
+export function marginBoxes(
+  header: PageNumberContent | undefined,
+  footer: PageNumberContent | undefined,
+): string {
   let css = '';
-  if (header !== undefined) css += `;@top-center{content:${marginContent(header)}}`;
-  if (footer !== undefined) css += `;@bottom-center{content:${marginContent(footer)}}`;
+  if (header !== undefined) {
+    css += `;@top-center{content:${marginContent(header.format, header.counterStyle)}}`;
+  }
+  if (footer !== undefined) {
+    css += `;@bottom-center{content:${marginContent(footer.format, footer.counterStyle)}}`;
+  }
   return css;
 }
 

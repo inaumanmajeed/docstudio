@@ -207,6 +207,27 @@ describe('buildFurnitureDocument', () => {
     expect(sheets[1]).toContain('Page 2 of 2');
   });
 
+  it('substitutes a styled marker with the matching counter style, per page', () => {
+    const tree = rdt({ footer: { height: 8, children: [] } });
+    const withStyledPageNumber = furniture({
+      regions: [
+        {
+          id: undefined,
+          slot: 'footer',
+          show: 'all',
+          height: 8,
+          gap: 0,
+          style: '',
+          html: '<div class="ds-tpl">Page <span class="ds-furniture-n" data-style="upperRoman"></span> of <span class="ds-furniture-total" data-style="upperRoman"></span></div>',
+        },
+      ],
+    });
+    const html = buildFurnitureDocument(tree, withStyledPageNumber, 4, new Map());
+    const sheets = html.split('<section class="ds-sheet">').slice(1);
+    expect(sheets[0]).toContain('Page I of IV');
+    expect(sheets[3]).toContain('Page IV of IV');
+  });
+
   it('resolves an auto height region from the measured map', () => {
     const tree = rdt({
       regions: [
