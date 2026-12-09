@@ -73,7 +73,7 @@ All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `style
 | `section`    | `children`            | `config`: `direction`, `tokens`, `style`                                                               |
 | `table`      | `columns`             | `source`, `rows`, `headerStyle`, `footer`, `repeatHeader`, `zebra`, `emptyState`, `rowBreak`, `rules`  |
 | `repeater`   | `source`, `children`  | `as`, `empty`                                                                                          |
-| `pageNumber` |                       | `format`                                                                                               |
+| `pageNumber` |                       | `format`, `counterStyle` (`decimal` default, `lowerRoman`, `upperRoman`, `lowerAlpha`, `upperAlpha`)   |
 | `qr`         | `value`               | `size`                                                                                                 |
 | `barcode`    | `value`, `format`     | `format`: `code128`, `code39`, `ean13`; height comes from the common `height`                          |
 | `fieldList`  | `items`               | `columns`, `gap`, `layout`, `labelStyle`, `valueStyle`                                                 |
@@ -85,6 +85,8 @@ All nodes share `id` (required) and optional `name`, `style`, `styleRef`, `style
 `image.src` is an expression, like `qr.value`: a literal asset reference (`asset:` followed by an identifier, or an `https` URL without whitespace, quotes or angle brackets) or a bound value that resolves to one at render time (for example a per-record photo or logo). A literal source is checked against that format in semantic validation; other schemes (`javascript:`, `data:`, `file:`, `http:`) are rejected there with `ASSET_REJECTED`. A bound source is checked at render time once resolved, by the same rule, the same way `qr.value` and `barcode.value` have no static shape to check in advance. Resolving assets is a host concern.
 
 `icon.name` identifies an icon in the host's icon registry (ADR 0064); resolving it, like resolving an asset, is a render-time concern, not a compile-time one, so an unregistered name is not a template validation error.
+
+`pageNumber.counterStyle` other than `decimal` (ADR 0066) forces the furniture overlay for the `pdf` target, the same mechanism `page.regions`' conditional `show` rules already use, because Chromium's native header and footer template substitution for `class="pageNumber"`/`class="totalPages"` is decimal-only with no override hook. A document using only `decimal` (or no `counterStyle`) is unaffected by this.
 
 Table columns have `id`, `header` and optional `cell`, `width` (`{ mode: auto | fixed | percent, value }`), `align`, `visible` and `style`. A footer row has `cells`, each with `text`, `expr`, `span` and `align`.
 

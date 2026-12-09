@@ -501,6 +501,12 @@
    "signatures": []
   },
   {
+   "name": "CounterStyle",
+   "kind": "type",
+   "declaration": "export type CounterStyle = 'decimal' | 'lowerRoman' | 'upperRoman' | 'lowerAlpha' | 'upperAlpha';",
+   "signatures": []
+  },
+  {
    "name": "createBinder",
    "kind": "function",
    "declaration": "",
@@ -1769,7 +1775,7 @@
   {
    "name": "PageNumberNode",
    "kind": "interface",
-   "declaration": "export interface PageNumberNode extends NodeBase {\n  readonly type: 'pageNumber';\n  readonly format?: string;\n}",
+   "declaration": "export interface PageNumberNode extends NodeBase {\n  readonly type: 'pageNumber';\n  readonly format?: string;\n  readonly counterStyle?: CounterStyle;\n}",
    "signatures": []
   },
   {
@@ -1996,7 +2002,7 @@
   {
    "name": "RdtPageNumber",
    "kind": "interface",
-   "declaration": "export interface RdtPageNumber extends RdtBase {\n  readonly kind: 'pageNumber';\n  readonly format?: string;\n}",
+   "declaration": "export interface RdtPageNumber extends RdtBase {\n  readonly kind: 'pageNumber';\n  readonly format?: string;\n  readonly counterStyle?: CounterStyle;\n}",
    "signatures": []
   },
   {
@@ -2945,6 +2951,24 @@
    ]
   },
   {
+   "name": "counterStyleCss",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "counterStyleCss(style: CounterStyle): string",
+     "parameters": [
+      {
+       "name": "style",
+       "type": "CounterStyle",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
    "name": "createFontRegistry",
    "kind": "function",
    "declaration": "",
@@ -3093,6 +3117,29 @@
    "signatures": []
   },
   {
+   "name": "formatCounter",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "formatCounter(value: number, style: CounterStyle): string",
+     "parameters": [
+      {
+       "name": "value",
+       "type": "number",
+       "optional": false
+      },
+      {
+       "name": "style",
+       "type": "CounterStyle",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
    "name": "FURNITURE_PAGE_NUMBER_MARKER",
    "kind": "const",
    "declaration": "const FURNITURE_PAGE_NUMBER_MARKER: \"<span class=\\\"ds-furniture-n\\\"></span>\"",
@@ -3103,6 +3150,42 @@
    "kind": "const",
    "declaration": "const FURNITURE_TOTAL_PAGES_MARKER: \"<span class=\\\"ds-furniture-total\\\"></span>\"",
    "signatures": []
+  },
+  {
+   "name": "furniturePageNumberMarker",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "furniturePageNumberMarker(counterStyle: CounterStyle): string",
+     "parameters": [
+      {
+       "name": "counterStyle",
+       "type": "CounterStyle",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
+  },
+  {
+   "name": "furnitureTotalPagesMarker",
+   "kind": "function",
+   "declaration": "",
+   "signatures": [
+    {
+     "text": "furnitureTotalPagesMarker(counterStyle: CounterStyle): string",
+     "parameters": [
+      {
+       "name": "counterStyle",
+       "type": "CounterStyle",
+       "optional": false
+      }
+     ],
+     "returns": "string"
+    }
+   ]
   },
   {
    "name": "IconElement",

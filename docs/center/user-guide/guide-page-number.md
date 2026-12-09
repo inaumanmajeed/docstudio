@@ -16,6 +16,10 @@ Click **Footer** in the Layers panel to target it, then click **Pg number** in t
 
 In the **Page number** section set **Format**. Use `{n}` for the page number and `{total}` for the page count: `Page {n} of {total}`. An empty format shows only the number. The text around the placeholders can be in any language, for example Arabic or Urdu, in Screen, Print and PDF output. For a script that needs a font you supply, register that font so the footer can draw it.
 
+## Numeral style
+
+`{n}` and `{total}` print as plain decimal numbers by default. Setting `counterStyle` to `lowerRoman`, `upperRoman`, `lowerAlpha` or `upperAlpha` prints roman numerals or letters instead (`iv`, `IV`, `d`, `D` for page 4), the way a book's front matter often differs from its body. This is JSON-only for now; there is no inspector control for it yet. A non-decimal style on a header or footer page number makes the PDF output take the same, slightly heavier rendering path `page.regions`' conditional content already uses, because Chromium's own PDF page-number filling only ever writes plain decimal digits; Screen and Print output are unaffected either way.
+
 ## How it prints
 
 | Where                   | Screen preview                           | Print and PDF output                                           |

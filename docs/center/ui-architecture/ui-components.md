@@ -61,9 +61,10 @@ A horizontal rule. Settings: `thickness` (0 to 100), `color` and `line` (`solid`
 
 ### Page number
 
-| Setting  | Meaning                                                                                 |
-| -------- | --------------------------------------------------------------------------------------- |
-| `format` | Text with `{n}` for the page number and `{total}` for the page count. Empty means `{n}` |
+| Setting        | Meaning                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `format`       | Text with `{n}` for the page number and `{total}` for the page count. Empty means `{n}`                            |
+| `counterStyle` | `decimal` (default), `lowerRoman`, `upperRoman`, `lowerAlpha` or `upperAlpha`. JSON-only, no inspector control yet |
 
 In a header or footer the number is real in Print and PDF output. In the Screen preview and in the body it is shown as 1. Guide: [Page number](article:guide-page-number).
 

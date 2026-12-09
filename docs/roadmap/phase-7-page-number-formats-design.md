@@ -20,7 +20,7 @@ One new property on `pageNumber`, `counterStyle`, not named `style` because ever
 { "id": "p", "type": "pageNumber", "format": "Page {n} of {total}", "counterStyle": "lowerRoman" }
 ```
 
-| Value        | Renders `{n}` as (page 4 shown)      |
+| Value        | Renders `{n}` as (page 4 shown)       |
 | ------------ | ------------------------------------- |
 | `decimal`    | `4` (default, today's only behaviour) |
 | `lowerRoman` | `iv`                                  |
@@ -47,14 +47,14 @@ Case 4 is the one real design decision: a document that wants a non-decimal page
 
 ## Test matrix
 
-| Area                   | Cases                                                                                                                                                                                         |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Schema                 | All five `counterStyle` values; an invalid value rejected; 1.0.0 documents unaffected (no `counterStyle` key)                                                                                   |
-| Compile                | Passes through unchanged; absent defaults to `decimal` only at render                                                                                                                           |
-| Render                 | Screen and print targets format `{n}`/`{total}` correctly for all five styles at several page numbers (1, 4, 9, 40, 2026, to exercise multi-digit roman and multi-letter alpha); print's `@page` margin box uses the matching `counter(..., <css-keyword>)` |
-| Overlay forcing        | A document with only `page.header`/`page.footer` (no `page.regions`) and a non-decimal `counterStyle` is routed through the furniture overlay; the same document with `decimal` (or no `counterStyle`) is not |
-| Furniture substitution | The styled marker survives from furniture HTML generation to per-page substitution and produces the correct styled number on at least two different pages of a real multi-page PDF            |
-| Regression              | The four reference documents (all `decimal`, implicit or explicit) are unaffected and their pinned HTML hashes stay identical; a document with `page.regions` already exercising the overlay for `show` rules is unaffected when its page numbers stay `decimal` |
+| Area                   | Cases                                                                                                                                                                                                                                                            |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schema                 | All five `counterStyle` values; an invalid value rejected; 1.0.0 documents unaffected (no `counterStyle` key)                                                                                                                                                    |
+| Compile                | Passes through unchanged; absent defaults to `decimal` only at render                                                                                                                                                                                            |
+| Render                 | Screen and print targets format `{n}`/`{total}` correctly for all five styles at several page numbers (1, 4, 9, 40, 2026, to exercise multi-digit roman and multi-letter alpha); print's `@page` margin box uses the matching `counter(..., <css-keyword>)`      |
+| Overlay forcing        | A document with only `page.header`/`page.footer` (no `page.regions`) and a non-decimal `counterStyle` is routed through the furniture overlay; the same document with `decimal` (or no `counterStyle`) is not                                                    |
+| Furniture substitution | The styled marker survives from furniture HTML generation to per-page substitution and produces the correct styled number on at least two different pages of a real multi-page PDF                                                                               |
+| Regression             | The four reference documents (all `decimal`, implicit or explicit) are unaffected and their pinned HTML hashes stay identical; a document with `page.regions` already exercising the overlay for `show` rules is unaffected when its page numbers stay `decimal` |
 
 ## Bundle risk (read before approving)
 

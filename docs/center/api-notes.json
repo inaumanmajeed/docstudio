@@ -325,17 +325,29 @@
       "escapeHtml": {
         "purpose": "Escapes text for use in an HTML attribute."
       },
+      "counterStyleCss": {
+        "purpose": "Maps a page number counter style to its CSS counter-style keyword."
+      },
       "escapeText": {
         "purpose": "Escapes text for use as HTML content."
       },
       "fontFaceCss": {
         "purpose": "Builds the CSS font-face rules for the families a document uses."
       },
+      "formatCounter": {
+        "purpose": "Formats a page number as decimal, roman numerals or letters, for a given counter style."
+      },
       "FURNITURE_PAGE_NUMBER_MARKER": {
         "purpose": "The marker a page region's current page number renders as in the pdf overlay path, for the server to substitute per furniture page."
       },
       "FURNITURE_TOTAL_PAGES_MARKER": {
         "purpose": "The marker a page region's total page count renders as in the pdf overlay path, for the server to substitute per furniture page."
+      },
+      "furniturePageNumberMarker": {
+        "purpose": "The styled variant of FURNITURE_PAGE_NUMBER_MARKER for a non-decimal counter style."
+      },
+      "furnitureTotalPagesMarker": {
+        "purpose": "The styled variant of FURNITURE_TOTAL_PAGES_MARKER for a non-decimal counter style."
       },
       "imageSource": {
         "purpose": "Resolves an image reference through an asset resolver into a data URI, checking size and type."
