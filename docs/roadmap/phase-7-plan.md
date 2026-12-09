@@ -91,3 +91,9 @@ Border on selected sides, table wide text and separator style, repeater over str
 ## Exit criteria
 
 Every workstream has tests, documentation center updates and an ADR where required; `pnpm run verify` passes; each migrated EMR document passes its comparison gate; a completion report with evidence exists; you accept the phase.
+
+## Outcome
+
+This section records what happened against the exit criteria above without rewriting them. Four of the five criteria were met: every delivered workstream has tests, documentation center updates and an ADR where one applied; `pnpm run verify` passes; `phase-7-report.md` is a completion report with evidence; you accepted the phase on that basis. The fifth, each migrated EMR document passing its comparison gate, was not met: EMR reference migration (workstream 9) was never started on this branch.
+
+You accepted phase 7 as complete for its approved document-fidelity capability scope (the flaw register and the nine capabilities in `phase-7-report.md`) and moved the unmet EMR migration criterion out of this phase rather than carrying it as an open item. That work is scoped separately in `phase-8-emr-migration-plan.md`, not started, and requires its own authorization before any work begins.
