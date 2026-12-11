@@ -1,0 +1,7 @@
+{
+  "name": "docstudio-studio-ui-adapter",
+  "private": true,
+  "version": "0.0.0",
+  "description": "UI integration adapter foundation for the DocStudio Stitch 5.4 designer, over the public docstudio engine API.",
+  "type": "module"
+}
